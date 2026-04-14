@@ -23,6 +23,21 @@ const MainNavbar = () => {
   const [activeMegaMenu, setActiveMegaMenu] = useState<string | null>(null);
   const searchRef = useRef<HTMLDivElement>(null);
   const megaMenuRef = useRef<HTMLDivElement>(null);
+  const closeMenuTimeoutRef = useRef<number | null>(null);
+
+  const clearCloseMenuTimeout = () => {
+    if (closeMenuTimeoutRef.current !== null) {
+      window.clearTimeout(closeMenuTimeoutRef.current);
+      closeMenuTimeoutRef.current = null;
+    }
+  };
+
+  const scheduleCloseMegaMenu = () => {
+    clearCloseMenuTimeout();
+    closeMenuTimeoutRef.current = window.setTimeout(() => {
+      setActiveMegaMenu(null);
+    }, 180);
+  };
 
   // Handle search suggestions
   useEffect(() => {
@@ -71,7 +86,10 @@ const MainNavbar = () => {
     };
 
     document.addEventListener("mousedown", handleClickOutside);
-    return () => document.removeEventListener("mousedown", handleClickOutside);
+    return () => {
+      document.removeEventListener("mousedown", handleClickOutside);
+      clearCloseMenuTimeout();
+    };
   }, []);
 
   // Handle search submit
@@ -133,12 +151,16 @@ const MainNavbar = () => {
       {/* navigation links */}
       <ul
         className="hidden lg:flex gap-6"
-        onMouseLeave={() => setActiveMegaMenu(null)}
+        onMouseEnter={clearCloseMenuTimeout}
+        onMouseLeave={scheduleCloseMegaMenu}
       >
         <li>
           <button
             className="hover:text-blue-600 transition-colors font-medium inline-flex items-center gap-1"
-            onMouseEnter={() => setActiveMegaMenu("products")}
+            onMouseEnter={() => {
+              clearCloseMenuTimeout();
+              setActiveMegaMenu("products");
+            }}
             onClick={() => setActiveMegaMenu("products")}
           >
             SẢN PHẨM
@@ -149,6 +171,10 @@ const MainNavbar = () => {
           <Link
             to="/products?section=new"
             className="hover:text-blue-600 transition-colors font-medium"
+            onMouseEnter={() => {
+              clearCloseMenuTimeout();
+              setActiveMegaMenu(null);
+            }}
           >
             HÀNG MỚI
           </Link>
@@ -157,6 +183,10 @@ const MainNavbar = () => {
           <Link
             to="/products?section=best"
             className="hover:text-blue-600 transition-colors font-medium"
+            onMouseEnter={() => {
+              clearCloseMenuTimeout();
+              setActiveMegaMenu(null);
+            }}
           >
             HÀNG BÁN CHẠY
           </Link>
@@ -288,9 +318,12 @@ const MainNavbar = () => {
       {activeMegaMenu === "products" &&
         fashionHomeMockData.navbar.megaMenu.panels.products && (
           <div
-            className="hidden lg:block absolute left-1/2 -translate-x-1/2 top-full mt-2 w-[90vw] max-w-5xl bg-gray-50 border border-gray-200 shadow-lg rounded-2xl"
-            onMouseEnter={() => setActiveMegaMenu("products")}
-            onMouseLeave={() => setActiveMegaMenu(null)}
+            className="hidden lg:block absolute left-1/2 -translate-x-1/2 top-full mt-1 w-[90vw] max-w-5xl bg-gray-50 border border-gray-200 shadow-lg rounded-2xl"
+            onMouseEnter={() => {
+              clearCloseMenuTimeout();
+              setActiveMegaMenu("products");
+            }}
+            onMouseLeave={scheduleCloseMegaMenu}
           >
             <div className="px-5 py-5 grid grid-cols-12 gap-5">
               <div className="col-span-9 grid grid-cols-3 gap-5">

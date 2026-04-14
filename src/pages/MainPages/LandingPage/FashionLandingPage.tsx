@@ -39,16 +39,6 @@ const FashionLandingPage: React.FC = () => {
 
   return (
     <div className="min-h-screen bg-white">
-      <section className="bg-black text-white text-xs">
-        <div className="container mx-auto px-4 py-1.5 flex flex-wrap items-center justify-center gap-3 md:gap-6">
-          {fashionHomeMockData.icondenimStyle.promoBar.map((item) => (
-            <span key={item} className="font-medium">
-              {item}
-            </span>
-          ))}
-        </div>
-      </section>
-
       <section className="container mx-auto px-4 py-6 grid grid-cols-1 lg:grid-cols-3 gap-4">
         <div className="lg:col-span-2 relative overflow-hidden rounded-xl">
           <img src={heroImage.imageUrl} alt={heroImage.alt} className="w-full h-[420px] object-cover" />
