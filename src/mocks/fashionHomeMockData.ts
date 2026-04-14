@@ -550,69 +550,75 @@ export const fashionHomeMockData = {
     ],
     policies: [
       {
-        title: "Mien phi van chuyen",
-        description: "Cho don hang tu 399.000d",
+        title: "Miễn phí vận chuyển",
+        description: "Cho đơn hàng từ 399.000đ",
       },
       {
-        title: "Doi hang tan nha",
-        description: "Trong vong 15 ngay",
+        title: "Đổi hàng tận nhà",
+        description: "Trong vòng 15 ngày",
       },
       {
-        title: "Thanh toan COD",
-        description: "Yen tam mua sam",
+        title: "Thanh toán COD",
+        description: "Yên tâm mua sắm",
       },
       {
-        title: "Hotline ho tro",
-        description: "08:30 - 24:00 moi ngay",
+        title: "Hotline hỗ trợ",
+        description: "08:30 - 24:00 mỗi ngày",
       },
     ],
     collections: [
       {
         title: "ICON105 Collection",
-        subtitle: "Phong cach toi gian, nhe va thoang",
+        subtitle: "Phong cách tối giản, nhẹ và thoáng",
         imageUrl:
           "https://images.unsplash.com/photo-1441986300917-64674bd600d8?auto=format&fit=crop&w=1200&q=80",
       },
       {
         title: "Retro Sports",
-        subtitle: "Nang dong, tre trung, de phoi",
+        subtitle: "Năng động, trẻ trung, dễ phối",
         imageUrl:
           "https://images.unsplash.com/photo-1521572163474-6864f9cf17ab?auto=format&fit=crop&w=1200&q=80",
       },
       {
         title: "Summer Essentials",
-        subtitle: "Do he toi uu cho moi ngay",
+        subtitle: "Đồ hè tối ưu cho mỗi ngày",
         imageUrl:
           "https://images.unsplash.com/photo-1483985988355-763728e1935b?auto=format&fit=crop&w=1200&q=80",
       },
     ],
     blogPosts: [
       {
-        title: "9 outfit voi quan jeans de ung dung moi ngay",
+        title: "9 outfit với quần jeans dễ ứng dụng mỗi ngày",
         date: "01/03/2026",
         excerpt:
-          "Goi y nhung set do don gian nhung van giu duoc ve ngoai gon gang va co gu.",
+          "Gợi ý những set đồ đơn giản nhưng vẫn giữ được vẻ ngoài gọn gàng và có gu.",
+        imageUrl:
+          "https://images.unsplash.com/photo-1516826957135-700dedea698c?auto=format&fit=crop&w=900&q=80",
       },
       {
-        title: "10 cach phoi ao khoac da cho phong cach nam tinh",
+        title: "10 cách phối áo khoác da cho phong cách nam tính",
         date: "01/03/2026",
         excerpt:
-          "Bi quyet chon form, mau sac va phu kien di kem de tong the noi bat hon.",
+          "Bí quyết chọn form, màu sắc và phụ kiện đi kèm để tổng thể nổi bật hơn.",
+        imageUrl:
+          "https://images.unsplash.com/photo-1617137968427-85924c800a22?auto=format&fit=crop&w=900&q=80",
       },
       {
-        title: "Quan ong rong nen ket hop voi item nao?",
+        title: "Quần ống rộng nên kết hợp với item nào?",
         date: "01/03/2026",
         excerpt:
-          "Nhung cong thuc phoi do can bang ty le co the cho look hien dai, de mac.",
+          "Những công thức phối đồ cân bằng tỉ lệ cơ thể cho look hiện đại, dễ mặc.",
+        imageUrl:
+          "https://images.unsplash.com/photo-1483985988355-763728e1935b?auto=format&fit=crop&w=900&q=80",
       },
     ],
     trendingKeywords: [
       "smartjean",
-      "ao thun",
-      "ao polo",
-      "quan short",
-      "ao khoac",
-      "quan tay",
+      "áo thun",
+      "áo polo",
+      "quần short",
+      "áo khoác",
+      "quần tây",
     ],
   },
 };
