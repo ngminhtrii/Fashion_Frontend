@@ -349,11 +349,69 @@ export const fashionMockBanners = [
 export const fashionHomeMockData = {
   brandName: "FashionStore",
   navbar: {
-    newestLabel: "BỘ SƯU TẬP MỚI",
-    trendingLabel: "XU HƯỚNG NỔI BẬT",
+    newestLabel: "HÀNG MỚI",
+    trendingLabel: "HÀNG BÁN CHẠY",
     menLabel: "THỜI TRANG NAM",
     womenLabel: "THỜI TRANG NỮ",
     searchPlaceholder: "Tìm kiếm quần áo, phụ kiện, trang sức...",
+    megaMenu: {
+      triggerItems: [
+        { key: "products", label: "SẢN PHẨM" },
+      ],
+      panels: {
+        products: {
+          columns: [
+            {
+              title: "TẤT CẢ SẢN PHẨM",
+              links: [
+                { label: "Sản Phẩm Mới", to: "/products?section=new" },
+                { label: "Bán Chạy Nhất", to: "/products?section=best" },
+                { label: "OUTLET - Sale Up To 50%", to: "/products?section=outlet" },
+              ],
+            },
+            {
+              title: "ÁO NAM",
+              links: [
+                { label: "Áo Thun", to: "/products?section=ao-thun" },
+                { label: "Áo Polo", to: "/products?section=ao-polo" },
+                { label: "Áo Sơmi", to: "/products?section=ao-somi" },
+                { label: "Áo Khoác", to: "/products?section=ao-khoac" },
+              ],
+            },
+            {
+              title: "QUẦN NAM",
+              links: [
+                { label: "Quần Jeans", to: "/products?section=quan-jeans" },
+                { label: "Quần Short", to: "/products?section=quan-short" },
+                { label: "Quần Kaki & Chino", to: "/products?section=quan-kaki" },
+                { label: "Quần Tây", to: "/products?section=quan-tay" },
+              ],
+            },
+            {
+              title: "GIÀY & PHỤ KIỆN",
+              links: [
+                { label: "Giày & Dép", to: "/products?section=giay-dep" },
+                { label: "Balo, Túi & Ví", to: "/products?section=tui-vi" },
+                { label: "Nón", to: "/products?section=non" },
+                { label: "Thắt Lưng", to: "/products?section=that-lung" },
+              ],
+            },
+          ],
+          promos: [
+            {
+              title: "Đồ Hè",
+              imageUrl:
+                "https://images.unsplash.com/photo-1483985988355-763728e1935b?auto=format&fit=crop&w=600&q=80",
+            },
+            {
+              title: "Retro Sports",
+              imageUrl:
+                "https://images.unsplash.com/photo-1521572163474-6864f9cf17ab?auto=format&fit=crop&w=600&q=80",
+            },
+          ],
+        },
+      },
+    },
   },
   bannerImages: fashionMockBanners,
   coupons: {
@@ -418,5 +476,86 @@ export const fashionHomeMockData = {
     newsletterButton: "Đăng ký",
     sizeGuide: "Hướng dẫn chọn size quần áo",
     copyrightSuffix: "Tất cả các quyền được bảo lưu.",
+  },
+  icondenimStyle: {
+    promoBar: [
+      "DIEN MAT DON HE - Uu dai 20%",
+      "Voucher online giam den 150K",
+      "Freeship don tu 399K",
+    ],
+    quickMenu: [
+      "Tat ca san pham",
+      "Hang moi",
+      "Ban chay nhat",
+      "Outlet -50%",
+      "Collection",
+      "Phu kien",
+    ],
+    policies: [
+      {
+        title: "Mien phi van chuyen",
+        description: "Cho don hang tu 399.000d",
+      },
+      {
+        title: "Doi hang tan nha",
+        description: "Trong vong 15 ngay",
+      },
+      {
+        title: "Thanh toan COD",
+        description: "Yen tam mua sam",
+      },
+      {
+        title: "Hotline ho tro",
+        description: "08:30 - 24:00 moi ngay",
+      },
+    ],
+    collections: [
+      {
+        title: "ICON105 Collection",
+        subtitle: "Phong cach toi gian, nhe va thoang",
+        imageUrl:
+          "https://images.unsplash.com/photo-1441986300917-64674bd600d8?auto=format&fit=crop&w=1200&q=80",
+      },
+      {
+        title: "Retro Sports",
+        subtitle: "Nang dong, tre trung, de phoi",
+        imageUrl:
+          "https://images.unsplash.com/photo-1521572163474-6864f9cf17ab?auto=format&fit=crop&w=1200&q=80",
+      },
+      {
+        title: "Summer Essentials",
+        subtitle: "Do he toi uu cho moi ngay",
+        imageUrl:
+          "https://images.unsplash.com/photo-1483985988355-763728e1935b?auto=format&fit=crop&w=1200&q=80",
+      },
+    ],
+    blogPosts: [
+      {
+        title: "9 outfit voi quan jeans de ung dung moi ngay",
+        date: "01/03/2026",
+        excerpt:
+          "Goi y nhung set do don gian nhung van giu duoc ve ngoai gon gang va co gu.",
+      },
+      {
+        title: "10 cach phoi ao khoac da cho phong cach nam tinh",
+        date: "01/03/2026",
+        excerpt:
+          "Bi quyet chon form, mau sac va phu kien di kem de tong the noi bat hon.",
+      },
+      {
+        title: "Quan ong rong nen ket hop voi item nao?",
+        date: "01/03/2026",
+        excerpt:
+          "Nhung cong thuc phoi do can bang ty le co the cho look hien dai, de mac.",
+      },
+    ],
+    trendingKeywords: [
+      "smartjean",
+      "ao thun",
+      "ao polo",
+      "quan short",
+      "ao khoac",
+      "quan tay",
+    ],
   },
 };

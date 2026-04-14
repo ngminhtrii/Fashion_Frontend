@@ -50,10 +50,47 @@ const parseQueryParams = (
 
 const applyMockProductQuery = (
   sourceProducts: Product[],
-  params: ProductQueryParams
+  params: ProductQueryParams,
+  sectionKey?: string
 ) => {
   const keyword = params.name?.toLowerCase().trim();
   let filtered = [...sourceProducts];
+
+  const sectionKeywordMap: Record<string, string[]> = {
+    new: ["áo", "đầm", "túi", "set", "sơ mi"],
+    best: ["jeans", "áo", "quần", "trang sức"],
+    outlet: ["áo", "quần", "túi"],
+    "ao-nam": ["áo", "polo", "sơ mi", "thun"],
+    "quan-nam": ["quần", "jeans", "short"],
+    "phu-kien": ["túi", "trang sức", "phụ kiện", "kính"],
+    "ao-thun": ["áo thun"],
+    "ao-polo": ["polo"],
+    "ao-somi": ["sơ mi"],
+    "ao-khoac": ["khoác", "blazer", "cardigan"],
+    "quan-jeans": ["jeans"],
+    "quan-short": ["short"],
+    "quan-kaki": ["kaki", "chino", "quần"],
+    "quan-tay": ["quần tây"],
+    "ao-thun-nu": ["áo", "thun"],
+    "ao-somi-nu": ["sơ mi"],
+    blazer: ["blazer"],
+    "ao-khoac-nu": ["khoác", "cardigan"],
+    "quan-jeans-nu": ["jeans"],
+    "chan-vay": ["váy"],
+    dam: ["đầm"],
+    "quan-tay-nu": ["quần tây"],
+    "tui-xach": ["túi"],
+    "trang-suc": ["trang sức"],
+    "mat-kinh": ["kính"],
+  };
+
+  if (sectionKey && sectionKeywordMap[sectionKey]) {
+    const keys = sectionKeywordMap[sectionKey];
+    filtered = filtered.filter((item) => {
+      const text = `${item.name} ${item.description}`.toLowerCase();
+      return keys.some((k) => text.includes(k.toLowerCase()));
+    });
+  }
 
   if (keyword) {
     filtered = filtered.filter(
@@ -131,13 +168,46 @@ const ProductListPage: React.FC = () => {
   // Giá trị bộ lọc hiện tại (sử dụng useState để duy trì giữa các lần render)
   const [filtersState, setFiltersState] =
     useState<ProductQueryParams>(queryParamsFromUrl);
+  const sectionKey = searchParams.get("section") || "";
+  const sectionTitleMap: Record<string, string> = {
+    new: "Bộ sưu tập mới",
+    best: "Bán chạy nhất",
+    outlet: "Outlet",
+    "ao-nam": "Áo nam",
+    "quan-nam": "Quần nam",
+    "phu-kien": "Phụ kiện",
+    "ao-thun": "Áo thun",
+    "ao-polo": "Áo polo",
+    "ao-somi": "Áo sơ mi",
+    "ao-khoac": "Áo khoác",
+    "quan-jeans": "Quần jeans",
+    "quan-short": "Quần short",
+    "quan-kaki": "Quần kaki & chino",
+    "quan-tay": "Quần tây",
+    "ao-thun-nu": "Áo thun nữ",
+    "ao-somi-nu": "Áo sơ mi nữ",
+    blazer: "Blazer",
+    "ao-khoac-nu": "Áo khoác nữ",
+    "quan-jeans-nu": "Quần jeans nữ",
+    "chan-vay": "Chân váy",
+    dam: "Đầm",
+    "quan-tay-nu": "Quần tây nữ",
+    "tui-xach": "Túi xách",
+    "trang-suc": "Trang sức",
+    "mat-kinh": "Mắt kính",
+  };
+  const pageTitle = sectionTitleMap[sectionKey] || "Danh mục thời trang";
 
   // Lấy danh sách sản phẩm dựa trên bộ lọc
   const fetchProducts = async () => {
     setLoading(true);
     setError(null);
     const params = parseQueryParams(searchParams);
-    const mockData = applyMockProductQuery(fashionMockProducts.allProducts, params);
+    const mockData = applyMockProductQuery(
+      fashionMockProducts.allProducts,
+      params,
+      sectionKey || undefined
+    );
     setProducts(mockData.items);
     setPagination(mockData.pagination);
     setLoading(false);
@@ -349,34 +419,25 @@ const ProductListPage: React.FC = () => {
 
   return (
     <div className="min-h-screen bg-gray-50">
-      {/* Page header */}
-      <div className="bg-gray-100 py-8">
-        <div className="container mx-auto px-4">
-          <h1 className="text-3xl font-bold text-gray-800 mb-4">
-            Danh mục thời trang
-          </h1>
-          <div className="flex justify-between items-center">
-            <p className="text-gray-600">
-              {loading ? (
-                "Đang tải sản phẩm..."
-              ) : (
-                <>
-                  Hiển thị {products.length} / {pagination.totalItems} sản phẩm
-                </>
-              )}
+      <div className="container mx-auto px-4 py-6">
+        <div className="flex justify-between items-center mb-6 border-b border-gray-200 pb-4">
+          <div>
+            <h1 className="text-2xl font-bold text-gray-800">{pageTitle}</h1>
+            <p className="text-gray-600 mt-1 text-sm">
+              {loading
+                ? "Đang tải sản phẩm..."
+                : `Hiển thị ${products.length} / ${pagination.totalItems} sản phẩm`}
             </p>
-            <button
-              onClick={() => setShowMobileFilter(!showMobileFilter)}
-              className="flex items-center gap-2 bg-white px-4 py-2 rounded-lg shadow-sm border border-gray-200 md:hidden"
-            >
-              <FiFilter size={18} />
-              <span>Bộ lọc</span>
-            </button>
           </div>
+          <button
+            onClick={() => setShowMobileFilter(!showMobileFilter)}
+            className="flex items-center gap-2 bg-white px-4 py-2 rounded-lg border border-gray-200 md:hidden"
+          >
+            <FiFilter size={18} />
+            <span>Bộ lọc</span>
+          </button>
         </div>
-      </div>
 
-      <div className="container mx-auto px-4 py-8">
         <div className="flex gap-8">
           {/* Sidebar filters - desktop */}
           <div className="w-full md:w-64 hidden md:block">

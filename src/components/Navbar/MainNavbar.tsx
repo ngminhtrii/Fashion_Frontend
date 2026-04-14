@@ -5,6 +5,7 @@ import {
   AiOutlineUser,
   AiOutlineDashboard,
 } from "react-icons/ai";
+import { FiChevronDown } from "react-icons/fi";
 import { Link, useNavigate } from "react-router-dom";
 import { filterService, SearchSuggestion } from "../../services/FilterService";
 import { useAuth } from "../../hooks/useAuth";
@@ -19,7 +20,9 @@ const MainNavbar = () => {
   const [suggestions, setSuggestions] = useState<SearchSuggestion[]>([]);
   const [showSuggestions, setShowSuggestions] = useState(false);
   const [loading, setLoading] = useState(false);
+  const [activeMegaMenu, setActiveMegaMenu] = useState<string | null>(null);
   const searchRef = useRef<HTMLDivElement>(null);
+  const megaMenuRef = useRef<HTMLDivElement>(null);
 
   // Handle search suggestions
   useEffect(() => {
@@ -58,6 +61,12 @@ const MainNavbar = () => {
         !searchRef.current.contains(event.target as Node)
       ) {
         setShowSuggestions(false);
+      }
+      if (
+        megaMenuRef.current &&
+        !megaMenuRef.current.contains(event.target as Node)
+      ) {
+        setActiveMegaMenu(null);
       }
     };
 
@@ -100,17 +109,21 @@ const MainNavbar = () => {
   };
 
   return (
-    <nav className="flex items-center justify-between px-12 py-4 shadow-xl sticky top-0 bg-white z-50">
+    <nav
+      className="px-4 md:px-8 py-3 shadow-md sticky top-0 bg-white z-50"
+      ref={megaMenuRef}
+    >
+      <div className="flex items-center justify-between gap-4">
       {/* logo */}
-      <div className="h-10 flex items-center">
+      <div className="h-10 flex items-center shrink-0">
         <Link to="/">
           <h1
             style={{
               fontFamily: "'Lobster', cursive",
-              fontSize: "3rem",
+              fontSize: "2rem",
               color: "black",
             }}
-            className="text-2xl"
+            className="text-xl md:text-2xl"
           >
             {fashionHomeMockData.brandName}
           </h1>
@@ -118,43 +131,40 @@ const MainNavbar = () => {
       </div>
 
       {/* navigation links */}
-      <ul className="flex gap-16">
+      <ul
+        className="hidden lg:flex gap-6"
+        onMouseLeave={() => setActiveMegaMenu(null)}
+      >
+        <li>
+          <button
+            className="hover:text-blue-600 transition-colors font-medium inline-flex items-center gap-1"
+            onMouseEnter={() => setActiveMegaMenu("products")}
+            onClick={() => setActiveMegaMenu("products")}
+          >
+            SẢN PHẨM
+            <FiChevronDown className="text-sm" />
+          </button>
+        </li>
         <li>
           <Link
-            to="/products?sort=newest"
+            to="/products?section=new"
             className="hover:text-blue-600 transition-colors font-medium"
           >
-            {fashionHomeMockData.navbar.newestLabel}
+            HÀNG MỚI
           </Link>
         </li>
         <li>
           <Link
-            to="/products?sort=popular"
+            to="/products?section=best"
             className="hover:text-blue-600 transition-colors font-medium"
           >
-            {fashionHomeMockData.navbar.trendingLabel}
-          </Link>
-        </li>
-        <li>
-          <Link
-            to="/products?gender=male"
-            className="hover:text-blue-600 transition-colors font-medium"
-          >
-            {fashionHomeMockData.navbar.menLabel}
-          </Link>
-        </li>
-        <li>
-          <Link
-            to="/products?gender=female"
-            className="hover:text-blue-600 transition-colors font-medium"
-          >
-            {fashionHomeMockData.navbar.womenLabel}
+            HÀNG BÁN CHẠY
           </Link>
         </li>
       </ul>
 
       {/* search bar */}
-      <div className="flex items-center w-1/3 relative" ref={searchRef}>
+      <div className="flex items-center flex-1 max-w-xl relative" ref={searchRef}>
         <form onSubmit={handleSearch} className="w-full relative">
           <input
             type="text"
@@ -273,6 +283,53 @@ const MainNavbar = () => {
           </li>
         )}
       </ul>
+      </div>
+
+      {activeMegaMenu === "products" &&
+        fashionHomeMockData.navbar.megaMenu.panels.products && (
+          <div
+            className="hidden lg:block absolute left-1/2 -translate-x-1/2 top-full mt-2 w-[90vw] max-w-5xl bg-gray-50 border border-gray-200 shadow-lg rounded-2xl"
+            onMouseEnter={() => setActiveMegaMenu("products")}
+            onMouseLeave={() => setActiveMegaMenu(null)}
+          >
+            <div className="px-5 py-5 grid grid-cols-12 gap-5">
+              <div className="col-span-9 grid grid-cols-3 gap-5">
+                {fashionHomeMockData.navbar.megaMenu.panels.products.columns.map((col) => (
+                  <div key={col.title}>
+                    <h4 className="font-semibold text-gray-900 mb-2 text-sm">{col.title}</h4>
+                    <div className="space-y-1.5">
+                      {col.links.map((link) => (
+                        <Link
+                          key={link.label}
+                          to={link.to}
+                          className="block text-gray-700 hover:text-black text-sm"
+                          onClick={() => setActiveMegaMenu(null)}
+                        >
+                          {link.label}
+                        </Link>
+                      ))}
+                    </div>
+                  </div>
+                ))}
+              </div>
+              <div className="col-span-3 space-y-3">
+                {fashionHomeMockData.navbar.megaMenu.panels.products.promos?.map((promo) => (
+                  <div key={promo.title} className="rounded-lg overflow-hidden relative">
+                    <img
+                      src={promo.imageUrl}
+                      alt={promo.title}
+                      className="w-full h-24 object-cover"
+                    />
+                    <div className="absolute inset-0 bg-black/25" />
+                    <span className="absolute bottom-2 left-2 text-white text-sm font-medium">
+                      {promo.title}
+                    </span>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </div>
+        )}
     </nav>
   );
 };

@@ -7,7 +7,7 @@ import RegisterPage from "../pages/AuthPages/RegisterPage";
 import OTPVerificationPage from "../pages/AuthPages/OTPVerificationPage";
 import ForgotPasswordPage from "../pages/AuthPages/ForgotPasswordPage";
 import AdminLayout from "./layout/AdminLayout";
-import LandingPage from "../pages/MainPages/LandingPage/LandingPage";
+import FashionLandingPage from "../pages/MainPages/LandingPage/FashionLandingPage";
 import MainLayout from "./layout/MainLayout";
 import Dashboard from "../pages/AdminPages/DashboardPage/Dashboard";
 import ListCustomerPage from "../pages/AdminPages/AdminUser/CustomerPage";
@@ -68,7 +68,7 @@ const AppRouter = () => {
 
       {/* Main layout routes - sử dụng MainLayout với MainNavbar */}
       <Route path="/" element={<MainLayout />}>
-        <Route path="" element={<LandingPage />} />
+        <Route path="" element={<FashionLandingPage />} />
         <Route path="products" element={<ProductListPage />} />
         <Route path="product/:slug" element={<ProductDetailPage />} />
         <Route path="coupons" element={<CouponsPage />} />
