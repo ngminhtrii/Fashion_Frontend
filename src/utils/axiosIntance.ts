@@ -1,8 +1,66 @@
-import axios, { AxiosRequestConfig, InternalAxiosRequestConfig } from "axios";
+import axios, {
+  AxiosAdapter,
+  AxiosRequestConfig,
+  AxiosResponse,
+  InternalAxiosRequestConfig,
+} from "axios";
 import { toast } from "react-hot-toast";
 
 // Khóa API
 const API_URL = import.meta.env.VITE_API_URL;
+const DISABLE_REAL_API = import.meta.env.VITE_DISABLE_REAL_API !== "false";
+
+const buildOfflinePayload = (url?: string, method?: string) => {
+  const normalizedMethod = (method || "get").toLowerCase();
+  const normalizedUrl = url || "";
+
+  const basePayload = {
+    success: true,
+    message: "Offline mode: real API is disabled",
+    data: normalizedMethod === "get" ? [] : null,
+    pagination: {
+      page: 1,
+      limit: 0,
+      totalPages: 0,
+      totalItems: 0,
+      hasNext: false,
+      hasPrev: false,
+    },
+  };
+
+  // Keep auth flow from crashing when UI still triggers login.
+  if (normalizedUrl.includes("/auth/login")) {
+    return {
+      ...basePayload,
+      data: {
+        _id: "offline-user",
+        name: "Offline User",
+        email: "offline@example.com",
+        role: "user",
+        isVerified: true,
+        isAdmin: false,
+        token: "offline-token",
+        refreshToken: "offline-refresh-token",
+      },
+    };
+  }
+
+  return basePayload;
+};
+
+const offlineAdapter: AxiosAdapter = async (
+  config: InternalAxiosRequestConfig
+): Promise<AxiosResponse> => {
+  const payload = buildOfflinePayload(config.url, config.method);
+  return {
+    data: payload,
+    status: 200,
+    statusText: "OK",
+    headers: {},
+    config,
+    request: null,
+  };
+};
 
 // Tạo instance axios với baseURL
 export const axiosInstance = axios.create({
@@ -11,6 +69,7 @@ export const axiosInstance = axios.create({
     "Content-Type": "application/json",
   },
   timeout: 20000, // 20 giây
+  ...(DISABLE_REAL_API ? { adapter: offlineAdapter } : {}),
 });
 
 // Instance dùng cho các route yêu cầu authentication
@@ -20,6 +79,7 @@ export const axiosInstanceAuth = axios.create({
     "Content-Type": "application/json",
   },
   timeout: 20000,
+  ...(DISABLE_REAL_API ? { adapter: offlineAdapter } : {}),
 });
 
 // Thêm _retry property vào InternalAxiosRequestConfig
@@ -47,6 +107,10 @@ axiosInstanceAuth.interceptors.response.use(
     return response;
   },
   async (error) => {
+    if (DISABLE_REAL_API) {
+      return Promise.reject(error);
+    }
+
     const originalRequest = error.config as CustomAxiosRequestConfig;
 
     // Kiểm tra nếu lỗi 401 (Unauthorized) và chưa thử refresh token

@@ -1,60 +1,37 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
-import axios from "axios";
-import { toast, ToastContainer } from "react-toastify";
-import "react-toastify/dist/ReactToastify.css";
+import { toast } from "react-hot-toast";
+import { register as registerUser } from "../../services/AuthenticationService";
 
 const RegisterForm: React.FC = () => {
   const navigate = useNavigate();
-  const [formData, setFormData] = useState({
-    name: "",
-    email: "",
-    password: "",
-    confirmPassword: "",
-  });
+  const [registerName, setRegisterName] = useState("");
+  const [registerEmail, setRegisterEmail] = useState("");
+  const [registerPassword, setRegisterPassword] = useState("");
   const [loading, setLoading] = useState(false);
 
-  const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    setFormData({ ...formData, [e.target.name]: e.target.value });
-  };
-
   const handleRegister = async () => {
-    if (formData.password !== formData.confirmPassword) {
-      toast.error("Mật khẩu và xác nhận mật khẩu không khớp!");
-      return;
-    }
-
     setLoading(true);
     try {
-      const response = await axios.post(
-        "http://localhost:5005/api/v1/auth/register",
-        {
-          name: formData.name,
-          email: formData.email,
-          password: formData.password,
-        }
+      const response = await registerUser(
+        registerName,
+        registerEmail,
+        registerPassword
       );
 
-      if (response.data.success) {
-        toast.success(
-          "Đăng ký thành công! Vui lòng kiểm tra email để nhận mã OTP."
-        );
-        navigate("/otp-verification"); // Điều hướng đến trang xác thực OTP
-      }
+      console.log("Phản hồi từ API:", response);
+      toast.success("Đăng ký thành công! Vui lòng kiểm tra email để xác thực.");
+      navigate("/otp-verification", {
+        state: { email: registerEmail },
+      });
     } catch (error: any) {
-      // Xử lý thông báo lỗi chi tiết từ backend
       let errorMessage = "Đăng ký thất bại!";
-
-      if (
-        error.response?.data?.errors &&
-        error.response.data.errors.length > 0
-      ) {
-        // Lấy thông báo lỗi đầu tiên từ validation error
-        errorMessage = error.response.data.errors[0].msg;
-      } else if (error.response?.data?.message) {
+      if (error.response?.data?.message) {
         errorMessage = error.response.data.message;
+      } else if (error.message) {
+        errorMessage = error.message;
       }
-
+      console.error("🚨 Đăng ký thất bại:", errorMessage);
       toast.error(errorMessage);
     } finally {
       setLoading(false);
@@ -62,59 +39,59 @@ const RegisterForm: React.FC = () => {
   };
 
   return (
-    <div className="w-full max-w-lg mx-auto">
-      <div className="mb-4">
+    <div className="w-full max-w-xl mx-auto">
+      <div className="w-3/4 mb-4 mx-auto">
+        <label className="block text-left mb-1 text-base text-gray-500 font-light pl-2">
+          Tên người dùng
+        </label>
         <input
           type="text"
-          name="name"
-          placeholder="Nhập tên người dùng"
-          className="w-full border border-gray-300 p-3 text-lg rounded outline-none"
-          value={formData.name}
-          onChange={handleChange}
+          className="border border-black rounded-md p-2 w-full"
+          value={registerName}
+          onChange={(e) => setRegisterName(e.target.value)}
         />
       </div>
 
-      <div className="mb-4">
+      <div className="w-3/4 mb-4 mx-auto">
+        <label className="block text-left mb-1 text-base text-gray-500 font-light pl-2">
+          Email
+        </label>
         <input
           type="email"
-          name="email"
-          placeholder="Nhập email"
-          className="w-full border border-gray-300 p-3 text-lg rounded outline-none"
-          value={formData.email}
-          onChange={handleChange}
+          className="border border-black rounded-md p-2 w-full"
+          value={registerEmail}
+          onChange={(e) => setRegisterEmail(e.target.value)}
         />
       </div>
 
-      <div className="mb-4">
+      <div className="w-3/4 mb-4 mx-auto">
+        <label className="block text-left mb-1 text-base text-gray-500 font-light pl-2">
+          Mật khẩu
+        </label>
         <input
           type="password"
-          name="password"
-          placeholder="Nhập mật khẩu"
-          className="w-full border border-gray-300 p-3 text-lg rounded outline-none"
-          value={formData.password}
-          onChange={handleChange}
+          className="border border-black rounded-md p-2 w-full"
+          value={registerPassword}
+          onChange={(e) => setRegisterPassword(e.target.value)}
         />
       </div>
 
-      <div className="mb-6">
-        <input
-          type="password"
-          name="confirmPassword"
-          placeholder="Nhập lại mật khẩu"
-          className="w-full border border-gray-300 p-3 text-lg rounded outline-none"
-          value={formData.confirmPassword}
-          onChange={handleChange}
-        />
+      <div className="w-3/4 mx-auto">
+        <button
+          className="bg-black text-white px-4 py-2 rounded-md w-[40%]"
+          onClick={handleRegister}
+          disabled={loading}
+        >
+          {loading ? "Đang xử lý..." : "Đăng ký"}
+        </button>
       </div>
-
       <button
-        className="w-full bg-green-500 text-white py-3 text-xl font-bold rounded"
-        onClick={handleRegister}
-        disabled={loading}
+        className="w-full mt-4 text-sm text-black underline"
+        onClick={() => navigate("/login")}
+        type="button"
       >
-        {loading ? "Đang xử lý..." : "Đăng ký"}
+        Đã có tài khoản? Đăng nhập
       </button>
-      <ToastContainer />
     </div>
   );
 };

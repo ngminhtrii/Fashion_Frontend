@@ -4,17 +4,12 @@ import { useAuth } from "../../hooks/useAuth";
 import { toast } from "react-hot-toast";
 // @ts-expect-error - Font import doesn't have TypeScript types
 import "@fontsource/lobster";
-// Đảm bảo import đúng từ service
-import { register as registerUser } from "../../services/AuthenticationService";
 
 const LoginForm: React.FC = () => {
   const navigate = useNavigate();
   const { login } = useAuth();
   const [loginEmail, setLoginEmail] = useState("");
   const [loginPassword, setLoginPassword] = useState("");
-  const [registerName, setRegisterName] = useState("");
-  const [registerEmail, setRegisterEmail] = useState("");
-  const [registerPassword, setRegisterPassword] = useState("");
   const [loading, setLoading] = useState(false);
 
   const handleLogin = async () => {
@@ -77,42 +72,15 @@ const LoginForm: React.FC = () => {
     }
   };
 
-  const handleRegister = async () => {
-    console.log("Hàm handleRegister được gọi");
-    try {
-      const response = await registerUser(
-        registerName,
-        registerEmail,
-        registerPassword
-      );
-      console.log("Phản hồi từ API:", response);
-
-      toast.success("Đăng ký thành công! Vui lòng kiểm tra email để xác thực.");
-      navigate("/otp-verification", {
-        state: { email: registerEmail },
-      });
-    } catch (error: any) {
-      let errorMessage = "Đăng ký thất bại!";
-      if (error.response?.data?.message) {
-        errorMessage = error.response.data.message;
-      } else if (error.message) {
-        errorMessage = error.message;
-      }
-      console.error("🚨 Đăng ký thất bại:", errorMessage);
-      toast.error(errorMessage);
-    }
-  };
-
   return (
-    <div className="flex items-center justify-center h-screen">
-      {/* Container chính */}
-      <div className="flex items-center justify-between w-[1400px] mx-auto relative gap-x-56">
+    <div className="w-full px-4">
+      <div className="w-full max-w-xl mx-auto">
         {/* ĐĂNG NHẬP */}
-        <div className="w-[40%] flex flex-col items-center justify-center h-full">
+        <div className="w-full flex flex-col items-center justify-center">
           <h2 className="text-2xl mb-4 w-full text-center">ĐĂNG NHẬP</h2>
 
           {/* Email */}
-          <div className="w-3/4 mb-4">
+          <div className="w-full sm:w-3/4 mb-4">
             <label className="block text-left mb-1 text-base text-gray-500 font-light pl-2">
               Email
             </label>
@@ -125,7 +93,7 @@ const LoginForm: React.FC = () => {
           </div>
 
           {/* Mật khẩu */}
-          <div className="w-3/4 mb-4">
+          <div className="w-full sm:w-3/4 mb-4">
             <label className="block text-left mb-1 text-base text-gray-500 font-light pl-2">
               Mật khẩu
             </label>
@@ -137,103 +105,27 @@ const LoginForm: React.FC = () => {
             />
           </div>
 
-          <div className="flex items-center justify-between w-3/4 mb-1">
+          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between w-full sm:w-3/4 mb-1 gap-3">
             <button
-              className="bg-black text-white px-4 py-2 rounded-md w-[40%]"
+              className="bg-black text-white px-4 py-2 rounded-md w-full sm:w-[40%]"
               onClick={handleLogin}
               disabled={loading}
             >
               {loading ? "Đang đăng nhập..." : "Đăng nhập"}
             </button>
             <button
-              className="text-black text-base ml-2"
+              className="text-black text-base sm:ml-2 text-left sm:text-right"
               onClick={() => navigate("/forgotpassword")}
             >
               Quên mật khẩu ?
             </button>
           </div>
-        </div>
-
-        {/* Đường thẳng và chữ "Or" */}
-        <div className="relative flex items-center justify-center h-full">
-          <div
-            className="bg-black"
-            style={{
-              width: "2px",
-              height: "75vh",
-            }}
-          ></div>
-          <div
-            className="absolute bg-white border border-black flex items-center justify-center"
-            style={{
-              width: "100px",
-              height: "63px",
-              borderRadius: "50%",
-              transform: "translate(-50%, -50%)",
-              left: "50%",
-              top: "50%",
-            }}
-          >
-            <span
-              className="text-black text-3xl"
-              style={{
-                fontFamily: "'Lobster', cursive",
-              }}
-            >
-              Or
-            </span>
-          </div>
-        </div>
-
-        {/* ĐĂNG KÝ */}
-        <div className="w-[40%] flex flex-col items-center justify-center h-full">
-          <h2 className="text-2xl mb-4 w-full text-center">ĐĂNG KÝ</h2>
-
-          {/* Tên người dùng */}
-          <div className="w-3/4 mb-4">
-            <label className="block text-left mb-1 text-base text-gray-500 font-light pl-2">
-              Tên người dùng
-            </label>
-            <input
-              type="text"
-              className="border border-black rounded-md p-2 w-full"
-              value={registerName}
-              onChange={(e) => setRegisterName(e.target.value)}
-            />
-          </div>
-
-          {/* Email */}
-          <div className="w-3/4 mb-4">
-            <label className="block text-left mb-1 text-base text-gray-500 font-light pl-2">
-              Email
-            </label>
-            <input
-              type="email"
-              className="border border-black rounded-md p-2 w-full"
-              value={registerEmail}
-              onChange={(e) => setRegisterEmail(e.target.value)}
-            />
-          </div>
-
-          {/* Mật khẩu */}
-          <div className="w-3/4 mb-4">
-            <label className="block text-left mb-1 text-base text-gray-500 font-light pl-2">
-              Mật khẩu
-            </label>
-            <input
-              type="password"
-              className="border border-black rounded-md p-2 w-full"
-              value={registerPassword}
-              onChange={(e) => setRegisterPassword(e.target.value)}
-            />
-          </div>
-
-          <div className="flex items-center justify-between w-3/4 mb-1">
+          <div className="w-full sm:w-3/4 mt-4 text-center">
             <button
-              className="bg-black text-white px-4 py-2 rounded-md w-[40%]"
-              onClick={handleRegister}
+              className="text-sm text-black underline"
+              onClick={() => navigate("/register")}
             >
-              Đăng ký
+              Chưa có tài khoản? Đăng ký ngay
             </button>
           </div>
         </div>
