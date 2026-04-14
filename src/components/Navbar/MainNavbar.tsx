@@ -8,6 +8,7 @@ import {
 import { Link, useNavigate } from "react-router-dom";
 import { filterService, SearchSuggestion } from "../../services/FilterService";
 import { useAuth } from "../../hooks/useAuth";
+import { fashionHomeMockData } from "../../mocks/fashionHomeMockData";
 // @ts-ignore
 import "@fontsource/lobster";
 
@@ -111,7 +112,7 @@ const MainNavbar = () => {
             }}
             className="text-2xl"
           >
-            ShoeStore
+            {fashionHomeMockData.brandName}
           </h1>
         </Link>
       </div>
@@ -123,7 +124,7 @@ const MainNavbar = () => {
             to="/products?sort=newest"
             className="hover:text-blue-600 transition-colors font-medium"
           >
-            SẢN PHẨM MỚI
+            {fashionHomeMockData.navbar.newestLabel}
           </Link>
         </li>
         <li>
@@ -131,7 +132,7 @@ const MainNavbar = () => {
             to="/products?sort=popular"
             className="hover:text-blue-600 transition-colors font-medium"
           >
-            SẢN PHẨM PHỔ BIẾN
+            {fashionHomeMockData.navbar.trendingLabel}
           </Link>
         </li>
         <li>
@@ -139,7 +140,7 @@ const MainNavbar = () => {
             to="/products?gender=male"
             className="hover:text-blue-600 transition-colors font-medium"
           >
-            GIÀY NAM
+            {fashionHomeMockData.navbar.menLabel}
           </Link>
         </li>
         <li>
@@ -147,7 +148,7 @@ const MainNavbar = () => {
             to="/products?gender=female"
             className="hover:text-blue-600 transition-colors font-medium"
           >
-            GIÀY NỮ
+            {fashionHomeMockData.navbar.womenLabel}
           </Link>
         </li>
       </ul>
@@ -157,7 +158,7 @@ const MainNavbar = () => {
         <form onSubmit={handleSearch} className="w-full relative">
           <input
             type="text"
-            placeholder="Tìm kiếm sản phẩm, thương hiệu..."
+            placeholder={fashionHomeMockData.navbar.searchPlaceholder}
             className="border border-gray-300 p-2 px-5 rounded-3xl w-full pr-10 focus:outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}

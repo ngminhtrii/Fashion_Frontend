@@ -20,6 +20,10 @@ import {
   FiCalendar,
 } from "react-icons/fi";
 import { BsArrowLeft, BsArrowRight } from "react-icons/bs";
+import {
+  fashionHomeMockData,
+  fashionMockProducts,
+} from "../../../mocks/fashionHomeMockData";
 
 const LandingPage: React.FC = () => {
   const navigate = useNavigate();
@@ -31,18 +35,7 @@ const LandingPage: React.FC = () => {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [currentBannerIndex, setCurrentBannerIndex] = useState(0);
-
-  const bannerImages = [
-    {
-      url: "https://res.cloudinary.com/dlettieyo/image/upload/v1748965117/uppnq8h5ztvk6spbdvl7.jpg",
-    },
-    {
-      url: "https://res.cloudinary.com/dlettieyo/image/upload/v1748965117/ipfybtskefkig8miiy2n.jpg",
-    },
-    {
-      url: "https://res.cloudinary.com/dlettieyo/image/upload/v1748966099/axvwuull9ul3ohkwslm6.jpg",
-    },
-  ];
+  const bannerImages = fashionHomeMockData.bannerImages;
 
   const nextBanner = () => {
     setCurrentBannerIndex((prevIndex) =>
@@ -59,11 +52,13 @@ const LandingPage: React.FC = () => {
   useEffect(() => {
     // Auto rotate banner mỗi 5 giây
     const interval = setInterval(() => {
-      nextBanner();
+      setCurrentBannerIndex((prevIndex) =>
+        prevIndex === bannerImages.length - 1 ? 0 : prevIndex + 1
+      );
     }, 5000);
 
     return () => clearInterval(interval);
-  }, []);
+  }, [bannerImages.length]);
 
   useEffect(() => {
     const fetchData = async () => {
@@ -93,28 +88,44 @@ const LandingPage: React.FC = () => {
           const products =
             featuredRes.data.data || featuredRes.data.products || [];
           console.log("Featured products:", products);
-          setFeaturedProducts(products);
+          setFeaturedProducts(
+            products.length > 0 ? products : fashionMockProducts.featuredProducts
+          );
+        } else {
+          setFeaturedProducts(fashionMockProducts.featuredProducts);
         }
 
         if (bestSellersRes.data.success) {
           const products =
             bestSellersRes.data.data || bestSellersRes.data.products || [];
           console.log("Best sellers:", products);
-          setBestSellers(products);
+          setBestSellers(
+            products.length > 0 ? products : fashionMockProducts.bestSellers
+          );
+        } else {
+          setBestSellers(fashionMockProducts.bestSellers);
         }
 
         if (newArrivalsRes.data.success) {
           const products =
             newArrivalsRes.data.data || newArrivalsRes.data.products || [];
           console.log("New arrivals:", products);
-          setNewArrivals(products);
+          setNewArrivals(
+            products.length > 0 ? products : fashionMockProducts.newArrivals
+          );
+        } else {
+          setNewArrivals(fashionMockProducts.newArrivals);
         }
 
         if (allProductsRes.data.success) {
           const products =
             allProductsRes.data.data || allProductsRes.data.products || [];
           console.log("All products:", products);
-          setAllProducts(products);
+          setAllProducts(
+            products.length > 0 ? products : fashionMockProducts.allProducts
+          );
+        } else {
+          setAllProducts(fashionMockProducts.allProducts);
         }
 
         // Xử lý dữ liệu coupon - sửa để khớp với cấu trúc response
@@ -126,8 +137,14 @@ const LandingPage: React.FC = () => {
         }
       } catch (error) {
         console.error("Error fetching landing page data:", error);
-        setError("Có lỗi xảy ra khi tải dữ liệu. Vui lòng thử lại sau.");
-        toast.error("Không thể tải dữ liệu sản phẩm");
+        setFeaturedProducts(fashionMockProducts.featuredProducts);
+        setBestSellers(fashionMockProducts.bestSellers);
+        setNewArrivals(fashionMockProducts.newArrivals);
+        setAllProducts(fashionMockProducts.allProducts);
+        setError(null);
+        toast.error(
+          `${fashionHomeMockData.states.productFetchErrorToast}. Đang hiển thị dữ liệu mẫu.`
+        );
       } finally {
         setLoading(false);
       }
@@ -140,10 +157,10 @@ const LandingPage: React.FC = () => {
   const copyCouponCode = async (code: string) => {
     try {
       await navigator.clipboard.writeText(code);
-      toast.success(`Đã sao chép mã: ${code}`);
+      toast.success(`${fashionHomeMockData.toasts.couponCopiedPrefix} ${code}`);
     } catch (err) {
       console.error("Failed to copy: ", err);
-      toast.error("Không thể sao chép mã giảm giá");
+      toast.error(fashionHomeMockData.states.couponCopyErrorToast);
     }
   };
 
@@ -168,7 +185,7 @@ const LandingPage: React.FC = () => {
         <div className="flex items-center justify-center h-96">
           <div className="text-center">
             <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-gray-800 mx-auto"></div>
-            <p className="mt-4 text-gray-600">Đang tải...</p>
+            <p className="mt-4 text-gray-600">{fashionHomeMockData.states.loading}</p>
           </div>
         </div>
       </div>
@@ -195,14 +212,14 @@ const LandingPage: React.FC = () => {
               />
             </svg>
             <p className="text-xl font-semibold text-gray-800">
-              Không thể tải dữ liệu
+              {fashionHomeMockData.states.fetchErrorTitle}
             </p>
             <p className="text-gray-600 mt-2">{error}</p>
             <button
               onClick={() => window.location.reload()}
               className="mt-4 px-6 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors"
             >
-              Thử lại
+              {fashionHomeMockData.states.retry}
             </button>
           </div>
         </div>
@@ -279,7 +296,9 @@ const LandingPage: React.FC = () => {
               <FiDollarSign className="text-gray-800 w-3 h-3" />
             )}
             <span className="text-xs font-medium text-gray-600 uppercase tracking-wide">
-              {coupon.type === "percent" ? "Giảm %" : "Giảm tiền"}
+              {coupon.type === "percent"
+                ? fashionHomeMockData.coupons.typePercent
+                : fashionHomeMockData.coupons.typeFixed}
             </span>
           </div>
           <FiTag className="text-gray-400 w-3 h-3" />
@@ -294,7 +313,8 @@ const LandingPage: React.FC = () => {
           </div>
           {coupon.maxDiscount && coupon.type === "percent" && (
             <div className="text-xs text-gray-600">
-              Tối đa {formatCurrency(coupon.maxDiscount)}
+              {fashionHomeMockData.coupons.maxDiscountPrefix}{" "}
+              {formatCurrency(coupon.maxDiscount)}
             </div>
           )}
         </div>
@@ -305,7 +325,8 @@ const LandingPage: React.FC = () => {
             {coupon.description}
           </p>
           <p className="text-xs text-gray-500 mt-1">
-            Đơn tối thiểu {formatCurrency(coupon.minOrderValue)}
+            {fashionHomeMockData.coupons.minOrderPrefix}{" "}
+            {formatCurrency(coupon.minOrderValue)}
           </p>
         </div>
 
@@ -313,7 +334,10 @@ const LandingPage: React.FC = () => {
         <div className="mb-2">
           <div className="flex items-center space-x-1 text-xs text-gray-500">
             <FiCalendar size={10} />
-            <span>HSD: {formatDate(coupon.endDate)}</span>
+            <span>
+              {fashionHomeMockData.coupons.expiryPrefix}{" "}
+              {formatDate(coupon.endDate)}
+            </span>
           </div>
         </div>
 
@@ -337,8 +361,8 @@ const LandingPage: React.FC = () => {
           <div className="relative">
             <div className="overflow-hidden h-[400px] rounded-lg">
               <img
-                src={bannerImages[currentBannerIndex].url}
-                alt={`Banner ${currentBannerIndex + 1}`}
+                src={bannerImages[currentBannerIndex].imageUrl}
+                alt={bannerImages[currentBannerIndex].alt}
                 className="w-full h-full object-cover transition-transform duration-500 ease-out"
               />
             </div>
@@ -381,11 +405,10 @@ const LandingPage: React.FC = () => {
           <div className="container mx-auto px-4">
             <div className="text-center mb-8">
               <h2 className="text-4xl font-bold text-gray-900 mb-2">
-                Mã giảm giá hấp dẫn
+                {fashionHomeMockData.coupons.title}
               </h2>
               <p className="text-gray-600 max-w-xl mx-auto text-sm">
-                Sử dụng các mã giảm giá dưới đây để nhận ưu đãi tốt nhất cho đơn
-                hàng của bạn
+                {fashionHomeMockData.coupons.description}
               </p>
             </div>
 
@@ -403,7 +426,7 @@ const LandingPage: React.FC = () => {
                 to="/coupons"
                 className="inline-flex items-center px-6 py-2.5 bg-gray-800 text-white rounded-lg hover:bg-black transition-colors font-medium text-sm"
               >
-                <span>Xem tất cả mã giảm giá</span>
+                <span>{fashionHomeMockData.coupons.viewAllButton}</span>
                 <FiChevronRight className="ml-1 w-4 h-4" />
               </Link>
             </div>
@@ -415,13 +438,13 @@ const LandingPage: React.FC = () => {
       <section className="py-16 bg-white">
         <div className="container mx-auto px-4">
           <SectionTitle
-            title="Tất cả sản phẩm"
+            title={fashionHomeMockData.sections.allProducts}
             linkTo="/products"
-            linkText="Xem tất cả"
+            linkText={fashionHomeMockData.sections.viewAll}
           />
           <ProductGrid
             products={allProducts}
-            emptyMessage="Không có sản phẩm nào"
+            emptyMessage={fashionHomeMockData.sections.emptyAllProducts}
           />
         </div>
       </section>
@@ -430,13 +453,13 @@ const LandingPage: React.FC = () => {
       <section className="py-16 bg-gray-50">
         <div className="container mx-auto px-4">
           <SectionTitle
-            title="Sản phẩm nổi bật"
+            title={fashionHomeMockData.sections.featured}
             linkTo="/products?sort=rating"
-            linkText="Xem tất cả"
+            linkText={fashionHomeMockData.sections.viewAll}
           />
           <ProductGrid
             products={featuredProducts}
-            emptyMessage="Không có sản phẩm nổi bật nào"
+            emptyMessage={fashionHomeMockData.sections.emptyFeatured}
           />
         </div>
       </section>
@@ -444,9 +467,9 @@ const LandingPage: React.FC = () => {
       {/* Sản phẩm bán chạy */}
       <section className="container mx-auto px-4 py-16 bg-white">
         <SectionTitle
-          title="Sản phẩm bán chạy"
+          title={fashionHomeMockData.sections.bestSellers}
           linkTo="/products?sort=popular"
-          linkText="Xem tất cả"
+          linkText={fashionHomeMockData.sections.viewAll}
         />
         <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-4 md:gap-6">
           {bestSellers.map((product) => (
@@ -466,13 +489,13 @@ const LandingPage: React.FC = () => {
       <section className="bg-gray-50 py-16">
         <div className="container mx-auto px-4">
           <SectionTitle
-            title="Sản phẩm mới nhất"
+            title={fashionHomeMockData.sections.newArrivals}
             linkTo="/products?sort=newest"
-            linkText="Xem tất cả"
+            linkText={fashionHomeMockData.sections.viewAll}
           />
           <ProductGrid
             products={newArrivals}
-            emptyMessage="Không có sản phẩm mới nào"
+            emptyMessage={fashionHomeMockData.sections.emptyNewArrivals}
           />
         </div>
       </section>
@@ -484,10 +507,11 @@ const LandingPage: React.FC = () => {
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8 mb-10">
             {/* Column 1: About */}
             <div>
-              <h3 className="text-xl font-bold mb-4">ShoeShop</h3>
+              <h3 className="text-xl font-bold mb-4">
+                {fashionHomeMockData.brandName}
+              </h3>
               <p className="text-gray-300 mb-4">
-                Cửa hàng giày chính hãng với nhiều mẫu mã đa dạng, phù hợp với
-                mọi nhu cầu và phong cách.
+                {fashionHomeMockData.footer.about}
               </p>
               <div className="flex space-x-4 mt-4">
                 <a
@@ -531,14 +555,16 @@ const LandingPage: React.FC = () => {
 
             {/* Column 2: Categories */}
             <div>
-              <h3 className="text-xl font-bold mb-4">Danh mục sản phẩm</h3>
+              <h3 className="text-xl font-bold mb-4">
+                {fashionHomeMockData.footer.sections.productCategories}
+              </h3>
               <ul className="space-y-2">
                 <li>
                   <Link
                     to="products?gender=male"
                     className="text-gray-300 hover:text-white transition-colors"
                   >
-                    Giày Nam
+                    {fashionHomeMockData.footer.categories.men}
                   </Link>
                 </li>
                 <li>
@@ -546,7 +572,23 @@ const LandingPage: React.FC = () => {
                     to="products?gender=female"
                     className="text-gray-300 hover:text-white transition-colors"
                   >
-                    Giày Nữ
+                    {fashionHomeMockData.footer.categories.women}
+                  </Link>
+                </li>
+                <li>
+                  <Link
+                    to="/products"
+                    className="text-gray-300 hover:text-white transition-colors"
+                  >
+                    {fashionHomeMockData.footer.categories.accessories}
+                  </Link>
+                </li>
+                <li>
+                  <Link
+                    to="/products"
+                    className="text-gray-300 hover:text-white transition-colors"
+                  >
+                    {fashionHomeMockData.footer.categories.jewelry}
                   </Link>
                 </li>
               </ul>
@@ -554,14 +596,16 @@ const LandingPage: React.FC = () => {
 
             {/* Column 3: Customer Service */}
             <div>
-              <h3 className="text-xl font-bold mb-4">Dịch vụ khách hàng</h3>
+              <h3 className="text-xl font-bold mb-4">
+                {fashionHomeMockData.footer.sections.customerService}
+              </h3>
               <ul className="space-y-2">
                 <li>
                   <Link
                     to="/contact"
                     className="text-gray-300 hover:text-white transition-colors"
                   >
-                    Liên hệ
+                    {fashionHomeMockData.footer.links.contact}
                   </Link>
                 </li>
                 <li>
@@ -569,7 +613,7 @@ const LandingPage: React.FC = () => {
                     to="/returns"
                     className="text-gray-300 hover:text-white transition-colors"
                   >
-                    Chính sách đổi trả
+                    {fashionHomeMockData.footer.links.returns}
                   </Link>
                 </li>
                 <li>
@@ -577,7 +621,7 @@ const LandingPage: React.FC = () => {
                     to="/shipping"
                     className="text-gray-300 hover:text-white transition-colors"
                   >
-                    Thông tin vận chuyển
+                    {fashionHomeMockData.footer.links.shipping}
                   </Link>
                 </li>
                 <li>
@@ -585,7 +629,7 @@ const LandingPage: React.FC = () => {
                     to="/faq"
                     className="text-gray-300 hover:text-white transition-colors"
                   >
-                    Câu hỏi thường gặp
+                    {fashionHomeMockData.footer.links.faq}
                   </Link>
                 </li>
                 <li>
@@ -593,7 +637,7 @@ const LandingPage: React.FC = () => {
                     to="/size-guide"
                     className="text-gray-300 hover:text-white transition-colors"
                   >
-                    Hướng dẫn chọn size
+                    {fashionHomeMockData.footer.sizeGuide}
                   </Link>
                 </li>
               </ul>
@@ -601,21 +645,23 @@ const LandingPage: React.FC = () => {
 
             {/* Column 4: Newsletter */}
             <div>
-              <h3 className="text-xl font-bold mb-4">Đăng ký nhận tin</h3>
+              <h3 className="text-xl font-bold mb-4">
+                {fashionHomeMockData.footer.sections.newsletter}
+              </h3>
               <p className="text-gray-300 mb-4">
-                Đăng ký để nhận thông tin về sản phẩm mới và khuyến mãi đặc biệt
+                {fashionHomeMockData.footer.newsletterDescription}
               </p>
               <form className="flex flex-col sm:flex-row gap-2">
                 <input
                   type="email"
-                  placeholder="Email của bạn"
+                  placeholder={fashionHomeMockData.footer.newsletterPlaceholder}
                   className="px-4 py-2 rounded-md text-gray-800 focus:outline-none focus:ring-2 focus:ring-blue-500"
                 />
                 <button
                   type="submit"
                   className="bg-blue-600 hover:bg-blue-700 transition-colors px-4 py-2 rounded-md font-medium"
                 >
-                  Đăng ký
+                  {fashionHomeMockData.footer.newsletterButton}
                 </button>
               </form>
             </div>
@@ -624,7 +670,7 @@ const LandingPage: React.FC = () => {
           {/* Payment Methods */}
           <div className="border-t border-gray-700 pt-8 pb-6">
             <p className="text-sm font-medium mb-4 text-center">
-              Chấp nhận thanh toán
+              {fashionHomeMockData.footer.sections.paymentMethods}
             </p>
             <div className="flex justify-center items-center">
               <img
@@ -638,24 +684,24 @@ const LandingPage: React.FC = () => {
           {/* Copyright */}
           <div className="border-t border-gray-700 pt-6 mt-2 text-center">
             <p className="text-sm">
-              © {new Date().getFullYear()} ShoeShop. Tất cả các quyền được bảo
-              lưu.
+              © {new Date().getFullYear()} {fashionHomeMockData.brandName}.{" "}
+              {fashionHomeMockData.footer.copyrightSuffix}
             </p>
             <div className="flex justify-center space-x-6 mt-4 text-sm text-gray-400">
               <Link
                 to="/privacy-policy"
                 className="hover:text-white transition-colors"
               >
-                Chính sách bảo mật
+                {fashionHomeMockData.footer.links.privacy}
               </Link>
               <Link to="/terms" className="hover:text-white transition-colors">
-                Điều khoản sử dụng
+                {fashionHomeMockData.footer.links.terms}
               </Link>
               <Link
                 to="/sitemap"
                 className="hover:text-white transition-colors"
               >
-                Sơ đồ trang
+                {fashionHomeMockData.footer.links.sitemap}
               </Link>
             </div>
           </div>
