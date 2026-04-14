@@ -1,4 +1,11 @@
 import type { Product } from "../services/ProductServiceV2";
+import type {
+  BrandFilter,
+  CategoryFilter,
+  ColorFilter,
+  SizeFilter,
+} from "../services/FilterService";
+import type { Coupon } from "../types/coupon";
 
 const now = new Date().toISOString();
 
@@ -233,6 +240,89 @@ export const fashionMockProducts = {
       12
     ),
   ],
+};
+
+export const getAllFashionMockProducts = (): Product[] => {
+  const merged = [
+    ...fashionMockProducts.allProducts,
+    ...fashionMockProducts.featuredProducts,
+    ...fashionMockProducts.bestSellers,
+    ...fashionMockProducts.newArrivals,
+  ];
+  return merged.filter(
+    (item, idx, arr) => arr.findIndex((x) => x._id === item._id) === idx
+  );
+};
+
+const mockNow = new Date().toISOString();
+export const fashionMockCoupons: Coupon[] = [
+  {
+    _id: "coupon-mock-1",
+    code: "FASHION20",
+    description: "Giảm 20% cho đơn thời trang từ 999.000đ",
+    type: "percent",
+    value: 20,
+    maxDiscount: 250000,
+    minOrderValue: 999000,
+    startDate: mockNow,
+    endDate: "2026-12-31T23:59:59.000Z",
+    currentUses: 0,
+    status: "active",
+    isPublic: true,
+    createdAt: mockNow,
+    updatedAt: mockNow,
+  },
+  {
+    _id: "coupon-mock-2",
+    code: "ACCESSORY50K",
+    description: "Giảm trực tiếp 50.000đ cho phụ kiện",
+    type: "fixed",
+    value: 50000,
+    minOrderValue: 399000,
+    startDate: mockNow,
+    endDate: "2026-12-31T23:59:59.000Z",
+    currentUses: 0,
+    status: "active",
+    isPublic: true,
+    createdAt: mockNow,
+    updatedAt: mockNow,
+  },
+];
+
+export const fashionMockFilters: {
+  categories: CategoryFilter[];
+  brands: BrandFilter[];
+  colors: ColorFilter[];
+  sizes: SizeFilter[];
+  priceRange: { min: number; max: number };
+} = {
+  categories: [
+    { _id: "cat-fashion", name: "Thời trang", slug: "thoi-trang" },
+    { _id: "cat-accessory", name: "Phụ kiện", slug: "phu-kien" },
+    { _id: "cat-jewelry", name: "Trang sức", slug: "trang-suc" },
+  ],
+  brands: [
+    { _id: "brand-fashion", name: "Urban Muse", slug: "urban-muse" },
+    { _id: "brand-mono", name: "Mono Atelier", slug: "mono-atelier" },
+  ],
+  colors: [
+    { _id: "color-black", id: "color-black", name: "Đen", type: "solid", code: "#111111" },
+    { _id: "color-white", id: "color-white", name: "Trắng", type: "solid", code: "#F5F5F5" },
+    {
+      _id: "color-beige-brown",
+      id: "color-beige-brown",
+      name: "Be/Nâu",
+      type: "half",
+      colors: ["#E8D9C5", "#8A5A44"],
+    },
+  ],
+  sizes: [
+    { _id: "size-s", id: "size-s", value: "S", description: "Phù hợp 45-52kg" },
+    { _id: "size-m", id: "size-m", value: "M", description: "Phù hợp 52-60kg" },
+    { _id: "size-l", id: "size-l", value: "L", description: "Phù hợp 60-68kg" },
+    { _id: "size-xl", id: "size-xl", value: "XL", description: "Phù hợp 68-75kg" },
+  ],
+  priceRange: { min: 150000, max: 2000000 },
 };
 
 export const fashionMockBanners = [
