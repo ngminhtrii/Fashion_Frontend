@@ -62,182 +62,224 @@ export const fashionMockProducts = {
   allProducts: [
     buildMockProduct(
       "mock-p1",
-      "Áo Blazer Dáng Suông",
-      "ao-blazer-dang-suong",
-      890000,
-      1190000,
-      "https://images.unsplash.com/photo-1483985988355-763728e1935b",
-      20
-    ),
-    buildMockProduct(
-      "mock-p2",
-      "Đầm Midi Thanh Lịch",
-      "dam-midi-thanh-lich",
-      690000,
-      890000,
-      "https://images.unsplash.com/photo-1496747611176-843222e1e57c",
-      15
-    ),
-    buildMockProduct(
-      "mock-p3",
-      "Áo Sơ Mi Linen Premium",
-      "ao-so-mi-linen-premium",
-      420000,
-      520000,
+      "Áo Thun Nam Essential Form Regular",
+      "ao-thun-nam-essential-regular",
+      289000,
+      329000,
       "https://images.unsplash.com/photo-1521572163474-6864f9cf17ab"
     ),
     buildMockProduct(
+      "mock-p2",
+      "Áo Polo Nam Urban Form Slim",
+      "ao-polo-nam-urban-form-slim",
+      349000,
+      389000,
+      "https://images.unsplash.com/photo-1503341504253-dff4815485f1"
+    ),
+    buildMockProduct(
+      "mock-p3",
+      "Áo Sơmi Nam Workday Form Relaxed",
+      "ao-somi-nam-workday-relaxed",
+      399000,
+      459000,
+      "https://images.unsplash.com/photo-1489987707025-afc232f7ea0f"
+    ),
+    buildMockProduct(
       "mock-p4",
-      "Túi Đeo Vai Mini",
-      "tui-deo-vai-mini",
-      550000,
-      750000,
-      "https://images.unsplash.com/photo-1584917865442-de89df76afd3",
-      10
+      "Áo Khoác Nam Trucker Denim Form Regular",
+      "ao-khoac-nam-trucker-denim-regular",
+      559000,
+      699000,
+      "https://images.unsplash.com/photo-1543076447-215ad9ba6923",
+      20
     ),
     buildMockProduct(
       "mock-p5",
-      "Váy Xếp Ly Dài",
-      "vay-xep-ly-dai",
-      640000,
-      790000,
-      "https://images.unsplash.com/photo-1463100099107-aa0980c362e6"
+      "Quần Jeans Nam Form Straight Vintage",
+      "quan-jeans-nam-straight-vintage",
+      549000,
+      649000,
+      "https://images.unsplash.com/photo-1473966968600-fa801b869a1a"
     ),
     buildMockProduct(
       "mock-p6",
-      "Set Phụ Kiện Trang Sức",
-      "set-phu-kien-trang-suc",
-      290000,
-      390000,
-      "https://images.unsplash.com/photo-1515562141207-7a88fb7ce338"
+      "Quần Short Nam Minimal Form Regular",
+      "quan-short-nam-minimal-regular",
+      329000,
+      399000,
+      "https://images.unsplash.com/photo-1591195853828-11db59a44f6b"
     ),
     buildMockProduct(
       "mock-p7",
-      "Áo Thun Oversize",
-      "ao-thun-oversize",
-      280000,
-      350000,
-      "https://images.unsplash.com/photo-1523381210434-271e8be1f52b"
+      "Quần Kaki Nam Form Slim",
+      "quan-kaki-nam-form-slim",
+      429000,
+      479000,
+      "https://images.unsplash.com/photo-1472417583565-62e7bdeda490"
     ),
     buildMockProduct(
       "mock-p8",
-      "Quần Tây Ống Đứng",
-      "quan-tay-ong-dung",
-      520000,
-      680000,
-      "https://images.unsplash.com/photo-1473966968600-fa801b869a1a"
+      "Quần Tây Nam City Form Straight",
+      "quan-tay-nam-city-straight",
+      449000,
+      499000,
+      "https://images.unsplash.com/photo-1507679799987-c73779587ccf"
+    ),
+    buildMockProduct(
+      "mock-p9",
+      "Balo Canvas Urban Daily",
+      "balo-canvas-urban-daily",
+      459000,
+      559000,
+      "https://images.unsplash.com/photo-1491637639811-60e2756cc1c7"
+    ),
+    buildMockProduct(
+      "mock-p10",
+      "Túi Đeo Chéo Mini Unisex",
+      "tui-deo-cheo-mini-unisex",
+      299000,
+      369000,
+      "https://images.unsplash.com/photo-1548036328-c9fa89d128fa"
+    ),
+    buildMockProduct(
+      "mock-p11",
+      "Mắt Kính Retro Khung Vuông",
+      "mat-kinh-retro-khung-vuong",
+      259000,
+      329000,
+      "https://images.unsplash.com/photo-1511499767150-a48a237f0083"
+    ),
+    buildMockProduct(
+      "mock-p12",
+      "Thắt Lưng Da Classic",
+      "that-lung-da-classic",
+      239000,
+      289000,
+      "https://images.unsplash.com/photo-1585232350677-4d7b8a981f94"
     ),
   ],
   featuredProducts: [
     buildMockProduct(
       "mock-f1",
-      "Áo Khoác Trench Cao Cấp",
-      "ao-khoac-trench-cao-cap",
-      1290000,
-      1590000,
+      "Áo Khoác Jeans Nam Duskpath Form Loose",
+      "ao-khoac-jeans-nam-duskpath-loose",
+      559000,
+      699000,
       "https://images.unsplash.com/photo-1543076447-215ad9ba6923",
-      18
+      20
     ),
     buildMockProduct(
       "mock-f2",
-      "Đầm Dự Tiệc Satin",
-      "dam-du-tiec-satin",
-      990000,
-      1290000,
-      "https://images.unsplash.com/photo-1566174053879-31528523f8ae"
+      "Quần Smart Jeans Nam Siêu Co Giãn Form Smart Fit",
+      "quan-smart-jeans-nam-sieu-co-gian-smart-fit",
+      479000,
+      599000,
+      "https://images.unsplash.com/photo-1542272604-787c3835535d",
+      20
     ),
     buildMockProduct(
       "mock-f3",
-      "Túi Tote Da Mềm",
-      "tui-tote-da-mem",
-      790000,
-      990000,
-      "https://images.unsplash.com/photo-1591561954557-26941169b49e"
+      "Áo Polo Nam ProCOOL Seam Sealing",
+      "ao-polo-nam-procool-seam-sealing",
+      311000,
+      389000,
+      "https://images.unsplash.com/photo-1521572163474-6864f9cf17ab",
+      20
     ),
     buildMockProduct(
       "mock-f4",
-      "Bộ Trang Sức Ngọc Trai",
-      "bo-trang-suc-ngoc-trai",
-      450000,
-      680000,
-      "https://images.unsplash.com/photo-1617038220319-276d3cfab638"
+      "Áo Thun Nam ProCOOL New Gen Form Slim",
+      "ao-thun-nam-procool-new-gen-slim",
+      263000,
+      329000,
+      "https://images.unsplash.com/photo-1523381210434-271e8be1f52b",
+      20
     ),
   ],
   bestSellers: [
     buildMockProduct(
       "mock-b1",
-      "Áo Len Cổ Tròn",
-      "ao-len-co-tron",
-      390000,
-      490000,
-      "https://images.unsplash.com/photo-1434389677669-e08b4cac3105"
+      "Quần Jeans Nam Vintage Brown Form Straight",
+      "quan-jeans-nam-vintage-brown-straight",
+      549000,
+      549000,
+      "https://images.unsplash.com/photo-1473966968600-fa801b869a1a"
     ),
     buildMockProduct(
       "mock-b2",
-      "Chân Váy Chữ A",
-      "chan-vay-chu-a",
-      360000,
-      460000,
-      "https://images.unsplash.com/photo-1583496661160-fb5886a13d77"
+      "Quần Jeans Nam Elevyn Form Straight",
+      "quan-jeans-nam-elevyn-straight",
+      599000,
+      599000,
+      "https://images.unsplash.com/photo-1475178626620-a4d074967452"
     ),
     buildMockProduct(
       "mock-b3",
-      "Vòng Cổ Layer",
-      "vong-co-layer",
-      220000,
-      320000,
-      "https://images.unsplash.com/photo-1617038260897-41a1f14a8ca0"
+      "Quần Jeans Nam Scar Form Straight",
+      "quan-jeans-nam-scar-straight",
+      579000,
+      649000,
+      "https://images.unsplash.com/photo-1541099649105-f69ad21f3246"
     ),
     buildMockProduct(
       "mock-b4",
-      "Kính Mát Retro",
-      "kinh-mat-retro",
-      280000,
-      380000,
-      "https://images.unsplash.com/photo-1511499767150-a48a237f0083"
+      "Quần Smart Jeans Nam Deep Rinse Form Smart Fit",
+      "quan-smart-jeans-nam-deep-rinse-smart-fit",
+      479000,
+      599000,
+      "https://images.unsplash.com/photo-1624378439575-d8705ad7ae80",
+      20
     ),
     buildMockProduct(
       "mock-b5",
-      "Áo Croptop Gân",
-      "ao-croptop-gan",
-      260000,
-      320000,
-      "https://images.unsplash.com/photo-1503341504253-dff4815485f1"
+      "Quần Smart Jeans Nam Đen Trơn Form Smart Fit",
+      "quan-smart-jeans-nam-den-tron-smart-fit",
+      479000,
+      599000,
+      "https://images.unsplash.com/photo-1545291730-faff8ca1d4b0",
+      20
     ),
   ],
   newArrivals: [
     buildMockProduct(
       "mock-n1",
-      "Áo Cardigan Mỏng",
-      "ao-cardigan-mong",
-      420000,
-      560000,
-      "https://images.unsplash.com/photo-1529139574466-a303027c1d8b"
+      "Áo Thun Nam Insignia Form Oversize",
+      "ao-thun-nam-insignia-oversize",
+      329000,
+      329000,
+      "https://images.unsplash.com/photo-1622470953794-aa9c70b0fb9d"
     ),
     buildMockProduct(
       "mock-n2",
-      "Set Nhẫn Tối Giản",
-      "set-nhan-toi-gian",
-      180000,
-      260000,
-      "https://images.unsplash.com/photo-1617038220135-c23f0f6a4df5"
+      "Áo Sơ Mi Nam Urban Stripe Form Relaxed",
+      "ao-somi-nam-urban-stripe-relaxed",
+      399000,
+      399000,
+      "https://images.unsplash.com/photo-1602810319428-019690571b5b"
     ),
     buildMockProduct(
       "mock-n3",
-      "Áo Sơ Mi Lụa",
-      "ao-so-mi-lua",
-      560000,
-      720000,
-      "https://images.unsplash.com/photo-1551163943-3f6a855d1153"
+      "Áo Polo Nam Gentle Form Boxy",
+      "ao-polo-nam-gentle-boxy",
+      429000,
+      429000,
+      "https://images.unsplash.com/photo-1521572163474-6864f9cf17ab"
     ),
     buildMockProduct(
       "mock-n4",
-      "Túi Clutch Dự Tiệc",
-      "tui-clutch-du-tiec",
-      490000,
-      690000,
-      "https://images.unsplash.com/photo-1571513800374-df1bbe650e56",
-      12
+      "Quần Tây Nam Zenith Form Slimfit",
+      "quan-tay-nam-zenith-slimfit",
+      429000,
+      429000,
+      "https://images.unsplash.com/photo-1593030761757-71fae45fa0e7"
+    ),
+    buildMockProduct(
+      "mock-n5",
+      "Set Đồ Nam Ngắn Orgnls Form Regular",
+      "set-do-nam-ngan-orgnls-regular",
+      299000,
+      648000,
+      "https://images.unsplash.com/photo-1617137968427-85924c800a22"
     ),
   ],
 };
@@ -297,9 +339,8 @@ export const fashionMockFilters: {
   priceRange: { min: number; max: number };
 } = {
   categories: [
-    { _id: "cat-fashion", name: "Thời trang", slug: "thoi-trang" },
+    { _id: "cat-fashion", name: "Thời trang nam", slug: "thoi-trang-nam" },
     { _id: "cat-accessory", name: "Phụ kiện", slug: "phu-kien" },
-    { _id: "cat-jewelry", name: "Trang sức", slug: "trang-suc" },
   ],
   brands: [
     { _id: "brand-fashion", name: "Urban Muse", slug: "urban-muse" },
@@ -330,7 +371,7 @@ export const fashionMockBanners = [
     id: "banner-1",
     imageUrl:
       "https://images.unsplash.com/photo-1445205170230-053b83016050?auto=format&fit=crop&w=1600&q=80",
-    alt: "Bộ sưu tập thời trang nữ",
+    alt: "Bộ sưu tập thời trang nam",
   },
   {
     id: "banner-2",
@@ -352,8 +393,8 @@ export const fashionHomeMockData = {
     newestLabel: "HÀNG MỚI",
     trendingLabel: "HÀNG BÁN CHẠY",
     menLabel: "THỜI TRANG NAM",
-    womenLabel: "THỜI TRANG NỮ",
-    searchPlaceholder: "Tìm kiếm quần áo, phụ kiện, trang sức...",
+    womenLabel: "PHỤ KIỆN NAM",
+    searchPlaceholder: "Tìm kiếm áo nam, quần nam, phụ kiện nam...",
     megaMenu: {
       triggerItems: [
         { key: "products", label: "SẢN PHẨM" },
@@ -417,7 +458,7 @@ export const fashionHomeMockData = {
   coupons: {
     title: "Ưu đãi thời trang nổi bật",
     description:
-      "Áp dụng mã ưu đãi cho bộ sưu tập quần áo, phụ kiện và trang sức mới nhất của cửa hàng",
+      "Áp dụng mã ưu đãi cho bộ sưu tập quần áo nam và phụ kiện mới nhất của cửa hàng",
     typePercent: "Giảm %",
     typeFixed: "Giảm tiền",
     maxDiscountPrefix: "Tối đa",
@@ -426,7 +467,7 @@ export const fashionHomeMockData = {
     viewAllButton: "Xem tất cả mã giảm giá",
   },
   sections: {
-    allProducts: "Khám phá thời trang",
+    allProducts: "Khám phá thời trang nam",
     featured: "Lựa chọn nổi bật",
     bestSellers: "Mặt hàng bán chạy",
     newArrivals: "Bộ sưu tập mới",
@@ -454,12 +495,12 @@ export const fashionHomeMockData = {
       paymentMethods: "Chấp nhận thanh toán",
     },
     about:
-      "Cửa hàng thời trang hiện đại với đa dạng quần áo, phụ kiện và trang sức, phù hợp cho nhiều phong cách mỗi ngày.",
+      "Cửa hàng thời trang nam hiện đại với đa dạng quần áo và phụ kiện, phù hợp cho nhiều phong cách mỗi ngày.",
     categories: {
       men: "Thời trang nam",
-      women: "Thời trang nữ",
+      women: "Đồ nam mới",
       accessories: "Phụ kiện",
-      jewelry: "Trang sức",
+      jewelry: "Phụ kiện da",
     },
     links: {
       contact: "Liên hệ",

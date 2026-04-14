@@ -71,16 +71,7 @@ const applyMockProductQuery = (
     "quan-short": ["short"],
     "quan-kaki": ["kaki", "chino", "quần"],
     "quan-tay": ["quần tây"],
-    "ao-thun-nu": ["áo", "thun"],
-    "ao-somi-nu": ["sơ mi"],
-    blazer: ["blazer"],
-    "ao-khoac-nu": ["khoác", "cardigan"],
-    "quan-jeans-nu": ["jeans"],
-    "chan-vay": ["váy"],
-    dam: ["đầm"],
-    "quan-tay-nu": ["quần tây"],
     "tui-xach": ["túi"],
-    "trang-suc": ["trang sức"],
     "mat-kinh": ["kính"],
   };
 
@@ -184,19 +175,10 @@ const ProductListPage: React.FC = () => {
     "quan-short": "Quần short",
     "quan-kaki": "Quần kaki & chino",
     "quan-tay": "Quần tây",
-    "ao-thun-nu": "Áo thun nữ",
-    "ao-somi-nu": "Áo sơ mi nữ",
-    blazer: "Blazer",
-    "ao-khoac-nu": "Áo khoác nữ",
-    "quan-jeans-nu": "Quần jeans nữ",
-    "chan-vay": "Chân váy",
-    dam: "Đầm",
-    "quan-tay-nu": "Quần tây nữ",
     "tui-xach": "Túi xách",
-    "trang-suc": "Trang sức",
     "mat-kinh": "Mắt kính",
   };
-  const pageTitle = sectionTitleMap[sectionKey] || "Danh mục thời trang";
+  const pageTitle = sectionTitleMap[sectionKey] || "Danh mục thời trang nam";
 
   // Lấy danh sách sản phẩm dựa trên bộ lọc
   const fetchProducts = async () => {
