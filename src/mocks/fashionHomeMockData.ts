@@ -157,6 +157,22 @@ export const fashionMockProducts = {
       289000,
       "https://images.unsplash.com/photo-1585232350677-4d7b8a981f94"
     ),
+    buildMockProduct(
+      "mock-p13",
+      "Giày Sneaker Nam Urban Runner",
+      "giay-sneaker-nam-urban-runner",
+      699000,
+      899000,
+      "https://images.unsplash.com/photo-1542291026-7eec264c27ff?auto=format&fit=crop&w=900&q=80"
+    ),
+    buildMockProduct(
+      "mock-p14",
+      "Nón Lưỡi Trai Minimal Logo",
+      "non-luoi-trai-minimal-logo",
+      199000,
+      259000,
+      "https://images.unsplash.com/photo-1521369909029-2afed882baee?auto=format&fit=crop&w=900&q=80"
+    ),
   ],
   featuredProducts: [
     buildMockProduct(
