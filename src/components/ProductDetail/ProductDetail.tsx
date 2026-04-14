@@ -3,7 +3,6 @@ import { useAuth } from "../../hooks/useAuth";
 import { useNavigate } from "react-router-dom";
 import cartService from "../../services/CartServiceV2";
 import wishlistService from "../../services/WishlistService";
-import { productPublicService } from "../../services/ProductServiceV2";
 import {
   Product as ProductType,
   ProductCardProduct,
@@ -190,29 +189,9 @@ const ProductDetail: React.FC<ProductDetailProps> = ({
 
   // Fetch related products
   useEffect(() => {
-    const fetchRelatedProducts = async () => {
-      if (!product?._id && !product?.id) return;
-
-      setLoadingRelated(true);
-      try {
-        const response = await productPublicService.getRelatedProducts(
-          product._id || product.id || "",
-          { limit: 8 }
-        );
-
-        if (response.data.success && response.data.data) {
-          setRelatedProducts(response.data.data);
-        }
-      } catch (error) {
-        console.error("Error fetching related products:", error);
-        // Fallback to similar products from props
-        setRelatedProducts([]);
-      } finally {
-        setLoadingRelated(false);
-      }
-    };
-
-    fetchRelatedProducts();
+    setLoadingRelated(true);
+    setRelatedProducts([]);
+    setLoadingRelated(false);
   }, [product?._id, product?.id]);
 
   // Cập nhật hiển thị ảnh theo variant được chọn
@@ -925,12 +904,14 @@ const ProductDetail: React.FC<ProductDetailProps> = ({
               {/* Size guide */}
               {showSizeGuide && (
                 <div className="mt-4 p-4 border rounded-lg bg-gray-50">
-                  <h4 className="font-medium mb-2">Hướng dẫn chọn size giày</h4>
+                  <h4 className="font-medium mb-2">
+                    Hướng dẫn chọn size quần áo
+                  </h4>
                   <div className="text-sm text-gray-600 space-y-1">
-                    <p>• Đo chiều dài bàn chân từ gót đến ngón cái dài nhất</p>
-                    <p>• Nên đo vào buổi chiều khi bàn chân hơi phù</p>
-                    <p>• Chọn size lớn hơn 0.5-1cm so với chiều dài bàn chân</p>
-                    <p>• Tham khảo bảng size cụ thể của từng thương hiệu</p>
+                    <p>• Đo vòng ngực, vòng eo và vòng mông chính xác</p>
+                    <p>• So sánh số đo cơ thể với bảng size của sản phẩm</p>
+                    <p>• Nếu nằm giữa 2 size, ưu tiên size lớn hơn để thoải mái</p>
+                    <p>• Với form ôm, nên chọn đúng size; form rộng có thể giảm 1 size</p>
                   </div>
                 </div>
               )}

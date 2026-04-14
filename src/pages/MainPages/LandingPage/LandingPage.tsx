@@ -5,10 +5,8 @@ import "slick-carousel/slick/slick-theme.css";
 import ProductCard from "../../../components/ProductCard/ProductCard";
 import {
   Product,
-  productPublicService,
   convertToProductCardProduct,
 } from "../../../services/ProductServiceV2";
-import { publicCouponService } from "../../../services/CouponServiceV2";
 import { Coupon } from "../../../types/coupon";
 import { toast } from "react-hot-toast";
 import {
@@ -22,6 +20,7 @@ import {
 import { BsArrowLeft, BsArrowRight } from "react-icons/bs";
 import {
   fashionHomeMockData,
+  fashionMockCoupons,
   fashionMockProducts,
 } from "../../../mocks/fashionHomeMockData";
 
@@ -61,96 +60,14 @@ const LandingPage: React.FC = () => {
   }, [bannerImages.length]);
 
   useEffect(() => {
-    const fetchData = async () => {
-      setLoading(true);
-      setError(null);
-
-      try {
-        // Fetch song song để tăng performance
-        const [
-          featuredRes,
-          bestSellersRes,
-          newArrivalsRes,
-          allProductsRes,
-          couponsRes,
-        ] = await Promise.all([
-          productPublicService.getFeaturedProducts({ limit: 8 }),
-          productPublicService.getBestSellers({ limit: 8 }),
-          productPublicService.getNewArrivals({ limit: 8 }),
-          productPublicService.getProducts({ limit: 8 }),
-          // Lấy 5 mã giảm giá để hiển thị trên trang chủ
-          publicCouponService.getPublicCoupons({ limit: 5, status: "active" }),
-        ]);
-
-        // Kiểm tra và xử lý dữ liệu trả về từ API
-        if (featuredRes.data.success) {
-          // API có thể trả về dữ liệu trong data, products hoặc trường khác
-          const products =
-            featuredRes.data.data || featuredRes.data.products || [];
-          console.log("Featured products:", products);
-          setFeaturedProducts(
-            products.length > 0 ? products : fashionMockProducts.featuredProducts
-          );
-        } else {
-          setFeaturedProducts(fashionMockProducts.featuredProducts);
-        }
-
-        if (bestSellersRes.data.success) {
-          const products =
-            bestSellersRes.data.data || bestSellersRes.data.products || [];
-          console.log("Best sellers:", products);
-          setBestSellers(
-            products.length > 0 ? products : fashionMockProducts.bestSellers
-          );
-        } else {
-          setBestSellers(fashionMockProducts.bestSellers);
-        }
-
-        if (newArrivalsRes.data.success) {
-          const products =
-            newArrivalsRes.data.data || newArrivalsRes.data.products || [];
-          console.log("New arrivals:", products);
-          setNewArrivals(
-            products.length > 0 ? products : fashionMockProducts.newArrivals
-          );
-        } else {
-          setNewArrivals(fashionMockProducts.newArrivals);
-        }
-
-        if (allProductsRes.data.success) {
-          const products =
-            allProductsRes.data.data || allProductsRes.data.products || [];
-          console.log("All products:", products);
-          setAllProducts(
-            products.length > 0 ? products : fashionMockProducts.allProducts
-          );
-        } else {
-          setAllProducts(fashionMockProducts.allProducts);
-        }
-
-        // Xử lý dữ liệu coupon - sửa để khớp với cấu trúc response
-        if (couponsRes.data.success) {
-          // Dữ liệu coupons nằm ở level root của response, không phải trong data
-          const coupons = couponsRes.data.coupons || [];
-          console.log("Public coupons:", coupons);
-          setPublicCoupons(coupons);
-        }
-      } catch (error) {
-        console.error("Error fetching landing page data:", error);
-        setFeaturedProducts(fashionMockProducts.featuredProducts);
-        setBestSellers(fashionMockProducts.bestSellers);
-        setNewArrivals(fashionMockProducts.newArrivals);
-        setAllProducts(fashionMockProducts.allProducts);
-        setError(null);
-        toast.error(
-          `${fashionHomeMockData.states.productFetchErrorToast}. Đang hiển thị dữ liệu mẫu.`
-        );
-      } finally {
-        setLoading(false);
-      }
-    };
-
-    fetchData();
+    setLoading(true);
+    setError(null);
+    setFeaturedProducts(fashionMockProducts.featuredProducts);
+    setBestSellers(fashionMockProducts.bestSellers);
+    setNewArrivals(fashionMockProducts.newArrivals);
+    setAllProducts(fashionMockProducts.allProducts);
+    setPublicCoupons(fashionMockCoupons);
+    setLoading(false);
   }, []);
 
   // Copy coupon code to clipboard

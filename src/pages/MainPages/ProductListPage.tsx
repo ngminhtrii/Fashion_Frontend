@@ -2,19 +2,21 @@ import React, { useState, useEffect } from "react";
 import { useSearchParams, useNavigate } from "react-router-dom";
 import ProductCard from "../../components/ProductCard/ProductCard";
 import { FiFilter, FiX } from "react-icons/fi";
-import filterService, {
+import {
   ColorFilter,
   SizeFilter,
   CategoryFilter,
   BrandFilter,
 } from "../../services/FilterService";
 import {
-  productPublicService,
   Product,
   ProductQueryParams,
   convertToProductCardProduct,
 } from "../../services/ProductServiceV2";
-import { toast } from "react-hot-toast";
+import {
+  fashionMockFilters,
+  fashionMockProducts,
+} from "../../mocks/fashionHomeMockData";
 
 // Helper function để xử lý split cho string hoặc array
 const safeStringToArray = (value: string | string[] | undefined): string[] => {
@@ -43,6 +45,52 @@ const parseQueryParams = (
     colors: searchParams.get("colors") || undefined,
     sizes: searchParams.get("sizes") || undefined,
     sort: searchParams.get("sort") || "newest",
+  };
+};
+
+const applyMockProductQuery = (
+  sourceProducts: Product[],
+  params: ProductQueryParams
+) => {
+  const keyword = params.name?.toLowerCase().trim();
+  let filtered = [...sourceProducts];
+
+  if (keyword) {
+    filtered = filtered.filter(
+      (item) =>
+        item.name.toLowerCase().includes(keyword) ||
+        item.description.toLowerCase().includes(keyword)
+    );
+  }
+
+  if (params.sort === "price-asc") {
+    filtered.sort(
+      (a, b) => (a.priceRange?.min || 0) - (b.priceRange?.min || 0)
+    );
+  } else if (params.sort === "price-desc") {
+    filtered.sort(
+      (a, b) => (b.priceRange?.min || 0) - (a.priceRange?.min || 0)
+    );
+  } else if (params.sort === "rating") {
+    filtered.sort((a, b) => (b.averageRating || 0) - (a.averageRating || 0));
+  }
+
+  const page = params.page || 1;
+  const limit = params.limit || 12;
+  const totalItems = filtered.length;
+  const totalPages = Math.max(1, Math.ceil(totalItems / limit));
+  const start = (page - 1) * limit;
+  const pageItems = filtered.slice(start, start + limit);
+
+  return {
+    items: pageItems,
+    pagination: {
+      currentPage: page,
+      totalPages,
+      totalItems,
+      hasNext: page < totalPages,
+      hasPrev: page > 1,
+    },
   };
 };
 
@@ -88,115 +136,28 @@ const ProductListPage: React.FC = () => {
   const fetchProducts = async () => {
     setLoading(true);
     setError(null);
-    try {
-      const params = parseQueryParams(searchParams);
-      console.log("Fetching products with params:", params);
-
-      const response = await productPublicService.getProducts(params);
-      console.log("API response:", response.data);
-
-      if (response.data.success) {
-        const productsData = response.data.data || response.data.products || [];
-        setProducts(productsData);
-
-        // Xử lý đúng cấu trúc phân trang - API backend có thể trả về các dạng khác nhau
-        setPagination({
-          // Ưu tiên lấy từ các trường chuẩn trước
-          currentPage:
-            response.data.currentPage ||
-            response.data.pagination?.page ||
-            params.page ||
-            1,
-          totalPages:
-            response.data.totalPages ||
-            response.data.pagination?.totalPages ||
-            Math.ceil(
-              (response.data.total ||
-                response.data.pagination?.totalItems ||
-                0) / (params.limit || 12)
-            ),
-          totalItems:
-            response.data.total ||
-            response.data.pagination?.totalItems ||
-            response.data.count ||
-            productsData.length,
-          hasNext:
-            response.data.hasNextPage ||
-            response.data.hasNext ||
-            response.data.pagination?.hasNext ||
-            false,
-          hasPrev:
-            response.data.hasPrevPage ||
-            response.data.hasPrev ||
-            response.data.pagination?.hasPrev ||
-            false,
-        });
-
-        console.log("Pagination after update:", pagination);
-      } else {
-        console.error("API returned success: false");
-        setProducts([]);
-        setPagination({
-          currentPage: 1,
-          totalPages: 1,
-          totalItems: 0,
-          hasNext: false,
-          hasPrev: false,
-        });
-      }
-    } catch (error) {
-      console.error("Error fetching products:", error);
-      setProducts([]);
-      setPagination({
-        currentPage: 1,
-        totalPages: 1,
-        totalItems: 0,
-        hasNext: false,
-        hasPrev: false,
-      });
-      toast.error("Không thể tải danh sách sản phẩm");
-    } finally {
-      setLoading(false);
-    }
+    const params = parseQueryParams(searchParams);
+    const mockData = applyMockProductQuery(fashionMockProducts.allProducts, params);
+    setProducts(mockData.items);
+    setPagination(mockData.pagination);
+    setLoading(false);
   };
 
   // Lấy danh sách danh mục, thương hiệu, màu sắc và kích thước
   useEffect(() => {
-    const fetchFilterOptions = async () => {
-      try {
-        const { data } = await filterService.getFilterAttributes();
-        if (data.success && data.filters) {
-          const { categories, brands, colors, sizes, priceRange } =
-            data.filters;
-          setFilters({
-            categories,
-            brands,
-            colors,
-            sizes,
-            priceRange,
-          });
-          console.log("Loaded filter options:", data.filters);
-
-          // Nếu chưa có giá trị minPrice và maxPrice trong URL, khởi tạo chúng từ API
-          if (filtersState.minPrice === undefined) {
-            setFiltersState((prev) => ({
-              ...prev,
-              minPrice: priceRange?.min || 0,
-            }));
-          }
-          if (filtersState.maxPrice === undefined) {
-            setFiltersState((prev) => ({
-              ...prev,
-              maxPrice: priceRange?.max || 1000000,
-            }));
-          }
-        }
-      } catch (error) {
-        console.error("Error fetching filter options:", error);
-      }
-    };
-
-    fetchFilterOptions();
+    setFilters(fashionMockFilters);
+    if (filtersState.minPrice === undefined) {
+      setFiltersState((prev) => ({
+        ...prev,
+        minPrice: fashionMockFilters.priceRange.min,
+      }));
+    }
+    if (filtersState.maxPrice === undefined) {
+      setFiltersState((prev) => ({
+        ...prev,
+        maxPrice: fashionMockFilters.priceRange.max,
+      }));
+    }
   }, []);
 
   // Cập nhật lại filters khi URL thay đổi và fetch sản phẩm
@@ -391,7 +352,9 @@ const ProductListPage: React.FC = () => {
       {/* Page header */}
       <div className="bg-gray-100 py-8">
         <div className="container mx-auto px-4">
-          <h1 className="text-3xl font-bold text-gray-800 mb-4">Sản phẩm</h1>
+          <h1 className="text-3xl font-bold text-gray-800 mb-4">
+            Danh mục thời trang
+          </h1>
           <div className="flex justify-between items-center">
             <p className="text-gray-600">
               {loading ? (

@@ -7,10 +7,8 @@ import {
   ProductImages,
 } from "../../types/product";
 import ProductDetail from "../../components/ProductDetail/ProductDetail";
-import {
-  Product as ServiceProduct,
-  productPublicService,
-} from "../../services/ProductServiceV2";
+import { Product as ServiceProduct } from "../../services/ProductServiceV2";
+import { getAllFashionMockProducts } from "../../mocks/fashionHomeMockData";
 
 // Local Product interface for component compatibility
 interface Product {
@@ -117,84 +115,57 @@ const ProductDetailPage: React.FC = () => {
     };
   };
 
+  const buildMockProductData = (slugValue: string) => {
+    const uniqueProducts = getAllFashionMockProducts();
+    const matched =
+      uniqueProducts.find((item) => item.slug === slugValue) ||
+      uniqueProducts.find((item) => item._id === slugValue);
+
+    if (!matched) {
+      return null;
+    }
+
+    const related = uniqueProducts
+      .filter((item) => item._id !== matched._id)
+      .slice(0, 8)
+      .map((item) => convertServiceProductToLocal(item));
+
+    return {
+      product: convertServiceProductToLocal(matched),
+      related,
+    };
+  };
+
   useEffect(() => {
     const fetchProduct = async () => {
       setLoading(true);
       setError(null);
-      try {
-        if (!slug) {
-          setError("Không tìm thấy slug sản phẩm");
-          return;
-        }
+      if (!slug) {
+        setError("Không tìm thấy slug sản phẩm");
+        setLoading(false);
+        return;
+      }
 
-        let response;
-
-        // Kiểm tra nếu slug là ID MongoDB
-        const isMongoId = /^[0-9a-fA-F]{24}$/.test(slug);
-
-        if (isMongoId) {
-          response = await productPublicService.getProductById(slug);
-        } else {
-          response = await productPublicService.getProductBySlug(slug);
-        }
-
-        if (response.data.success) {
-          const serviceProduct = response.data.product || response.data.data;
-          setProduct(convertServiceProductToLocal(serviceProduct));
-
-          // Lấy thông tin về thuộc tính và biến thể
-          if (response.data.attributes) {
-            setAttributes(response.data.attributes);
-          }
-
-          if (response.data.variants) {
-            setVariants(response.data.variants);
-          }
-
-          if (response.data.images) {
-            setImages(response.data.images);
-          }
-
-          // Lấy sản phẩm liên quan nếu có product ID
-          const productData = response.data.product || response.data.data;
-          if (productData?._id) {
-            try {
-              const relatedRes = await productPublicService.getRelatedProducts(
-                productData._id,
-                { limit: 8 }
-              );
-              if (relatedRes.data.success) {
-                const relatedServiceProducts =
-                  relatedRes.data.products || relatedRes.data.data || [];
-                const relatedLocalProducts = relatedServiceProducts.map(
-                  convertServiceProductToLocal
-                );
-                setSimilarProducts(relatedLocalProducts);
-              }
-            } catch (relatedError) {
-              console.error("Error fetching related products:", relatedError);
-              // Không set error cho related products vì đây không phải lỗi chính
-            }
-          }
-        } else {
-          setError("Không thể tải sản phẩm");
-          toast.error("Không thể tải sản phẩm");
-        }
-      } catch (error) {
-        console.error("Error fetching product:", error);
-        setError("Đã xảy ra lỗi khi tải sản phẩm");
-        toast.error("Không thể tải sản phẩm");
-        setProduct(null);
+      const mockResult = buildMockProductData(slug);
+      if (mockResult) {
+        setProduct(mockResult.product);
+        setSimilarProducts(mockResult.related);
         setAttributes(null);
         setVariants(null);
         setImages(null);
+        setError(null);
+      } else {
+        setError("Không tìm thấy sản phẩm");
+        setProduct(null);
         setSimilarProducts([]);
-      } finally {
-        setLoading(false);
+        setAttributes(null);
+        setVariants(null);
+        setImages(null);
+        toast.error("Không tìm thấy sản phẩm mock tương ứng");
       }
+      setLoading(false);
     };
 
-    // Gọi lại API khi slug thay đổi
     fetchProduct();
   }, [slug, location.pathname]);
 

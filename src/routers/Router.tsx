@@ -32,6 +32,7 @@ import CouponsPage from "../pages/MainPages/Coupons/Coupons";
 import ResetPasswordPage from "../pages/AuthPages/ResetPasswordPage";
 import UserChangePasswordPage from "../pages/MainPages/UserPage/UserChangePasswordPage";
 import UserSessionsPage from "../pages/MainPages/UserPage/UserSessionsPage";
+import LinkedInfoPage from "../pages/MainPages/LinkedInfoPage";
 
 const AppRouter = () => {
   return (
@@ -71,6 +72,20 @@ const AppRouter = () => {
         <Route path="products" element={<ProductListPage />} />
         <Route path="product/:slug" element={<ProductDetailPage />} />
         <Route path="coupons" element={<CouponsPage />} />
+        <Route path="contact" element={<LinkedInfoPage pageKey="contact" />} />
+        <Route path="returns" element={<LinkedInfoPage pageKey="returns" />} />
+        <Route path="shipping" element={<LinkedInfoPage pageKey="shipping" />} />
+        <Route path="faq" element={<LinkedInfoPage pageKey="faq" />} />
+        <Route
+          path="size-guide"
+          element={<LinkedInfoPage pageKey="size-guide" />}
+        />
+        <Route
+          path="privacy-policy"
+          element={<LinkedInfoPage pageKey="privacy-policy" />}
+        />
+        <Route path="terms" element={<LinkedInfoPage pageKey="terms" />} />
+        <Route path="sitemap" element={<LinkedInfoPage pageKey="sitemap" />} />
         <Route
           path="cart"
           element={

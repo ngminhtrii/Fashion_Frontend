@@ -245,9 +245,9 @@ const ProductInfo: React.FC<ProductInfoProps> = ({ product, attributes }) => {
           Chính sách bảo hành
         </h3>
         <ul className="list-disc pl-5 space-y-1 text-gray-700">
-          <li>Bảo hành chính hãng 12 tháng</li>
-          <li>Đổi trả trong vòng 30 ngày nếu có lỗi từ nhà sản xuất</li>
-          <li>Miễn phí vận chuyển với đơn hàng từ 500.000đ</li>
+          <li>Đổi trả trong vòng 07 ngày nếu sản phẩm còn nguyên tem mác</li>
+          <li>Hỗ trợ đổi size một lần cho quần áo theo chính sách cửa hàng</li>
+          <li>Miễn phí vận chuyển với đơn hàng từ 799.000đ</li>
         </ul>
       </div>
 
@@ -262,165 +262,80 @@ const ProductInfo: React.FC<ProductInfoProps> = ({ product, attributes }) => {
               <tr className="bg-gray-100">
                 <th className="border border-gray-300 px-4 py-2">Size</th>
                 <th className="border border-gray-300 px-4 py-2">
-                  Chiều dài chân (cm)
+                  Vòng ngực (cm)
                 </th>
-                <th className="border border-gray-300 px-4 py-2">EU</th>
-                <th className="border border-gray-300 px-4 py-2">US (Nam)</th>
-                <th className="border border-gray-300 px-4 py-2">US (Nữ)</th>
+                <th className="border border-gray-300 px-4 py-2">Vòng eo (cm)</th>
+                <th className="border border-gray-300 px-4 py-2">Vòng mông (cm)</th>
+                <th className="border border-gray-300 px-4 py-2">Chiều cao gợi ý</th>
               </tr>
             </thead>
             <tbody>
               <tr>
                 <td className="border border-gray-300 px-4 py-2 text-center">
-                  36
+                  S
                 </td>
                 <td className="border border-gray-300 px-4 py-2 text-center">
-                  22.7
+                  82 - 86
                 </td>
                 <td className="border border-gray-300 px-4 py-2 text-center">
-                  36
+                  62 - 66
                 </td>
                 <td className="border border-gray-300 px-4 py-2 text-center">
-                  4
+                  86 - 90
                 </td>
                 <td className="border border-gray-300 px-4 py-2 text-center">
-                  5.5
-                </td>
-              </tr>
-              <tr>
-                <td className="border border-gray-300 px-4 py-2 text-center">
-                  37
-                </td>
-                <td className="border border-gray-300 px-4 py-2 text-center">
-                  23.3
-                </td>
-                <td className="border border-gray-300 px-4 py-2 text-center">
-                  37
-                </td>
-                <td className="border border-gray-300 px-4 py-2 text-center">
-                  4.5
-                </td>
-                <td className="border border-gray-300 px-4 py-2 text-center">
-                  6
+                  155 - 162 cm
                 </td>
               </tr>
               <tr>
                 <td className="border border-gray-300 px-4 py-2 text-center">
-                  38
+                  M
                 </td>
                 <td className="border border-gray-300 px-4 py-2 text-center">
-                  24.0
+                  86 - 90
                 </td>
                 <td className="border border-gray-300 px-4 py-2 text-center">
-                  38
+                  66 - 70
                 </td>
                 <td className="border border-gray-300 px-4 py-2 text-center">
-                  5.5
+                  90 - 94
                 </td>
                 <td className="border border-gray-300 px-4 py-2 text-center">
-                  7.5
-                </td>
-              </tr>
-              <tr>
-                <td className="border border-gray-300 px-4 py-2 text-center">
-                  39
-                </td>
-                <td className="border border-gray-300 px-4 py-2 text-center">
-                  24.7
-                </td>
-                <td className="border border-gray-300 px-4 py-2 text-center">
-                  39
-                </td>
-                <td className="border border-gray-300 px-4 py-2 text-center">
-                  6.5
-                </td>
-                <td className="border border-gray-300 px-4 py-2 text-center">
-                  8.5
+                  160 - 167 cm
                 </td>
               </tr>
               <tr>
                 <td className="border border-gray-300 px-4 py-2 text-center">
-                  40
+                  L
                 </td>
                 <td className="border border-gray-300 px-4 py-2 text-center">
-                  25.3
+                  90 - 95
                 </td>
                 <td className="border border-gray-300 px-4 py-2 text-center">
-                  40
+                  70 - 76
                 </td>
                 <td className="border border-gray-300 px-4 py-2 text-center">
-                  7
+                  94 - 100
                 </td>
                 <td className="border border-gray-300 px-4 py-2 text-center">
-                  9.5
-                </td>
-              </tr>
-              <tr>
-                <td className="border border-gray-300 px-4 py-2 text-center">
-                  41
-                </td>
-                <td className="border border-gray-300 px-4 py-2 text-center">
-                  26.0
-                </td>
-                <td className="border border-gray-300 px-4 py-2 text-center">
-                  41
-                </td>
-                <td className="border border-gray-300 px-4 py-2 text-center">
-                  8
-                </td>
-                <td className="border border-gray-300 px-4 py-2 text-center">
-                  10.5
+                  165 - 172 cm
                 </td>
               </tr>
               <tr>
                 <td className="border border-gray-300 px-4 py-2 text-center">
-                  42
+                  XL
                 </td>
                 <td className="border border-gray-300 px-4 py-2 text-center">
-                  26.7
+                  95 - 100
                 </td>
                 <td className="border border-gray-300 px-4 py-2 text-center">
-                  42
+                  76 - 82
                 </td>
                 <td className="border border-gray-300 px-4 py-2 text-center">
-                  9
+                  100 - 106
                 </td>
                 <td className="border border-gray-300 px-4 py-2 text-center">
-                  11.5
-                </td>
-              </tr>
-              <tr>
-                <td className="border border-gray-300 px-4 py-2 text-center">
-                  43
-                </td>
-                <td className="border border-gray-300 px-4 py-2 text-center">
-                  27.3
-                </td>
-                <td className="border border-gray-300 px-4 py-2 text-center">
-                  43
-                </td>
-                <td className="border border-gray-300 px-4 py-2 text-center">
-                  9.5
-                </td>
-                <td className="border border-gray-300 px-4 py-2 text-center">
-                  12
-                </td>
-              </tr>
-              <tr>
-                <td className="border border-gray-300 px-4 py-2 text-center">
-                  44
-                </td>
-                <td className="border border-gray-300 px-4 py-2 text-center">
-                  28.0
-                </td>
-                <td className="border border-gray-300 px-4 py-2 text-center">
-                  44
-                </td>
-                <td className="border border-gray-300 px-4 py-2 text-center">
-                  10
-                </td>
-                <td className="border border-gray-300 px-4 py-2 text-center">
-                  12.5
+                  170 - 178 cm
                 </td>
               </tr>
             </tbody>
