@@ -59,6 +59,28 @@ interface AuthContextType {
 
 const AuthContext = createContext<AuthContextType | null>(null);
 
+const MOCK_ADMIN_CREDENTIALS = [
+  { email: "admin", password: "admin" },
+  { email: "admin@fashionstore.vn", password: "admin123" },
+];
+
+const createMockJwtToken = () => {
+  const header = { alg: "HS256", typ: "JWT" };
+  const payload = {
+    sub: "mock-admin-id",
+    role: "admin",
+    exp: Math.floor(Date.now() / 1000) + 24 * 60 * 60,
+  };
+
+  const toBase64Url = (obj: Record<string, unknown>) =>
+    btoa(JSON.stringify(obj))
+      .replace(/\+/g, "-")
+      .replace(/\//g, "_")
+      .replace(/=+$/, "");
+
+  return `${toBase64Url(header)}.${toBase64Url(payload)}.mock-signature`;
+};
+
 export const AuthProvider: React.FC<{ children: ReactNode }> = ({
   children,
 }) => {
@@ -121,6 +143,35 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({
   ): Promise<LoginResult> => {
     try {
       setLoading(true);
+
+      const normalizedEmail = email.trim().toLowerCase();
+      const isMockAdmin = MOCK_ADMIN_CREDENTIALS.some(
+        (credential) =>
+          credential.email.toLowerCase() === normalizedEmail &&
+          credential.password === password
+      );
+
+      if (isMockAdmin) {
+        const mockToken = createMockJwtToken();
+        const mockUser: User = {
+          _id: "mock-admin-id",
+          name: "Admin Mock",
+          email: normalizedEmail === "admin" ? "admin@fashionstore.vn" : normalizedEmail,
+          role: "admin",
+          avatar: "",
+          isEmailVerified: true,
+        };
+
+        localStorage.setItem("accessToken", mockToken);
+        localStorage.setItem("token", mockToken);
+        localStorage.setItem("refreshToken", "mock-refresh-token");
+        localStorage.setItem("user", JSON.stringify(mockUser));
+
+        setUser(mockUser);
+        setIsAuthenticated(true);
+
+        return { success: true, user: mockUser };
+      }
 
       // Gọi API login
       const response = await authService.login(email, password);

@@ -17,7 +17,6 @@ const LoginSchema = Yup.object().shape({
   password: Yup.string().required("Mật khẩu là bắt buộc"),
 });
 
-// Định nghĩa type cho form values
 interface LoginFormValues {
   email: string;
   password: string;
@@ -30,26 +29,23 @@ const LoginForm: React.FC = () => {
   const navigate = useNavigate();
   const location = useLocation();
 
-  // Lấy returnUrl từ query params
   const params = new URLSearchParams(location.search);
   const returnUrl = params.get("returnUrl") || "/";
 
   const handleLogin = async (values: { email: string; password: string }) => {
-    if (isSubmitting) return; // Tránh gửi nhiều lần
+    if (isSubmitting) return;
 
     setIsSubmitting(true);
     try {
       console.log("Login attempt with:", values.email);
       await login(values.email, values.password);
       toast.success("Đăng nhập thành công!");
-      navigate(returnUrl); // Chuyển hướng sau đăng nhập thành công
+      navigate(returnUrl);
     } catch (error: any) {
       console.error("🚨 Đăng nhập thất bại:", error);
 
-      // Hiển thị lỗi cụ thể từ server
       const errorMessage = error.message || "Đăng nhập thất bại";
 
-      // Kiểm tra các dạng lỗi cụ thể để hiển thị thông báo thân thiện hơn
       if (
         errorMessage.includes("Tài khoản không tồn tại") ||
         errorMessage.includes("Email không tồn tại")
@@ -184,7 +180,6 @@ const LoginForm: React.FC = () => {
       </div>
 
       <div className="flex gap-4">
-        {/* Social login buttons */}
         <button
           className="flex-1 flex justify-center items-center gap-2 border border-gray-300 p-2 rounded-lg hover:bg-gray-50"
           onClick={() => toast.success("Đang xử lý đăng nhập bằng Google...")}

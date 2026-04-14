@@ -1,7 +1,7 @@
 import { useNavigate } from "react-router-dom";
 import { useState } from "react";
 import axios from "axios";
-import toast from "react-hot-toast"; // Thay đổi import
+import toast from "react-hot-toast";
 
 const ForgotPasswordForm = () => {
   const navigate = useNavigate();
@@ -12,7 +12,6 @@ const ForgotPasswordForm = () => {
     {}
   );
 
-  // Validate email với regex đơn giản
   const isValidEmail = (email: string) => {
     return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
   };
@@ -21,7 +20,6 @@ const ForgotPasswordForm = () => {
     const newErrors: { email?: string; captcha?: string } = {};
     let isValid = true;
 
-    // Validate email
     if (!email) {
       newErrors.email = "Vui lòng cung cấp email";
       isValid = false;
@@ -30,7 +28,6 @@ const ForgotPasswordForm = () => {
       isValid = false;
     }
 
-    // Validate captcha
     if (!isHuman) {
       newErrors.captcha = "Vui lòng xác nhận bạn không phải là người máy";
       isValid = false;
@@ -56,7 +53,6 @@ const ForgotPasswordForm = () => {
 
       console.log("Response từ server:", response.data);
 
-      // Kiểm tra response thành công
       if (response.status === 200 || response.data.success) {
         const message =
           response.data.message ||
@@ -65,12 +61,10 @@ const ForgotPasswordForm = () => {
 
         toast.success(message);
 
-        // Chuyển hướng sau khi gửi thành công
         setTimeout(() => {
           navigate("/login");
         }, 3000);
       } else {
-        // Trường hợp response không thành công
         const errorMessage =
           response.data.message || "Có lỗi xảy ra khi gửi yêu cầu";
         console.log("Response không thành công:", errorMessage);
@@ -79,7 +73,6 @@ const ForgotPasswordForm = () => {
     } catch (error: any) {
       console.error("Lỗi khi gửi yêu cầu quên mật khẩu:", error);
 
-      // Xử lý thông báo lỗi chi tiết từ BE
       let errorMessage = "Không thể gửi yêu cầu đặt lại mật khẩu!";
       let fieldErrors: { email?: string; captcha?: string } = {};
 
@@ -88,14 +81,12 @@ const ForgotPasswordForm = () => {
         error.response.data.errors.length > 0
       ) {
         const backendErrors = error.response.data.errors;
-        // Xử lý từng loại lỗi theo path
         backendErrors.forEach((err: any) => {
           if (err.path === "email") {
             fieldErrors.email = err.msg;
           }
         });
 
-        // Sử dụng thông báo lỗi đầu tiên nếu không có lỗi cụ thể
         errorMessage = backendErrors[0].msg;
       } else if (error.response?.data?.message) {
         errorMessage = error.response.data.message;
@@ -113,7 +104,6 @@ const ForgotPasswordForm = () => {
 
       console.log("Hiển thị thông báo lỗi:", errorMessage);
 
-      // Hiển thị lỗi
       setErrors({ ...errors, ...fieldErrors });
       toast.error(errorMessage);
     } finally {
@@ -126,7 +116,6 @@ const ForgotPasswordForm = () => {
       <div className="w-[35%] p-8 bg-white rounded-lg flex flex-col items-center justify-center h-auto">
         <h2 className="text-2xl mb-6 text-center">LẤY LẠI MẬT KHẨU</h2>
 
-        {/* Email */}
         <div className="w-full mb-4">
           <label className="block text-left mb-1 text-base text-gray-500 font-light pl-2">
             Email
@@ -139,7 +128,6 @@ const ForgotPasswordForm = () => {
             value={email}
             onChange={(e) => {
               setEmail(e.target.value);
-              // Clear error when user types
               if (errors.email) setErrors({ ...errors, email: undefined });
             }}
             disabled={loading}
@@ -149,7 +137,6 @@ const ForgotPasswordForm = () => {
           )}
         </div>
 
-        {/* Tôi không phải là người máy */}
         <div className="w-[40%] mb-2 flex items-center border border-black rounded-md p-2 bg-gray-100 justify-start self-start">
           <input
             type="checkbox"
@@ -158,7 +145,6 @@ const ForgotPasswordForm = () => {
             checked={isHuman}
             onChange={(e) => {
               setIsHuman(e.target.checked);
-              // Clear error when user checks
               if (errors.captcha) setErrors({ ...errors, captcha: undefined });
             }}
             disabled={loading}
@@ -171,14 +157,12 @@ const ForgotPasswordForm = () => {
           </label>
         </div>
 
-        {/* Error message for captcha */}
         {errors.captcha && (
           <div className="w-full mb-4">
             <p className="text-red-500 text-sm">{errors.captcha}</p>
           </div>
         )}
 
-        {/* Buttons */}
         <div className="flex items-center justify-start w-full mt-6">
           <button
             className="bg-black text-white px-4 py-2 rounded-md w-[48%] transition-all duration-300 hover:bg-opacity-90 hover:shadow-lg disabled:opacity-50"

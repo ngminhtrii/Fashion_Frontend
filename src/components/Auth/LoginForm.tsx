@@ -2,7 +2,6 @@ import { useNavigate } from "react-router-dom";
 import { useState } from "react";
 import { useAuth } from "../../hooks/useAuth";
 import { toast } from "react-hot-toast";
-// @ts-expect-error - Font import doesn't have TypeScript types
 import "@fontsource/lobster";
 
 const LoginForm: React.FC = () => {
@@ -16,53 +15,56 @@ const LoginForm: React.FC = () => {
     try {
       setLoading(true);
 
-      // Validate input
       if (!loginEmail.trim() || !loginPassword.trim()) {
         toast.error("Vui lòng nhập đầy đủ email và mật khẩu!");
         return;
       }
 
-      const response = await login(loginEmail.trim(), loginPassword);
+      await login(loginEmail.trim(), loginPassword);
 
       toast.success("Đăng nhập thành công!");
 
-      if (response.user?.role === "admin") {
-        navigate("/admin");
-      } else {
-        const urlParams = new URLSearchParams(window.location.search);
-        const redirectTo = urlParams.get("redirect") || "/";
-        navigate(redirectTo);
-      }
-    } catch (error: any) {
-      console.error("🚨 Đăng nhập thất bại:", error);
+      const urlParams = new URLSearchParams(window.location.search);
+      const redirectParam =
+        urlParams.get("redirect") || urlParams.get("returnUrl");
+      const defaultPath = "/";
 
-      // Hiển thị thông báo lỗi từ backend
+      const finalPath =
+        redirectParam && redirectParam.startsWith("/") && !redirectParam.startsWith("//")
+          ? redirectParam
+          : defaultPath;
+
+      navigate(finalPath);
+    } catch (error: unknown) {
+      console.error("🚨 Đăng nhập thất bại:", error);
+      const axiosError = error as {
+        response?: { data?: { errors?: Array<{ msg: string }>; message?: string } };
+        message?: string;
+        code?: string;
+      };
+
       let errorMessage = "Đăng nhập thất bại!";
 
-      // Trường hợp lỗi validation từ backend
       if (
-        error.response?.data?.errors &&
-        error.response.data.errors.length > 0
+        axiosError.response?.data?.errors &&
+        axiosError.response.data.errors.length > 0
       ) {
-        // Lấy thông báo lỗi đầu tiên
-        errorMessage = error.response.data.errors[0].msg;
+        errorMessage = axiosError.response.data.errors[0].msg;
       }
-      // Trường hợp lỗi thông thường
-      else if (error.response?.data?.message) {
-        errorMessage = error.response.data.message;
+      else if (axiosError.response?.data?.message) {
+        errorMessage = axiosError.response.data.message;
       }
-      // Trường hợp lỗi network hoặc khác
-      else if (error.message) {
+      else if (axiosError.message) {
         if (
-          error.message.includes("Network Error") ||
-          error.code === "ERR_NETWORK"
+          axiosError.message.includes("Network Error") ||
+          axiosError.code === "ERR_NETWORK"
         ) {
           errorMessage =
             "Không thể kết nối đến server. Vui lòng kiểm tra kết nối mạng!";
-        } else if (error.message.includes("404")) {
+        } else if (axiosError.message.includes("404")) {
           errorMessage = "API đăng nhập không tồn tại. Vui lòng liên hệ admin!";
         } else {
-          errorMessage = error.message;
+          errorMessage = axiosError.message;
         }
       }
 
@@ -75,11 +77,9 @@ const LoginForm: React.FC = () => {
   return (
     <div className="w-full px-4">
       <div className="w-full max-w-xl mx-auto">
-        {/* ĐĂNG NHẬP */}
         <div className="w-full flex flex-col items-center justify-center">
           <h2 className="text-2xl mb-4 w-full text-center">ĐĂNG NHẬP</h2>
 
-          {/* Email */}
           <div className="w-full sm:w-3/4 mb-4">
             <label className="block text-left mb-1 text-base text-gray-500 font-light pl-2">
               Email
@@ -92,7 +92,6 @@ const LoginForm: React.FC = () => {
             />
           </div>
 
-          {/* Mật khẩu */}
           <div className="w-full sm:w-3/4 mb-4">
             <label className="block text-left mb-1 text-base text-gray-500 font-light pl-2">
               Mật khẩu
