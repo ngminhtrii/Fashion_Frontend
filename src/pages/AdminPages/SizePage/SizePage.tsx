@@ -3,6 +3,7 @@ import { IoIosSearch } from "react-icons/io";
 import { sizeApi } from "../../../services/Size";
 import { CATEGORY_TYPE_LABELS, type CategoryType } from "../../../services/mockAdminData";
 import AddSize from "./AddSixe";
+import AdminRowActionMenu from "../../../components/Admin/AdminRowActionMenu";
 
 interface Size {
   _id: string;
@@ -33,6 +34,7 @@ const TypeBadge: React.FC<{ type: CategoryType }> = ({ type }) => {
     </span>
   );
 };
+
 
 const EditSizeModal: React.FC<{ size: Size; onClose: () => void; onSuccess: () => void }> = ({
   size, onClose, onSuccess,
@@ -214,7 +216,7 @@ const SizePage: React.FC = () => {
       {editingSize && <EditSizeModal size={editingSize} onClose={() => setEditingSize(null)} onSuccess={fetchSizes} />}
 
       {/* Table */}
-      <div className="overflow-x-auto shadow rounded-lg">
+      <div className="overflow-x-auto overflow-y-visible shadow rounded-lg">
         <table className="min-w-full bg-white rounded-md overflow-hidden border">
           <thead className="bg-gray-50 text-gray-700 text-sm font-semibold uppercase">
             <tr>
@@ -226,7 +228,8 @@ const SizePage: React.FC = () => {
             </tr>
           </thead>
           <tbody>
-            {filteredSizes.map((size) => (
+            {filteredSizes.map((size) => {
+              return (
               <tr key={size._id} className="hover:bg-gray-50 border-t">
                 <td className="py-2 px-4 border-b text-sm font-medium">{size.value}</td>
                 <td className="py-2 px-4 border-b text-sm"><TypeBadge type={size.type} /></td>
@@ -238,29 +241,25 @@ const SizePage: React.FC = () => {
                     <span className="bg-green-100 text-green-700 px-2 py-1 rounded-full text-xs font-semibold">Hoạt động</span>
                   )}
                 </td>
-                <td className="py-2 px-4 border-b text-center text-sm">
-                  <div className="flex flex-col gap-2 min-w-[100px]">
-                    {!showDeleted ? (
-                      <>
-                        <button onClick={() => setEditingSize(size)}
-                          className="inline-flex items-center justify-center bg-gray-400 hover:bg-blue-600 text-white text-xs px-2 py-1 rounded-full shadow-sm transition-all">
-                          Sửa
-                        </button>
-                        <button onClick={() => handleDeleteSize(size._id)}
-                          className="inline-flex items-center justify-center bg-gray-500 hover:bg-red-600 text-white text-xs px-2 py-1 rounded-full shadow-sm transition-all">
-                          Xóa
-                        </button>
-                      </>
-                    ) : (
-                      <button onClick={() => handleRestoreSize(size._id)}
-                        className="inline-flex items-center justify-center bg-green-500 hover:bg-green-600 text-white text-xs px-2 py-1 rounded-full shadow-sm transition-all">
-                        Khôi phục
-                      </button>
-                    )}
+                <td className="py-2 px-4 border-b text-center text-sm" onClick={(e) => e.stopPropagation()}>
+                  <div className="flex justify-center">
+                    <AdminRowActionMenu
+                      items={
+                        !showDeleted
+                          ? [
+                              { label: "Sửa", onClick: () => setEditingSize(size) },
+                              { label: "Xóa", tone: "danger", onClick: () => handleDeleteSize(size._id) },
+                            ]
+                          : [
+                              { label: "Khôi phục", tone: "success", onClick: () => handleRestoreSize(size._id) },
+                            ]
+                      }
+                    />
                   </div>
                 </td>
               </tr>
-            ))}
+              );
+            })}
             {filteredSizes.length === 0 && (
               <tr><td colSpan={5} className="px-4 py-6 text-center text-gray-400 text-sm">Không có kích thước nào</td></tr>
             )}

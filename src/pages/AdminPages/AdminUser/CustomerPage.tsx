@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from "react";
 import { IoIosSearch } from "react-icons/io";
 import { sessionUserApi } from "../../../services/SessionUserService";
+import AdminRowActionMenu from "../../../components/Admin/AdminRowActionMenu";
 
 // Định nghĩa kiểu dữ liệu user từ API
 interface Customer {
@@ -36,17 +37,13 @@ const ListCustomerPage: React.FC = () => {
   const [loadingUserId, setLoadingUserId] = useState<string | null>(null);
 
   useEffect(() => {
-    fetchAll();
+    Promise.all([fetchCustomers(), fetchSessions()]);
   }, []);
-
-  const fetchAll = async () => {
-    await Promise.all([fetchCustomers(), fetchSessions()]);
-  };
 
   const fetchCustomers = async () => {
     try {
       const res = await sessionUserApi.getAllUsers();
-      setCustomers(res.data.users || res.data.data || []);
+      setCustomers(res.data.users || []);
     } catch {
       setCustomers([]);
     }
@@ -55,7 +52,7 @@ const ListCustomerPage: React.FC = () => {
   const fetchSessions = async () => {
     try {
       const res = await sessionUserApi.getAllSessions();
-      setSessions(res.data.sessions || res.data.data || []);
+      setSessions(res.data.sessions || []);
     } catch {
       setSessions([]);
     }
@@ -77,7 +74,7 @@ const ListCustomerPage: React.FC = () => {
     setSearchQuery("");
   };
 
-  const getSessionUserId = (user: any) =>
+  const getSessionUserId = (user: Session["user"]) =>
     typeof user === "object" && user !== null ? user._id : user;
 
   const getStatus = (customer: Customer) => {
@@ -132,10 +129,9 @@ const ListCustomerPage: React.FC = () => {
 
   const handleBlockUser = async (customer: Customer) => {
     const isBlocked = !!customer.blockedAt;
-    let reason = "";
     setLoadingUserId(customer._id);
     try {
-      await sessionUserApi.blockUser(customer._id, !isBlocked, reason);
+      await sessionUserApi.blockUser(customer._id, !isBlocked);
       await fetchCustomers();
     } finally {
       setLoadingUserId(null);
@@ -174,7 +170,7 @@ const ListCustomerPage: React.FC = () => {
         )}
       </div>
 
-      <div className="overflow-x-auto shadow rounded-lg">
+      <div className="overflow-x-auto overflow-y-visible shadow rounded-lg">
         <table className="min-w-full bg-white rounded-md overflow-hidden border">
           <thead className="bg-gray-50 text-gray-700 text-sm font-semibold uppercase">
             <tr>
@@ -190,7 +186,8 @@ const ListCustomerPage: React.FC = () => {
             </tr>
           </thead>
           <tbody>
-            {filteredCustomers.map((customer) => (
+            {filteredCustomers.map((customer) => {
+              return (
               <tr key={customer._id} className="hover:bg-gray-50 border-t">
                 <td className="px-4 py-3 text-sm">{customer._id}</td>
                 <td className="px-4 py-3">
@@ -238,47 +235,40 @@ const ListCustomerPage: React.FC = () => {
                     <span className="text-gray-400">Không có session</span>
                   )}
                 </td>
-                <td className="px-4 py-3">
-                  <div className="flex flex-col gap-2 min-w-[120px]">
-                    {sessions.some(
-                      (s) => getSessionUserId(s.user) === customer._id
-                    ) && (
-                      <button
-                        className="inline-flex items-center justify-center bg-blue-400 hover:bg-blue-400 text-white text-xs px-3 py-1 rounded-full shadow-sm transition-all disabled:opacity-60 disabled:cursor-not-allowed"
-                        disabled={loadingUserId === customer._id}
-                        onClick={() => handleLogoutUser(customer._id)}
-                      >
-                        {loadingUserId === customer._id ? (
-                          <span className="animate-pulse">
-                            Đang đăng xuất...
-                          </span>
-                        ) : (
-                          "Đăng xuất"
-                        )}
-                      </button>
-                    )}
-
-                    <button
-                      className={`inline-flex items-center justify-center text-xs px-3 py-1 rounded-full shadow-sm transition-all disabled:opacity-60 disabled:cursor-not-allowed ${
-                        customer.blockedAt
-                          ? "bg-green-300 hover:bg-green-300 text-white"
-                          : "bg-gray-400 hover:bg-gray-400 text-white"
-                      }`}
-                      disabled={loadingUserId === customer._id}
-                      onClick={() => handleBlockUser(customer)}
-                    >
-                      {loadingUserId === customer._id ? (
-                        <span className="animate-pulse">Đang xử lý...</span>
-                      ) : customer.blockedAt ? (
-                        "Mở khóa"
-                      ) : (
-                        "Khóa"
-                      )}
-                    </button>
+                <td className="px-4 py-3" onClick={(e) => e.stopPropagation()}>
+                  <div className="flex justify-center">
+                    <AdminRowActionMenu
+                      items={[
+                        ...(sessions.some((s) => getSessionUserId(s.user) === customer._id)
+                          ? [
+                              {
+                                label:
+                                  loadingUserId === customer._id
+                                    ? "Đang đăng xuất..."
+                                    : "Đăng xuất",
+                                onClick: () => handleLogoutUser(customer._id),
+                                disabled: loadingUserId === customer._id,
+                              },
+                            ]
+                          : []),
+                        {
+                          label:
+                            loadingUserId === customer._id
+                              ? "Đang xử lý..."
+                              : customer.blockedAt
+                              ? "Mở khóa"
+                              : "Khóa",
+                          tone: customer.blockedAt ? "success" : "danger",
+                          onClick: () => handleBlockUser(customer),
+                          disabled: loadingUserId === customer._id,
+                        },
+                      ]}
+                    />
                   </div>
                 </td>
               </tr>
-            ))}
+              );
+            })}
           </tbody>
         </table>
       </div>

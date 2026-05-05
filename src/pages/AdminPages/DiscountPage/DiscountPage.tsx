@@ -2,6 +2,7 @@ import { useState, useEffect } from "react";
 import { IoIosSearch } from "react-icons/io";
 import { discountApi } from "../../../services/DiscountService";
 import AddDiscount from "./AddDiscount";
+import AdminRowActionMenu from "../../../components/Admin/AdminRowActionMenu";
 
 interface Discount {
   id: string;
@@ -18,6 +19,7 @@ interface Discount {
   status: string;
   isPublic: boolean;
 }
+
 
 const initialForm: Omit<Discount, "id" | "currentUses" | "status"> = {
   code: "",
@@ -219,7 +221,7 @@ const DiscountPage = () => {
           Thêm Coupon
         </button>
       </div>
-      <div className="overflow-x-auto shadow rounded-lg">
+      <div className="overflow-x-auto overflow-y-visible shadow rounded-lg">
         <table className="min-w-full bg-white rounded-md overflow-hidden border">
           <thead className="bg-gray-50 text-gray-700 text-sm font-semibold uppercase">
             <tr>
@@ -239,7 +241,8 @@ const DiscountPage = () => {
             </tr>
           </thead>
           <tbody>
-            {filteredDiscounts.map((discount) => (
+            {filteredDiscounts.map((discount) => {
+              return (
               <tr key={discount.id} className="hover:bg-gray-50 border-t">
                 <td className="py-2 px-4 border-b text-center">
                   {discount.code}
@@ -289,39 +292,27 @@ const DiscountPage = () => {
                 <td className="py-2 px-4 border-b text-center">
                   {discount.isPublic ? "Có" : "Không"}
                 </td>
-                <td className="py-2 px-4 border-b text-center">
-                  <div className="flex flex-col gap-2 min-w-[120px]">
-                    <button
-                      onClick={() => handleEditDiscount(discount)}
-                      className="inline-flex items-center justify-center bg-blue-500 hover:bg-blue-600 text-white text-xs px-3 py-1 rounded-full shadow-sm transition-all"
-                    >
-                      Sửa
-                    </button>
-                    <button
-                      onClick={() => handleDeleteDiscount(discount)}
-                      className="inline-flex items-center justify-center bg-red-500 hover:bg-red-600 text-white text-xs px-3 py-1 rounded-full shadow-sm transition-all"
-                    >
-                      Xóa
-                    </button>
-                    <button
-                      className={`text-xs px-2 py-1 rounded-full ${
-                        discount.status === "active"
-                          ? "bg-yellow-400 hover:bg-yellow-500 text-white"
-                          : "bg-green-500 hover:bg-green-600 text-white"
-                      }`}
-                      onClick={() =>
-                        handleUpdateStatus(
-                          discount,
-                          discount.status === "active" ? "inactive" : "active"
-                        )
-                      }
-                    >
-                      {discount.status === "active" ? "Ngừng" : "Kích hoạt"}
-                    </button>
+                <td className="py-2 px-4 border-b text-center" onClick={(e) => e.stopPropagation()}>
+                  <div className="flex justify-center">
+                    <AdminRowActionMenu
+                      items={[
+                        { label: "Sửa", onClick: () => handleEditDiscount(discount) },
+                        { label: "Xóa", tone: "danger", onClick: () => handleDeleteDiscount(discount) },
+                        {
+                          label: discount.status === "active" ? "Ngừng" : "Kích hoạt",
+                          onClick: () =>
+                            handleUpdateStatus(
+                              discount,
+                              discount.status === "active" ? "inactive" : "active"
+                            ),
+                        },
+                      ]}
+                    />
                   </div>
                 </td>
               </tr>
-            ))}
+              );
+            })}
           </tbody>
         </table>
       </div>

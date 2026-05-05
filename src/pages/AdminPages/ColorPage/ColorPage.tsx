@@ -2,6 +2,7 @@ import React, { useState, useEffect } from "react";
 import { IoIosSearch } from "react-icons/io";
 import { colorApi } from "../../../services/ColorService";
 import AddColor from "./AddColor";
+import AdminRowActionMenu from "../../../components/Admin/AdminRowActionMenu";
 
 interface Color {
   _id: string;
@@ -14,6 +15,7 @@ interface Color {
   createdAt: string;
   updatedAt: string;
 }
+
 
 const EditColorModal: React.FC<{
   color: Color;
@@ -313,7 +315,7 @@ const ColorPage: React.FC = () => {
         />
       )}
       {/* Colors Table */}
-      <div className="overflow-x-auto shadow rounded-lg">
+      <div className="overflow-x-auto overflow-y-visible shadow rounded-lg">
         <table className="min-w-full bg-white rounded-md overflow-hidden border">
           <thead className="bg-gray-50 text-gray-700 text-sm font-semibold uppercase">
             <tr>
@@ -326,7 +328,8 @@ const ColorPage: React.FC = () => {
             </tr>
           </thead>
           <tbody>
-            {filteredColors.map((color) => (
+            {filteredColors.map((color) => {
+              return (
               <tr key={color._id} className="hover:bg-gray-50 border-t">
                 <td className="py-2 px-4 border-b text-sm">{color._id}</td>
                 <td className="py-2 px-4 border-b text-sm">{color.name}</td>
@@ -380,35 +383,25 @@ const ColorPage: React.FC = () => {
                     </span>
                   )}
                 </td>
-                <td className="py-2 px-4 border-b text-center text-sm">
-                  <div className="flex flex-col gap-2 min-w-[120px]">
-                    {!showDeleted ? (
-                      <>
-                        <button
-                          onClick={() => setShowEditColor(color)}
-                          className="inline-flex items-center justify-center bg-gray-400 hover:bg-blue-600 text-white text-xs px-3 py-1 rounded-full shadow-sm transition-all"
-                        >
-                          Sửa
-                        </button>
-                        <button
-                          onClick={() => handleDeleteColor(color._id)}
-                          className="inline-flex items-center justify-center bg-gray-500 hover:bg-red-600 text-white text-xs px-3 py-1 rounded-full shadow-sm transition-all"
-                        >
-                          Xóa
-                        </button>
-                      </>
-                    ) : (
-                      <button
-                        onClick={() => handleRestoreColor(color._id)}
-                        className="inline-flex items-center justify-center bg-green-500 hover:bg-green-600 text-white text-xs px-3 py-1 rounded-full shadow-sm transition-all"
-                      >
-                        Khôi phục
-                      </button>
-                    )}
+                <td className="py-2 px-4 border-b text-center text-sm" onClick={(e) => e.stopPropagation()}>
+                  <div className="flex justify-center">
+                    <AdminRowActionMenu
+                      items={
+                        !showDeleted
+                          ? [
+                              { label: "Sửa", onClick: () => setShowEditColor(color) },
+                              { label: "Xóa", tone: "danger", onClick: () => handleDeleteColor(color._id) },
+                            ]
+                          : [
+                              { label: "Khôi phục", tone: "success", onClick: () => handleRestoreColor(color._id) },
+                            ]
+                      }
+                    />
                   </div>
                 </td>
               </tr>
-            ))}
+              );
+            })}
           </tbody>
         </table>
       </div>

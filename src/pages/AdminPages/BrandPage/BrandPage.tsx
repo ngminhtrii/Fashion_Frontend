@@ -3,6 +3,7 @@ import { IoIosSearch } from "react-icons/io";
 import { brandApi } from "../../../services/BrandService";
 import AddBrand from "./AddBrand";
 import BrandLogoManager from "./BrandLogoManager";
+import AdminRowActionMenu from "../../../components/Admin/AdminRowActionMenu";
 
 interface Brand {
   _id: string;
@@ -19,6 +20,7 @@ interface Brand {
   createdAt: string;
   updatedAt: string;
 }
+
 
 const EditBrand: React.FC<{
   brand: Brand;
@@ -278,7 +280,7 @@ const ListBrandsPage: React.FC = () => {
         />
       )}
       {/* Brands Table */}
-      <div className="overflow-x-auto shadow rounded-lg">
+      <div className="overflow-x-auto overflow-y-visible shadow rounded-lg">
         <table className="min-w-full bg-white rounded-md overflow-hidden border">
           <thead className="bg-gray-50 text-gray-700 text-sm font-semibold uppercase">
             <tr>
@@ -292,7 +294,8 @@ const ListBrandsPage: React.FC = () => {
             </tr>
           </thead>
           <tbody>
-            {filteredBrands.map((brand) => (
+            {filteredBrands.map((brand) => {
+              return (
               <tr key={brand._id} className="hover:bg-gray-50 border-t">
                 <td className="px-4 py-3 text-sm">{brand._id}</td>
                 <td className="px-4 py-3 text-sm">{brand.name}</td>
@@ -324,53 +327,27 @@ const ListBrandsPage: React.FC = () => {
                     </span>
                   )}
                 </td>
-                <td className="px-4 py-3">
-                  <div className="flex flex-col gap-2 min-w-[120px]">
-                    {!showDeleted ? (
-                      <>
-                        <button
-                          onClick={() => setEditingBrand(brand)}
-                          className="inline-flex items-center justify-center bg-blue-500 hover:bg-blue-600 text-white text-xs px-3 py-1 rounded-full shadow-sm transition-all"
-                        >
-                          Sửa
-                        </button>
-                        <button
-                          onClick={() => handleDeleteBrand(brand._id)}
-                          className="inline-flex items-center justify-center bg-red-500 hover:bg-red-600 text-white text-xs px-3 py-1 rounded-full shadow-sm transition-all"
-                        >
-                          Xóa
-                        </button>
-                        <button
-                          className={`inline-flex items-center justify-center text-xs px-3 py-1 rounded-full shadow-sm transition-all ${
-                            brand.isActive
-                              ? "bg-yellow-500 hover:bg-yellow-600 text-white"
-                              : "bg-gray-400 hover:bg-gray-500 text-white"
-                          }`}
-                          onClick={() =>
-                            handleUpdateStatus(brand._id, !brand.isActive)
-                          }
-                        >
-                          {brand.isActive ? "Tắt hoạt động" : "Kích hoạt"}
-                        </button>
-                        <button
-                          onClick={() => setShowLogoManager(brand)}
-                          className="inline-flex items-center justify-center bg-purple-500 hover:bg-purple-600 text-white text-xs px-3 py-1 rounded-full shadow-sm transition-all"
-                        >
-                          Quản lý logo
-                        </button>
-                      </>
-                    ) : (
-                      <button
-                        onClick={() => handleRestoreBrand(brand._id)}
-                        className="inline-flex items-center justify-center bg-green-500 hover:bg-green-600 text-white text-xs px-3 py-1 rounded-full shadow-sm transition-all"
-                      >
-                        Khôi phục
-                      </button>
-                    )}
+                <td className="px-4 py-3" onClick={(e) => e.stopPropagation()}>
+                  <div className="flex justify-center">
+                    <AdminRowActionMenu
+                      items={
+                        !showDeleted
+                          ? [
+                              { label: "Sửa", onClick: () => setEditingBrand(brand) },
+                              { label: "Xóa", tone: "danger", onClick: () => handleDeleteBrand(brand._id) },
+                              { label: brand.isActive ? "Tắt hoạt động" : "Kích hoạt", onClick: () => handleUpdateStatus(brand._id, !brand.isActive) },
+                              { label: "Quản lý logo", onClick: () => setShowLogoManager(brand) },
+                            ]
+                          : [
+                              { label: "Khôi phục", tone: "success", onClick: () => handleRestoreBrand(brand._id) },
+                            ]
+                      }
+                    />
                   </div>
                 </td>
               </tr>
-            ))}
+              );
+            })}
           </tbody>
         </table>
       </div>

@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from "react";
 import { adminOrderService } from "../../../services/OrderServiceV2";
 import CancelRequestList from "./CancelRequestList";
+import AdminRowActionMenu from "../../../components/Admin/AdminRowActionMenu";
 
 interface Order {
   _id: string;
@@ -14,6 +15,7 @@ interface Order {
   orderStatus: string;
   orderStatusRaw?: string;
 }
+
 
 const ListOrderPage: React.FC = () => {
   const [searchQuery, setSearchQuery] = useState<string>("");
@@ -206,7 +208,7 @@ const ListOrderPage: React.FC = () => {
               className="px-4 py-2 w-1/3 border border-gray-300 rounded-3xl focus:outline-none focus:ring-2 focus:ring-blue-400"
             />
           </div>
-          <div className="overflow-x-auto shadow rounded-lg">
+          <div className="overflow-x-auto overflow-y-visible shadow rounded-lg">
             <table className="min-w-full bg-white rounded-md overflow-hidden border">
               <thead className="bg-gray-50 text-gray-700 text-sm font-semibold uppercase">
                 <tr>
@@ -265,7 +267,8 @@ const ListOrderPage: React.FC = () => {
                     </td>
                   </tr>
                 ) : (
-                  filteredOrders.map((order) => (
+                  filteredOrders.map((order) => {
+                    return (
                     <tr key={order._id} className="hover:bg-gray-50 border-t">
                       <td className="py-2 px-4 border-b text-sm">
                         {order.orderCode}
@@ -291,40 +294,27 @@ const ListOrderPage: React.FC = () => {
                       <td className="py-2 px-4 border-b text-sm">
                         {order.orderStatus}
                       </td>
-                      <td className="py-2 px-4 border-b text-center text-sm">
-                        <div className="flex flex-col gap-2 min-w-[120px] items-center">
-                          <button
-                            className="inline-flex items-center justify-center bg-blue-500 hover:bg-blue-600 text-white text-xs px-3 py-1 rounded-full shadow-sm transition-all mb-1 w-32"
-                            onClick={() => handleViewDetails(order)}
-                          >
-                            Xem chi tiết
-                          </button>
-                          <select
-                            className="py-1 px-2 border rounded-full text-xs w-32"
-                            value=""
-                            onChange={(e) => {
-                              let statusRaw = e.target.value;
-                              if (statusRaw)
-                                handleUpdateOrderStatus(order._id, statusRaw);
-                            }}
-                          >
-                            <option value="">Chọn trạng thái</option>
-                            {order.orderStatusRaw === "pending" && (
-                              <option value="confirmed">Đã xác nhận</option>
-                            )}
-                            {order.orderStatusRaw === "confirmed" && (
-                              <option value="shipping">Đang giao hàng</option>
-                            )}
-                            {order.orderStatusRaw === "shipping" && (
-                              <option value="delivered">
-                                Giao hàng thành công
-                              </option>
-                            )}
-                          </select>
+                      <td className="py-2 px-4 border-b text-center text-sm" onClick={(e) => e.stopPropagation()}>
+                        <div className="flex justify-center">
+                          <AdminRowActionMenu
+                            items={[
+                              { label: "Xem chi tiết", onClick: () => handleViewDetails(order) },
+                              ...(order.orderStatusRaw === "pending"
+                                ? [{ label: "Đã xác nhận", onClick: () => handleUpdateOrderStatus(order._id, "confirmed") }]
+                                : []),
+                              ...(order.orderStatusRaw === "confirmed"
+                                ? [{ label: "Đang giao hàng", onClick: () => handleUpdateOrderStatus(order._id, "shipping") }]
+                                : []),
+                              ...(order.orderStatusRaw === "shipping"
+                                ? [{ label: "Giao hàng thành công", onClick: () => handleUpdateOrderStatus(order._id, "delivered") }]
+                                : []),
+                            ]}
+                          />
                         </div>
                       </td>
                     </tr>
-                  ))
+                    );
+                  })
                 )}
               </tbody>
             </table>

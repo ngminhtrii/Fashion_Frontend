@@ -5,6 +5,7 @@ import { brandApi } from "../../../services/BrandService";
 import { categoryApi } from "../../../services/CategoryService";
 import { Product } from "../../../model/Product";
 import AddProduct from "./AddProduct";
+import AdminRowActionMenu from "../../../components/Admin/AdminRowActionMenu";
 
 const ProductPage = () => {
   const navigate = useNavigate();
@@ -359,38 +360,39 @@ const ProductPage = () => {
                       }
                     </td>
                     <td
-                      className="px-4 py-3 flex gap-2 justify-center"
+                      className="px-4 py-3"
                       onClick={(e) => e.stopPropagation()}
                     >
-                      {!showDeleted ? (
-                        <>
-                          <button
-                            className="bg-blue-500 hover:bg-blue-600 text-white px-2 py-1 rounded text-xs"
-                            onClick={() => navigate(`/admin/products/${_id}`)}
-                          >
-                            Chi tiết
-                          </button>
-                          <button
-                            className="bg-gray-500 hover:bg-gray-600 text-white px-2 py-1 rounded text-xs"
-                            onClick={() => openModal("edit", product)}
-                          >
-                            Sửa
-                          </button>
-                          <button
-                            className="bg-red-500 hover:bg-red-600 text-white px-2 py-1 rounded text-xs"
-                            onClick={() => openModal("delete", product)}
-                          >
-                            Xóa
-                          </button>
-                        </>
-                      ) : (
-                        <button
-                          className="bg-green-500 hover:bg-green-600 text-white px-2 py-1 rounded text-xs"
-                          onClick={() => handleRestore(product._id)}
-                        >
-                          Khôi phục
-                        </button>
-                      )}
+                      <div className="flex justify-center">
+                        <AdminRowActionMenu
+                          items={
+                            !showDeleted
+                              ? [
+                                  {
+                                    label: "Chi tiết",
+                                    tone: "primary",
+                                    onClick: () => navigate(`/admin/products/${_id}`),
+                                  },
+                                  {
+                                    label: "Chỉnh sửa",
+                                    onClick: () => openModal("edit", product),
+                                  },
+                                  {
+                                    label: "Xóa",
+                                    tone: "danger",
+                                    onClick: () => openModal("delete", product),
+                                  },
+                                ]
+                              : [
+                                  {
+                                    label: "Khôi phục",
+                                    tone: "success",
+                                    onClick: () => handleRestore(product._id),
+                                  },
+                                ]
+                          }
+                        />
+                      </div>
                     </td>
                   </tr>
                 );

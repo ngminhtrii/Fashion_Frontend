@@ -3,6 +3,7 @@ import { IoIosSearch } from "react-icons/io";
 import { categoryApi } from "../../../services/CategoryService";
 import { CATEGORY_TYPE_LABELS, type CategoryType } from "../../../services/mockAdminData";
 import AddCategoryPage from "./AddCategories";
+import AdminRowActionMenu from "../../../components/Admin/AdminRowActionMenu";
 
 interface Category {
   _id: string;
@@ -39,6 +40,7 @@ const TypeBadge: React.FC<{ type: CategoryType }> = ({ type }) => {
     </span>
   );
 };
+
 
 const EditCategoryModal: React.FC<{ category: Category; onClose: () => void; onSuccess: () => void }> = ({
   category, onClose, onSuccess,
@@ -232,7 +234,7 @@ const ListCategoriesPage: React.FC = () => {
       {editingCategory && <EditCategoryModal category={editingCategory} onClose={() => setEditingCategory(null)} onSuccess={fetchCategories} />}
 
       {/* Table */}
-      <div className="overflow-x-auto shadow rounded-lg">
+      <div className="overflow-x-auto overflow-y-visible shadow rounded-lg">
         <table className="min-w-full bg-white rounded-md overflow-hidden border">
           <thead className="bg-gray-50 text-gray-700 text-sm font-semibold uppercase">
             <tr>
@@ -245,7 +247,8 @@ const ListCategoriesPage: React.FC = () => {
             </tr>
           </thead>
           <tbody>
-            {filteredCategories.map((category) => (
+            {filteredCategories.map((category) => {
+              return (
               <tr key={category._id} className="hover:bg-gray-50 border-t">
                 <td className="px-4 py-3 text-sm font-medium">{category.name}</td>
                 <td className="px-4 py-3 text-sm"><TypeBadge type={category.type} /></td>
@@ -260,33 +263,26 @@ const ListCategoriesPage: React.FC = () => {
                     <span className="bg-yellow-100 text-yellow-700 px-2 py-1 rounded-full text-xs font-semibold">Không hoạt động</span>
                   )}
                 </td>
-                <td className="px-4 py-3">
-                  <div className="flex flex-col gap-2 min-w-[120px]">
-                    {!showDeleted ? (
-                      <>
-                        <button onClick={() => setEditingCategory(category)}
-                          className="inline-flex items-center justify-center bg-blue-500 hover:bg-blue-600 text-white text-xs px-3 py-1 rounded-full shadow-sm transition-all">
-                          Sửa
-                        </button>
-                        <button onClick={() => handleDeleteCategory(category._id)}
-                          className="inline-flex items-center justify-center bg-red-500 hover:bg-red-600 text-white text-xs px-3 py-1 rounded-full shadow-sm transition-all">
-                          Xóa
-                        </button>
-                        <button onClick={() => handleUpdateStatus(category._id, !category.isActive)}
-                          className={`inline-flex items-center justify-center text-xs px-3 py-1 rounded-full shadow-sm transition-all ${category.isActive ? "bg-yellow-500 hover:bg-yellow-600 text-white" : "bg-gray-400 hover:bg-gray-500 text-white"}`}>
-                          {category.isActive ? "Tắt" : "Kích hoạt"}
-                        </button>
-                      </>
-                    ) : (
-                      <button onClick={() => handleRestoreCategory(category._id)}
-                        className="inline-flex items-center justify-center bg-green-500 hover:bg-green-600 text-white text-xs px-3 py-1 rounded-full shadow-sm transition-all">
-                        Khôi phục
-                      </button>
-                    )}
+                <td className="px-4 py-3" onClick={(e) => e.stopPropagation()}>
+                  <div className="flex justify-center">
+                    <AdminRowActionMenu
+                      items={
+                        !showDeleted
+                          ? [
+                              { label: "Sửa", onClick: () => setEditingCategory(category) },
+                              { label: "Xóa", tone: "danger", onClick: () => handleDeleteCategory(category._id) },
+                              { label: category.isActive ? "Tắt" : "Kích hoạt", onClick: () => handleUpdateStatus(category._id, !category.isActive) },
+                            ]
+                          : [
+                              { label: "Khôi phục", tone: "success", onClick: () => handleRestoreCategory(category._id) },
+                            ]
+                      }
+                    />
                   </div>
                 </td>
               </tr>
-            ))}
+              );
+            })}
             {filteredCategories.length === 0 && (
               <tr><td colSpan={6} className="px-4 py-6 text-center text-gray-400 text-sm">Không có danh mục nào</td></tr>
             )}
