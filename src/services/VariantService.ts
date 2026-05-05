@@ -19,6 +19,16 @@ export const variantApi = {
     }),
   getVariantById: (variantId: string) =>
     mockResponse({ variant: mockAdminData.variants.find((item) => item._id === variantId) }),
+  // Lấy tất cả variants của một sản phẩm cụ thể (kể cả đã xóa nếu cần)
+  getByProductId: (productId: string, includeDeleted = false) =>
+    mockResponse({
+      variants: mockAdminData.variants.filter((v) => {
+        const pid = typeof v.product === "string" ? v.product : (v.product as any)._id;
+        const matchProduct = pid === productId;
+        const matchDeleted = includeDeleted ? true : !v.deletedAt;
+        return matchProduct && matchDeleted;
+      }),
+    }),
   createVariant: (data: any) => {
     const product = mockAdminData.products.find((item) => item._id === data.product);
     const color = mockAdminData.colors.find((item) => item._id === data.color);

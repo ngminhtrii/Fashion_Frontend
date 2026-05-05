@@ -8,6 +8,8 @@ import { CATEGORY_TYPE_LABELS, UNIT_BY_CATEGORY_TYPE, type CategoryType } from "
 interface VariantFormProps {
   editingVariant: any | null;
   onSuccess: () => void;
+  /** Khi truyền vào, product sẽ bị lock cứng – không cho chọn lại */
+  fixedProductId?: string;
 }
 
 interface ProductOption {
@@ -31,7 +33,7 @@ interface SizeOption {
   type: CategoryType;
 }
 
-const VariantForm: React.FC<VariantFormProps> = ({ editingVariant, onSuccess }) => {
+const VariantForm: React.FC<VariantFormProps> = ({ editingVariant, onSuccess, fixedProductId }) => {
   const [form, setForm] = useState<any>({
     product: "",
     color: "",
@@ -62,6 +64,18 @@ const VariantForm: React.FC<VariantFormProps> = ({ editingVariant, onSuccess }) 
     colorApi.getAll().then((res) => setColors((res.data.data as ColorOption[]) || []));
     sizeApi.getAll({ limit: 200 }).then((res) => setAllSizes((res.data.data as SizeOption[]) || []));
   }, []);
+
+  // Nếu có fixedProductId → auto-select và lock sản phẩm ngay khi products load xong
+  useEffect(() => {
+    if (!fixedProductId || products.length === 0 || allSizes.length === 0) return;
+    const matched = products.find((p) => p._id === fixedProductId);
+    if (matched && !editingVariant) {
+      const catType = matched.category.type;
+      setSelectedCategoryType(catType);
+      setFilteredSizes(allSizes.filter((s) => s.type === catType));
+      setForm((prev: any) => ({ ...prev, product: fixedProductId }));
+    }
+  }, [fixedProductId, products, allSizes, editingVariant]);
 
   // Khi editingVariant thay đổi → populate form
   useEffect(() => {
@@ -140,9 +154,8 @@ const VariantForm: React.FC<VariantFormProps> = ({ editingVariant, onSuccess }) 
         await variantApi.createVariant(form);
       }
       onSuccess();
-      setForm({ product: "", color: "", price: "", costPrice: "", percentDiscount: "", sizes: [{ size: "", quantity: "" }] });
-      setSelectedCategoryType(null);
-      setFilteredSizes([]);
+      setForm({ product: fixedProductId || "", color: "", price: "", costPrice: "", percentDiscount: "", sizes: [{ size: "", quantity: "" }] });
+      if (!fixedProductId) { setSelectedCategoryType(null); setFilteredSizes([]); }
     } catch {
       setError("Có lỗi xảy ra, vui lòng thử lại!");
     } finally {
@@ -155,23 +168,30 @@ const VariantForm: React.FC<VariantFormProps> = ({ editingVariant, onSuccess }) 
   return (
     <form onSubmit={handleSubmit} className="space-y-4">
       {/* Sản phẩm */}
-      <div>
-        <label className="block text-sm font-medium text-black">Sản phẩm</label>
-        <select name="product" value={form.product} onChange={handleProductChange} required
-          className="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm sm:text-sm">
-          <option value="">-- Chọn sản phẩm --</option>
-          {products.map((p) => (
-            <option key={p._id} value={p._id}>
-              {p.name} ({CATEGORY_TYPE_LABELS[p.category.type]})
-            </option>
-          ))}
-        </select>
-        {selectedCategoryType && (
-          <p className="text-xs text-blue-600 mt-1">
-            Danh mục: <strong>{CATEGORY_TYPE_LABELS[selectedCategoryType]}</strong> — chỉ hiển thị size phù hợp ({filteredSizes.length} size)
-          </p>
-        )}
-      </div>
+      {!fixedProductId && (
+        <div>
+          <label className="block text-sm font-medium text-black">Sản phẩm</label>
+          <select name="product" value={form.product} onChange={handleProductChange} required
+            className="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm sm:text-sm">
+            <option value="">-- Chọn sản phẩm --</option>
+            {products.map((p) => (
+              <option key={p._id} value={p._id}>
+                {p.name} ({CATEGORY_TYPE_LABELS[p.category.type]})
+              </option>
+            ))}
+          </select>
+          {selectedCategoryType && (
+            <p className="text-xs text-blue-600 mt-1">
+              Danh mục: <strong>{CATEGORY_TYPE_LABELS[selectedCategoryType]}</strong> — chỉ hiển thị size phù hợp ({filteredSizes.length} size)
+            </p>
+          )}
+        </div>
+      )}
+      {fixedProductId && selectedCategoryType && (
+        <p className="text-xs text-blue-600 bg-blue-50 px-3 py-2 rounded-md">
+          Danh mục: <strong>{CATEGORY_TYPE_LABELS[selectedCategoryType]}</strong> — chỉ hiển thị {filteredSizes.length} size phù hợp
+        </p>
+      )}
 
       {/* Màu sắc */}
       <div>

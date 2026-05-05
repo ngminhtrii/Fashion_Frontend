@@ -26,7 +26,7 @@ import BrandPage from "../pages/AdminPages/BrandPage/BrandPage";
 import ColorPage from "../pages/AdminPages/ColorPage/ColorPage";
 import SizePage from "../pages/AdminPages/SizePage/SizePage";
 import PaymentStatusPage from "../pages/OrderConfirmationPage/PaymentStatusPage";
-import VariantPage from "../pages/AdminPages/VariantPage/VariantPage";
+import AdminProductDetailPage from "../pages/AdminPages/ProductPage/AdminProductDetailPage";
 import AuthGuard from "../components/Auth/AuthGuard";
 import CouponsPage from "../pages/MainPages/Coupons/Coupons";
 import ResetPasswordPage from "../pages/AuthPages/ResetPasswordPage";
@@ -56,8 +56,8 @@ const AppRouter = () => {
         <Route path="" element={<Dashboard />} />
         <Route path="dashboard" element={<Dashboard />} />
         <Route path="products" element={<ProductPage />} />
+        <Route path="products/:productId" element={<AdminProductDetailPage />} />
         <Route path="products/discount" element={<DiscountPage />} />
-        <Route path="products/variants" element={<VariantPage />} />
         <Route path="users" element={<ListCustomerPage />} />
         <Route path="categories" element={<ListCategoriesPage />} />
         <Route path="brand" element={<BrandPage />} />

@@ -1,19 +1,19 @@
 import { useState, useEffect } from "react";
+import { useNavigate } from "react-router-dom";
 import { productApi } from "../../../services/ProductService";
 import { brandApi } from "../../../services/BrandService";
 import { categoryApi } from "../../../services/CategoryService";
 import { Product } from "../../../model/Product";
 import AddProduct from "./AddProduct";
-import ProductDetail from "./ProductDetail";
 
 const ProductPage = () => {
+  const navigate = useNavigate();
   const [products, setProducts] = useState<Product[]>([]);
   const [loading, setLoading] = useState(true);
   const [selectedProduct, setSelectedProduct] = useState<Product | null>(null);
   const [showAdd, setShowAdd] = useState(false);
   const [showEdit, setShowEdit] = useState(false);
   const [showDelete, setShowDelete] = useState(false);
-  const [showDetail, setShowDetail] = useState(false);
   const [showDeleted, setShowDeleted] = useState(false);
 
   // Modal cập nhật trạng thái active
@@ -37,6 +37,7 @@ const ProductPage = () => {
   const [categories, setCategories] = useState<{ _id: string; name: string }[]>(
     []
   );
+  const [filterCategory, setFilterCategory] = useState<string>("");
 
   const fetchProducts = async () => {
     setLoading(true);
@@ -57,11 +58,21 @@ const ProductPage = () => {
   }, [showDeleted]);
 
   useEffect(() => {
+    categoryApi.getAll().then((res) => setCategories(res.data.data || []));
+  }, []);
+
+  useEffect(() => {
     if (showEdit) {
       brandApi.getAll().then((res) => setBrands(res.data.data || []));
-      categoryApi.getAll().then((res) => setCategories(res.data.data || []));
     }
   }, [showEdit]);
+
+  const filteredProducts = filterCategory
+    ? products.filter((p) => {
+        const catId = typeof p.category === "string" ? p.category : p.category?._id;
+        return catId === filterCategory;
+      })
+    : products;
 
   const handleAddSuccess = () => {
     setShowAdd(false);
@@ -161,9 +172,6 @@ const ProductPage = () => {
       case "delete":
         openDeleteModal(product!);
         break;
-      case "detail":
-        setShowDetail(true);
-        break;
     }
   };
 
@@ -177,9 +185,6 @@ const ProductPage = () => {
         break;
       case "delete":
         setShowDelete(false);
-        break;
-      case "detail":
-        setShowDetail(false);
         break;
       case "active":
         setShowActiveModal(false);
@@ -225,6 +230,36 @@ const ProductPage = () => {
         )}
       </div>
 
+      {/* Bộ lọc */}
+      <div className="flex items-center gap-3 mb-4">
+        <label className="text-sm font-medium text-gray-600 whitespace-nowrap">
+          Danh Mục:
+        </label>
+        <select
+          value={filterCategory}
+          onChange={(e) => setFilterCategory(e.target.value)}
+          className="px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-300 min-w-[180px]"
+        >
+          <option value="">Tất cả danh mục</option>
+          {categories.map((cat) => (
+            <option key={cat._id} value={cat._id}>
+              {cat.name}
+            </option>
+          ))}
+        </select>
+        {filterCategory && (
+          <button
+            onClick={() => setFilterCategory("")}
+            className="text-xs text-gray-400 hover:text-gray-600 transition"
+          >
+            ✕ Xóa lọc
+          </button>
+        )}
+        <span className="ml-auto text-sm text-gray-400">
+          {filteredProducts.length} sản phẩm
+        </span>
+      </div>
+
       {loading ? (
         <p>Đang tải...</p>
       ) : (
@@ -232,18 +267,18 @@ const ProductPage = () => {
           <table className="min-w-full w-full bg-white rounded-md overflow-hidden border font-sans">
             <thead className="bg-gray-50 text-gray-700 text-sm font-semibold uppercase">
               <tr>
-                <th className="py-3 px-4 text-left border-b">ID</th>
                 <th className="py-3 px-4 text-left border-b">Tên Sản Phẩm</th>
                 <th className="py-3 px-4 text-left border-b">Danh Mục</th>
                 <th className="py-3 px-4 text-left border-b">Thương Hiệu</th>
                 <th className="py-3 px-4 text-left border-b">Giá</th>
+                <th className="py-3 px-4 text-center border-b">Biến thể</th>
                 <th className="py-3 px-4 text-center border-b">Trạng Thái</th>
                 <th className="py-3 px-4 text-center border-b">Tồn Kho</th>
                 <th className="py-3 px-4 text-center border-b">Hành động</th>
               </tr>
             </thead>
             <tbody>
-              {products.map((product) => {
+              {filteredProducts.map((product) => {
                 const { _id, name, category, brand, stockStatus, isActive } =
                   product;
 
@@ -254,9 +289,12 @@ const ProductPage = () => {
                 };
 
                 return (
-                  <tr key={_id} className="hover:bg-gray-50 border-t">
-                    <td className="px-4 py-3 text-sm">{_id}</td>
-                    <td className="px-4 py-3 text-sm">{name}</td>
+                  <tr
+                    key={_id}
+                    className="hover:bg-gray-50 border-t cursor-pointer"
+                    onClick={() => navigate(`/admin/products/${_id}`)}
+                  >
+                    <td className="px-4 py-3 text-sm font-medium text-gray-800">{name}</td>
                     <td className="px-4 py-3 text-sm">
                       {typeof category === "string" ? category : category?.name}
                     </td>
@@ -269,6 +307,14 @@ const ProductPage = () => {
                         : "0 VND"}
                     </td>
                     <td className="px-4 py-3 text-center">
+                      <span className="inline-flex items-center gap-1 text-xs bg-indigo-50 text-indigo-700 px-2 py-1 rounded-full font-medium">
+                        {product.variantSummary?.active ?? 0} biến thể
+                      </span>
+                    </td>
+                    <td
+                      className="px-4 py-3 text-center"
+                      onClick={(e) => e.stopPropagation()}
+                    >
                       {!showDeleted && (
                         <button
                           type="button"
@@ -286,12 +332,9 @@ const ProductPage = () => {
                     </td>
                     <td
                       className="px-4 py-3 text-center select-none cursor-pointer"
-                      title={
-                        !showDeleted
-                          ? "Nhấn để cập nhật trạng thái tồn kho"
-                          : ""
-                      }
-                      onClick={() => {
+                      title={!showDeleted ? "Nhấn để cập nhật trạng thái tồn kho" : ""}
+                      onClick={(e) => {
+                        e.stopPropagation();
                         if (!showDeleted) handleUpdateStockStatus(product);
                       }}
                     >
@@ -315,9 +358,18 @@ const ProductPage = () => {
                         }[stockStatus || "out_of_stock"]
                       }
                     </td>
-                    <td className="px-4 py-3 flex gap-2 justify-center">
+                    <td
+                      className="px-4 py-3 flex gap-2 justify-center"
+                      onClick={(e) => e.stopPropagation()}
+                    >
                       {!showDeleted ? (
                         <>
+                          <button
+                            className="bg-blue-500 hover:bg-blue-600 text-white px-2 py-1 rounded text-xs"
+                            onClick={() => navigate(`/admin/products/${_id}`)}
+                          >
+                            Chi tiết
+                          </button>
                           <button
                             className="bg-gray-500 hover:bg-gray-600 text-white px-2 py-1 rounded text-xs"
                             onClick={() => openModal("edit", product)}
@@ -325,16 +377,10 @@ const ProductPage = () => {
                             Sửa
                           </button>
                           <button
-                            className="bg-gray-500 hover:bg-gray-600 text-white px-2 py-1 rounded text-xs"
+                            className="bg-red-500 hover:bg-red-600 text-white px-2 py-1 rounded text-xs"
                             onClick={() => openModal("delete", product)}
                           >
                             Xóa
-                          </button>
-                          <button
-                            className="bg-gray-500 hover:bg-gray-600 text-white px-2 py-1 rounded text-xs"
-                            onClick={() => openModal("detail", product)}
-                          >
-                            Chi tiết
                           </button>
                         </>
                       ) : (
@@ -537,12 +583,6 @@ const ProductPage = () => {
         </div>
       )}
 
-      {showDetail && selectedProduct && (
-        <ProductDetail
-          product={selectedProduct}
-          handleClose={() => closeModal("detail")}
-        />
-      )}
     </div>
   );
 };

@@ -51,19 +51,11 @@ const AdminSidebar = () => {
       href: "/admin/users",
       icon: GrUser,
       subLinks: [
-        { name: "All Users", href: "/admin/users" },
+        // { name: "All Users", href: "/admin/users" },
         //{ name: "Add User", href: "/admin/users/add" },
       ],
     },
-    {
-      name: "Products",
-      href: "/admin/products",
-      icon: GrCube,
-      subLinks: [
-        { name: "Products", href: "/admin/products" },
-        { name: "Variants", href: "/admin/products/variants" },
-      ],
-    },
+    { name: "Products", href: "/admin/products", icon: GrCube },
     { name: "Categories", href: "/admin/categories", icon: GrClipboard },
     { name: "Brand", href: "/admin/brand", icon: FaTrademark },
     { name: "Color", href: "/admin/color", icon: FaPalette },
