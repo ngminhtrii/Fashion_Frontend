@@ -13,8 +13,9 @@ export const brandApi = {
     mockResponse({ data: mockAdminData.brands.filter((item) => !item.deletedAt) }),
   getDeleted: () =>
     mockResponse({ data: mockAdminData.brands.filter((item) => !!item.deletedAt) }),
+  // BrandLogoManager reads res.data.brand.logo — trả về { brand: ... }
   getById: (id: string) =>
-    mockResponse({ data: mockAdminData.brands.find((item) => item._id === id) }),
+    mockResponse({ brand: mockAdminData.brands.find((item) => item._id === id) }),
   create: (data: any) => {
     const entity = buildEntity(
       mockAdminData.brands,

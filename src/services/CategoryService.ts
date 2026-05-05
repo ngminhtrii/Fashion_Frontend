@@ -10,21 +10,18 @@ import {
 
 export const categoryApi = {
   getAll: () =>
-    mockResponse({
-      data: mockAdminData.categories.filter((item) => !item.deletedAt),
-    }),
+    mockResponse({ data: mockAdminData.categories.filter((item) => !item.deletedAt) }),
   getDeleted: () =>
-    mockResponse({
-      data: mockAdminData.categories.filter((item) => !!item.deletedAt),
-    }),
+    mockResponse({ data: mockAdminData.categories.filter((item) => !!item.deletedAt) }),
   getById: (id: string) =>
     mockResponse({ data: mockAdminData.categories.find((item) => item._id === id) }),
   create: (data: any) => {
     const entity = buildEntity(
-      mockAdminData.categories,
+      mockAdminData.categories as any[],
       {
         name: data.name,
         slug: toSlug(data.name || "category"),
+        type: data.type || "clothing",
         description: data.description || "",
         isActive: true,
         deletedAt: null,
@@ -37,20 +34,18 @@ export const categoryApi = {
   update: (id: string, data: any) =>
     mockResponse({
       success: true,
-      data: updateBasic(mockAdminData.categories, id, {
+      data: updateBasic(mockAdminData.categories as any[], id, {
         ...data,
         ...(data.name ? { slug: toSlug(data.name) } : {}),
       }),
     }),
   delete: (id: string) =>
-    mockResponse({ success: true, data: markDeleted(mockAdminData.categories, id) }),
+    mockResponse({ success: true, data: markDeleted(mockAdminData.categories as any[], id) }),
   restore: (id: string) =>
-    mockResponse({ success: true, data: restoreDeleted(mockAdminData.categories, id) }),
+    mockResponse({ success: true, data: restoreDeleted(mockAdminData.categories as any[], id) }),
   updateStatus: (id: string, data: { isActive: boolean; cascade?: boolean }) =>
     mockResponse({
       success: true,
-      data: updateBasic(mockAdminData.categories, id, {
-        isActive: data.isActive,
-      } as any),
+      data: updateBasic(mockAdminData.categories as any[], id, { isActive: data.isActive }),
     }),
 };

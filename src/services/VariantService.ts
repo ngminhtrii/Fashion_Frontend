@@ -17,24 +17,38 @@ export const variantApi = {
     mockResponse({
       variants: mockAdminData.variants.filter((item) => !!item.deletedAt),
     }),
+  getVariantById: (variantId: string) =>
+    mockResponse({ variant: mockAdminData.variants.find((item) => item._id === variantId) }),
   createVariant: (data: any) => {
     const product = mockAdminData.products.find((item) => item._id === data.product);
     const color = mockAdminData.colors.find((item) => item._id === data.color);
     const sizes = (data.sizes || []).map((item: any) => {
-      const foundSize = mockAdminData.sizes.find((size) => size._id === item.size);
+      const foundSize = mockAdminData.sizes.find((s) => s._id === item.size);
       return {
-        size: foundSize ? { _id: foundSize._id, value: foundSize.value } : item.size,
+        _id: `vs-${Math.random().toString(36).slice(2, 6)}`,
+        size: foundSize
+          ? { _id: foundSize._id, value: foundSize.value, description: foundSize.description, type: foundSize.type }
+          : item.size,
         quantity: Number(item.quantity || 0),
       };
     });
+    const price = Number(data.price || 0);
+    const costPrice = Number(data.costPrice || 0);
+    const percentDiscount = Number(data.percentDiscount || 0);
+    const priceFinal = Math.round(price * (1 - percentDiscount / 100));
+    const profit = priceFinal - costPrice;
     const entity = buildEntity(
-      mockAdminData.variants as any,
+      mockAdminData.variants as any[],
       {
-        ...data,
         product: product ? { _id: product._id, name: product.name } : data.product,
         color: color
           ? { _id: color._id, name: color.name, code: color.code, type: color.type, colors: color.colors }
           : data.color,
+        price,
+        costPrice,
+        percentDiscount,
+        priceFinal,
+        profit,
         sizes,
         isActive: true,
         deletedAt: null,
@@ -44,14 +58,22 @@ export const variantApi = {
     );
     return mockResponse({ success: true, data: entity });
   },
-  updateVariant: (variantId: string, data: any) =>
-    mockResponse({ success: true, data: updateBasic(mockAdminData.variants as any, variantId, data) }),
+  updateVariant: (variantId: string, data: any) => {
+    const payload = { ...data };
+    if (data.price !== undefined || data.costPrice !== undefined || data.percentDiscount !== undefined) {
+      const current = mockAdminData.variants.find((v) => v._id === variantId);
+      const price = Number(data.price ?? current?.price ?? 0);
+      const costPrice = Number(data.costPrice ?? current?.costPrice ?? 0);
+      const pct = Number(data.percentDiscount ?? current?.percentDiscount ?? 0);
+      payload.priceFinal = Math.round(price * (1 - pct / 100));
+      payload.profit = payload.priceFinal - costPrice;
+    }
+    return mockResponse({ success: true, data: updateBasic(mockAdminData.variants as any[], variantId, payload) });
+  },
   deleteVariant: (variantId: string) =>
-    mockResponse({ success: true, data: markDeleted(mockAdminData.variants as any, variantId) }),
+    mockResponse({ success: true, data: markDeleted(mockAdminData.variants as any[], variantId) }),
   restoreVariant: (variantId: string) =>
-    mockResponse({ success: true, data: restoreDeleted(mockAdminData.variants as any, variantId) }),
+    mockResponse({ success: true, data: restoreDeleted(mockAdminData.variants as any[], variantId) }),
   updateStatus: (variantId: string, isActive: boolean) =>
-    mockResponse({ success: true, data: updateBasic(mockAdminData.variants as any, variantId, { isActive }) }),
-  getVariantById: (variantId: string) =>
-    mockResponse({ variant: mockAdminData.variants.find((item) => item._id === variantId) }),
+    mockResponse({ success: true, data: updateBasic(mockAdminData.variants as any[], variantId, { isActive }) }),
 };

@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { productApi } from "../../../services/ProductService";
 import { Product } from "../../../model/Product";
 import ProductImagesManager from "./ProductImagesManager";
+import { CATEGORY_TYPE_LABELS, UNIT_BY_CATEGORY_TYPE, type CategoryType } from "../../../services/mockAdminData";
 
 interface ProductDetailProps {
   product: Product;
@@ -61,6 +62,11 @@ const ProductDetail = ({ product, handleClose }: ProductDetailProps) => {
               <div>
                 <span className="font-medium">Danh mục:</span>{" "}
                 {detail.category?.name}
+                {detail.category?.type && (
+                  <span className="ml-2 text-xs bg-blue-100 text-blue-700 px-2 py-0.5 rounded-full">
+                    {CATEGORY_TYPE_LABELS[detail.category.type as CategoryType] || detail.category.type}
+                  </span>
+                )}
               </div>
               <div>
                 <span className="font-medium">Slug:</span> {detail.slug}
@@ -200,10 +206,6 @@ const ProductDetail = ({ product, handleClose }: ProductDetailProps) => {
                       )}
                     </div>
                     <div>
-                      <span className="font-medium">Giới tính:</span>{" "}
-                      {variant.gender}
-                    </div>
-                    <div>
                       <span className="font-medium">Giá:</span>{" "}
                       <span className="text-blue-600 font-semibold">
                         {variant.price?.toLocaleString()} VND
@@ -254,15 +256,19 @@ const ProductDetail = ({ product, handleClose }: ProductDetailProps) => {
                   <div>
                     <span className="font-medium">Size & số lượng:</span>
                     <div className="flex flex-wrap gap-2 mt-1">
-                      {variant.sizes?.map((sz: any) => (
-                        <span
-                          key={sz._id}
-                          className="inline-block bg-gray-100 px-2 py-1 rounded text-xs border"
-                        >
-                          {sz.size?.description || sz.size?.value}:{" "}
-                          {sz.quantity} đôi
-                        </span>
-                      ))}
+                      {variant.sizes?.map((sz: any) => {
+                        const catType = detail.category?.type as CategoryType | undefined;
+                        const unit = catType ? UNIT_BY_CATEGORY_TYPE[catType] : "cái";
+                        return (
+                          <span
+                            key={sz._id || sz.size?._id}
+                            className="inline-block bg-gray-100 px-2 py-1 rounded text-xs border"
+                          >
+                            {sz.size?.description || sz.size?.value}:{" "}
+                            {sz.quantity} {unit}
+                          </span>
+                        );
+                      })}
                     </div>
                   </div>
                 </div>

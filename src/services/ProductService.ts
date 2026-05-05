@@ -13,8 +13,9 @@ export const productApi = {
     mockResponse({ data: mockAdminData.products.filter((item) => !item.deletedAt) }),
   getDeleted: () =>
     mockResponse({ data: mockAdminData.products.filter((item) => !!item.deletedAt) }),
+  // ProductDetail reads res.data.product (với variants đã nhúng) — trả về { product: ... }
   getDetailById: (id: string) =>
-    mockResponse({ data: mockAdminData.products.find((item) => item._id === id) }),
+    mockResponse({ product: mockAdminData.products.find((item) => item._id === id) }),
   create: (data: any) => {
     const category = mockAdminData.categories.find((item) => item._id === data.category);
     const brand = mockAdminData.brands.find((item) => item._id === data.brand);

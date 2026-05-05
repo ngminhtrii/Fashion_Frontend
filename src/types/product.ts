@@ -1,8 +1,8 @@
+import type { CategoryType } from "../services/mockAdminData";
+
+export type { CategoryType };
+
 export interface ProductAttributes {
-  genders?: Array<{
-    id: string;
-    name: string;
-  }>;
   colors?: Array<{
     _id: string;
     name: string;
@@ -14,6 +14,7 @@ export interface ProductAttributes {
     _id: string;
     value: string | number;
     description?: string;
+    type?: CategoryType;
   }>;
   priceRange?: {
     min: number;
@@ -66,18 +67,25 @@ export interface Variant {
       }
     | string;
   price: number;
-  gender: string;
+  costPrice?: number;
+  percentDiscount?: number;
+  priceFinal?: number;
+  profit?: number;
+  // gender đã bị loại bỏ – shop thời trang nam, mặc định tất cả là nam
   sizes: Array<{
+    _id?: string;
     size:
       | {
           _id: string;
           value: string | number;
+          description?: string;
+          type?: CategoryType;
         }
       | string;
     quantity: number;
   }>;
   isActive: boolean;
-  deletedAt?: Date | null;
+  deletedAt?: Date | string | null;
   imagesvariant?: Array<{
     _id: string;
     url: string;

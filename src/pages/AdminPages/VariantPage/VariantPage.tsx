@@ -168,8 +168,7 @@ const VariantPage: React.FC = () => {
                 <th className="py-3 px-4 text-left border-b">ID</th>
                 <th className="py-3 px-4 text-left border-b">Sản phẩm</th>
                 <th className="py-3 px-4 text-left border-b">Màu</th>
-                <th className="py-3 px-4 text-left border-b">Giá</th>
-                <th className="py-3 px-4 text-left border-b">Giới tính</th>
+                <th className="py-3 px-4 text-left border-b">Giá bán</th>
                 <th className="py-3 px-4 text-left border-b">Size: Số lượng</th>
                 <th className="py-3 px-4 text-center border-b">Trạng thái</th>
                 <th className="py-3 px-4 text-center border-b">Hành động</th>
@@ -251,7 +250,6 @@ const VariantPage: React.FC = () => {
                   <td className="px-4 py-3 text-sm">
                     {v.price?.toLocaleString()}đ
                   </td>
-                  <td className="px-4 py-3 text-sm">{v.gender}</td>{" "}
                   <td className="px-4 py-3 text-sm">
                     {v.sizes?.map((s) => (
                       <span
