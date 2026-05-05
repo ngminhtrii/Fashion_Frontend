@@ -1,4 +1,5 @@
 import { axiosInstanceAuth, axiosInstance } from "../utils/axiosIntance";
+import { mockAdminData, mockResponse } from "./mockAdminData";
 
 export interface OrderItem {
   _id: string;
@@ -300,14 +301,39 @@ export const userOrderService = {
 
 // Admin Order Service - các chức năng quản lý đơn hàng cho admin
 export const adminOrderService = {
-  // Lấy danh sách tất cả đơn hàng (admin)
   getAllOrders: (params: OrderQuery = {}): Promise<{ data: OrdersResponse }> =>
-    axiosInstanceAuth.get("/api/v1/admin/orders", { params }),
-
-  // Lấy chi tiết đơn hàng (admin)
+    mockResponse({
+      success: true,
+      message: "Mock orders",
+      orders: mockAdminData.orders as any,
+      pagination: {
+        page: params.page || 1,
+        limit: params.limit || 10,
+        total: mockAdminData.orders.length,
+        totalPages: 1,
+        hasNext: false,
+        hasPrev: false,
+      },
+      stats: {
+        pending: mockAdminData.orders.filter((item) => item.status === "pending")
+          .length,
+        confirmed: mockAdminData.orders.filter((item) => item.status === "confirmed")
+          .length,
+        shipping: mockAdminData.orders.filter((item) => item.status === "shipping")
+          .length,
+        delivered: mockAdminData.orders.filter((item) => item.status === "delivered")
+          .length,
+        cancelled: mockAdminData.orders.filter((item) => item.status === "cancelled")
+          .length,
+        total: mockAdminData.orders.length,
+      },
+    }),
   getOrderDetail: (orderId: string): Promise<{ data: OrderDetailResponse }> =>
-    axiosInstanceAuth.get(`/api/v1/admin/orders/${orderId}`),
-  // Cập nhật trạng thái đơn hàng
+    mockResponse({
+      success: true,
+      message: "Mock order detail",
+      data: (mockAdminData.orders.find((item) => item._id === orderId) || null) as any,
+    }),
   updateOrderStatus: (
     orderId: string,
     data: {
@@ -315,16 +341,41 @@ export const adminOrderService = {
       note?: string;
     }
   ): Promise<{ data: { success: boolean; message: string; order: Order } }> =>
-    axiosInstanceAuth.patch(`/api/v1/admin/orders/${orderId}/status`, data),
-
-  // Lấy danh sách yêu cầu hủy đơn hàng
+    {
+      const order = mockAdminData.orders.find((item) => item._id === orderId);
+      if (order) {
+        order.status = data.status;
+        order.updatedAt = new Date().toISOString();
+      }
+      return mockResponse({
+        success: true,
+        message: "Mock update success",
+        order: order as any,
+      });
+    },
   getCancelRequests: (params?: {
     page?: number;
     limit?: number;
     status?: "pending" | "approved" | "rejected";
   }): Promise<{ data: CancelRequestsResponse }> =>
-    axiosInstanceAuth.get("/api/v1/admin/orders/cancel-requests", { params }),
-  // Xử lý yêu cầu hủy đơn hàng
+    mockResponse({
+      success: true,
+      message: "Mock cancel requests",
+      cancelRequests: mockAdminData.cancelRequests.filter((item) =>
+        params?.status ? item.status === params.status : true
+      ) as any,
+      data: {
+        cancelRequests: mockAdminData.cancelRequests as any,
+        pagination: {
+          page: params?.page || 1,
+          limit: params?.limit || 10,
+          total: mockAdminData.cancelRequests.length,
+          totalPages: 1,
+          hasNext: false,
+          hasPrev: false,
+        },
+      },
+    }),
   processCancelRequest: (
     requestId: string,
     data: {
@@ -332,10 +383,19 @@ export const adminOrderService = {
       adminResponse?: string;
     }
   ): Promise<{ data: ProcessCancelRequestResponse }> =>
-    axiosInstanceAuth.patch(
-      `/api/v1/admin/orders/cancel-requests/${requestId}`,
-      data
-    ),
+    {
+      const request = mockAdminData.cancelRequests.find((item) => item._id === requestId);
+      if (request) {
+        request.status = data.status;
+        request.adminResponse = data.adminResponse || "";
+        request.updatedAt = new Date().toISOString();
+      }
+      return mockResponse({
+        success: true,
+        message: "Mock process cancel request",
+        data: { cancelRequest: request as any },
+      });
+    },
 };
 
 // Payment Service - xử lý thanh toán VNPAY

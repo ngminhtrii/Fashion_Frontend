@@ -1,47 +1,57 @@
-import { axiosInstanceAuth } from "../utils/axiosIntance";
+import {
+  buildEntity,
+  markDeleted,
+  mockAdminData,
+  mockResponse,
+  restoreDeleted,
+  updateBasic,
+} from "./mockAdminData";
 
 export const variantApi = {
-  // Lấy danh sách tất cả variant
   getAllVariants: () =>
-    axiosInstanceAuth.get("http://localhost:5005/api/v1/admin/variants"),
-
-  // Lấy danh sách variant đã xóa
+    mockResponse({
+      variants: mockAdminData.variants.filter((item) => !item.deletedAt),
+      variant: mockAdminData.variants[0],
+    }),
   getDeletedVariants: () =>
-    axiosInstanceAuth.get(
-      "http://localhost:5005/api/v1/admin/variants/deleted"
-    ),
-
-  // Thêm variant mới
-  createVariant: (data: any) =>
-    axiosInstanceAuth.post("http://localhost:5005/api/v1/admin/variants", data),
-
-  // Cập nhật variant
+    mockResponse({
+      variants: mockAdminData.variants.filter((item) => !!item.deletedAt),
+    }),
+  createVariant: (data: any) => {
+    const product = mockAdminData.products.find((item) => item._id === data.product);
+    const color = mockAdminData.colors.find((item) => item._id === data.color);
+    const sizes = (data.sizes || []).map((item: any) => {
+      const foundSize = mockAdminData.sizes.find((size) => size._id === item.size);
+      return {
+        size: foundSize ? { _id: foundSize._id, value: foundSize.value } : item.size,
+        quantity: Number(item.quantity || 0),
+      };
+    });
+    const entity = buildEntity(
+      mockAdminData.variants as any,
+      {
+        ...data,
+        product: product ? { _id: product._id, name: product.name } : data.product,
+        color: color
+          ? { _id: color._id, name: color.name, code: color.code, type: color.type, colors: color.colors }
+          : data.color,
+        sizes,
+        isActive: true,
+        deletedAt: null,
+        imagesvariant: [],
+      },
+      "variant"
+    );
+    return mockResponse({ success: true, data: entity });
+  },
   updateVariant: (variantId: string, data: any) =>
-    axiosInstanceAuth.put(
-      `http://localhost:5005/api/v1/admin/variants/${variantId}`,
-      data
-    ),
-
-  // Xóa mềm variant
+    mockResponse({ success: true, data: updateBasic(mockAdminData.variants as any, variantId, data) }),
   deleteVariant: (variantId: string) =>
-    axiosInstanceAuth.delete(
-      `http://localhost:5005/api/v1/admin/variants/${variantId}`
-    ),
-
-  // Khôi phục variant đã xóa
+    mockResponse({ success: true, data: markDeleted(mockAdminData.variants as any, variantId) }),
   restoreVariant: (variantId: string) =>
-    axiosInstanceAuth.post(
-      `http://localhost:5005/api/v1/admin/variants/${variantId}/restore`
-    ),
-  // Chỉnh sửa trạng thái isActive
+    mockResponse({ success: true, data: restoreDeleted(mockAdminData.variants as any, variantId) }),
   updateStatus: (variantId: string, isActive: boolean) =>
-    axiosInstanceAuth.patch(
-      `http://localhost:5005/api/v1/admin/variants/${variantId}/status`,
-      { isActive }
-    ),
-  // Lấy variant theo ID
+    mockResponse({ success: true, data: updateBasic(mockAdminData.variants as any, variantId, { isActive }) }),
   getVariantById: (variantId: string) =>
-    axiosInstanceAuth.get(
-      `http://localhost:5005/api/v1/admin/variants/${variantId}`
-    ),
+    mockResponse({ variant: mockAdminData.variants.find((item) => item._id === variantId) }),
 };

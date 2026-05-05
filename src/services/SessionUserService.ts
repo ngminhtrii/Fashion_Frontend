@@ -1,26 +1,23 @@
-import { axiosInstanceAuth } from "../utils/axiosIntance";
+import { mockAdminData, mockResponse } from "./mockAdminData";
 
 export const sessionUserApi = {
-  // Lấy danh sách user
-  getAllUsers: () => axiosInstanceAuth.get("/api/v1/admin/users"),
-
-  // Lấy chi tiết user theo id
+  getAllUsers: () => mockResponse({ users: mockAdminData.users }),
   getUserById: (userId: string) =>
-    axiosInstanceAuth.get(`/api/v1/admin/users/${userId}`),
-
-  // Lấy danh sách session đăng nhập
-  getAllSessions: () => axiosInstanceAuth.get("/api/v1/admin/auth/sessions"),
-
-  // Đăng xuất (xóa session) theo userId
-  logoutUser: (userId: string) =>
-    axiosInstanceAuth.delete(`/api/v1/admin/auth/logout/${userId}`),
-
-  // Khóa hoặc mở khóa tài khoản user
-  blockUser: (userId: string, isBlock: boolean, reason?: string) =>
-    axiosInstanceAuth.put(
-      `/api/v1/admin/users/${userId}/block`,
-      isBlock
-        ? { isBlock: true, reason: reason || "Bị khóa bởi admin" }
-        : { isBlock: false }
-    ),
+    mockResponse({ data: mockAdminData.users.find((item) => item._id === userId) }),
+  getAllSessions: () => mockResponse({ sessions: mockAdminData.sessions }),
+  logoutUser: (userId: string) => {
+    mockAdminData.sessions = mockAdminData.sessions.filter((item) => {
+      const currentUserId = typeof item.user === "object" ? item.user._id : item.user;
+      return currentUserId !== userId;
+    });
+    return mockResponse({ success: true });
+  },
+  blockUser: (userId: string, isBlock: boolean) => {
+    const user = mockAdminData.users.find((item) => item._id === userId);
+    if (user) {
+      user.blockedAt = isBlock ? new Date().toISOString() : null;
+      user.isActive = !isBlock;
+    }
+    return mockResponse({ success: true, data: user });
+  },
 };

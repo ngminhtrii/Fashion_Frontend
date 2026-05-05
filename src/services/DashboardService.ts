@@ -1,4 +1,4 @@
-import { axiosInstanceAuth } from "../utils/axiosIntance";
+import { mockResponse } from "./mockAdminData";
 
 // Dashboard Data Interfaces
 export interface DashboardData {
@@ -87,20 +87,49 @@ export interface ApiResponse<T = unknown> {
 
 // Dashboard Service
 export const dashboardService = {
-  // Lấy dữ liệu tổng quan của dashboard
   getDashboardData: (): Promise<{ data: ApiResponse<DashboardData> }> =>
-    axiosInstanceAuth.get("/api/v1/admin/dashboard"),
-
-  // Lấy dữ liệu doanh thu theo ngày
+    mockResponse({
+      success: true,
+      data: {
+        totalProducts: 1,
+        totalUsers: 1,
+        totalOrders: 1,
+        totalRevenue: 199000,
+        totalCost: 120000,
+        totalProfit: 79000,
+        profitMargin: 39.7,
+      },
+    }),
   getDailyRevenue: (params?: {
     startDate?: string;
     endDate?: string;
   }): Promise<{
     data: ApiResponse<DailyRevenueItem[]> & { summary: DailyRevenueSummary };
   }> =>
-    axiosInstanceAuth.get("/api/v1/admin/dashboard/revenue/daily", { params }),
-
-  // Lấy dữ liệu doanh thu theo tháng
+    mockResponse({
+      success: true,
+      data: [
+        {
+          date: params?.startDate || new Date().toISOString().slice(0, 10),
+          revenue: 199000,
+          cost: 120000,
+          profit: 79000,
+          profitMargin: 39.7,
+          count: 1,
+        },
+      ],
+      summary: {
+        totalRevenue: 199000,
+        totalCost: 120000,
+        totalProfit: 79000,
+        totalOrders: 1,
+        profitMargin: 39.7,
+        period: {
+          startDate: params?.startDate || new Date().toISOString().slice(0, 10),
+          endDate: params?.endDate || new Date().toISOString().slice(0, 10),
+        },
+      },
+    }),
   getMonthlyRevenue: (params?: {
     year?: number;
   }): Promise<{
@@ -109,10 +138,27 @@ export const dashboardService = {
       year: number;
     };
   }> =>
-    axiosInstanceAuth.get("/api/v1/admin/dashboard/revenue/monthly", {
-      params,
+    mockResponse({
+      success: true,
+      data: [
+        {
+          month: new Date().getMonth() + 1,
+          revenue: 199000,
+          cost: 120000,
+          profit: 79000,
+          profitMargin: 39.7,
+          count: 1,
+        },
+      ],
+      summary: {
+        totalYearlyRevenue: 199000,
+        totalYearlyCost: 120000,
+        totalYearlyProfit: 79000,
+        totalYearlyOrders: 1,
+        yearlyProfitMargin: 39.7,
+      },
+      year: params?.year || new Date().getFullYear(),
     }),
-  // Lấy thống kê sản phẩm bán chạy nhất
   getTopSellingProducts: (params?: {
     period?: "week" | "month" | "year";
     limit?: number;
@@ -122,8 +168,33 @@ export const dashboardService = {
       period: string;
     };
   }> =>
-    axiosInstanceAuth.get("/api/v1/admin/dashboard/top-selling-products", {
-      params,
+    mockResponse({
+      success: true,
+      data: [
+        {
+          productId: "product-1",
+          productName: "Ao thun den basic",
+          totalQuantity: 10,
+          totalRevenue: 199000,
+          totalCost: 120000,
+          totalProfit: 79000,
+          image: "https://images.unsplash.com/photo-1521572163474-6864f9cf17ab",
+          percentage: 100,
+          profitMargin: 39.7,
+        },
+      ],
+      summary: {
+        totalQuantity: 10,
+        totalRevenue: 199000,
+        totalCost: 120000,
+        totalProfit: 79000,
+        profitMargin: 39.7,
+        period: {
+          startDate: new Date().toISOString().slice(0, 10),
+          endDate: new Date().toISOString().slice(0, 10),
+        },
+      },
+      period: params?.period || "month",
     }),
 };
 

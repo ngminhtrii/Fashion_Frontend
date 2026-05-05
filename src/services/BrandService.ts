@@ -1,25 +1,46 @@
-import { axiosInstanceAuth } from "../utils/axiosIntance";
-
-const API_PREFIX = "http://localhost:5005/api/v1/admin/brands";
+import {
+  buildEntity,
+  markDeleted,
+  mockAdminData,
+  mockResponse,
+  restoreDeleted,
+  toSlug,
+  updateBasic,
+} from "./mockAdminData";
 
 export const brandApi = {
-  // Lấy tất cả thương hiệu
-  getAll: (params?: any) => axiosInstanceAuth.get(`${API_PREFIX}`, { params }),
-  // Lấy thương hiệu đã xóa mềm
-  getDeleted: (params?: any) =>
-    axiosInstanceAuth.get(`${API_PREFIX}/deleted`, { params }),
-  // Lấy chi tiết thương hiệu theo ID
-  getById: (id: string) => axiosInstanceAuth.get(`${API_PREFIX}/${id}`),
-  // Tạo mới thương hiệu
-  create: (data: any) => axiosInstanceAuth.post(`${API_PREFIX}`, data),
-  // Cập nhật thương hiệu
-  update: (id: string, data: any) =>
-    axiosInstanceAuth.put(`${API_PREFIX}/${id}`, data),
-  // Xóa mềm thương hiệu
-  delete: (id: string) => axiosInstanceAuth.delete(`${API_PREFIX}/${id}`),
-  // Khôi phục thương hiệu đã xóa mềm
-  restore: (id: string) => axiosInstanceAuth.put(`${API_PREFIX}/${id}/restore`),
-  // Cập nhật trạng thái active của thương hiệu
+  getAll: () =>
+    mockResponse({ data: mockAdminData.brands.filter((item) => !item.deletedAt) }),
+  getDeleted: () =>
+    mockResponse({ data: mockAdminData.brands.filter((item) => !!item.deletedAt) }),
+  getById: (id: string) =>
+    mockResponse({ data: mockAdminData.brands.find((item) => item._id === id) }),
+  create: (data: any) => {
+    const entity = buildEntity(
+      mockAdminData.brands,
+      {
+        name: data.name,
+        slug: toSlug(data.name || "brand"),
+        description: data.description || "",
+        logo: { url: "", public_id: "" },
+        isActive: true,
+        deletedAt: null,
+        deletedBy: null,
+      },
+      "brand"
+    );
+    return mockResponse({ success: true, data: entity });
+  },
+  update: (id: string, data: any) => {
+    const entity = updateBasic(mockAdminData.brands, id, {
+      ...data,
+      ...(data.name ? { slug: toSlug(data.name) } : {}),
+    });
+    return mockResponse({ success: true, data: entity });
+  },
+  delete: (id: string) => mockResponse({ success: true, data: markDeleted(mockAdminData.brands, id) }),
+  restore: (id: string) =>
+    mockResponse({ success: true, data: restoreDeleted(mockAdminData.brands, id) }),
   updateStatus: (id: string, data: { isActive: boolean; cascade?: boolean }) =>
-    axiosInstanceAuth.patch(`${API_PREFIX}/${id}/status`, data),
+    mockResponse({ success: true, data: updateBasic(mockAdminData.brands, id, { isActive: data.isActive } as any) }),
 };

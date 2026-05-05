@@ -1,46 +1,31 @@
-import { axiosInstanceAuth } from "../utils/axiosIntance";
+import { buildEntity, mockAdminData, mockResponse, updateBasic } from "./mockAdminData";
 
 export const discountApi = {
-  // Lấy danh sách coupon (admin)
-  getAllAdminCoupons: (params?: {
-    page?: number;
-    limit?: number;
-    code?: string;
-    type?: string;
-    status?: string;
-    isPublic?: boolean | string;
-  }) =>
-    axiosInstanceAuth.get("http://localhost:5005/api/v1/admin/coupons", {
-      params,
-    }),
-
-  // Lấy chi tiết coupon (admin)
+  getAllAdminCoupons: () => mockResponse({ coupons: mockAdminData.coupons }),
   getAdminCouponById: (couponId: string) =>
-    axiosInstanceAuth.get(
-      `http://localhost:5005/api/v1/admin/coupons/${couponId}`
-    ),
-
-  // Tạo coupon mới (admin)
-  createAdminCoupon: (data: any) =>
-    axiosInstanceAuth.post("http://localhost:5005/api/v1/admin/coupons", data),
-
-  // Cập nhật coupon (admin)
+    mockResponse({ data: mockAdminData.coupons.find((item) => item._id === couponId) }),
+  createAdminCoupon: (data: any) => {
+    const entity = buildEntity(
+      mockAdminData.coupons,
+      {
+        ...data,
+        status: "active",
+        currentUses: 0,
+      } as any,
+      "coupon"
+    );
+    return mockResponse({ success: true, data: entity });
+  },
   updateAdminCoupon: (couponId: string, data: any) =>
-    axiosInstanceAuth.put(
-      `http://localhost:5005/api/v1/admin/coupons/${couponId}`,
-      data
-    ),
-
-  // Xóa coupon (admin)
-  deleteAdminCoupon: (couponId: string) =>
-    axiosInstanceAuth.delete(
-      `http://localhost:5005/api/v1/admin/coupons/${couponId}`
-    ),
-
-  // Cập nhật trạng thái coupon (admin)
+    mockResponse({ success: true, data: updateBasic(mockAdminData.coupons as any, couponId, data) }),
+  deleteAdminCoupon: (couponId: string) => {
+    const index = mockAdminData.coupons.findIndex((item) => item._id === couponId);
+    if (index >= 0) mockAdminData.coupons.splice(index, 1);
+    return mockResponse({ success: true });
+  },
   updateAdminCouponStatus: (couponId: string, status: string) =>
-    axiosInstanceAuth.patch(
-      `http://localhost:5005/api/v1/admin/coupons/${couponId}/status`,
-      { status }
-    ),
+    mockResponse({
+      success: true,
+      data: updateBasic(mockAdminData.coupons as any, couponId, { status } as any),
+    }),
 };
