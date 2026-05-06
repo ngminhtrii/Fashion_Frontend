@@ -16,12 +16,14 @@ import { useTranslation } from "react-i18next";
 import type { TFunction } from "i18next";
 
 interface User {
-  _id: string;
+  id: string;
   name: string;
   email: string;
+  phone?: string | null;
   role: string;
-  avatar?: string;
-  isEmailVerified?: boolean;
+  avatarUrl?: string | null;
+  isVerified?: boolean;
+  isActive?: boolean;
 }
 
 interface LoginResult {
@@ -140,13 +142,13 @@ const parseApiError = (
 };
 
 const createMockAdminUser = (normalizedEmail: string): User => ({
-  _id: "mock-admin-id",
+  id: "mock-admin-id",
   name: "Admin Mock",
   email:
     normalizedEmail === "admin" ? "admin@fashionstore.vn" : normalizedEmail,
   role: "admin",
-  avatar: "",
-  isEmailVerified: true,
+  avatarUrl: "",
+  isVerified: true,
 });
 
 export const AuthProvider: React.FC<{ children: ReactNode }> = ({
@@ -277,32 +279,29 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({
 
       const response = await authService.login(email, password);
 
-      if (response && response.token) {
+      if (response?.success && response?.data?.accessToken) {
         const {
-          token,
+          accessToken,
           refreshToken,
-          _id,
-          name,
-          email: userEmail,
-          role,
-          avatar,
-          isVerified,
-        } = response;
+          user: authUser,
+        } = response.data;
 
-        if (!token) {
+        if (!accessToken) {
           throw new Error(t("auth.error.login.missingToken"));
         }
 
         const userInfo: User = {
-          _id,
-          name,
-          email: userEmail,
-          role,
-          avatar,
-          isEmailVerified: isVerified,
+          id: authUser.id,
+          name: authUser.name,
+          email: authUser.email,
+          role: authUser.role,
+          phone: authUser.phone,
+          avatarUrl: authUser.avatarUrl,
+          isVerified: authUser.isVerified,
+          isActive: authUser.isActive,
         };
 
-        setAuthenticatedUser(userInfo, token, refreshToken);
+        setAuthenticatedUser(userInfo, accessToken, refreshToken);
 
         return { success: true, user: userInfo };
       }

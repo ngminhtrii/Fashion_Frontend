@@ -41,15 +41,18 @@ export interface AuthResponse<T = unknown> {
 }
 
 export interface LoginResponse {
-  _id: string;
+  _id?: string;
+  id: string;
   name: string;
   email: string;
   phone?: string;
   role: string;
   isVerified: boolean;
   avatar?: string;
-  token: string;
-  refreshToken: string;
+  avatarUrl?: string | null;
+  isActive?: boolean;
+  token?: string;
+  refreshToken?: string;
 }
 
 export interface DeviceInfo {
@@ -67,50 +70,62 @@ export interface DeviceInfo {
 }
 
 export interface SessionInfo {
-  _id: string;
+  _id?: string;
+  id: string;
   userAgent: string;
-  ip: string;
-  device: DeviceInfo;
+  ip: string | null;
+  device?: DeviceInfo;
+  browserName?: string | null;
+  osName?: string | null;
   lastActive: string;
-  isActive: boolean;
+  isActive?: boolean;
+  createdAt: string;
   expiresAt: string;
 }
 
 export interface User {
-  _id: string;
+  id: string;
   name: string;
   email: string;
+  phone?: string | null;
   role: string;
   isVerified: boolean;
-  avatar?: string;
-  phone?: string;
-  isAdmin: boolean;
+  isActive?: boolean;
+  avatarUrl?: string | null;
+}
+
+export interface UpdateProfileRequest {
+  name?: string;
+  phone?: string | null;
+  avatarUrl?: string | null;
+}
+
+export interface LoginPayload {
+  accessToken: string;
+  refreshToken: string;
+  user: User;
 }
 
 const authService = {
   // Đăng nhập - Cập nhật signature để phù hợp với useAuth
   login: async (email: string, password: string) => {
-    const response = await axiosInstance.post<LoginResponse>(
+    const response = await axiosInstance.post<AuthResponse<LoginPayload>>(
       "/api/v1/auth/login",
       {
         email,
         password,
       }
     );
-    return response.data; // Trả về data trực tiếp vì backend không wrap trong success
+    return response.data;
   },
 
   // Đăng ký
   register: async (data: RegisterRequest) => {
-    try {
-      const response = await axiosInstance.post<AuthResponse>(
-        "/api/v1/auth/register",
-        data
-      );
-      return response;
-    } catch (error) {
-      throw error;
-    }
+    const response = await axiosInstance.post<AuthResponse>(
+      "/api/v1/auth/register",
+      data
+    );
+    return response;
   },
 
   // Đăng xuất
@@ -152,24 +167,25 @@ const authService = {
     );
   },
 
-  // Refresh token
-  refreshToken: async (refreshToken: string) => {
-    try {
-      const response = await axiosInstance.post<AuthResponse>(
-        "/api/v1/auth/refresh-token",
-        {
-          refreshToken,
-        }
-      );
-      return response;
-    } catch (error) {
-      throw error;
-    }
+  // Refresh token (backend lấy từ cookie)
+  refreshToken: async () => {
+    const response = await axiosInstance.post<AuthResponse<{ accessToken: string }>>(
+      "/api/v1/auth/refresh-token"
+    );
+    return response;
   },
 
   // Lấy thông tin user hiện tại
   getMe: async () => {
     return axiosInstanceAuth.get<AuthResponse<User>>("/api/v1/auth/me");
+  },
+
+  updateMe: async (data: UpdateProfileRequest) => {
+    return axiosInstanceAuth.patch<AuthResponse<User>>("/api/v1/auth/me", data);
+  },
+
+  deleteMe: async () => {
+    return axiosInstanceAuth.delete<AuthResponse>("/api/v1/auth/me");
   },
 
   // Lấy danh sách session
@@ -184,12 +200,10 @@ const authService = {
     return axiosInstanceAuth.delete(`/api/v1/auth/sessions/${sessionId}`);
   },
 
-  // Đăng xuất tất cả session khác
   logoutAllOtherSessions: async () => {
     return axiosInstanceAuth.delete("/api/v1/auth/sessions");
   },
 
-  // Đăng xuất tất cả session
   logoutAll: async () => {
     return axiosInstanceAuth.delete("/api/v1/auth/logout-all");
   },
