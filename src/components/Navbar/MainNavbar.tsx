@@ -10,7 +10,7 @@ import { Link, useNavigate } from "react-router-dom";
 import { filterService, SearchSuggestion } from "../../services/FilterService";
 import { useAuth } from "../../hooks/useAuth";
 import { fashionHomeMockData } from "../../mocks/fashionHomeMockData";
-// @ts-ignore
+// @ts-expect-error - Ignore type error
 import "@fontsource/lobster";
 
 const MainNavbar = () => {
@@ -281,14 +281,15 @@ const MainNavbar = () => {
         )}
       </div>
 
-      <ul className="flex gap-2">
+      <ul className="flex items-center gap-1">
         {/* Giỏ hàng */}
         <li>
           <Link
             to="/cart"
-            className="relative p-2 hover:bg-gray-100 rounded-full transition-colors"
+            title="Giỏ hàng"
+            className="group flex items-center justify-center w-10 h-10 rounded-full hover:bg-blue-50 transition-colors duration-200"
           >
-            <AiOutlineShoppingCart className="text-2xl text-gray-700 hover:text-blue-600 transition" />
+            <AiOutlineShoppingCart className="text-[22px] text-gray-500 group-hover:text-blue-600 transition-colors duration-200" />
           </Link>
         </li>
 
@@ -296,19 +297,22 @@ const MainNavbar = () => {
         <li>
           <Link
             to="/user-information"
-            className="relative p-2 hover:bg-gray-100 rounded-full transition-colors"
+            title="Tài khoản"
+            className="group flex items-center justify-center w-10 h-10 rounded-full hover:bg-gray-100 transition-colors duration-200"
           >
-            <AiOutlineUser className="text-2xl text-gray-700 hover:text-red-500 transition" />
+            <AiOutlineUser className="text-[22px] text-gray-500 group-hover:text-gray-900 transition-colors duration-200" />
           </Link>
         </li>
+
         {/* Dashboard - Hiển thị nếu là admin */}
         {user?.role === "admin" && (
           <li>
             <Link
               to="/admin/dashboard"
-              className="relative p-2 hover:bg-gray-100 rounded-full transition-colors"
+              title="Dashboard"
+              className="group flex items-center justify-center w-10 h-10 rounded-full hover:bg-green-50 transition-colors duration-200"
             >
-              <AiOutlineDashboard className="text-2xl text-gray-700 hover:text-green-500 transition" />
+              <AiOutlineDashboard className="text-[22px] text-gray-500 group-hover:text-green-600 transition-colors duration-200" />
             </Link>
           </li>
         )}
