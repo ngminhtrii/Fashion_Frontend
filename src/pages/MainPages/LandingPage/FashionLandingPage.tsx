@@ -41,18 +41,29 @@ const FashionLandingPage: React.FC = () => {
     <div className="min-h-screen bg-white">
       <section className="container mx-auto px-4 py-6 grid grid-cols-1 lg:grid-cols-3 gap-4">
         <div className="lg:col-span-2 relative overflow-hidden rounded-xl">
-          <img src={heroImage.imageUrl} alt={heroImage.alt} className="w-full h-[420px] object-cover" />
+          <img
+            src={heroImage.imageUrl}
+            alt={heroImage.alt}
+            className="w-full h-[420px] object-cover"
+          />
           <div className="absolute inset-0 bg-black/25" />
           <div className="absolute bottom-6 left-6 text-white">
             <p className="text-sm uppercase tracking-wide">Bộ sưu tập mới</p>
             <h2 className="text-3xl font-bold mt-2">TechUrban Fashion 2026</h2>
-            <Link to="/products" className="inline-flex items-center mt-4 px-4 py-2 bg-white text-black rounded-md font-medium">
+            <Link
+              to="/products"
+              className="inline-flex items-center mt-4 px-4 py-2 bg-white text-black rounded-md font-medium"
+            >
               Xem ngay <FiChevronRight className="ml-1" />
             </Link>
           </div>
         </div>
         <div className="relative overflow-hidden rounded-xl">
-          <img src={sideImage.imageUrl} alt={sideImage.alt} className="w-full h-[420px] object-cover" />
+          <img
+            src={sideImage.imageUrl}
+            alt={sideImage.alt}
+            className="w-full h-[420px] object-cover"
+          />
           <div className="absolute inset-0 bg-black/20" />
           <div className="absolute bottom-6 left-6 text-white">
             <p className="text-sm">Mix & Match</p>
@@ -88,7 +99,10 @@ const FashionLandingPage: React.FC = () => {
       <section className="container mx-auto px-4 py-10">
         <div className="flex items-center justify-between mb-6">
           <h2 className="text-2xl font-bold">Hàng mới</h2>
-          <Link to="/products?sort=newest" className="text-sm font-medium text-gray-700 hover:text-black">
+          <Link
+            to="/products?sort=newest"
+            className="text-sm font-medium text-gray-700 hover:text-black"
+          >
             Xem tất cả
           </Link>
         </div>
@@ -98,7 +112,10 @@ const FashionLandingPage: React.FC = () => {
       <section className="container mx-auto px-4 py-10">
         <div className="flex items-center justify-between mb-6">
           <h2 className="text-2xl font-bold">Bán chạy nhất</h2>
-          <Link to="/products?sort=popular" className="text-sm font-medium text-gray-700 hover:text-black">
+          <Link
+            to="/products?sort=popular"
+            className="text-sm font-medium text-gray-700 hover:text-black"
+          >
             Xem tất cả
           </Link>
         </div>
@@ -110,8 +127,15 @@ const FashionLandingPage: React.FC = () => {
           <h2 className="text-2xl font-bold mb-6">Bộ sưu tập nổi bật</h2>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
             {fashionHomeMockData.icondenimStyle.collections.map((item) => (
-              <div key={item.title} className="relative rounded-xl overflow-hidden">
-                <img src={item.imageUrl} alt={item.title} className="w-full h-72 object-cover" />
+              <div
+                key={item.title}
+                className="relative rounded-xl overflow-hidden"
+              >
+                <img
+                  src={item.imageUrl}
+                  alt={item.title}
+                  className="w-full h-72 object-cover"
+                />
                 <div className="absolute inset-0 bg-black/30" />
                 <div className="absolute bottom-4 left-4 text-white">
                   <h3 className="text-xl font-semibold">{item.title}</h3>
@@ -126,18 +150,28 @@ const FashionLandingPage: React.FC = () => {
       <section className="container mx-auto px-4 py-12">
         <div className="flex items-center justify-between mb-6">
           <h2 className="text-2xl font-bold">Ưu đãi nổi bật</h2>
-          <Link to="/coupons" className="text-sm font-medium text-gray-700 hover:text-black">
+          <Link
+            to="/coupons"
+            className="text-sm font-medium text-gray-700 hover:text-black"
+          >
             Xem tất cả
           </Link>
         </div>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           {fashionMockCoupons.map((coupon) => (
-            <div key={coupon._id} className="bg-white border border-gray-200 rounded-lg p-4">
+            <div
+              key={coupon._id}
+              className="bg-white border border-gray-200 rounded-lg p-4"
+            >
               <p className="text-sm text-gray-500">{coupon.description}</p>
               <div className="mt-3 flex items-center justify-between">
-                <span className="font-mono font-semibold text-gray-900">{coupon.code}</span>
+                <span className="font-mono font-semibold text-gray-900">
+                  {coupon.code}
+                </span>
                 <span className="text-sm text-gray-600">
-                  {coupon.type === "percent" ? `${coupon.value}%` : `${coupon.value.toLocaleString()}đ`}
+                  {coupon.type === "percent"
+                    ? `${coupon.value}%`
+                    : `${coupon.value.toLocaleString()}đ`}
                 </span>
               </div>
             </div>
@@ -160,9 +194,11 @@ const FashionLandingPage: React.FC = () => {
                   className="w-full h-44 object-cover"
                 />
                 <div className="p-5">
-                <p className="text-xs text-gray-500">{post.date}</p>
-                <h3 className="mt-2 font-semibold text-gray-900 leading-snug">{post.title}</h3>
-                <p className="text-sm text-gray-600 mt-2">{post.excerpt}</p>
+                  <p className="text-xs text-gray-500">{post.date}</p>
+                  <h3 className="mt-2 font-semibold text-gray-900 leading-snug">
+                    {post.title}
+                  </h3>
+                  <p className="text-sm text-gray-600 mt-2">{post.excerpt}</p>
                 </div>
               </article>
             ))}
@@ -175,11 +211,16 @@ const FashionLandingPage: React.FC = () => {
           Từ khóa nổi bật hôm nay
         </h3>
         <div className="flex flex-wrap gap-2">
-          {fashionHomeMockData.icondenimStyle.trendingKeywords.map((keyword) => (
-            <span key={keyword} className="px-3 py-1.5 bg-gray-100 rounded-full text-sm text-gray-700">
-              {keyword}
-            </span>
-          ))}
+          {fashionHomeMockData.icondenimStyle.trendingKeywords.map(
+            (keyword) => (
+              <span
+                key={keyword}
+                className="px-3 py-1.5 bg-gray-100 rounded-full text-sm text-gray-700"
+              >
+                {keyword}
+              </span>
+            ),
+          )}
         </div>
       </section>
     </div>
