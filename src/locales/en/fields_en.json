@@ -1,0 +1,25 @@
+{
+  "field": {
+    "id": "ID",
+    "name": "Name",
+    "email": "Email",
+    "phone": "Phone",
+    "role": "Role",
+    "status": "Status",
+    "createdAt": "Created at",
+    "updatedAt": "Updated at",
+    "price": "Price",
+    "quantity": "Quantity",
+    "total": "Total"
+  },
+  "table": {
+    "noData": "No data",
+    "actions": "Actions",
+    "searchPlaceholder": "Search...",
+    "rowsPerPage": "Rows per page",
+    "showing": "Showing",
+    "to": "to",
+    "of": "of",
+    "entries": "entries"
+  }
+}

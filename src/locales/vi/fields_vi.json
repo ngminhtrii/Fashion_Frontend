@@ -1,0 +1,25 @@
+{
+  "field": {
+    "id": "Mã",
+    "name": "Tên",
+    "email": "Email",
+    "phone": "Số điện thoại",
+    "role": "Vai trò",
+    "status": "Trạng thái",
+    "createdAt": "Ngày tạo",
+    "updatedAt": "Ngày cập nhật",
+    "price": "Giá",
+    "quantity": "Số lượng",
+    "total": "Tổng tiền"
+  },
+  "table": {
+    "noData": "Không có dữ liệu",
+    "actions": "Thao tác",
+    "searchPlaceholder": "Tìm kiếm...",
+    "rowsPerPage": "Số dòng mỗi trang",
+    "showing": "Hiển thị",
+    "to": "đến",
+    "of": "trên tổng",
+    "entries": "bản ghi"
+  }
+}

@@ -1,0 +1,48 @@
+{
+  "auth": {
+    "logout": {
+      "success": "Logged out successfully!"
+    },
+    "error": {
+      "contextMissing": "useAuth must be used within an AuthProvider",
+      "login": {
+        "default": "Login failed",
+        "invalidCredentials": "Login failed: Please check your credentials",
+        "missingToken": "Login failed: Missing access token in response",
+        "invalidResponse": "Login failed: Invalid response"
+      },
+      "register": {
+        "default": "Registration failed"
+      },
+      "otp": {
+        "default": "OTP verification failed"
+      },
+      "resetPassword": {
+        "default": "Password reset failed"
+      },
+      "changePassword": {
+        "default": "Password change failed",
+        "requiredFields": "Please fill in all fields",
+        "passwordMismatch": "Password confirmation does not match"
+      },
+      "getSessions": {
+        "default": "Failed to load sessions"
+      },
+      "logoutSession": {
+        "default": "Failed to logout session"
+      },
+      "logoutAllOtherSessions": {
+        "default": "Failed to logout other sessions"
+      },
+      "logoutAll": {
+        "default": "Failed to logout all sessions"
+      }
+    }
+  },
+  "common": {
+    "error": {
+      "unknown": "An unknown error occurred",
+      "network": "Unable to connect to the server"
+    }
+  }
+}

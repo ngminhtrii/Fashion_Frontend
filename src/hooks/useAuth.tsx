@@ -71,6 +71,31 @@ const MOCK_ADMIN_CREDENTIALS = [
   { email: "admin@fashionstore.vn", password: "admin123" },
 ];
 
+const TRANSLATIONS_EN = {
+  "auth.error.login.default": "Login failed",
+  "auth.error.login.invalidCredentials":
+    "Login failed: Please check your credentials",
+  "auth.error.login.missingToken":
+    "Login failed: Missing access token in response",
+  "auth.error.login.invalidResponse": "Login failed: Invalid response",
+  "auth.error.register.default": "Registration failed",
+  "auth.error.changePassword.requiredFields": "Please fill in all fields",
+  "auth.error.changePassword.passwordMismatch":
+    "Password confirmation does not match",
+  "auth.error.contextMissing": "useAuth must be used within an AuthProvider",
+  "auth.error.otp.default": "OTP verification failed",
+  "auth.error.resetPassword.default": "Password reset failed",
+  "auth.error.changePassword.default": "Password change failed",
+  "auth.error.getSessions.default": "Failed to load sessions",
+  "auth.error.logoutSession.default": "Failed to logout session",
+  "auth.error.logoutAllOtherSessions.default":
+    "Failed to logout other sessions",
+  "auth.error.logoutAll.default": "Failed to logout all sessions",
+  "auth.logout.success": "Logged out successfully!",
+} as const;
+
+type TranslationKey = keyof typeof TRANSLATIONS_EN;
+
 const createMockJwtToken = () => {
   const header = { alg: "HS256", typ: "JWT" };
   const payload = {
@@ -107,7 +132,12 @@ const setAuthStorage = (token: string, user: User, refreshToken?: string) => {
   }
 };
 
-const parseLoginError = (error: unknown): string => {
+const translate = (key: TranslationKey): string => TRANSLATIONS_EN[key];
+
+const parseApiError = (
+  error: unknown,
+  fallbackKey: TranslationKey,
+): string => {
   if (error && typeof error === "object" && "response" in error) {
     const axiosError = error as {
       response: {
@@ -118,32 +148,19 @@ const parseLoginError = (error: unknown): string => {
     return (
       axiosError.response.data?.message ||
       axiosError.response.data?.errors?.[0]?.msg ||
-      "Đăng nhập thất bại: Vui lòng kiểm tra thông tin đăng nhập"
+      translate(fallbackKey)
     );
   }
 
   if (error && typeof error === "object" && "request" in error) {
-    return "Đăng nhập thất bại: Không thể kết nối đến máy chủ";
+    return translate(fallbackKey);
   }
 
   if (error instanceof Error) {
     return error.message;
   }
 
-  return "Đăng nhập thất bại";
-};
-
-const parseCommonError = (error: unknown, fallbackMessage: string) => {
-  if (error && typeof error === "object" && "response" in error) {
-    const axiosError = error as { response: { data?: { message?: string } } };
-    return axiosError.response.data?.message || fallbackMessage;
-  }
-
-  if (error instanceof Error && error.message) {
-    return error.message;
-  }
-
-  return fallbackMessage;
+  return translate(fallbackKey);
 };
 
 const createMockAdminUser = (normalizedEmail: string): User => ({
@@ -163,6 +180,7 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({
   const [loading, setLoading] = useState<boolean>(true);
   const [isAuthenticated, setIsAuthenticated] = useState<boolean>(false);
   const [isLoading, setIsLoading] = useState<boolean>(true);
+  const t = useCallback((key: TranslationKey) => translate(key), []);
 
   const clearAuthState = useCallback(() => {
     clearAuthStorage();
@@ -206,13 +224,15 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({
   }, [clearAuthState]);
 
   const executeApiCall = useCallback(
-    async <T,>(request: () => Promise<{ data: T }>, errorMessage: string) => {
+    async <T,>(
+      request: () => Promise<{ data: T }>,
+      fallbackErrorKey: TranslationKey,
+    ) => {
       try {
         const response = await request();
         return response.data;
       } catch (error) {
-        console.error(errorMessage, error);
-        throw error;
+        throw new Error(parseApiError(error, fallbackErrorKey));
       }
     },
     [],
@@ -220,10 +240,10 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({
 
   const handleLogoutSuccess = useCallback(() => {
     clearAuthState();
-    toast.success("Đăng xuất thành công!", {
+    toast.success(t("auth.logout.success"), {
       duration: 2000,
     });
-  }, [clearAuthState]);
+  }, [clearAuthState, t]);
 
   const validateChangePasswordInput = (
     currentPassword: string,
@@ -231,11 +251,11 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({
     confirmPassword: string,
   ) => {
     if (!currentPassword || !newPassword || !confirmPassword) {
-      throw new Error("Vui lòng điền đầy đủ thông tin");
+      throw new Error(t("auth.error.changePassword.requiredFields"));
     }
 
     if (newPassword !== confirmPassword) {
-      throw new Error("Xác nhận mật khẩu không khớp");
+      throw new Error(t("auth.error.changePassword.passwordMismatch"));
     }
   };
 
@@ -294,8 +314,7 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({
         } = response;
 
         if (!token) {
-          console.error("Access token missing in response", response);
-          throw new Error("Đăng nhập thất bại: Thiếu token xác thực");
+          throw new Error(t("auth.error.login.missingToken"));
         }
 
         const userInfo: User = {
@@ -312,11 +331,11 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({
         return { success: true, user: userInfo };
       }
 
-      console.error("Login failed: No token in response", response);
-      throw new Error("Đăng nhập thất bại: Phản hồi không hợp lệ");
+      throw new Error(t("auth.error.login.invalidResponse"));
     } catch (error: unknown) {
-      console.error("Login error:", error);
-      throw new Error(parseLoginError(error));
+      throw new Error(
+        parseApiError(error, "auth.error.login.invalidCredentials"),
+      );
     } finally {
       setLoading(false);
     }
@@ -350,10 +369,11 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({
       if (response.data && response.data.success) {
         return response.data;
       }
-      throw new Error(response.data.message || "Đăng ký thất bại");
+      throw new Error(
+        response.data.message || t("auth.error.register.default"),
+      );
     } catch (error: unknown) {
-      console.error("Register error:", error);
-      throw new Error(parseCommonError(error, "Đăng ký thất bại"));
+      throw new Error(parseApiError(error, "auth.error.register.default"));
     }
   };
 
@@ -366,7 +386,7 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({
   const verifyOTP = async (email: string, otp: string) => {
     return executeApiCall(
       () => authService.verifyOtp({ email, otp }),
-      "Verify OTP error:",
+      "auth.error.otp.default",
     );
   };
 
@@ -384,7 +404,7 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({
   ) => {
     return executeApiCall(
       () => authService.resetPassword(token, password, confirmPassword),
-      "Reset password error:",
+      "auth.error.resetPassword.default",
     );
   };
 
@@ -400,25 +420,16 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({
     newPassword: string,
     confirmPassword: string,
   ) => {
-    try {
-      validateChangePasswordInput(
-        currentPassword,
-        newPassword,
-        confirmPassword,
-      );
-      return await executeApiCall(
-        () =>
-          authService.changePassword({
-            currentPassword,
-            newPassword,
-            confirmPassword,
-          }),
-        "Change password error:",
-      );
-    } catch (error) {
-      console.error("Change password error:", error);
-      throw error;
-    }
+    validateChangePasswordInput(currentPassword, newPassword, confirmPassword);
+    return executeApiCall(
+      () =>
+        authService.changePassword({
+          currentPassword,
+          newPassword,
+          confirmPassword,
+        }),
+      "auth.error.changePassword.default",
+    );
   };
 
   /**
@@ -428,7 +439,7 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({
   const getSessions = async () => {
     return executeApiCall(
       () => authService.getSessions(),
-      "Get sessions error:",
+      "auth.error.getSessions.default",
     );
   };
 
@@ -440,7 +451,7 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({
   const logoutSession = async (sessionId: string) => {
     return executeApiCall(
       () => authService.logoutSession(sessionId),
-      "Logout session error:",
+      "auth.error.logoutSession.default",
     );
   };
 
@@ -451,7 +462,7 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({
   const logoutAllOtherSessions = async () => {
     return executeApiCall(
       () => authService.logoutAllOtherSessions(),
-      "Logout all other sessions error:",
+      "auth.error.logoutAllOtherSessions.default",
     );
   };
 
@@ -464,9 +475,8 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({
       const response = await authService.logoutAll();
       clearAuthState();
       return response.data;
-    } catch (error) {
-      console.error("Logout all error:", error);
-      throw error;
+    } catch (error: unknown) {
+      throw new Error(parseApiError(error, "auth.error.logoutAll.default"));
     }
   };
 
@@ -494,7 +504,7 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({
 export const useAuth = () => {
   const context = useContext(AuthContext);
   if (!context) {
-    throw new Error("useAuth must be used within an AuthProvider");
+    throw new Error(translate("auth.error.contextMissing"));
   }
   return context;
 };
