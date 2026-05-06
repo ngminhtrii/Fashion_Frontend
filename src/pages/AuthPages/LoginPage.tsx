@@ -14,7 +14,7 @@ const LoginPage: React.FC = () => {
           }} // Tăng kích thước chữ và đổi màu
           className="text-2xl"
         >
-          ShoeStore
+          FashionStore
         </h1>*/}
       </header>
 
