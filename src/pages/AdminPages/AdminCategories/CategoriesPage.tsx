@@ -172,7 +172,7 @@ const ListCategoriesPage: React.FC = () => {
 
   const handleUpdateStatus = async (id: string, isActive: boolean) => {
     try {
-      await categoryApi.updateStatus(id, { isActive });
+      await categoryApi.updateStatus(id, { is_active: isActive });
       fetchCategories();
     } catch {}
   };

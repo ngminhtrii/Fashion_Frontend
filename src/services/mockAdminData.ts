@@ -424,7 +424,12 @@ export const buildEntity = <T extends { _id: string }>(
   item: Partial<T>,
   prefix: string
 ) => {
-  const entity = { ...item, _id: createId(prefix), createdAt: nowIso, updatedAt: nowIso } as T;
+  const entity = {
+    ...item,
+    _id: createId(prefix),
+    createdAt: nowIso,
+    updatedAt: nowIso,
+  } as unknown as T;
   collection.push(entity);
   return entity;
 };

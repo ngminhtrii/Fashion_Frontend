@@ -124,9 +124,9 @@ const CouponsPage: React.FC = () => {
               </>
             )}
           </div>
-          {coupon.maxDiscount && coupon.type === "percent" && (
+          {coupon.max_discount && coupon.type === "percent" && (
             <div className="text-sm text-gray-600 mt-1">
-              Tối đa {formatCurrency(coupon.maxDiscount)}
+              Tối đa {formatCurrency(coupon.max_discount)}
             </div>
           )}
         </div>
@@ -138,7 +138,7 @@ const CouponsPage: React.FC = () => {
           </p>
           <p className="text-xs text-gray-500 mt-2 flex items-center">
             <FiTag className="mr-1" />
-            Đơn tối thiểu {formatCurrency(coupon.minOrderValue)}
+            Đơn tối thiểu {formatCurrency(coupon.min_order_value)}
           </p>
         </div>
 
@@ -146,7 +146,7 @@ const CouponsPage: React.FC = () => {
         <div className="mt-auto">
           <div className="flex items-center space-x-1 text-sm text-gray-600 mb-3">
             <FiCalendar size={14} />
-            <span>HSD: {formatDate(coupon.endDate)}</span>
+            <span>HSD: {formatDate(coupon.end_date)}</span>
           </div>
 
           {/* Copy button */}
@@ -264,7 +264,7 @@ const CouponsPage: React.FC = () => {
           <>
             <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
               {filteredCoupons.map((coupon) => (
-                <CouponCard key={coupon._id} coupon={coupon} />
+                <CouponCard key={coupon.coupon_id} coupon={coupon} />
               ))}
             </div>
 

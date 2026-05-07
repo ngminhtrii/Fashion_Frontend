@@ -1,21 +1,21 @@
 import { axiosInstanceAuth, axiosInstance } from "../utils/axiosIntance";
 
 export interface Coupon {
-  _id: string;
+  coupon_id: string;
   code: string;
   description: string;
   type: "percent" | "fixed";
   value: number;
-  maxDiscount?: number;
-  minOrderValue: number;
-  startDate: string;
-  endDate: string;
-  maxUses?: number;
-  currentUses: number;
+  max_discount?: number;
+  min_order_value: number;
+  start_date: string;
+  end_date: string;
+  max_uses?: number;
+  current_uses: number;
   status: "active" | "inactive" | "expired" | "archived";
-  isPublic: boolean;
-  createdAt: string;
-  updatedAt: string;
+  is_public: boolean;
+  created_at: string;
+  updated_at: string;
 }
 
 export interface UserCoupon {
@@ -68,7 +68,7 @@ export interface PublicCouponsResponse {
 export const publicCouponService = {
   // Lấy danh sách coupon công khai đang hoạt động
   getPublicCoupons: (
-    params: CouponQuery = {}
+    params: CouponQuery = {},
   ): Promise<{ data: PublicCouponsResponse }> =>
     axiosInstance.get("/api/v1/coupons/public", { params }),
 };
@@ -77,7 +77,7 @@ export const publicCouponService = {
 export const userCouponService = {
   // Lấy danh sách coupon đã thu thập của người dùng
   getUserCoupons: (
-    params: CouponQuery = {}
+    params: CouponQuery = {},
   ): Promise<{ data: ApiResponse<Coupon[]> }> =>
     axiosInstanceAuth.get("/api/v1/users/coupons", { params }),
 
@@ -88,7 +88,7 @@ export const userCouponService = {
   // Xác thực mã giảm giá cho giỏ hàng
   verifyCoupon: (
     code: string,
-    subTotal: number
+    subTotal: number,
   ): Promise<{
     data: ApiResponse<{
       isValid: boolean;
@@ -103,7 +103,7 @@ export const userCouponService = {
 export const adminCouponService = {
   // Lấy danh sách tất cả coupon (có phân trang và filter)
   getAllCoupons: (
-    params: CouponQuery = {}
+    params: CouponQuery = {},
   ): Promise<{ data: ApiResponse<Coupon[]> }> =>
     axiosInstanceAuth.get("/api/v1/admin/coupons", { params }),
 
@@ -113,14 +113,14 @@ export const adminCouponService = {
 
   // Tạo coupon mới
   createCoupon: (
-    data: Omit<Coupon, "_id" | "createdAt" | "updatedAt" | "currentUses">
+    data: Omit<Coupon, "_id" | "createdAt" | "updatedAt" | "currentUses">,
   ): Promise<{ data: ApiResponse<Coupon> }> =>
     axiosInstanceAuth.post("/api/v1/admin/coupons", data),
 
   // Cập nhật coupon
   updateCoupon: (
     id: string,
-    data: Partial<Coupon>
+    data: Partial<Coupon>,
   ): Promise<{ data: ApiResponse<Coupon> }> =>
     axiosInstanceAuth.put(`/api/v1/admin/coupons/${id}`, data),
 
@@ -131,7 +131,7 @@ export const adminCouponService = {
   // Cập nhật trạng thái coupon
   updateCouponStatus: (
     id: string,
-    status: "active" | "inactive" | "archived"
+    status: "active" | "inactive" | "archived",
   ): Promise<{ data: ApiResponse<Coupon> }> =>
     axiosInstanceAuth.patch(`/api/v1/admin/coupons/${id}/status`, { status }),
 };

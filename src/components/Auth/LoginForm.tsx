@@ -2,7 +2,6 @@ import { useNavigate } from "react-router-dom";
 import { useState } from "react";
 import { useAuth } from "../../hooks/useAuth";
 import { toast } from "react-hot-toast";
-import "@fontsource/lobster";
 
 const LoginForm: React.FC = () => {
   const navigate = useNavigate();

@@ -3,27 +3,28 @@ import { IoIosSearch } from "react-icons/io";
 import { sessionUserApi } from "../../../services/SessionUserService";
 import AdminRowActionMenu from "../../../components/Admin/AdminRowActionMenu";
 
-// Định nghĩa kiểu dữ liệu user từ API
 interface Customer {
-  _id: string;
-  userCodeDisplay?: string | null;
+  customer_id: string;
+  user_code_display?: string | null;
   name: string;
   email: string;
   phone?: string;
-  avatar?: { url?: string };
-  avatarUrl?: string | null;
+  avatar_data?: { url?: string };
+  avatar_url?: string | null;
   role: string;
-  isActive: boolean;
-  isVerified: boolean;
-  blockedAt?: string | null;
+  is_active: boolean;
+  is_verified: boolean;
+  blocked_at?: string | null;
 }
 
 interface Session {
-  _id: string;
-  user: string | { _id: string; name: string; email: string; role: string };
-  userAgent: string;
+  session_id: string;
+  user:
+    | string
+    | { customer_id: string; name: string; email: string; role: string };
+  user_agent: string;
   ip: string;
-  createdAt: string;
+  created_at: string;
   device?: {
     browser?: {
       name?: string;
@@ -32,16 +33,16 @@ interface Session {
 }
 
 interface AdminUserApi {
-  id: string;
-  userCodeDisplay?: string | null;
+  customer_id: string;
+  user_code_display?: string | null;
   name: string;
   email: string;
   phone?: string;
   role: string;
-  isActive: boolean;
-  isVerified: boolean;
-  blockedAt?: string | null;
-  avatarUrl?: string | null;
+  is_active: boolean;
+  is_verified: boolean;
+  blocked_at?: string | null;
+  avatar_url?: string | null;
 }
 
 const ListCustomerPage: React.FC = () => {
@@ -60,17 +61,17 @@ const ListCustomerPage: React.FC = () => {
       const res = await sessionUserApi.getAllUsers();
       const users = Array.isArray(res.data?.data) ? res.data.data : [];
       const normalizedUsers: Customer[] = users.map((user: AdminUserApi) => ({
-        _id: user.id,
-        userCodeDisplay: user.userCodeDisplay,
+        customer_id: user.customer_id,
+        user_code_display: user.user_code_display,
         name: user.name,
         email: user.email,
         phone: user.phone,
         role: user.role,
-        isActive: user.isActive,
-        isVerified: user.isVerified,
-        blockedAt: user.blockedAt,
-        avatarUrl: user.avatarUrl,
-        avatar: user.avatarUrl ? { url: user.avatarUrl } : undefined,
+        is_active: user.is_active,
+        is_verified: user.is_verified,
+        blocked_at: user.blocked_at,
+        avatar_url: user.avatar_url,
+        avatar_data: user.avatar_url ? { url: user.avatar_url } : undefined,
       }));
       setCustomers(normalizedUsers);
     } catch {
@@ -104,22 +105,22 @@ const ListCustomerPage: React.FC = () => {
   };
 
   const getSessionUserId = (user: Session["user"]) =>
-    typeof user === "object" && user !== null ? user._id : user;
+    typeof user === "object" && user !== null ? user.customer_id : user;
 
   const getStatus = (customer: Customer) => {
-    if (customer.blockedAt)
+    if (customer.blocked_at)
       return (
         <span className="bg-red-100 text-red-700 px-2 py-1 rounded-full text-xs font-semibold">
           Đã khóa
         </span>
       );
-    if (!customer.isActive)
+    if (!customer.is_active)
       return (
         <span className="bg-gray-100 text-gray-700 px-2 py-1 rounded-full text-xs font-semibold">
           Ngừng hoạt động
         </span>
       );
-    if (!customer.isVerified)
+    if (!customer.is_verified)
       return (
         <span className="bg-yellow-100 text-yellow-700 px-2 py-1 rounded-full text-xs font-semibold">
           Chưa xác thực
@@ -157,10 +158,10 @@ const ListCustomerPage: React.FC = () => {
   };
 
   const handleBlockUser = async (customer: Customer) => {
-    const isBlocked = !!customer.blockedAt;
-    setLoadingUserId(customer._id);
+    const isBlocked = !!customer.blocked_at;
+    setLoadingUserId(customer.customer_id);
     try {
-      await sessionUserApi.blockUser(customer._id, !isBlocked);
+      await sessionUserApi.blockUser(customer.customer_id, !isBlocked);
       await fetchCustomers();
     } finally {
       setLoadingUserId(null);
@@ -217,15 +218,18 @@ const ListCustomerPage: React.FC = () => {
           <tbody>
             {filteredCustomers.map((customer) => {
               return (
-                <tr key={customer._id} className="hover:bg-gray-50 border-t">
+                <tr
+                  key={customer.customer_id}
+                  className="hover:bg-gray-50 border-t"
+                >
                   <td className="px-3 py-2.5 text-xs">
-                    {customer.userCodeDisplay || customer._id}
+                    {customer.user_code_display || customer.customer_id}
                   </td>
                   <td className="px-3 py-2.5">
                     <div className="flex justify-center">
-                      {customer.avatar?.url ? (
+                      {customer.avatar_data?.url ? (
                         <img
-                          src={customer.avatar.url}
+                          src={customer.avatar_data.url}
                           alt={customer.name}
                           className="h-8 w-8 rounded-full object-cover border"
                         />
@@ -247,19 +251,20 @@ const ListCustomerPage: React.FC = () => {
                   <td className="px-3 py-2.5">{getRoleBadge(customer.role)}</td>
                   <td className="px-3 py-2.5 text-xs text-gray-600">
                     {sessions.filter(
-                      (s) => getSessionUserId(s.user) === customer._id,
+                      (s) => getSessionUserId(s.user) === customer.customer_id,
                     ).length > 0 ? (
                       <>
                         {sessions
                           .filter(
-                            (s) => getSessionUserId(s.user) === customer._id,
+                            (s) =>
+                              getSessionUserId(s.user) === customer.customer_id,
                           )
                           .map((s) => (
-                            <div key={s._id} className="mb-1">
+                            <div key={s.session_id} className="mb-1">
                               <span className="text-xs">
                                 {s.device?.browser?.name || "Unknown"} - {s.ip}{" "}
                                 <br />
-                                {new Date(s.createdAt).toLocaleString()}
+                                {new Date(s.created_at).toLocaleString()}
                               </span>
                             </div>
                           ))}
@@ -276,29 +281,32 @@ const ListCustomerPage: React.FC = () => {
                       <AdminRowActionMenu
                         items={[
                           ...(sessions.some(
-                            (s) => getSessionUserId(s.user) === customer._id,
+                            (s) =>
+                              getSessionUserId(s.user) === customer.customer_id,
                           )
                             ? [
                                 {
                                   label:
-                                    loadingUserId === customer._id
+                                    loadingUserId === customer.customer_id
                                       ? "Đang đăng xuất..."
                                       : "Đăng xuất",
-                                  onClick: () => handleLogoutUser(customer._id),
-                                  disabled: loadingUserId === customer._id,
+                                  onClick: () =>
+                                    handleLogoutUser(customer.customer_id),
+                                  disabled:
+                                    loadingUserId === customer.customer_id,
                                 },
                               ]
                             : []),
                           {
                             label:
-                              loadingUserId === customer._id
+                              loadingUserId === customer.customer_id
                                 ? "Đang xử lý..."
-                                : customer.blockedAt
+                                : customer.blocked_at
                                   ? "Mở khóa"
                                   : "Khóa",
-                            tone: customer.blockedAt ? "success" : "danger",
+                            tone: customer.blocked_at ? "success" : "danger",
                             onClick: () => handleBlockUser(customer),
-                            disabled: loadingUserId === customer._id,
+                            disabled: loadingUserId === customer.customer_id,
                           },
                         ]}
                       />

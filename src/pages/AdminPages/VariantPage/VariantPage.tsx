@@ -14,9 +14,7 @@ const VariantPage: React.FC = () => {
 
   // State cho quản lý ảnh
   const [showImageManager, setShowImageManager] = useState<string | null>(null);
-  const [variantImages, setVariantImages] = useState<Variant["imagesvariant"]>(
-    []
-  );
+  const [variantImages, setVariantImages] = useState<Variant["images"]>([]);
 
   // Lấy danh sách biến thể
   const fetchVariants = async () => {
@@ -93,13 +91,13 @@ const VariantPage: React.FC = () => {
 
   // Mở modal quản lý ảnh
   const handleOpenImageManager = async (variant: Variant) => {
-    setShowImageManager(variant._id);
+    setShowImageManager(variant.variant_id);
     // Lấy lại ảnh biến thể từ API
-    if (variant.imagesvariant) {
-      setVariantImages(variant.imagesvariant);
+    if (variant.images) {
+      setVariantImages(variant.images);
     } else {
       const res = await variantApi.getAllVariants();
-      setVariantImages(res.data.variant.imagesvariant || []);
+      setVariantImages(((res.data as any).variant?.images || []) as Variant["images"]);
     }
   };
 
@@ -176,8 +174,8 @@ const VariantPage: React.FC = () => {
             </thead>
             <tbody>
               {(showDeleted ? deletedVariants : variants).map((v) => (
-                <tr key={v._id} className="hover:bg-gray-50 border-t">
-                  <td className="px-4 py-3 text-sm">{v._id}</td>{" "}
+                <tr key={v.variant_id} className="hover:bg-gray-50 border-t">
+                  <td className="px-4 py-3 text-sm">{v.variant_id}</td>{" "}
                   <td className="px-4 py-3 text-sm">
                     {typeof v.product === "object" ? v.product.name : v.product}
                   </td>{" "}
@@ -253,7 +251,7 @@ const VariantPage: React.FC = () => {
                   <td className="px-4 py-3 text-sm">
                     {v.sizes?.map((s) => (
                       <span
-                        key={typeof s.size === "object" ? s.size._id : s.size}
+                        key={typeof s.size === "object" ? s.size.size_id : s.size}
                         className="inline-block mr-2"
                       >
                         {typeof s.size === "object" ? s.size.value : s.size}:{" "}
@@ -262,11 +260,11 @@ const VariantPage: React.FC = () => {
                     ))}
                   </td>
                   <td className="px-4 py-3 text-center">
-                    {v.deletedAt ? (
+                    {v.deleted_at ? (
                       <span className="bg-red-100 text-red-700 px-2 py-1 rounded-full text-xs font-semibold">
                         Đã xóa
                       </span>
-                    ) : v.isActive ? (
+                    ) : v.is_active ? (
                       <span className="bg-green-100 text-green-700 px-2 py-1 rounded-full text-xs font-semibold">
                         Hoạt động
                       </span>
@@ -287,21 +285,21 @@ const VariantPage: React.FC = () => {
                         </button>
                         <button
                           className={`px-2 py-1 rounded text-xs ${
-                            v.isActive
+                            v.is_active
                               ? "bg-yellow-500 text-white"
                               : "bg-gray-400 text-white"
                           }`}
                           onClick={async () => {
-                            await variantApi.updateStatus(v._id, !v.isActive);
+                            await variantApi.updateStatus(v.variant_id, !v.is_active);
                             fetchVariants();
                           }}
                         >
-                          {v.isActive ? "Tắt hoạt động" : "Kích hoạt"}
+                          {v.is_active ? "Tắt hoạt động" : "Kích hoạt"}
                         </button>
-                        {!v.deletedAt ? (
+                        {!v.deleted_at ? (
                           <button
                             className="bg-red-500 hover:bg-red-600 text-white px-2 py-1 rounded text-xs"
-                            onClick={() => handleDelete(v._id)}
+                            onClick={() => handleDelete(v.variant_id)}
                           >
                             Xóa
                           </button>
@@ -316,7 +314,7 @@ const VariantPage: React.FC = () => {
                     ) : (
                       <button
                         className="bg-green-500 hover:bg-green-600 text-white px-2 py-1 rounded text-xs"
-                        onClick={() => handleRestore(v._id)}
+                        onClick={() => handleRestore(v.variant_id)}
                       >
                         Khôi phục
                       </button>
@@ -344,7 +342,7 @@ const VariantPage: React.FC = () => {
               reloadImages={async () => {
                 // Gọi lại API lấy variant theo id
                 const res = await variantApi.getVariantById(showImageManager);
-                setVariantImages(res.data.variant.imagesvariant || []);
+                setVariantImages(((res.data as any).variant?.images || []) as Variant["images"]);
               }}
             />
           </div>

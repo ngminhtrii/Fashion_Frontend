@@ -50,7 +50,7 @@ const DiscountPage = () => {
   const fetchDiscounts = async () => {
     try {
       const res = await discountApi.getAllAdminCoupons();
-      const coupons = res.data.coupons || res.data.data || [];
+      const coupons = res.data.coupons || [];
       setDiscounts(
         coupons.map((c: any) => ({
           id: c._id,

@@ -101,7 +101,7 @@ const CouponsPage: React.FC = () => {
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
             {coupons.map((coupon) => (
               <div
-                key={coupon._id}
+                key={coupon.coupon_id}
                 className="bg-white rounded-lg shadow-md overflow-hidden hover:shadow-lg transition-shadow duration-300"
               >
                 <div className="p-6">
@@ -124,36 +124,36 @@ const CouponsPage: React.FC = () => {
                   <div className="space-y-2 mb-4">
                     <div className="text-sm text-gray-600">
                       <span className="font-medium">Đơn tối thiểu:</span>{" "}
-                      {coupon.minOrderValue.toLocaleString("vi-VN")}₫
+                      {coupon.min_order_value.toLocaleString("vi-VN")}₫
                     </div>
-                    {coupon.maxDiscount && (
+                    {coupon.max_discount && (
                       <div className="text-sm text-gray-600">
                         <span className="font-medium">Giảm tối đa:</span>{" "}
-                        {coupon.maxDiscount.toLocaleString("vi-VN")}₫
+                        {coupon.max_discount.toLocaleString("vi-VN")}₫
                       </div>
                     )}
                     <div className="text-sm text-gray-600">
                       <span className="font-medium">Có hiệu lực:</span>{" "}
-                      {formatDate(coupon.startDate)} -{" "}
-                      {formatDate(coupon.endDate)}
+                      {formatDate(coupon.start_date)} -{" "}
+                      {formatDate(coupon.end_date)}
                     </div>
                   </div>
 
                   {/* Collect Button */}
                   <button
-                    onClick={() => handleCollectCoupon(coupon._id)}
+                    onClick={() => handleCollectCoupon(coupon.coupon_id)}
                     disabled={
-                      collectingCouponId === coupon._id || !isAuthenticated
+                      collectingCouponId === coupon.coupon_id || !isAuthenticated
                     }
                     className={`w-full py-2 px-4 rounded-lg font-medium transition-colors duration-200 ${
-                      collectingCouponId === coupon._id
+                      collectingCouponId === coupon.coupon_id
                         ? "bg-gray-400 text-white cursor-not-allowed"
                         : isAuthenticated
                         ? "bg-blue-600 text-white hover:bg-blue-700"
                         : "bg-gray-300 text-gray-500 cursor-not-allowed"
                     }`}
                   >
-                    {collectingCouponId === coupon._id
+                    {collectingCouponId === coupon.coupon_id
                       ? "Đang thu thập..."
                       : isAuthenticated
                       ? "Thu thập ngay"

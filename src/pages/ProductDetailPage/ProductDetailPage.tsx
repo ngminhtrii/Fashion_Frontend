@@ -1,11 +1,6 @@
 import React, { useEffect, useState } from "react";
 import { useParams, useLocation } from "react-router-dom";
 import { toast } from "react-hot-toast";
-import {
-  ProductAttributes,
-  ProductVariants,
-  ProductImages,
-} from "../../types/product";
 import ProductDetail from "../../components/ProductDetail/ProductDetail";
 import { Product as ServiceProduct } from "../../services/ProductServiceV2";
 import { getAllFashionMockProducts } from "../../mocks/fashionHomeMockData";
@@ -68,9 +63,9 @@ const ProductDetailPage: React.FC = () => {
   const { slug } = useParams<{ slug: string }>();
   const location = useLocation();
   const [product, setProduct] = useState<Product | null>(null);
-  const [attributes, setAttributes] = useState<ProductAttributes | null>(null);
-  const [variants, setVariants] = useState<ProductVariants | null>(null);
-  const [images, setImages] = useState<ProductImages | null>(null);
+  const [attributes, setAttributes] = useState<any>(null);
+  const [variants, setVariants] = useState<any>(null);
+  const [images, setImages] = useState<any>(null);
   const [similarProducts, setSimilarProducts] = useState<Product[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);

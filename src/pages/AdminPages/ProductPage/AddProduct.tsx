@@ -34,7 +34,7 @@ const AddProduct: React.FC<AddProductProps> = ({ handleClose }) => {
     const fetchBrands = async () => {
       try {
         const res = await brandApi.getAll();
-        setBrands(res.data.data || []);
+        setBrands((res.data.data as Brand[]) || []);
       } catch {
         setBrands([]);
       }
@@ -43,7 +43,7 @@ const AddProduct: React.FC<AddProductProps> = ({ handleClose }) => {
     const fetchCategories = async () => {
       try {
         const res = await categoryApi.getAll();
-        setCategories(res.data.data || []);
+        setCategories((res.data.data as Category[]) || []);
       } catch {
         setCategories([]);
       }

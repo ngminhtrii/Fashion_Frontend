@@ -46,7 +46,7 @@ const UserSessions: React.FC<UserSessionsProps> = ({ visible, onClose }) => {
       if (response.data.success) {
         setSessions(response.data.data);
       }
-    } catch (_) {
+    } catch {
       message.error("Không thể tải danh sách phiên đăng nhập");
     } finally {
       setLoading(false);
@@ -92,7 +92,7 @@ const UserSessions: React.FC<UserSessionsProps> = ({ visible, onClose }) => {
       await authService.logoutSession(sessionId);
       message.success("Đã đăng xuất phiên thành công");
       fetchSessions();
-    } catch (error) {
+    } catch {
       message.error("Không thể đăng xuất phiên này");
     }
   };
@@ -102,7 +102,7 @@ const UserSessions: React.FC<UserSessionsProps> = ({ visible, onClose }) => {
       await authService.logoutAllOtherSessions();
       message.success("Đã đăng xuất tất cả phiên khác");
       fetchSessions();
-    } catch (error) {
+    } catch {
       message.error("Không thể đăng xuất các phiên khác");
     }
   };
@@ -113,7 +113,7 @@ const UserSessions: React.FC<UserSessionsProps> = ({ visible, onClose }) => {
       message.success("Đã đăng xuất tất cả phiên");
       logout(); // Đăng xuất user hiện tại
       onClose();
-    } catch (_) {
+    } catch {
       message.error("Không thể đăng xuất tất cả phiên");
     }
   };
@@ -187,12 +187,12 @@ const UserSessions: React.FC<UserSessionsProps> = ({ visible, onClose }) => {
           <Space direction="vertical" style={{ width: "100%" }} size="middle">
             {sessions.map((session) => (
               <Card
-                key={session._id}
+                key={session.id}
                 size="small"
                 extra={
                   <Popconfirm
                     title="Đăng xuất phiên này?"
-                    onConfirm={() => handleLogoutSession(session._id)}
+                    onConfirm={() => handleLogoutSession(session.id)}
                     okText="Đồng ý"
                     cancelText="Hủy"
                   >

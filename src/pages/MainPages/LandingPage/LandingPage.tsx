@@ -228,10 +228,10 @@ const LandingPage: React.FC = () => {
               ? `${coupon.value}%`
               : formatCurrency(coupon.value)}
           </div>
-          {coupon.maxDiscount && coupon.type === "percent" && (
+          {coupon.max_discount && coupon.type === "percent" && (
             <div className="text-xs text-gray-600">
               {fashionHomeMockData.coupons.maxDiscountPrefix}{" "}
-              {formatCurrency(coupon.maxDiscount)}
+              {formatCurrency(coupon.max_discount)}
             </div>
           )}
         </div>
@@ -243,7 +243,7 @@ const LandingPage: React.FC = () => {
           </p>
           <p className="text-xs text-gray-500 mt-1">
             {fashionHomeMockData.coupons.minOrderPrefix}{" "}
-            {formatCurrency(coupon.minOrderValue)}
+            {formatCurrency(coupon.min_order_value)}
           </p>
         </div>
 
@@ -253,7 +253,7 @@ const LandingPage: React.FC = () => {
             <FiCalendar size={10} />
             <span>
               {fashionHomeMockData.coupons.expiryPrefix}{" "}
-              {formatDate(coupon.endDate)}
+              {formatDate(coupon.end_date)}
             </span>
           </div>
         </div>
@@ -333,7 +333,7 @@ const LandingPage: React.FC = () => {
             <div className="max-w-7xl mx-auto">
               <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-4 items-stretch">
                 {publicCoupons.map((coupon) => (
-                  <CouponCard key={coupon._id} coupon={coupon} />
+                  <CouponCard key={coupon.coupon_id} coupon={coupon} />
                 ))}
               </div>
             </div>

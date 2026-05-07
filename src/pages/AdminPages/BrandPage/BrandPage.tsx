@@ -194,7 +194,7 @@ const ListBrandsPage: React.FC = () => {
 
   const handleUpdateStatus = async (_id: string, isActive: boolean) => {
     try {
-      await brandApi.updateStatus(_id, { isActive });
+      await brandApi.updateStatus(_id, { is_active: isActive });
       fetchBrands();
     } catch {
       // Xử lý lỗi nếu cần

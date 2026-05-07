@@ -165,8 +165,8 @@ const AdminProductDetailPage: React.FC = () => {
       brand: product.brand?._id || "",
     });
     setEditError(null);
-    brandApi.getAll().then((r) => setBrands(r.data.data || []));
-    categoryApi.getAll().then((r) => setCategories(r.data.data || []));
+    brandApi.getAll().then((r) => setBrands((r.data.data as { _id: string; name: string }[]) || []));
+    categoryApi.getAll().then((r) => setCategories((r.data.data as { _id: string; name: string }[]) || []));
     setShowEditForm(true);
   };
 

@@ -170,7 +170,7 @@ const ColorPage: React.FC = () => {
   const fetchColors = async () => {
     try {
       const res = await colorApi.getAll();
-      setColors(res.data.data || []);
+      setColors((res.data.data as Color[]) || []);
     } catch {
       setColors([]);
     }
@@ -179,7 +179,7 @@ const ColorPage: React.FC = () => {
   const fetchDeletedColors = async () => {
     try {
       const res = await colorApi.getDeleted();
-      setDeletedColors(res.data.data || []);
+      setDeletedColors((res.data.data as Color[]) || []);
     } catch {
       setDeletedColors([]);
     }

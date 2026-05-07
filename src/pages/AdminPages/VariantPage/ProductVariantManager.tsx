@@ -231,7 +231,6 @@ const ProductVariantManager: React.FC = () => {
       ) : (
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
           {displayed.map((v) => {
-            const color = typeof v.color === "object" ? v.color : null;
             const totalQty = v.sizes.reduce((acc, s) => acc + s.quantity, 0);
             const mainImg = v.imagesvariant?.find((i) => i.isMain) || v.imagesvariant?.[0];
 
