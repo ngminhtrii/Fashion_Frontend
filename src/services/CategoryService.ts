@@ -6,7 +6,7 @@ const normalize = (entity: unknown): unknown => {
 
   const result: Record<string, any> = {};
   Object.entries(entity).forEach(([key, value]) => {
-    result[key === "id" ? "_id" : key] = normalize(value);
+    result[key] = normalize(value);
   });
   return result;
 };
@@ -50,7 +50,7 @@ export const categoryApi = {
     const res = await axiosInstanceAuth.post(`/api/v1/categories/${id}/restore`);
     return { ...res, data: normalizeResponse(res.data) };
   },
-  updateStatus: async (id: string, data: { isActive: boolean; cascade?: boolean }) => {
+  updateStatus: async (id: string, data: { is_active: boolean; cascade?: boolean }) => {
     const res = await axiosInstanceAuth.patch(`/api/v1/categories/${id}/status`, data);
     return { ...res, data: normalizeResponse(res.data) };
   },

@@ -1,125 +1,116 @@
 export interface Category {
-  _id: string;
+  category_id: string;
   name: string;
   slug?: string;
+  type?: "clothing" | "footwear" | "headwear" | "bag" | "belt";
   description?: string;
-  isActive?: boolean;
-  deletedAt?: string | null;
-  deletedBy?: string | { _id: string; name?: string } | null;
-  createdAt?: string;
-  updatedAt?: string;
+  is_active?: boolean;
+  deleted_at?: string | null;
+  deleted_by_id?: string | null;
+  created_at?: string;
+  updated_at?: string;
 }
 
 export interface Brand {
-  _id: string;
+  brand_id: string;
   name: string;
   slug?: string;
   description?: string;
-  logo?: { url: string; public_id?: string };
-  isActive?: boolean;
-  deletedAt?: string | null;
-  deletedBy?: string | { _id: string; name?: string } | null;
-  createdAt?: string;
-  updatedAt?: string;
+  logo_url?: string | null;
+  logo_public_id?: string | null;
+  is_active?: boolean;
+  deleted_at?: string | null;
+  deleted_by_id?: string | null;
+  created_at?: string;
+  updated_at?: string;
 }
 
 export interface VariantSize {
-  size: string; // ObjectId của Size
+  size: string;
   quantity: number;
   sku?: string;
   isSizeAvailable?: boolean;
 }
 
 export interface Variant {
-  _id: string;
-  product: string; // ObjectId của Product
-  imagesvariant: {
+  variant_id: string;
+  product_id: string;
+  images: {
     url: string;
     public_id: string;
-    isMain: boolean;
-    displayOrder?: number;
+    is_main: boolean;
+    display_order?: number;
   }[];
   price: number;
-  costPrice: number;
-  percentDiscount: number;
-  priceFinal: number;
+  cost_price?: number;
+  percent_discount?: number;
+  price_final?: number;
   profit: number;
-  profitPercentage: number;
-  gender: "male" | "female";
-  color: string; // ObjectId của Color
+  profit_percentage?: number;
+  color_id: string;
   sizes: VariantSize[];
-  isActive: boolean;
-  deletedAt?: string | null;
-  deletedBy?: string | { _id: string; name?: string } | null;
-  createdAt?: string;
-  updatedAt?: string;
+  is_active?: boolean;
+  deleted_at?: string | null;
+  deleted_by_id?: string | null;
+  created_at?: string;
+  updated_at?: string;
 }
 
 export interface Product {
-  _id: string;
-  productCode?: number;
-  productCodeDisplay?: string | null;
-  productId?: string | null;
+  product_id: string;
+  category_id: string;
+  brand_id: string;
   name: string;
   slug: string;
   description: string;
   images?: Array<{
     url: string;
     public_id: string;
-    isMain: boolean;
-    displayOrder: number;
+    is_main: boolean;
+    display_order: number;
   }>;
-  category:
-    | {
-        _id: string;
-        name: string;
-      }
-    | string;
-  brand:
-    | {
-        _id: string;
-        name: string;
-        logo?: {
-          url: string;
-          public_id: string;
-        };
-      }
-    | string;
-  variants: string[] | any[];
-  totalQuantity: number;
-  stockStatus: "in_stock" | "low_stock" | "out_of_stock";
-  isActive: boolean;
+  category?: {
+    category_id: string;
+    name: string;
+  };
+  brand?: {
+    brand_id: string;
+    name: string;
+    logo_url?: string | null;
+    logo_public_id?: string | null;
+  };
+  variants: string[];
+  total_quantity?: number;
+  stock_status?: "in_stock" | "low_stock" | "out_of_stock";
+  is_active?: boolean;
   rating: number;
-  numReviews: number;
-  createdAt: string;
-  updatedAt: string;
-  deletedAt?: string | null;
-  deletedBy?: string | { _id: string; name?: string } | null;
+  num_reviews?: number;
+  created_at?: string;
+  updated_at?: string;
+  deleted_at?: string | null;
+  deleted_by_id?: string | null;
 
-  // Thêm các thuộc tính có thể có từ backend
   price?: number;
-  originalPrice?: number;
-  discountPercent?: number;
-  hasDiscount?: boolean;
-  maxDiscountPercent?: number;
-  mainImage?: string;
-  totalInventory?: number;
-
-  // Thêm variantSummary
-  variantSummary?: {
+  original_price?: number;
+  discount_percent?: number;
+  has_discount?: boolean;
+  max_discount_percent?: number;
+  main_image?: string;
+  total_inventory?: number;
+  variant_summary?: {
     total: number;
     active: number;
-    colors: any[];
-    colorCount: number;
-    sizeCount: number;
-    priceRange: {
+    colors: string[];
+    color_count: number;
+    size_count: number;
+    price_range: {
       min: number | null;
       max: number | null;
-      isSinglePrice: boolean;
+      is_single_price: boolean;
     };
     discount: {
-      hasDiscount: boolean;
-      maxPercent: number;
+      has_discount: boolean;
+      max_percent: number;
     };
   };
 }

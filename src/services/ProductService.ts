@@ -7,7 +7,7 @@ const normalizeEntity = (entity: any): any => {
   const normalized: Record<string, any> = {};
 
   Object.entries(entity).forEach(([key, value]) => {
-    const nextKey = key === "id" ? "_id" : key === "publicId" ? "public_id" : key;
+    const nextKey = key === "publicId" ? "public_id" : key;
     normalized[nextKey] = normalizeEntity(value);
   });
 
@@ -17,11 +17,11 @@ const normalizeEntity = (entity: any): any => {
 const normalizeProduct = (product: any): any => {
   const normalized = normalizeEntity(product);
 
-  if (normalized?.categoryId && !normalized?.category) {
-    normalized.category = normalized.categoryId;
+  if (normalized?.category_id && !normalized?.category) {
+    normalized.category = normalized.category_id;
   }
-  if (normalized?.brandId && !normalized?.brand) {
-    normalized.brand = normalized.brandId;
+  if (normalized?.brand_id && !normalized?.brand) {
+    normalized.brand = normalized.brand_id;
   }
 
   return normalized;
@@ -44,11 +44,11 @@ const normalizeApiResponse = (payload: any) => {
 const toAdminPayload = (data: any) => {
   const payload = { ...data };
   if (payload.category) {
-    payload.categoryId = payload.category;
+    payload.category_id = payload.category;
     delete payload.category;
   }
   if (payload.brand) {
-    payload.brandId = payload.brand;
+    payload.brand_id = payload.brand;
     delete payload.brand;
   }
   return payload;
@@ -92,7 +92,7 @@ export const productApi = {
     const res = await axiosInstanceAuth.post(`/api/v1/admin/products/${id}/restore`);
     return { ...res, data: normalizeApiResponse(res.data) };
   },
-  updateStatus: async (id: string, data: { isActive: boolean; cascade?: boolean }) => {
+  updateStatus: async (id: string, data: { is_active: boolean; cascade?: boolean }) => {
     const res = await axiosInstanceAuth.patch(`/api/v1/admin/products/${id}/status`, data);
     return { ...res, data: normalizeApiResponse(res.data) };
   },

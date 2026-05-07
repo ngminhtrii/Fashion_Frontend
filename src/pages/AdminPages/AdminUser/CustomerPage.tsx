@@ -90,7 +90,7 @@ const ListCustomerPage: React.FC = () => {
   const filteredCustomers = customers.filter(
     (customer) =>
       customer.name?.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      customer.email?.toLowerCase().includes(searchQuery.toLowerCase())
+      customer.email?.toLowerCase().includes(searchQuery.toLowerCase()),
   );
 
   const handleSearchChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -217,87 +217,94 @@ const ListCustomerPage: React.FC = () => {
           <tbody>
             {filteredCustomers.map((customer) => {
               return (
-              <tr key={customer._id} className="hover:bg-gray-50 border-t">
-                <td className="px-3 py-2.5 text-xs">
-                  {customer.userCodeDisplay || customer._id}
-                </td>
-                <td className="px-3 py-2.5">
-                  <div className="flex justify-center">
-                    {customer.avatar?.url ? (
-                      <img
-                        src={customer.avatar.url}
-                        alt={customer.name}
-                        className="h-8 w-8 rounded-full object-cover border"
-                      />
+                <tr key={customer._id} className="hover:bg-gray-50 border-t">
+                  <td className="px-3 py-2.5 text-xs">
+                    {customer.userCodeDisplay || customer._id}
+                  </td>
+                  <td className="px-3 py-2.5">
+                    <div className="flex justify-center">
+                      {customer.avatar?.url ? (
+                        <img
+                          src={customer.avatar.url}
+                          alt={customer.name}
+                          className="h-8 w-8 rounded-full object-cover border"
+                        />
+                      ) : (
+                        <div className="h-8 w-8 flex items-center justify-center bg-gray-200 rounded-full text-gray-500 text-xs">
+                          ?
+                        </div>
+                      )}
+                    </div>
+                  </td>
+                  <td className="px-3 py-2.5 text-xs font-medium text-gray-800">
+                    {customer.name}
+                  </td>
+                  <td className="px-3 py-2.5 text-xs">{customer.email}</td>
+                  <td className="px-3 py-2.5 text-xs">
+                    {customer.phone || "-"}
+                  </td>
+                  <td className="px-3 py-2.5">{getStatus(customer)}</td>
+                  <td className="px-3 py-2.5">{getRoleBadge(customer.role)}</td>
+                  <td className="px-3 py-2.5 text-xs text-gray-600">
+                    {sessions.filter(
+                      (s) => getSessionUserId(s.user) === customer._id,
+                    ).length > 0 ? (
+                      <>
+                        {sessions
+                          .filter(
+                            (s) => getSessionUserId(s.user) === customer._id,
+                          )
+                          .map((s) => (
+                            <div key={s._id} className="mb-1">
+                              <span className="text-xs">
+                                {s.device?.browser?.name || "Unknown"} - {s.ip}{" "}
+                                <br />
+                                {new Date(s.createdAt).toLocaleString()}
+                              </span>
+                            </div>
+                          ))}
+                      </>
                     ) : (
-                      <div className="h-8 w-8 flex items-center justify-center bg-gray-200 rounded-full text-gray-500 text-xs">
-                        ?
-                      </div>
+                      <span className="text-gray-400">Không có session</span>
                     )}
-                  </div>
-                </td>
-                <td className="px-3 py-2.5 text-xs font-medium text-gray-800">
-                  {customer.name}
-                </td>
-                <td className="px-3 py-2.5 text-xs">{customer.email}</td>
-                <td className="px-3 py-2.5 text-xs">{customer.phone || "-"}</td>
-                <td className="px-3 py-2.5">{getStatus(customer)}</td>
-                <td className="px-3 py-2.5">{getRoleBadge(customer.role)}</td>
-                <td className="px-3 py-2.5 text-xs text-gray-600">
-                  {sessions.filter(
-                    (s) => getSessionUserId(s.user) === customer._id
-                  ).length > 0 ? (
-                    <>
-                      {sessions
-                        .filter(
-                          (s) => getSessionUserId(s.user) === customer._id
-                        )
-                        .map((s) => (
-                          <div key={s._id} className="mb-1">
-                            <span className="text-xs">
-                              {s.device?.browser?.name || "Unknown"} - {s.ip}{" "}
-                              <br />
-                              {new Date(s.createdAt).toLocaleString()}
-                            </span>
-                          </div>
-                        ))}
-                    </>
-                  ) : (
-                    <span className="text-gray-400">Không có session</span>
-                  )}
-                </td>
-                <td className="px-3 py-2.5" onClick={(e) => e.stopPropagation()}>
-                  <div className="flex justify-center">
-                    <AdminRowActionMenu
-                      items={[
-                        ...(sessions.some((s) => getSessionUserId(s.user) === customer._id)
-                          ? [
-                              {
-                                label:
-                                  loadingUserId === customer._id
-                                    ? "Đang đăng xuất..."
-                                    : "Đăng xuất",
-                                onClick: () => handleLogoutUser(customer._id),
-                                disabled: loadingUserId === customer._id,
-                              },
-                            ]
-                          : []),
-                        {
-                          label:
-                            loadingUserId === customer._id
-                              ? "Đang xử lý..."
-                              : customer.blockedAt
-                              ? "Mở khóa"
-                              : "Khóa",
-                          tone: customer.blockedAt ? "success" : "danger",
-                          onClick: () => handleBlockUser(customer),
-                          disabled: loadingUserId === customer._id,
-                        },
-                      ]}
-                    />
-                  </div>
-                </td>
-              </tr>
+                  </td>
+                  <td
+                    className="px-3 py-2.5"
+                    onClick={(e) => e.stopPropagation()}
+                  >
+                    <div className="flex justify-center">
+                      <AdminRowActionMenu
+                        items={[
+                          ...(sessions.some(
+                            (s) => getSessionUserId(s.user) === customer._id,
+                          )
+                            ? [
+                                {
+                                  label:
+                                    loadingUserId === customer._id
+                                      ? "Đang đăng xuất..."
+                                      : "Đăng xuất",
+                                  onClick: () => handleLogoutUser(customer._id),
+                                  disabled: loadingUserId === customer._id,
+                                },
+                              ]
+                            : []),
+                          {
+                            label:
+                              loadingUserId === customer._id
+                                ? "Đang xử lý..."
+                                : customer.blockedAt
+                                  ? "Mở khóa"
+                                  : "Khóa",
+                            tone: customer.blockedAt ? "success" : "danger",
+                            onClick: () => handleBlockUser(customer),
+                            disabled: loadingUserId === customer._id,
+                          },
+                        ]}
+                      />
+                    </div>
+                  </td>
+                </tr>
               );
             })}
           </tbody>

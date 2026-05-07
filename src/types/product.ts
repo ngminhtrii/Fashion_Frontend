@@ -4,23 +4,23 @@ export type { CategoryType };
 
 export interface ProductAttributes {
   colors?: Array<{
-    _id: string;
+    color_id: string;
     name: string;
     code: string;
     type: "solid" | "half";
     colors?: string[];
   }>;
   sizes?: Array<{
-    _id: string;
+    size_id: string;
     value: string | number;
     description?: string;
     type?: CategoryType;
   }>;
-  priceRange?: {
+  price_range?: {
     min: number;
     max: number;
   };
-  inventoryMatrix?: {
+  inventory_matrix?: {
     summary?: {
       total: number;
     };
@@ -29,16 +29,16 @@ export interface ProductAttributes {
 
 export interface ProductVariants {
   [key: string]: {
-    id: string;
+    variant_id: string;
     sizes?: Array<{
-      sizeId: string;
-      sizeValue?: string | number;
+      size_id: string;
+      size_value?: string | number;
       quantity: number;
       description?: string;
     }>;
     price?: number;
-    priceFinal?: number;
-    percentDiscount?: number;
+    price_final?: number;
+    percent_discount?: number;
   };
 }
 
@@ -50,16 +50,18 @@ export interface ProductImages {
 }
 
 export interface Variant {
-  _id: string;
+  variant_id: string;
+  product_id: string;
   product:
     | {
-        _id: string;
+        product_id: string;
         name: string;
       }
     | string;
+  color_id: string;
   color:
     | {
-        _id: string;
+        color_id: string;
         name: string;
         code?: string;
         type: "solid" | "half";
@@ -67,16 +69,16 @@ export interface Variant {
       }
     | string;
   price: number;
-  costPrice?: number;
-  percentDiscount?: number;
-  priceFinal?: number;
+  cost_price?: number;
+  percent_discount?: number;
+  price_final?: number;
   profit?: number;
   // gender đã bị loại bỏ – shop thời trang nam, mặc định tất cả là nam
   sizes: Array<{
-    _id?: string;
+    variant_size_id?: string;
     size:
       | {
-          _id: string;
+          size_id: string;
           value: string | number;
           description?: string;
           type?: CategoryType;
@@ -84,12 +86,12 @@ export interface Variant {
       | string;
     quantity: number;
   }>;
-  isActive: boolean;
-  deletedAt?: Date | string | null;
-  imagesvariant?: Array<{
-    _id: string;
+  is_active?: boolean;
+  deleted_at?: Date | string | null;
+  images?: Array<{
+    variant_image_id: string;
     url: string;
-    isMain: boolean;
-    displayOrder: number;
+    is_main: boolean;
+    display_order: number;
   }>;
 }

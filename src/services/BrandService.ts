@@ -6,16 +6,8 @@ const normalize = (entity: any): any => {
 
   const result: Record<string, any> = {};
   Object.entries(entity).forEach(([key, value]) => {
-    const normalizedKey = key === "id" ? "_id" : key;
-    result[normalizedKey] = normalize(value);
+    result[key] = normalize(value);
   });
-
-  if (result.logoUrl && !result.logo) {
-    result.logo = {
-      url: result.logoUrl,
-      public_id: result.logoPublicId || "",
-    };
-  }
 
   return result;
 };
@@ -62,7 +54,7 @@ export const brandApi = {
     const res = await axiosInstanceAuth.post(`/api/v1/brands/${id}/restore`);
     return { ...res, data: normalizeResponse(res.data) };
   },
-  updateStatus: async (id: string, data: { isActive: boolean; cascade?: boolean }) => {
+  updateStatus: async (id: string, data: { is_active: boolean; cascade?: boolean }) => {
     const res = await axiosInstanceAuth.patch(`/api/v1/brands/${id}/status`, data);
     return { ...res, data: normalizeResponse(res.data) };
   },

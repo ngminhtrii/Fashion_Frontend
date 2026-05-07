@@ -20,7 +20,7 @@ const ProductPage = () => {
   // Modal cập nhật trạng thái active
   const [showActiveModal, setShowActiveModal] = useState(false);
   const [activeForm, setActiveForm] = useState({
-    isActive: false,
+    is_active: false,
     cascade: true,
   });
 
@@ -34,10 +34,12 @@ const ProductPage = () => {
   const [editLoading, setEditLoading] = useState(false);
   const [editError, setEditError] = useState<string | null>(null);
 
-  const [brands, setBrands] = useState<{ _id: string; name: string }[]>([]);
-  const [categories, setCategories] = useState<{ _id: string; name: string }[]>(
-    []
+  const [brands, setBrands] = useState<{ brand_id: string; name: string }[]>(
+    [],
   );
+  const [categories, setCategories] = useState<
+    { category_id: string; name: string }[]
+  >([]);
   const [filterCategory, setFilterCategory] = useState<string>("");
 
   const fetchProducts = async () => {
@@ -60,7 +62,9 @@ const ProductPage = () => {
 
   useEffect(() => {
     categoryApi.getAll().then((res: unknown) => {
-      const payload = (res as { data?: { data?: { _id: string; name: string }[] } })?.data?.data;
+      const payload = (
+        res as { data?: { data?: { category_id: string; name: string }[] } }
+      )?.data?.data;
       setCategories(payload || []);
     });
   }, []);
@@ -68,17 +72,16 @@ const ProductPage = () => {
   useEffect(() => {
     if (showEdit) {
       brandApi.getAll().then((res: unknown) => {
-        const payload = (res as { data?: { data?: { _id: string; name: string }[] } })?.data?.data;
+        const payload = (
+          res as { data?: { data?: { brand_id: string; name: string }[] } }
+        )?.data?.data;
         setBrands(payload || []);
       });
     }
   }, [showEdit]);
 
   const filteredProducts = filterCategory
-    ? products.filter((p) => {
-        const catId = typeof p.category === "string" ? p.category : p.category?._id;
-        return catId === filterCategory;
-      })
+    ? products.filter((p) => p.category_id === filterCategory)
     : products;
 
   const handleAddSuccess = () => {
@@ -89,16 +92,10 @@ const ProductPage = () => {
   const openEditModal = (product: Product) => {
     setSelectedProduct(product);
     setEditForm({
-      name: product.name || "",
-      description: product.description || "",
-      category:
-        typeof product.category === "string"
-          ? product.category
-          : product.category?._id || "",
-      brand:
-        typeof product.brand === "string"
-          ? product.brand
-          : product.brand?._id || "",
+      name: product.name,
+      description: product.description,
+      category: product.category_id,
+      brand: product.brand_id,
     });
     setEditError(null);
     setShowEdit(true);
@@ -107,7 +104,7 @@ const ProductPage = () => {
   const handleEditChange = (
     e: React.ChangeEvent<
       HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement
-    >
+    >,
   ) => {
     const { name, value } = e.target;
     setEditForm((prev) => ({ ...prev, [name]: value }));
@@ -119,7 +116,7 @@ const ProductPage = () => {
     setEditLoading(true);
     setEditError(null);
     try {
-      await productApi.update(selectedProduct._id, editForm);
+      await productApi.update(selectedProduct.product_id, editForm);
       setShowEdit(false);
       fetchProducts();
     } catch {
@@ -136,7 +133,7 @@ const ProductPage = () => {
 
   const handleDelete = async () => {
     if (!selectedProduct) return;
-    await productApi.delete(selectedProduct._id);
+    await productApi.delete(selectedProduct.product_id);
     setShowDelete(false);
     fetchProducts();
   };
@@ -149,7 +146,7 @@ const ProductPage = () => {
   // Mở modal cập nhật trạng thái active
   const openActiveModal = (product: Product) => {
     setSelectedProduct(product);
-    setActiveForm({ isActive: !product.isActive, cascade: true });
+    setActiveForm({ is_active: !product.is_active, cascade: true });
     setShowActiveModal(true);
   };
 
@@ -157,13 +154,13 @@ const ProductPage = () => {
   const handleActiveSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     if (!selectedProduct) return;
-    await productApi.updateStatus(selectedProduct._id, activeForm);
+    await productApi.updateStatus(selectedProduct.product_id, activeForm);
     setShowActiveModal(false);
     fetchProducts();
   };
 
   const handleUpdateStockStatus = async (product: Product) => {
-    await productApi.updateStockStatus(product._id);
+    await productApi.updateStockStatus(product.product_id);
     fetchProducts();
   };
 
@@ -249,7 +246,7 @@ const ProductPage = () => {
         >
           <option value="">Tất cả danh mục</option>
           {categories.map((cat) => (
-            <option key={cat._id} value={cat._id}>
+            <option key={cat.category_id} value={cat.category_id}>
               {cat.name}
             </option>
           ))}
@@ -287,39 +284,48 @@ const ProductPage = () => {
             </thead>
             <tbody>
               {filteredProducts.map((product) => {
-                const { _id, name, category, brand, stockStatus, isActive } =
-                  product;
+                const { product_id, name, stock_status, is_active } = product;
+                const stockKey = stock_status || "out_of_stock";
 
                 // Sử dụng variantSummary nếu có, nếu không thì fallback về price
-                const priceRange = product.variantSummary?.priceRange || {
-                  min: product.price || 0,
-                  max: product.price || 0,
+                const priceRange = product.variant_summary?.price_range || {
+                  min: product.price,
+                  max: product.price,
                 };
 
                 return (
                   <tr
-                    key={_id}
+                    key={product_id}
                     className="hover:bg-gray-50 border-t cursor-pointer"
-                    onClick={() => navigate(`/admin/products/${_id}`)}
+                    onClick={() => navigate(`/admin/products/${product_id}`)}
                   >
                     <td className="px-3 py-2.5 text-xs font-semibold text-gray-600">
-                      {product.productId || product.productCodeDisplay || "—"}
+                      {product_id}
                     </td>
-                    <td className="px-3 py-2.5 text-xs font-medium text-gray-800">{name}</td>
-                    <td className="px-3 py-2.5 text-xs">
-                      {typeof category === "string" ? category : category?.name}
+                    <td className="px-3 py-2.5 text-xs font-medium text-gray-800">
+                      {name}
                     </td>
                     <td className="px-3 py-2.5 text-xs">
-                      {typeof brand === "string" ? brand : brand?.name}
+                      {product.category?.name ||
+                        categories.find(
+                          (cat) => cat.category_id === product.category_id,
+                        )?.name ||
+                        product.category_id}
+                    </td>
+                    <td className="px-3 py-2.5 text-xs">
+                      {product.brand?.name ||
+                        brands.find((b) => b.brand_id === product.brand_id)
+                          ?.name ||
+                        product.brand_id}
                     </td>
                     <td className="px-3 py-2.5 text-xs">
                       {priceRange?.min && priceRange?.max
                         ? `${priceRange.min.toLocaleString()} - ${priceRange.max.toLocaleString()} VND`
-                        : "0 VND"}
+                        : ""}
                     </td>
                     <td className="px-3 py-2.5 text-center">
                       <span className="inline-flex items-center gap-1 text-xs bg-indigo-50 text-indigo-700 px-2 py-1 rounded-full font-medium">
-                        {product.variantSummary?.active ?? 0} biến thể
+                        {product.variant_summary?.active ?? 0} biến thể
                       </span>
                     </td>
                     <td
@@ -330,20 +336,24 @@ const ProductPage = () => {
                         <button
                           type="button"
                           className={`inline-block px-3 py-1 rounded-full text-xs font-semibold focus:outline-none transition ${
-                            isActive
+                            is_active
                               ? "bg-green-100 text-green-700 hover:bg-green-200"
                               : "bg-gray-100 text-gray-700 hover:bg-gray-200"
                           }`}
                           onClick={() => openActiveModal(product)}
                           title="Cập nhật trạng thái"
                         >
-                          {isActive ? "Đang bán" : "Ẩn"}
+                          {is_active ? "Đang bán" : "Ẩn"}
                         </button>
                       )}
                     </td>
                     <td
                       className="px-4 py-3 text-center select-none cursor-pointer"
-                      title={!showDeleted ? "Nhấn để cập nhật trạng thái tồn kho" : ""}
+                      title={
+                        !showDeleted
+                          ? "Nhấn để cập nhật trạng thái tồn kho"
+                          : ""
+                      }
                       onClick={(e) => {
                         e.stopPropagation();
                         if (!showDeleted) handleUpdateStockStatus(product);
@@ -366,7 +376,7 @@ const ProductPage = () => {
                               Hết hàng
                             </span>
                           ),
-                        }[stockStatus || "out_of_stock"]
+                        }[stockKey]
                       }
                     </td>
                     <td
@@ -381,7 +391,8 @@ const ProductPage = () => {
                                   {
                                     label: "Chi tiết",
                                     tone: "primary",
-                                    onClick: () => navigate(`/admin/products/${_id}`),
+                                    onClick: () =>
+                                      navigate(`/admin/products/${product_id}`),
                                   },
                                   {
                                     label: "Chỉnh sửa",
@@ -397,7 +408,8 @@ const ProductPage = () => {
                                   {
                                     label: "Khôi phục",
                                     tone: "success",
-                                    onClick: () => handleRestore(product._id),
+                                    onClick: () =>
+                                      handleRestore(product.product_id),
                                   },
                                 ]
                           }
@@ -467,7 +479,7 @@ const ProductPage = () => {
                 >
                   <option value="">Chọn danh mục</option>
                   {categories.map((cat) => (
-                    <option key={cat._id} value={cat._id}>
+                    <option key={cat.category_id} value={cat.category_id}>
                       {cat.name}
                     </option>
                   ))}
@@ -486,7 +498,7 @@ const ProductPage = () => {
                 >
                   <option value="">Chọn thương hiệu</option>
                   {brands.map((brand) => (
-                    <option key={brand._id} value={brand._id}>
+                    <option key={brand.brand_id} value={brand.brand_id}>
                       {brand.name}
                     </option>
                   ))}
@@ -552,16 +564,19 @@ const ProductPage = () => {
               <div className="mb-4 flex items-center gap-2">
                 <input
                   type="checkbox"
-                  id="isActive"
-                  checked={activeForm.isActive}
+                  id="is_active"
+                  checked={activeForm.is_active}
                   onChange={(e) =>
-                    setActiveForm((f) => ({ ...f, isActive: e.target.checked }))
+                    setActiveForm((f) => ({
+                      ...f,
+                      is_active: e.target.checked,
+                    }))
                   }
                 />
-                <label htmlFor="isActive">
-                  {activeForm.isActive
-                    ? "Đang bán (isActive = true)"
-                    : "Ẩn (isActive = false)"}
+                <label htmlFor="is_active">
+                  {activeForm.is_active
+                    ? "Đang bán (is_active = true)"
+                    : "Ẩn (is_active = false)"}
                 </label>
               </div>
               <div className="mb-4 flex items-center gap-2">
@@ -594,7 +609,6 @@ const ProductPage = () => {
           </div>
         </div>
       )}
-
     </div>
   );
 };

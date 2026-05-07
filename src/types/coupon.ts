@@ -1,28 +1,28 @@
 export interface Coupon {
-  _id: string;
+  coupon_id: string;
   code: string;
   description: string;
   type: "percent" | "fixed";
   value: number;
-  maxDiscount?: number;
-  minOrderValue: number;
-  startDate: string;
-  endDate: string;
-  maxUses?: number;
-  currentUses: number;
+  max_discount?: number;
+  min_order_value: number;
+  start_date: string;
+  end_date: string;
+  max_uses?: number;
+  current_uses: number;
   status: "active" | "inactive" | "expired" | "archived";
-  isPublic: boolean;
-  createdAt: string;
-  updatedAt: string;
+  is_public: boolean;
+  created_at: string;
+  updated_at: string;
 }
 
 export interface UserCoupon {
-  _id: string;
-  user: string;
+  user_coupon_id: string;
+  user_id: string;
   coupon: Coupon;
-  collectedAt: string;
-  usedAt?: string;
-  isUsed: boolean;
+  collected_at: string;
+  used_at?: string;
+  is_used: boolean;
 }
 
 export interface CouponQuery {

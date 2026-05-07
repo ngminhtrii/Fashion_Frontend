@@ -1,46 +1,45 @@
 export interface CartVariant {
-  _id: string;
+  variant_id: string;
   color: {
-    _id: string;
+    color_id: string;
     name: string;
     code: string;
     type: string;
   };
   price: number;
-  priceFinal: number;
-  percentDiscount?: number;
+  price_final?: number;
+  percent_discount?: number;
   product?: {
-    _id: string;
+    product_id: string;
     name?: string;
   };
 }
 
 export interface CartSize {
-  _id: string;
+  size_id: string;
   value: string | number;
   description?: string;
 }
 
 export interface CartItem {
-  _id: string;
-  productName: string;
+  cart_item_id: string;
+  product_name?: string;
   image: string;
   variant: CartVariant;
   size: CartSize;
   quantity: number;
   price: number;
-  isSelected: boolean;
-  isAvailable: boolean;
-  unavailableReason?: string;
+  is_selected?: boolean;
+  is_available?: boolean;
+  unavailable_reason?: string;
 }
 
 export interface CartData {
-  _id: string;
-  user: string;
-  cartItems: CartItem[];
-  // Làm totalQuantity optional vì backend có thể không trả về
-  totalQuantity?: number;
-  subTotal?: number;
-  createdAt: string;
-  updatedAt: string;
+  cart_id: string;
+  user_id: string;
+  cart_items: CartItem[];
+  total_quantity?: number;
+  sub_total?: number;
+  created_at: string;
+  updated_at: string;
 }
