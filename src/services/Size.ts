@@ -1,46 +1,58 @@
-import {
-  buildEntity,
-  markDeleted,
-  mockAdminData,
-  mockResponse,
-  restoreDeleted,
-  updateBasic,
-  type CategoryType,
-} from "./mockAdminData";
+import { axiosInstanceAuth } from "../utils/axiosIntance";
+
+type CategoryType = "clothing" | "footwear" | "headwear" | "bag" | "belt";
+
+const normalize = (entity: unknown): unknown => {
+  if (!entity || typeof entity !== "object") return entity;
+  if (Array.isArray(entity)) return entity.map(normalize);
+  const result: Record<string, unknown> = {};
+  Object.entries(entity).forEach(([key, value]) => {
+    result[key === "id" ? "_id" : key] = normalize(value);
+  });
+  return result;
+};
+
+const normalizeResponse = (payload: unknown) => {
+  const source =
+    payload && typeof payload === "object" ? (payload as Record<string, unknown>) : {};
+  const data = source.data;
+  return {
+    ...source,
+    data: Array.isArray(data) ? data.map(normalize) : normalize(data),
+  };
+};
 
 export const sizeApi = {
-  getAll: (params?: { limit?: number }) => {
-    const list = mockAdminData.sizes.filter((item) => !item.deletedAt);
-    const limited = params?.limit ? list.slice(0, params.limit) : list;
-    return mockResponse({ data: limited });
+  getAll: async (params?: { limit?: number; type?: CategoryType }) => {
+    const res = await axiosInstanceAuth.get("/api/v1/sizes", { params });
+    return { ...res, data: normalizeResponse(res.data) };
   },
-  getDeleted: () =>
-    mockResponse({ data: mockAdminData.sizes.filter((item) => !!item.deletedAt) }),
-  getById: (id: string) =>
-    mockResponse({ data: mockAdminData.sizes.find((item) => item._id === id) }),
-  // Lọc sizes theo loại danh mục – dùng trong VariantForm
-  getByType: (type: CategoryType) =>
-    mockResponse({
-      data: mockAdminData.sizes.filter((item) => !item.deletedAt && item.type === type),
-    }),
-  create: (data: any) => {
-    const entity = buildEntity(
-      mockAdminData.sizes as any[],
-      {
-        value: Number(data.value || 0),
-        description: data.description || "",
-        type: (data.type || "clothing") as CategoryType,
-        deletedAt: null,
-        deletedBy: null,
-      },
-      "size"
-    );
-    return mockResponse({ success: true, data: entity });
+  getDeleted: async () => {
+    const res = await axiosInstanceAuth.get("/api/v1/sizes/deleted");
+    return { ...res, data: normalizeResponse(res.data) };
   },
-  update: (id: string, data: any) =>
-    mockResponse({ success: true, data: updateBasic(mockAdminData.sizes as any[], id, data) }),
-  delete: (id: string) =>
-    mockResponse({ success: true, data: markDeleted(mockAdminData.sizes as any[], id) }),
-  restore: (id: string) =>
-    mockResponse({ success: true, data: restoreDeleted(mockAdminData.sizes as any[], id) }),
+  getById: async (id: string) => {
+    const res = await axiosInstanceAuth.get(`/api/v1/sizes/${id}`);
+    return { ...res, data: normalizeResponse(res.data) };
+  },
+  getByType: async (type: CategoryType) => {
+    const res = await axiosInstanceAuth.get(`/api/v1/sizes/by-type/${type}`);
+    return { ...res, data: normalizeResponse(res.data) };
+  },
+  create: async (data: Record<string, unknown>) => {
+    const res = await axiosInstanceAuth.post("/api/v1/sizes", data);
+    return { ...res, data: normalizeResponse(res.data) };
+  },
+  update: async (id: string, data: Record<string, unknown>) => {
+    const res = await axiosInstanceAuth.put(`/api/v1/sizes/${id}`, data);
+    return { ...res, data: normalizeResponse(res.data) };
+  },
+  delete: async (id: string) => {
+    const res = await axiosInstanceAuth.delete(`/api/v1/sizes/${id}`);
+    return { ...res, data: normalizeResponse(res.data) };
+  },
+  restore: async (id: string) => {
+    const res = await axiosInstanceAuth.post(`/api/v1/sizes/${id}/restore`);
+    return { ...res, data: normalizeResponse(res.data) };
+  },
 };

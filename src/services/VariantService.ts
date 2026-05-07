@@ -1,89 +1,107 @@
-import {
-  buildEntity,
-  markDeleted,
-  mockAdminData,
-  mockResponse,
-  restoreDeleted,
-  updateBasic,
-} from "./mockAdminData";
+import { axiosInstanceAuth } from "../utils/axiosIntance";
+
+const normalize = (entity: unknown): unknown => {
+  if (!entity || typeof entity !== "object") return entity;
+  if (Array.isArray(entity)) return entity.map(normalize);
+
+  const result: Record<string, unknown> = {};
+  Object.entries(entity).forEach(([key, value]) => {
+    let nextKey = key;
+    if (key === "id") nextKey = "_id";
+    if (key === "publicId") nextKey = "public_id";
+    if (key === "images") nextKey = "imagesvariant";
+    result[nextKey] = normalize(value);
+  });
+  return result;
+};
+
+const normalizeResponse = (payload: unknown) => {
+  const source =
+    payload && typeof payload === "object" ? (payload as Record<string, unknown>) : {};
+  const data = normalize(source.data);
+  return {
+    ...source,
+    data,
+    variant: data,
+    variants: Array.isArray(data) ? data : [],
+  };
+};
+
+const toCreatePayload = (data: Record<string, unknown>) => ({
+  productId: data.product,
+  colorId: data.color,
+  price: Number(data.price || 0),
+  costPrice: Number(data.costPrice || 0),
+  percentDiscount: Number(data.percentDiscount || 0),
+  sizes: Array.isArray(data.sizes)
+    ? data.sizes.map((s) => ({
+        sizeId: (s as { size?: string }).size,
+        quantity: Number((s as { quantity?: number | string }).quantity || 0),
+      }))
+    : [],
+});
+
+const toUpdatePayload = (data: Record<string, unknown>) => ({
+  ...(data.color !== undefined ? { colorId: data.color } : {}),
+  ...(data.price !== undefined ? { price: Number(data.price) } : {}),
+  ...(data.costPrice !== undefined ? { costPrice: Number(data.costPrice) } : {}),
+  ...(data.percentDiscount !== undefined
+    ? { percentDiscount: Number(data.percentDiscount) }
+    : {}),
+  ...(Array.isArray(data.sizes)
+    ? {
+        sizes: data.sizes.map((s) => ({
+          sizeId: (s as { size?: string }).size,
+          quantity: Number((s as { quantity?: number | string }).quantity || 0),
+        })),
+      }
+    : {}),
+});
 
 export const variantApi = {
-  getAllVariants: () =>
-    mockResponse({
-      variants: mockAdminData.variants.filter((item) => !item.deletedAt),
-      variant: mockAdminData.variants[0],
-    }),
-  getDeletedVariants: () =>
-    mockResponse({
-      variants: mockAdminData.variants.filter((item) => !!item.deletedAt),
-    }),
-  getVariantById: (variantId: string) =>
-    mockResponse({ variant: mockAdminData.variants.find((item) => item._id === variantId) }),
-  // Lấy tất cả variants của một sản phẩm cụ thể (kể cả đã xóa nếu cần)
-  getByProductId: (productId: string, includeDeleted = false) =>
-    mockResponse({
-      variants: mockAdminData.variants.filter((v) => {
-        const pid = typeof v.product === "string" ? v.product : (v.product as any)._id;
-        const matchProduct = pid === productId;
-        const matchDeleted = includeDeleted ? true : !v.deletedAt;
-        return matchProduct && matchDeleted;
-      }),
-    }),
-  createVariant: (data: any) => {
-    const product = mockAdminData.products.find((item) => item._id === data.product);
-    const color = mockAdminData.colors.find((item) => item._id === data.color);
-    const sizes = (data.sizes || []).map((item: any) => {
-      const foundSize = mockAdminData.sizes.find((s) => s._id === item.size);
-      return {
-        _id: `vs-${Math.random().toString(36).slice(2, 6)}`,
-        size: foundSize
-          ? { _id: foundSize._id, value: foundSize.value, description: foundSize.description, type: foundSize.type }
-          : item.size,
-        quantity: Number(item.quantity || 0),
-      };
-    });
-    const price = Number(data.price || 0);
-    const costPrice = Number(data.costPrice || 0);
-    const percentDiscount = Number(data.percentDiscount || 0);
-    const priceFinal = Math.round(price * (1 - percentDiscount / 100));
-    const profit = priceFinal - costPrice;
-    const entity = buildEntity(
-      mockAdminData.variants as any[],
-      {
-        product: product ? { _id: product._id, name: product.name } : data.product,
-        color: color
-          ? { _id: color._id, name: color.name, code: color.code, type: color.type, colors: color.colors }
-          : data.color,
-        price,
-        costPrice,
-        percentDiscount,
-        priceFinal,
-        profit,
-        sizes,
-        isActive: true,
-        deletedAt: null,
-        imagesvariant: [],
-      },
-      "variant"
-    );
-    return mockResponse({ success: true, data: entity });
+  getAllVariants: async () => {
+    const res = await axiosInstanceAuth.get("/api/v1/variants");
+    return { ...res, data: normalizeResponse(res.data) };
   },
-  updateVariant: (variantId: string, data: any) => {
-    const payload = { ...data };
-    if (data.price !== undefined || data.costPrice !== undefined || data.percentDiscount !== undefined) {
-      const current = mockAdminData.variants.find((v) => v._id === variantId);
-      const price = Number(data.price ?? current?.price ?? 0);
-      const costPrice = Number(data.costPrice ?? current?.costPrice ?? 0);
-      const pct = Number(data.percentDiscount ?? current?.percentDiscount ?? 0);
-      payload.priceFinal = Math.round(price * (1 - pct / 100));
-      payload.profit = payload.priceFinal - costPrice;
+  getDeletedVariants: async () => {
+    const res = await axiosInstanceAuth.get("/api/v1/variants/deleted");
+    return { ...res, data: normalizeResponse(res.data) };
+  },
+  getVariantById: async (variantId: string) => {
+    const res = await axiosInstanceAuth.get(`/api/v1/variants/${variantId}`);
+    return { ...res, data: normalizeResponse(res.data) };
+  },
+  getByProductId: async (productId: string, includeDeleted = false) => {
+    if (includeDeleted) {
+      const res = await axiosInstanceAuth.get("/api/v1/variants/deleted");
+      const normalized = normalizeResponse(res.data);
+      const rows = (normalized.variants || []).filter((v) => {
+        const pid = typeof (v as any).product === "string" ? (v as any).product : (v as any).product?._id;
+        return pid === productId;
+      });
+      return { ...res, data: { ...normalized, variants: rows, data: rows } };
     }
-    return mockResponse({ success: true, data: updateBasic(mockAdminData.variants as any[], variantId, payload) });
+    const res = await axiosInstanceAuth.get(`/api/v1/variants/product/${productId}`);
+    return { ...res, data: normalizeResponse(res.data) };
   },
-  deleteVariant: (variantId: string) =>
-    mockResponse({ success: true, data: markDeleted(mockAdminData.variants as any[], variantId) }),
-  restoreVariant: (variantId: string) =>
-    mockResponse({ success: true, data: restoreDeleted(mockAdminData.variants as any[], variantId) }),
-  updateStatus: (variantId: string, isActive: boolean) =>
-    mockResponse({ success: true, data: updateBasic(mockAdminData.variants as any[], variantId, { isActive }) }),
+  createVariant: async (data: Record<string, unknown>) => {
+    const res = await axiosInstanceAuth.post("/api/v1/variants", toCreatePayload(data));
+    return { ...res, data: normalizeResponse(res.data) };
+  },
+  updateVariant: async (variantId: string, data: Record<string, unknown>) => {
+    const res = await axiosInstanceAuth.put(`/api/v1/variants/${variantId}`, toUpdatePayload(data));
+    return { ...res, data: normalizeResponse(res.data) };
+  },
+  deleteVariant: async (variantId: string) => {
+    const res = await axiosInstanceAuth.delete(`/api/v1/variants/${variantId}`);
+    return { ...res, data: normalizeResponse(res.data) };
+  },
+  restoreVariant: async (variantId: string) => {
+    const res = await axiosInstanceAuth.post(`/api/v1/variants/${variantId}/restore`);
+    return { ...res, data: normalizeResponse(res.data) };
+  },
+  updateStatus: async (variantId: string, isActive: boolean) => {
+    const res = await axiosInstanceAuth.patch(`/api/v1/variants/${variantId}/status`, { isActive });
+    return { ...res, data: normalizeResponse(res.data) };
+  },
 };

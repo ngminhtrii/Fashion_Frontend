@@ -59,6 +59,7 @@ export interface Product {
   _id: string;
   productCode?: number;
   productCodeDisplay?: string | null;
+  productId?: string | null;
   name: string;
   slug: string;
   description: string;

@@ -507,7 +507,7 @@ const AdminProductDetailPage: React.FC = () => {
                           <div className="flex flex-wrap gap-1.5">
                             {v.sizes.map((s, i) => {
                               const sObj = typeof s.size === "object" ? s.size : null;
-                              const label = sObj?.description || (sObj?.value ?? s.size);
+                              const label = sObj?.value ?? sObj?.description ?? s.size;
                               return (
                                 <span
                                   key={s._id || i}

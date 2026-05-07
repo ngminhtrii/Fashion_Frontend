@@ -303,7 +303,7 @@ const ProductPage = () => {
                     onClick={() => navigate(`/admin/products/${_id}`)}
                   >
                     <td className="px-3 py-2.5 text-xs font-semibold text-gray-600">
-                      {product.productCodeDisplay || "—"}
+                      {product.productId || product.productCodeDisplay || "—"}
                     </td>
                     <td className="px-3 py-2.5 text-xs font-medium text-gray-800">{name}</td>
                     <td className="px-3 py-2.5 text-xs">

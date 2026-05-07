@@ -14,6 +14,7 @@ interface VariantFormProps {
 
 interface ProductOption {
   _id: string;
+  productId?: string | null;
   name: string;
   category: { _id: string; name: string; type: CategoryType };
 }
@@ -35,7 +36,7 @@ interface SizeOption {
 
 const VariantForm: React.FC<VariantFormProps> = ({ editingVariant, onSuccess, fixedProductId }) => {
   const [form, setForm] = useState<any>({
-    product: "",
+    product: fixedProductId || "",
     color: "",
     price: "",
     costPrice: "",
@@ -45,7 +46,6 @@ const VariantForm: React.FC<VariantFormProps> = ({ editingVariant, onSuccess, fi
 
   const [products, setProducts] = useState<ProductOption[]>([]);
   const [colors, setColors] = useState<ColorOption[]>([]);
-  const [allSizes, setAllSizes] = useState<SizeOption[]>([]);
   const [filteredSizes, setFilteredSizes] = useState<SizeOption[]>([]);
   const [selectedCategoryType, setSelectedCategoryType] = useState<CategoryType | null>(null);
   const [loading, setLoading] = useState(false);
@@ -62,20 +62,28 @@ const VariantForm: React.FC<VariantFormProps> = ({ editingVariant, onSuccess, fi
   useEffect(() => {
     productApi.getAll({ limit: 100 }).then((res) => setProducts((res.data.data as ProductOption[]) || []));
     colorApi.getAll().then((res) => setColors((res.data.data as ColorOption[]) || []));
-    sizeApi.getAll({ limit: 200 }).then((res) => setAllSizes((res.data.data as SizeOption[]) || []));
   }, []);
+
+  const loadSizesByType = async (type: CategoryType) => {
+    try {
+      const res = await sizeApi.getByType(type);
+      setFilteredSizes((res.data.data as SizeOption[]) || []);
+    } catch {
+      setFilteredSizes([]);
+    }
+  };
 
   // Nếu có fixedProductId → auto-select và lock sản phẩm ngay khi products load xong
   useEffect(() => {
-    if (!fixedProductId || products.length === 0 || allSizes.length === 0) return;
+    if (!fixedProductId || products.length === 0) return;
     const matched = products.find((p) => p._id === fixedProductId);
     if (matched && !editingVariant) {
       const catType = matched.category.type;
       setSelectedCategoryType(catType);
-      setFilteredSizes(allSizes.filter((s) => s.type === catType));
+      loadSizesByType(catType);
       setForm((prev: any) => ({ ...prev, product: fixedProductId }));
     }
-  }, [fixedProductId, products, allSizes, editingVariant]);
+  }, [fixedProductId, products, editingVariant]);
 
   // Khi editingVariant thay đổi → populate form
   useEffect(() => {
@@ -85,7 +93,7 @@ const VariantForm: React.FC<VariantFormProps> = ({ editingVariant, onSuccess, fi
       if (matchedProduct) {
         const catType = matchedProduct.category.type;
         setSelectedCategoryType(catType);
-        setFilteredSizes(allSizes.filter((s) => s.type === catType));
+        loadSizesByType(catType);
       }
       setForm({
         product: productId,
@@ -99,12 +107,19 @@ const VariantForm: React.FC<VariantFormProps> = ({ editingVariant, onSuccess, fi
         })) || [{ size: "", quantity: "" }],
       });
     } else {
-      setForm({ product: "", color: "", price: "", costPrice: "", percentDiscount: "", sizes: [{ size: "", quantity: "" }] });
+      setForm({
+        product: fixedProductId || "",
+        color: "",
+        price: "",
+        costPrice: "",
+        percentDiscount: "",
+        sizes: [{ size: "", quantity: "" }],
+      });
       setSelectedCategoryType(null);
       setFilteredSizes([]);
     }
     setError(null);
-  }, [editingVariant, products, allSizes]);
+  }, [editingVariant, products, fixedProductId]);
 
   // Khi chọn sản phẩm → xác định loại danh mục → lọc sizes
   const handleProductChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
@@ -114,7 +129,7 @@ const VariantForm: React.FC<VariantFormProps> = ({ editingVariant, onSuccess, fi
     if (matched) {
       const catType = matched.category.type;
       setSelectedCategoryType(catType);
-      setFilteredSizes(allSizes.filter((s) => s.type === catType));
+      loadSizesByType(catType);
     } else {
       setSelectedCategoryType(null);
       setFilteredSizes([]);
@@ -148,6 +163,20 @@ const VariantForm: React.FC<VariantFormProps> = ({ editingVariant, onSuccess, fi
     setLoading(true);
     setError(null);
     try {
+      if (!form.product) {
+        setError("Vui lòng chọn sản phẩm trước khi thêm biến thể.");
+        return;
+      }
+      if (!form.color) {
+        setError("Vui lòng chọn màu sắc.");
+        return;
+      }
+      const hasInvalidSize = (form.sizes || []).some((s: any) => !s.size);
+      if (hasInvalidSize) {
+        setError("Vui lòng chọn đầy đủ kích thước cho từng dòng.");
+        return;
+      }
+
       if (editingVariant) {
         await variantApi.updateVariant(editingVariant._id, form);
       } else {
@@ -263,7 +292,7 @@ const VariantForm: React.FC<VariantFormProps> = ({ editingVariant, onSuccess, fi
                 <option value="">Chọn size</option>
                 {filteredSizes.map((sz) => (
                   <option key={sz._id} value={sz._id}>
-                    {sz.description || sz.value}
+                    {sz.value}
                   </option>
                 ))}
               </select>
