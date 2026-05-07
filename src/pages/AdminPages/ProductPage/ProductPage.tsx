@@ -59,12 +59,18 @@ const ProductPage = () => {
   }, [showDeleted]);
 
   useEffect(() => {
-    categoryApi.getAll().then((res) => setCategories(res.data.data || []));
+    categoryApi.getAll().then((res: unknown) => {
+      const payload = (res as { data?: { data?: { _id: string; name: string }[] } })?.data?.data;
+      setCategories(payload || []);
+    });
   }, []);
 
   useEffect(() => {
     if (showEdit) {
-      brandApi.getAll().then((res) => setBrands(res.data.data || []));
+      brandApi.getAll().then((res: unknown) => {
+        const payload = (res as { data?: { data?: { _id: string; name: string }[] } })?.data?.data;
+        setBrands(payload || []);
+      });
     }
   }, [showEdit]);
 
@@ -268,6 +274,7 @@ const ProductPage = () => {
           <table className="min-w-full w-full bg-white rounded-md overflow-hidden border font-sans text-[13px]">
             <thead className="bg-gray-50 text-gray-700 text-xs font-semibold uppercase">
               <tr>
+                <th className="py-2.5 px-3 text-left border-b">Mã SP</th>
                 <th className="py-2.5 px-3 text-left border-b">Tên Sản Phẩm</th>
                 <th className="py-2.5 px-3 text-left border-b">Danh Mục</th>
                 <th className="py-2.5 px-3 text-left border-b">Thương Hiệu</th>
@@ -295,6 +302,9 @@ const ProductPage = () => {
                     className="hover:bg-gray-50 border-t cursor-pointer"
                     onClick={() => navigate(`/admin/products/${_id}`)}
                   >
+                    <td className="px-3 py-2.5 text-xs font-semibold text-gray-600">
+                      {product.productCodeDisplay || "—"}
+                    </td>
                     <td className="px-3 py-2.5 text-xs font-medium text-gray-800">{name}</td>
                     <td className="px-3 py-2.5 text-xs">
                       {typeof category === "string" ? category : category?.name}

@@ -76,8 +76,8 @@ const AddProduct: React.FC<AddProductProps> = ({ handleClose }) => {
   };
 
   return (
-    <div className="fixed inset-0 bg-gray-300 bg-opacity-75 flex justify-center items-center">
-      <div className="bg-white p-8 rounded-2xl shadow-lg w-auto relative text-black">
+    <div className="fixed inset-0 bg-gray-300 bg-opacity-75 flex justify-center items-center z-50 p-4">
+      <div className="bg-white p-8 rounded-2xl shadow-lg w-full max-w-2xl relative text-black max-h-[90vh] overflow-y-auto">
         <button
           type="button"
           onClick={handleClose}
@@ -85,7 +85,7 @@ const AddProduct: React.FC<AddProductProps> = ({ handleClose }) => {
         >
           &times;
         </button>
-        <h2 className="text-xl font-bold mb-8 text-center">Thêm Sản Phẩm</h2>
+        <h2 className="text-2xl font-bold mb-8 text-center">Thêm Sản Phẩm</h2>
         <form className="space-y-4" onSubmit={handleSubmit}>
           <div className="mb-4">
             <label className="block text-sm font-medium text-black">
@@ -126,7 +126,7 @@ const AddProduct: React.FC<AddProductProps> = ({ handleClose }) => {
               <option value="">-- Chọn danh mục --</option>
               {categories.map((cat) => (
                 <option key={cat._id} value={cat._id}>
-                  {cat._id} - {cat.name}
+                  {cat.name}
                 </option>
               ))}
             </select>
@@ -145,7 +145,7 @@ const AddProduct: React.FC<AddProductProps> = ({ handleClose }) => {
               <option value="">-- Chọn thương hiệu --</option>
               {brands.map((brand) => (
                 <option key={brand._id} value={brand._id}>
-                  {brand._id} - {brand.name}
+                  {brand.name}
                 </option>
               ))}
             </select>

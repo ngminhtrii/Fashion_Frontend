@@ -1,76 +1,119 @@
-import {
-  buildEntity,
-  markDeleted,
-  mockAdminData,
-  mockResponse,
-  restoreDeleted,
-  toSlug,
-  updateBasic,
-} from "./mockAdminData";
+import { axiosInstance, axiosInstanceAuth } from "../utils/axiosIntance";
+
+const normalizeEntity = (entity: any): any => {
+  if (!entity || typeof entity !== "object") return entity;
+  if (Array.isArray(entity)) return entity.map(normalizeEntity);
+
+  const normalized: Record<string, any> = {};
+
+  Object.entries(entity).forEach(([key, value]) => {
+    const nextKey = key === "id" ? "_id" : key === "publicId" ? "public_id" : key;
+    normalized[nextKey] = normalizeEntity(value);
+  });
+
+  return normalized;
+};
+
+const normalizeProduct = (product: any): any => {
+  const normalized = normalizeEntity(product);
+
+  if (normalized?.categoryId && !normalized?.category) {
+    normalized.category = normalized.categoryId;
+  }
+  if (normalized?.brandId && !normalized?.brand) {
+    normalized.brand = normalized.brandId;
+  }
+
+  return normalized;
+};
+
+const normalizeApiResponse = (payload: any) => {
+  if (!payload || typeof payload !== "object") return payload;
+  return {
+    ...payload,
+    data: Array.isArray(payload.data)
+      ? payload.data.map(normalizeProduct)
+      : normalizeProduct(payload.data),
+    product: normalizeProduct(payload.product),
+    products: Array.isArray(payload.products)
+      ? payload.products.map(normalizeProduct)
+      : payload.products,
+  };
+};
+
+const toAdminPayload = (data: any) => {
+  const payload = { ...data };
+  if (payload.category) {
+    payload.categoryId = payload.category;
+    delete payload.category;
+  }
+  if (payload.brand) {
+    payload.brandId = payload.brand;
+    delete payload.brand;
+  }
+  return payload;
+};
 
 export const productApi = {
-  getAll: () =>
-    mockResponse({ data: mockAdminData.products.filter((item) => !item.deletedAt) }),
-  getDeleted: () =>
-    mockResponse({ data: mockAdminData.products.filter((item) => !!item.deletedAt) }),
-  // ProductDetail reads res.data.product (với variants đã nhúng) — trả về { product: ... }
-  getDetailById: (id: string) =>
-    mockResponse({ product: mockAdminData.products.find((item) => item._id === id) }),
-  create: (data: any) => {
-    const category = mockAdminData.categories.find((item) => item._id === data.category);
-    const brand = mockAdminData.brands.find((item) => item._id === data.brand);
-    const entity = buildEntity(
-      mockAdminData.products as any,
-      {
-        ...data,
-        slug: toSlug(data.name || "product"),
-        category: category ? { _id: category._id, name: category.name } : data.category,
-        brand: brand ? { _id: brand._id, name: brand.name } : data.brand,
-        price: 0,
-        stockStatus: "out_of_stock",
-        isActive: true,
-        deletedAt: null,
-      } as any,
-      "product"
-    );
-    return mockResponse({ success: true, data: entity });
+  getAll: async (params?: Record<string, any>) => {
+    const res = await axiosInstanceAuth.get("/api/v1/admin/products", {
+      params: { ...params, includeInactive: true },
+    });
+    return { ...res, data: normalizeApiResponse(res.data) };
   },
-  update: (id: string, data: any) => {
-    const payload = { ...data } as any;
-    if (data.category) {
-      const category = mockAdminData.categories.find((item) => item._id === data.category);
-      payload.category = category ? { _id: category._id, name: category.name } : data.category;
-    }
-    if (data.brand) {
-      const brand = mockAdminData.brands.find((item) => item._id === data.brand);
-      payload.brand = brand ? { _id: brand._id, name: brand.name } : data.brand;
-    }
-    if (data.name) payload.slug = toSlug(data.name);
-    return mockResponse({ success: true, data: updateBasic(mockAdminData.products as any, id, payload) });
+  getDeleted: async () => {
+    const res = await axiosInstanceAuth.get("/api/v1/admin/products/deleted");
+    return { ...res, data: normalizeApiResponse(res.data) };
   },
-  delete: (id: string) =>
-    mockResponse({ success: true, data: markDeleted(mockAdminData.products as any, id) }),
-  restore: (id: string) =>
-    mockResponse({ success: true, data: restoreDeleted(mockAdminData.products as any, id) }),
-  updateStatus: (id: string, data: { isActive: boolean; cascade?: boolean }) =>
-    mockResponse({ success: true, data: updateBasic(mockAdminData.products as any, id, { isActive: data.isActive }) }),
-  updateStockStatus: (id: string) => {
-    const current = mockAdminData.products.find((item) => item._id === id);
-    if (current) {
-      const next =
-        current.stockStatus === "in_stock"
-          ? "low_stock"
-          : current.stockStatus === "low_stock"
-          ? "out_of_stock"
-          : "in_stock";
-      current.stockStatus = next as any;
-    }
-    return mockResponse({ success: true, data: current });
+  getDetailById: async (id: string) => {
+    const res = await axiosInstanceAuth.get(`/api/v1/admin/products/${id}`);
+    const normalized = normalizeApiResponse(res.data);
+    return {
+      ...res,
+      data: {
+        ...normalized,
+        product: normalized.data || normalized.product || null,
+      },
+    };
   },
-  getAllProductUser: () => mockResponse({ data: mockAdminData.products }),
-  getAllProductNew: () => mockResponse({ data: mockAdminData.products.slice(0, 1) }),
-  getProductById: (id: string) =>
-    mockResponse({ data: mockAdminData.products.find((item) => item._id === id) }),
-  getRelatedProducts: (productId: string) =>
-    mockResponse({ data: mockAdminData.products.filter((item) => item._id !== productId) }),
+  create: async (data: any) => {
+    const res = await axiosInstanceAuth.post("/api/v1/admin/products", toAdminPayload(data));
+    return { ...res, data: normalizeApiResponse(res.data) };
+  },
+  update: async (id: string, data: any) => {
+    const res = await axiosInstanceAuth.put(`/api/v1/admin/products/${id}`, toAdminPayload(data));
+    return { ...res, data: normalizeApiResponse(res.data) };
+  },
+  delete: async (id: string) => {
+    const res = await axiosInstanceAuth.delete(`/api/v1/admin/products/${id}`);
+    return { ...res, data: normalizeApiResponse(res.data) };
+  },
+  restore: async (id: string) => {
+    const res = await axiosInstanceAuth.post(`/api/v1/admin/products/${id}/restore`);
+    return { ...res, data: normalizeApiResponse(res.data) };
+  },
+  updateStatus: async (id: string, data: { isActive: boolean; cascade?: boolean }) => {
+    const res = await axiosInstanceAuth.patch(`/api/v1/admin/products/${id}/status`, data);
+    return { ...res, data: normalizeApiResponse(res.data) };
+  },
+  updateStockStatus: async (id: string) => {
+    const res = await axiosInstanceAuth.post(`/api/v1/admin/products/${id}/update-stock-status`);
+    return { ...res, data: normalizeApiResponse(res.data) };
+  },
+  getAllProductUser: async (params?: Record<string, any>) => {
+    const res = await axiosInstance.get("/api/v1/products", { params });
+    return { ...res, data: normalizeApiResponse(res.data) };
+  },
+  getAllProductNew: async (params?: Record<string, any>) => {
+    const res = await axiosInstance.get("/api/v1/products/new-arrivals", { params });
+    return { ...res, data: normalizeApiResponse(res.data) };
+  },
+  getProductById: async (id: string) => {
+    const res = await axiosInstance.get(`/api/v1/products/${id}`);
+    return { ...res, data: normalizeApiResponse(res.data) };
+  },
+  getRelatedProducts: async (productId: string, params?: Record<string, any>) => {
+    const res = await axiosInstance.get(`/api/v1/products/related/${productId}`, { params });
+    return { ...res, data: normalizeApiResponse(res.data) };
+  },
 };

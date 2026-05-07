@@ -57,6 +57,8 @@ export interface Variant {
 
 export interface Product {
   _id: string;
+  productCode?: number;
+  productCodeDisplay?: string | null;
   name: string;
   slug: string;
   description: string;
