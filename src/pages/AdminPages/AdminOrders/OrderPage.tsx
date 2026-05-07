@@ -209,17 +209,17 @@ const ListOrderPage: React.FC = () => {
             />
           </div>
           <div className="overflow-x-auto overflow-y-visible shadow rounded-lg">
-            <table className="min-w-full bg-white rounded-md overflow-hidden border">
-              <thead className="bg-gray-50 text-gray-700 text-sm font-semibold uppercase">
+            <table className="min-w-full bg-white rounded-md overflow-hidden border text-[13px]">
+              <thead className="bg-gray-50 text-gray-700 text-xs font-semibold uppercase">
                 <tr>
-                  <th className="py-3 px-4 text-left border-b">Mã đơn hàng</th>
-                  <th className="py-3 px-4 text-left border-b">Khách hàng</th>
-                  <th className="py-3 px-4 text-left border-b">Địa chỉ</th>
-                  <th className="py-3 px-4 text-left border-b">
+                  <th className="py-2.5 px-3 text-left border-b">Mã đơn hàng</th>
+                  <th className="py-2.5 px-3 text-left border-b">Khách hàng</th>
+                  <th className="py-2.5 px-3 text-left border-b">Địa chỉ</th>
+                  <th className="py-2.5 px-3 text-left border-b">
                     Số điện thoại
                   </th>
-                  <th className="py-3 px-4 text-left border-b">Giá</th>
-                  <th className="py-3 px-4 text-left border-b">
+                  <th className="py-2.5 px-3 text-left border-b">Giá</th>
+                  <th className="py-2.5 px-3 text-left border-b">
                     Thanh toán
                     <select
                       className=" py-1 px-1 border rounded-md"
@@ -231,10 +231,10 @@ const ListOrderPage: React.FC = () => {
                       <option value="Chưa thanh toán">Chưa thanh toán</option>
                     </select>
                   </th>
-                  <th className="py-3 px-4 text-left border-b">
+                  <th className="py-2.5 px-3 text-left border-b">
                     Phương thức thanh toán
                   </th>
-                  <th className="py-3 px-4 text-left border-b">
+                  <th className="py-2.5 px-3 text-left border-b">
                     Trạng thái
                     <select
                       className=" py-1 px-1 border rounded-md"
@@ -250,7 +250,7 @@ const ListOrderPage: React.FC = () => {
                       <option value="Chờ xác nhận">Chờ xác nhận</option>
                     </select>
                   </th>
-                  <th className="py-3 px-4 text-center border-b">Thao tác</th>
+                  <th className="py-2.5 px-3 text-center border-b">Thao tác</th>
                 </tr>
               </thead>
               <tbody>
@@ -270,31 +270,31 @@ const ListOrderPage: React.FC = () => {
                   filteredOrders.map((order) => {
                     return (
                     <tr key={order._id} className="hover:bg-gray-50 border-t">
-                      <td className="py-2 px-4 border-b text-sm">
+                      <td className="py-2 px-3 border-b text-xs">
                         {order.orderCode}
                       </td>
-                      <td className="py-2 px-4 border-b text-sm">
+                      <td className="py-2 px-3 border-b text-xs">
                         {order.customerName}
                       </td>
-                      <td className="py-2 px-4 border-b text-sm">
+                      <td className="py-2 px-3 border-b text-xs">
                         {order.address}
                       </td>
-                      <td className="py-2 px-4 border-b text-sm">
+                      <td className="py-2 px-3 border-b text-xs">
                         {order.phone}
                       </td>
-                      <td className="py-2 px-4 border-b text-sm">
+                      <td className="py-2 px-3 border-b text-xs">
                         {order.price}
                       </td>
-                      <td className="py-2 px-4 border-b text-sm">
+                      <td className="py-2 px-3 border-b text-xs">
                         {order.paymentStatus}
                       </td>
-                      <td className="py-2 px-4 border-b text-sm">
+                      <td className="py-2 px-3 border-b text-xs">
                         {order.paymentMethod}
                       </td>
-                      <td className="py-2 px-4 border-b text-sm">
+                      <td className="py-2 px-3 border-b text-xs">
                         {order.orderStatus}
                       </td>
-                      <td className="py-2 px-4 border-b text-center text-sm" onClick={(e) => e.stopPropagation()}>
+                      <td className="py-2 px-3 border-b text-center text-xs" onClick={(e) => e.stopPropagation()}>
                         <div className="flex justify-center">
                           <AdminRowActionMenu
                             items={[

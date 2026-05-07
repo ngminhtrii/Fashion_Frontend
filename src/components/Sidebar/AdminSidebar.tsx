@@ -51,8 +51,8 @@ const AdminSidebar = () => {
       href: "/admin/users",
       icon: GrUser,
       // subLinks: [
-      //   // { name: "All Users", href: "/admin/users" },
-      //   //{ name: "Add User", href: "/admin/users/add" },
+      //   { name: "All Users", href: "/admin/users" },
+      //   { name: "Add User", href: "/admin/users/add" },
       // ],
     },
     { name: "Products", href: "/admin/products", icon: GrCube },
@@ -61,11 +61,7 @@ const AdminSidebar = () => {
     { name: "Color", href: "/admin/color", icon: FaPalette },
     { name: "Size", href: "/admin/size", icon: FaRulerCombined },
     { name: "Orders", href: "/admin/orders", icon: GrCart },
-    {
-      name: "Coupon",
-      href: "/admin/products/discount",
-      icon: FaGift,
-    },
+    { name: "Coupon", href: "/admin/products/discount", icon: FaGift },
     { name: "Settings", href: "/admin/settings", icon: GrSettingsOption },
   ];
 

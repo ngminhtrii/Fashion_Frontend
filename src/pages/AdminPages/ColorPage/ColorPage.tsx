@@ -316,24 +316,24 @@ const ColorPage: React.FC = () => {
       )}
       {/* Colors Table */}
       <div className="overflow-x-auto overflow-y-visible shadow rounded-lg">
-        <table className="min-w-full bg-white rounded-md overflow-hidden border">
-          <thead className="bg-gray-50 text-gray-700 text-sm font-semibold uppercase">
+        <table className="min-w-full bg-white rounded-md overflow-hidden border text-[13px]">
+          <thead className="bg-gray-50 text-gray-700 text-xs font-semibold uppercase">
             <tr>
-              <th className="py-3 px-4 text-left border-b">ID</th>
-              <th className="py-3 px-4 text-left border-b">Tên Màu</th>
-              <th className="py-3 px-4 text-left border-b">Mã Màu</th>
-              <th className="py-3 px-4 text-left border-b">Loại</th>
-              <th className="py-3 px-4 text-center border-b">Trạng Thái</th>
-              <th className="py-3 px-4 text-center border-b">Thao Tác</th>
+              <th className="py-2.5 px-3 text-left border-b">ID</th>
+              <th className="py-2.5 px-3 text-left border-b">Tên Màu</th>
+              <th className="py-2.5 px-3 text-left border-b">Mã Màu</th>
+              <th className="py-2.5 px-3 text-left border-b">Loại</th>
+              <th className="py-2.5 px-3 text-center border-b">Trạng Thái</th>
+              <th className="py-2.5 px-3 text-center border-b">Thao Tác</th>
             </tr>
           </thead>
           <tbody>
             {filteredColors.map((color) => {
               return (
               <tr key={color._id} className="hover:bg-gray-50 border-t">
-                <td className="py-2 px-4 border-b text-sm">{color._id}</td>
-                <td className="py-2 px-4 border-b text-sm">{color.name}</td>
-                <td className="py-2 px-4 border-b text-sm">
+                <td className="py-2 px-3 border-b text-xs">{color._id}</td>
+                <td className="py-2 px-3 border-b text-xs">{color.name}</td>
+                <td className="py-2 px-3 border-b text-xs">
                   {color.type === "solid" ? (
                     <div
                       className="w-6 h-6 rounded-full border"
@@ -369,10 +369,10 @@ const ColorPage: React.FC = () => {
                     </div>
                   )}
                 </td>
-                <td className="py-2 px-4 border-b text-sm">
+                <td className="py-2 px-3 border-b text-xs">
                   {color.type === "solid" ? "Solid" : "Half"}
                 </td>
-                <td className="py-2 px-4 border-b text-center text-sm">
+                <td className="py-2 px-3 border-b text-center text-xs">
                   {color.deletedAt ? (
                     <span className="bg-red-100 text-red-700 px-2 py-1 rounded-full text-xs font-semibold">
                       Đã xóa
@@ -383,7 +383,7 @@ const ColorPage: React.FC = () => {
                     </span>
                   )}
                 </td>
-                <td className="py-2 px-4 border-b text-center text-sm" onClick={(e) => e.stopPropagation()}>
+                <td className="py-2 px-3 border-b text-center text-xs" onClick={(e) => e.stopPropagation()}>
                   <div className="flex justify-center">
                     <AdminRowActionMenu
                       items={

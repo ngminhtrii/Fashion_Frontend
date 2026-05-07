@@ -6,10 +6,12 @@ import AdminRowActionMenu from "../../../components/Admin/AdminRowActionMenu";
 // Định nghĩa kiểu dữ liệu user từ API
 interface Customer {
   _id: string;
+  userCodeDisplay?: string | null;
   name: string;
   email: string;
   phone?: string;
   avatar?: { url?: string };
+  avatarUrl?: string | null;
   role: string;
   isActive: boolean;
   isVerified: boolean;
@@ -29,6 +31,19 @@ interface Session {
   };
 }
 
+interface AdminUserApi {
+  id: string;
+  userCodeDisplay?: string | null;
+  name: string;
+  email: string;
+  phone?: string;
+  role: string;
+  isActive: boolean;
+  isVerified: boolean;
+  blockedAt?: string | null;
+  avatarUrl?: string | null;
+}
+
 const ListCustomerPage: React.FC = () => {
   const [isSearchVisible, setIsSearchVisible] = useState<boolean>(false);
   const [searchQuery, setSearchQuery] = useState<string>("");
@@ -43,7 +58,21 @@ const ListCustomerPage: React.FC = () => {
   const fetchCustomers = async () => {
     try {
       const res = await sessionUserApi.getAllUsers();
-      setCustomers(res.data.users || []);
+      const users = Array.isArray(res.data?.data) ? res.data.data : [];
+      const normalizedUsers: Customer[] = users.map((user: AdminUserApi) => ({
+        _id: user.id,
+        userCodeDisplay: user.userCodeDisplay,
+        name: user.name,
+        email: user.email,
+        phone: user.phone,
+        role: user.role,
+        isActive: user.isActive,
+        isVerified: user.isVerified,
+        blockedAt: user.blockedAt,
+        avatarUrl: user.avatarUrl,
+        avatar: user.avatarUrl ? { url: user.avatarUrl } : undefined,
+      }));
+      setCustomers(normalizedUsers);
     } catch {
       setCustomers([]);
     }
@@ -52,7 +81,7 @@ const ListCustomerPage: React.FC = () => {
   const fetchSessions = async () => {
     try {
       const res = await sessionUserApi.getAllSessions();
-      setSessions(res.data.sessions || []);
+      setSessions(Array.isArray(res.data?.data) ? res.data.data : []);
     } catch {
       setSessions([]);
     }
@@ -171,48 +200,50 @@ const ListCustomerPage: React.FC = () => {
       </div>
 
       <div className="overflow-x-auto overflow-y-visible shadow rounded-lg">
-        <table className="min-w-full bg-white rounded-md overflow-hidden border">
-          <thead className="bg-gray-50 text-gray-700 text-sm font-semibold uppercase">
+        <table className="min-w-full bg-white rounded-md overflow-hidden border text-[13px]">
+          <thead className="bg-gray-50 text-gray-700 text-xs font-semibold uppercase">
             <tr>
-              <th className="py-3 px-4 text-left border-b">ID</th>
-              <th className="py-3 px-4 text-left border-b">Avatar</th>
-              <th className="py-3 px-4 text-left border-b">Tên Khách Hàng</th>
-              <th className="py-3 px-4 text-left border-b">Email</th>
-              <th className="py-3 px-4 text-left border-b">Số ĐT</th>
-              <th className="py-3 px-4 text-left border-b">Trạng thái</th>
-              <th className="py-3 px-4 text-left border-b">Vai trò</th>
-              <th className="py-3 px-4 text-left border-b">Session</th>
-              <th className="py-3 px-4 text-left border-b">Thao Tác</th>
+              <th className="py-2.5 px-3 text-left border-b">ID</th>
+              <th className="py-2.5 px-3 text-left border-b">Avatar</th>
+              <th className="py-2.5 px-3 text-left border-b">Tên Khách Hàng</th>
+              <th className="py-2.5 px-3 text-left border-b">Email</th>
+              <th className="py-2.5 px-3 text-left border-b">Số ĐT</th>
+              <th className="py-2.5 px-3 text-left border-b">Trạng thái</th>
+              <th className="py-2.5 px-3 text-left border-b">Vai trò</th>
+              <th className="py-2.5 px-3 text-left border-b">Session</th>
+              <th className="py-2.5 px-3 text-left border-b">Thao Tác</th>
             </tr>
           </thead>
           <tbody>
             {filteredCustomers.map((customer) => {
               return (
               <tr key={customer._id} className="hover:bg-gray-50 border-t">
-                <td className="px-4 py-3 text-sm">{customer._id}</td>
-                <td className="px-4 py-3">
+                <td className="px-3 py-2.5 text-xs">
+                  {customer.userCodeDisplay || customer._id}
+                </td>
+                <td className="px-3 py-2.5">
                   <div className="flex justify-center">
                     {customer.avatar?.url ? (
                       <img
                         src={customer.avatar.url}
                         alt={customer.name}
-                        className="h-10 w-10 rounded-full object-cover border"
+                        className="h-8 w-8 rounded-full object-cover border"
                       />
                     ) : (
-                      <div className="h-10 w-10 flex items-center justify-center bg-gray-200 rounded-full text-gray-500">
+                      <div className="h-8 w-8 flex items-center justify-center bg-gray-200 rounded-full text-gray-500 text-xs">
                         ?
                       </div>
                     )}
                   </div>
                 </td>
-                <td className="px-4 py-3 text-sm font-medium text-gray-800">
+                <td className="px-3 py-2.5 text-xs font-medium text-gray-800">
                   {customer.name}
                 </td>
-                <td className="px-4 py-3 text-sm">{customer.email}</td>
-                <td className="px-4 py-3 text-sm">{customer.phone || "-"}</td>
-                <td className="px-4 py-3">{getStatus(customer)}</td>
-                <td className="px-4 py-3">{getRoleBadge(customer.role)}</td>
-                <td className="px-4 py-3 text-xs text-gray-600">
+                <td className="px-3 py-2.5 text-xs">{customer.email}</td>
+                <td className="px-3 py-2.5 text-xs">{customer.phone || "-"}</td>
+                <td className="px-3 py-2.5">{getStatus(customer)}</td>
+                <td className="px-3 py-2.5">{getRoleBadge(customer.role)}</td>
+                <td className="px-3 py-2.5 text-xs text-gray-600">
                   {sessions.filter(
                     (s) => getSessionUserId(s.user) === customer._id
                   ).length > 0 ? (
@@ -235,7 +266,7 @@ const ListCustomerPage: React.FC = () => {
                     <span className="text-gray-400">Không có session</span>
                   )}
                 </td>
-                <td className="px-4 py-3" onClick={(e) => e.stopPropagation()}>
+                <td className="px-3 py-2.5" onClick={(e) => e.stopPropagation()}>
                   <div className="flex justify-center">
                     <AdminRowActionMenu
                       items={[

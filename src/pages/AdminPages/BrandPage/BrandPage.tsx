@@ -281,27 +281,27 @@ const ListBrandsPage: React.FC = () => {
       )}
       {/* Brands Table */}
       <div className="overflow-x-auto overflow-y-visible shadow rounded-lg">
-        <table className="min-w-full bg-white rounded-md overflow-hidden border">
-          <thead className="bg-gray-50 text-gray-700 text-sm font-semibold uppercase">
+        <table className="min-w-full bg-white rounded-md overflow-hidden border text-[13px]">
+          <thead className="bg-gray-50 text-gray-700 text-xs font-semibold uppercase">
             <tr>
-              <th className="py-3 px-4 text-left border-b">ID</th>
-              <th className="py-3 px-4 text-left border-b">Tên Thương Hiệu</th>
-              <th className="py-3 px-4 text-left border-b">Slug</th>
-              <th className="py-3 px-4 text-left border-b">Mô Tả</th>
-              <th className="py-3 px-4 text-center border-b">Logo</th>
-              <th className="py-3 px-4 text-center border-b">Trạng Thái</th>
-              <th className="py-3 px-4 text-center border-b">Thao Tác</th>
+              <th className="py-2.5 px-3 text-left border-b">ID</th>
+              <th className="py-2.5 px-3 text-left border-b">Tên Thương Hiệu</th>
+              <th className="py-2.5 px-3 text-left border-b">Slug</th>
+              <th className="py-2.5 px-3 text-left border-b">Mô Tả</th>
+              <th className="py-2.5 px-3 text-center border-b">Logo</th>
+              <th className="py-2.5 px-3 text-center border-b">Trạng Thái</th>
+              <th className="py-2.5 px-3 text-center border-b">Thao Tác</th>
             </tr>
           </thead>
           <tbody>
             {filteredBrands.map((brand) => {
               return (
               <tr key={brand._id} className="hover:bg-gray-50 border-t">
-                <td className="px-4 py-3 text-sm">{brand._id}</td>
-                <td className="px-4 py-3 text-sm">{brand.name}</td>
-                <td className="px-4 py-3 text-sm">{brand.slug}</td>
-                <td className="px-4 py-3 text-sm">{brand.description}</td>
-                <td className="px-4 py-3 text-center">
+                <td className="px-3 py-2.5 text-xs">{brand._id}</td>
+                <td className="px-3 py-2.5 text-xs">{brand.name}</td>
+                <td className="px-3 py-2.5 text-xs">{brand.slug}</td>
+                <td className="px-3 py-2.5 text-xs">{brand.description}</td>
+                <td className="px-3 py-2.5 text-center">
                   {brand.logo?.url ? (
                     <img
                       src={brand.logo.url}
@@ -312,7 +312,7 @@ const ListBrandsPage: React.FC = () => {
                     <span className="text-gray-400">Không có</span>
                   )}
                 </td>
-                <td className="px-4 py-3 text-center">
+                <td className="px-3 py-2.5 text-center">
                   {brand.deletedAt ? (
                     <span className="bg-red-100 text-red-700 px-2 py-1 rounded-full text-xs font-semibold">
                       Đã xóa
@@ -327,7 +327,7 @@ const ListBrandsPage: React.FC = () => {
                     </span>
                   )}
                 </td>
-                <td className="px-4 py-3" onClick={(e) => e.stopPropagation()}>
+                <td className="px-3 py-2.5" onClick={(e) => e.stopPropagation()}>
                   <div className="flex justify-center">
                     <AdminRowActionMenu
                       items={

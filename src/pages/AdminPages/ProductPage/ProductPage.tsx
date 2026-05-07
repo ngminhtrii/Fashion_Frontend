@@ -265,17 +265,17 @@ const ProductPage = () => {
         <p>Đang tải...</p>
       ) : (
         <div className="overflow-x-auto shadow rounded-lg">
-          <table className="min-w-full w-full bg-white rounded-md overflow-hidden border font-sans">
-            <thead className="bg-gray-50 text-gray-700 text-sm font-semibold uppercase">
+          <table className="min-w-full w-full bg-white rounded-md overflow-hidden border font-sans text-[13px]">
+            <thead className="bg-gray-50 text-gray-700 text-xs font-semibold uppercase">
               <tr>
-                <th className="py-3 px-4 text-left border-b">Tên Sản Phẩm</th>
-                <th className="py-3 px-4 text-left border-b">Danh Mục</th>
-                <th className="py-3 px-4 text-left border-b">Thương Hiệu</th>
-                <th className="py-3 px-4 text-left border-b">Giá</th>
-                <th className="py-3 px-4 text-center border-b">Biến thể</th>
-                <th className="py-3 px-4 text-center border-b">Trạng Thái</th>
-                <th className="py-3 px-4 text-center border-b">Tồn Kho</th>
-                <th className="py-3 px-4 text-center border-b">Hành động</th>
+                <th className="py-2.5 px-3 text-left border-b">Tên Sản Phẩm</th>
+                <th className="py-2.5 px-3 text-left border-b">Danh Mục</th>
+                <th className="py-2.5 px-3 text-left border-b">Thương Hiệu</th>
+                <th className="py-2.5 px-3 text-left border-b">Giá</th>
+                <th className="py-2.5 px-3 text-center border-b">Biến thể</th>
+                <th className="py-2.5 px-3 text-center border-b">Trạng Thái</th>
+                <th className="py-2.5 px-3 text-center border-b">Tồn Kho</th>
+                <th className="py-2.5 px-3 text-center border-b">Hành động</th>
               </tr>
             </thead>
             <tbody>
@@ -295,19 +295,19 @@ const ProductPage = () => {
                     className="hover:bg-gray-50 border-t cursor-pointer"
                     onClick={() => navigate(`/admin/products/${_id}`)}
                   >
-                    <td className="px-4 py-3 text-sm font-medium text-gray-800">{name}</td>
-                    <td className="px-4 py-3 text-sm">
+                    <td className="px-3 py-2.5 text-xs font-medium text-gray-800">{name}</td>
+                    <td className="px-3 py-2.5 text-xs">
                       {typeof category === "string" ? category : category?.name}
                     </td>
-                    <td className="px-4 py-3 text-sm">
+                    <td className="px-3 py-2.5 text-xs">
                       {typeof brand === "string" ? brand : brand?.name}
                     </td>
-                    <td className="px-4 py-3 text-sm">
+                    <td className="px-3 py-2.5 text-xs">
                       {priceRange?.min && priceRange?.max
                         ? `${priceRange.min.toLocaleString()} - ${priceRange.max.toLocaleString()} VND`
                         : "0 VND"}
                     </td>
-                    <td className="px-4 py-3 text-center">
+                    <td className="px-3 py-2.5 text-center">
                       <span className="inline-flex items-center gap-1 text-xs bg-indigo-50 text-indigo-700 px-2 py-1 rounded-full font-medium">
                         {product.variantSummary?.active ?? 0} biến thể
                       </span>

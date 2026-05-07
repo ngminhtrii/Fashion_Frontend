@@ -235,26 +235,26 @@ const ListCategoriesPage: React.FC = () => {
 
       {/* Table */}
       <div className="overflow-x-auto overflow-y-visible shadow rounded-lg">
-        <table className="min-w-full bg-white rounded-md overflow-hidden border">
-          <thead className="bg-gray-50 text-gray-700 text-sm font-semibold uppercase">
+        <table className="min-w-full bg-white rounded-md overflow-hidden border text-[13px]">
+          <thead className="bg-gray-50 text-gray-700 text-xs font-semibold uppercase">
             <tr>
-              <th className="py-3 px-4 text-left border-b">Tên Danh Mục</th>
-              <th className="py-3 px-4 text-left border-b">Loại</th>
-              <th className="py-3 px-4 text-left border-b">Slug</th>
-              <th className="py-3 px-4 text-left border-b">Mô Tả</th>
-              <th className="py-3 px-4 text-center border-b">Trạng Thái</th>
-              <th className="py-3 px-4 text-center border-b">Thao Tác</th>
+              <th className="py-2.5 px-3 text-left border-b">Tên Danh Mục</th>
+              <th className="py-2.5 px-3 text-left border-b">Loại</th>
+              <th className="py-2.5 px-3 text-left border-b">Slug</th>
+              <th className="py-2.5 px-3 text-left border-b">Mô Tả</th>
+              <th className="py-2.5 px-3 text-center border-b">Trạng Thái</th>
+              <th className="py-2.5 px-3 text-center border-b">Thao Tác</th>
             </tr>
           </thead>
           <tbody>
             {filteredCategories.map((category) => {
               return (
               <tr key={category._id} className="hover:bg-gray-50 border-t">
-                <td className="px-4 py-3 text-sm font-medium">{category.name}</td>
-                <td className="px-4 py-3 text-sm"><TypeBadge type={category.type} /></td>
-                <td className="px-4 py-3 text-sm text-gray-500">{category.slug}</td>
-                <td className="px-4 py-3 text-sm max-w-xs truncate">{category.description}</td>
-                <td className="px-4 py-3 text-center">
+                <td className="px-3 py-2.5 text-xs font-medium">{category.name}</td>
+                <td className="px-3 py-2.5 text-xs"><TypeBadge type={category.type} /></td>
+                <td className="px-3 py-2.5 text-xs text-gray-500">{category.slug}</td>
+                <td className="px-3 py-2.5 text-xs max-w-xs truncate">{category.description}</td>
+                <td className="px-3 py-2.5 text-center">
                   {category.deletedAt ? (
                     <span className="bg-red-100 text-red-700 px-2 py-1 rounded-full text-xs font-semibold">Đã xóa</span>
                   ) : category.isActive ? (
@@ -263,7 +263,7 @@ const ListCategoriesPage: React.FC = () => {
                     <span className="bg-yellow-100 text-yellow-700 px-2 py-1 rounded-full text-xs font-semibold">Không hoạt động</span>
                   )}
                 </td>
-                <td className="px-4 py-3" onClick={(e) => e.stopPropagation()}>
+                <td className="px-3 py-2.5" onClick={(e) => e.stopPropagation()}>
                   <div className="flex justify-center">
                     <AdminRowActionMenu
                       items={

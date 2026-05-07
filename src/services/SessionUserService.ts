@@ -1,23 +1,12 @@
-import { mockAdminData, mockResponse } from "./mockAdminData";
+import { axiosInstanceAuth } from "../utils/axiosIntance";
 
 export const sessionUserApi = {
-  getAllUsers: () => mockResponse({ users: mockAdminData.users }),
+  getAllUsers: () => axiosInstanceAuth.get("/api/v1/users/admin/users"),
   getUserById: (userId: string) =>
-    mockResponse({ data: mockAdminData.users.find((item) => item._id === userId) }),
-  getAllSessions: () => mockResponse({ sessions: mockAdminData.sessions }),
-  logoutUser: (userId: string) => {
-    mockAdminData.sessions = mockAdminData.sessions.filter((item) => {
-      const currentUserId = typeof item.user === "object" ? item.user._id : item.user;
-      return currentUserId !== userId;
-    });
-    return mockResponse({ success: true });
-  },
-  blockUser: (userId: string, isBlock: boolean) => {
-    const user = mockAdminData.users.find((item) => item._id === userId);
-    if (user) {
-      user.blockedAt = isBlock ? new Date().toISOString() : null;
-      user.isActive = !isBlock;
-    }
-    return mockResponse({ success: true, data: user });
-  },
+    axiosInstanceAuth.get(`/api/v1/users/admin/users/${userId}`),
+  getAllSessions: () => axiosInstanceAuth.get("/api/v1/users/admin/sessions"),
+  logoutUser: (userId: string) =>
+    axiosInstanceAuth.delete(`/api/v1/users/admin/users/${userId}/sessions`),
+  blockUser: (userId: string, isBlock: boolean) =>
+    axiosInstanceAuth.patch(`/api/v1/users/admin/users/${userId}/block`, { isBlock }),
 };

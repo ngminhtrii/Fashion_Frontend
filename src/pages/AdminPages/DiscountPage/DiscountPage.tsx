@@ -222,63 +222,63 @@ const DiscountPage = () => {
         </button>
       </div>
       <div className="overflow-x-auto overflow-y-visible shadow rounded-lg">
-        <table className="min-w-full bg-white rounded-md overflow-hidden border">
-          <thead className="bg-gray-50 text-gray-700 text-sm font-semibold uppercase">
+        <table className="min-w-full bg-white rounded-md overflow-hidden border text-[13px]">
+          <thead className="bg-gray-50 text-gray-700 text-xs font-semibold uppercase">
             <tr>
-              <th className="py-3 px-4 text-center border-b">Mã</th>
-              <th className="py-3 px-4 text-center border-b">Mô tả</th>
-              <th className="py-3 px-4 text-center border-b">Loại</th>
-              <th className="py-3 px-4 text-center border-b">Giá trị</th>
-              <th className="py-3 px-4 text-center border-b">Giảm tối đa</th>
-              <th className="py-3 px-4 text-center border-b">Đơn tối thiểu</th>
-              <th className="py-3 px-4 text-center border-b">Ngày bắt đầu</th>
-              <th className="py-3 px-4 text-center border-b">Ngày kết thúc</th>
-              <th className="py-3 px-4 text-center border-b">Lượt dùng</th>
-              <th className="py-3 px-4 text-center border-b">Tối đa</th>
-              <th className="py-3 px-4 text-center border-b">Trạng thái</th>
-              <th className="py-3 px-4 text-center border-b">Công khai</th>
-              <th className="py-3 px-4 text-center border-b">Thao tác</th>
+              <th className="py-2.5 px-3 text-center border-b">Mã</th>
+              <th className="py-2.5 px-3 text-center border-b">Mô tả</th>
+              <th className="py-2.5 px-3 text-center border-b">Loại</th>
+              <th className="py-2.5 px-3 text-center border-b">Giá trị</th>
+              <th className="py-2.5 px-3 text-center border-b">Giảm tối đa</th>
+              <th className="py-2.5 px-3 text-center border-b">Đơn tối thiểu</th>
+              <th className="py-2.5 px-3 text-center border-b">Ngày bắt đầu</th>
+              <th className="py-2.5 px-3 text-center border-b">Ngày kết thúc</th>
+              <th className="py-2.5 px-3 text-center border-b">Lượt dùng</th>
+              <th className="py-2.5 px-3 text-center border-b">Tối đa</th>
+              <th className="py-2.5 px-3 text-center border-b">Trạng thái</th>
+              <th className="py-2.5 px-3 text-center border-b">Công khai</th>
+              <th className="py-2.5 px-3 text-center border-b">Thao tác</th>
             </tr>
           </thead>
           <tbody>
             {filteredDiscounts.map((discount) => {
               return (
               <tr key={discount.id} className="hover:bg-gray-50 border-t">
-                <td className="py-2 px-4 border-b text-center">
+                <td className="py-2 px-3 border-b text-center text-xs">
                   {discount.code}
                 </td>
-                <td className="py-2 px-4 border-b text-center">
+                <td className="py-2 px-3 border-b text-center text-xs">
                   {discount.description}
                 </td>
-                <td className="py-2 px-4 border-b text-center">
+                <td className="py-2 px-3 border-b text-center text-xs">
                   {discount.type === "percent" ? "Phần trăm" : "Cố định"}
                 </td>
-                <td className="py-2 px-4 border-b text-center">
+                <td className="py-2 px-3 border-b text-center text-xs">
                   {discount.type === "percent"
                     ? `${discount.value}%`
                     : `${discount.value.toLocaleString()}đ`}
                 </td>
-                <td className="py-2 px-4 border-b text-center">
+                <td className="py-2 px-3 border-b text-center text-xs">
                   {discount.type === "percent"
                     ? discount.maxDiscount?.toLocaleString()
                     : "-"}
                 </td>
-                <td className="py-2 px-4 border-b text-center">
+                <td className="py-2 px-3 border-b text-center text-xs">
                   {discount.minOrderValue.toLocaleString()}
                 </td>
-                <td className="py-2 px-4 border-b text-center">
+                <td className="py-2 px-3 border-b text-center text-xs">
                   {discount.startDate}
                 </td>
-                <td className="py-2 px-4 border-b text-center">
+                <td className="py-2 px-3 border-b text-center text-xs">
                   {discount.endDate}
                 </td>
-                <td className="py-2 px-4 border-b text-center">
+                <td className="py-2 px-3 border-b text-center text-xs">
                   {discount.currentUses}
                 </td>
-                <td className="py-2 px-4 border-b text-center">
+                <td className="py-2 px-3 border-b text-center text-xs">
                   {discount.maxUses}
                 </td>
-                <td className="py-2 px-4 border-b text-center">
+                <td className="py-2 px-3 border-b text-center text-xs">
                   {discount.status === "active" ? (
                     <span className="bg-green-100 text-green-700 px-2 py-1 rounded-full text-xs font-semibold">
                       Đang hoạt động
@@ -289,10 +289,10 @@ const DiscountPage = () => {
                     </span>
                   )}
                 </td>
-                <td className="py-2 px-4 border-b text-center">
+                <td className="py-2 px-3 border-b text-center text-xs">
                   {discount.isPublic ? "Có" : "Không"}
                 </td>
-                <td className="py-2 px-4 border-b text-center" onClick={(e) => e.stopPropagation()}>
+                <td className="py-2 px-3 border-b text-center text-xs" onClick={(e) => e.stopPropagation()}>
                   <div className="flex justify-center">
                     <AdminRowActionMenu
                       items={[

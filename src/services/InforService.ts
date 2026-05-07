@@ -14,7 +14,7 @@ export const inforApi = {
       formData,
       {
         headers: { "Content-Type": "multipart/form-data" },
-      }
+      },
     ),
 
   // Xóa avatar
@@ -25,19 +25,19 @@ export const inforApi = {
   addAddress: (data: any) =>
     axiosInstanceAuth.post(
       "http://localhost:5005/api/v1/users/addresses",
-      data
+      data,
     ),
 
   // Cập nhật địa chỉ
   updateAddress: (addressId: string, data: any) =>
     axiosInstanceAuth.put(
       `http://localhost:5005/api/v1/users/addresses/${addressId}`,
-      data
+      data,
     ),
 
   // Xóa địa chỉ
   deleteAddress: (addressId: string) =>
     axiosInstanceAuth.delete(
-      `http://localhost:5005/api/v1/users/addresses/${addressId}`
+      `http://localhost:5005/api/v1/users/addresses/${addressId}`,
     ),
 };
