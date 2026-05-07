@@ -8,6 +8,9 @@ import AddProduct from "./AddProduct";
 import AdminRowActionMenu from "../../../components/Admin/AdminRowActionMenu";
 
 const ProductPage = () => {
+  const getProductId = (product: Product) =>
+    product.product_id || (product as unknown as { id?: string; _id?: string }).id || (product as unknown as { _id?: string })._id || "";
+
   const navigate = useNavigate();
   const [products, setProducts] = useState<Product[]>([]);
   const [loading, setLoading] = useState(true);
@@ -116,7 +119,7 @@ const ProductPage = () => {
     setEditLoading(true);
     setEditError(null);
     try {
-      await productApi.update(selectedProduct.product_id, editForm);
+      await productApi.update(getProductId(selectedProduct), editForm);
       setShowEdit(false);
       fetchProducts();
     } catch {
@@ -133,7 +136,7 @@ const ProductPage = () => {
 
   const handleDelete = async () => {
     if (!selectedProduct) return;
-    await productApi.delete(selectedProduct.product_id);
+    await productApi.delete(getProductId(selectedProduct));
     setShowDelete(false);
     fetchProducts();
   };
@@ -154,13 +157,13 @@ const ProductPage = () => {
   const handleActiveSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     if (!selectedProduct) return;
-    await productApi.updateStatus(selectedProduct.product_id, activeForm);
+    await productApi.updateStatus(getProductId(selectedProduct), activeForm);
     setShowActiveModal(false);
     fetchProducts();
   };
 
   const handleUpdateStockStatus = async (product: Product) => {
-    await productApi.updateStockStatus(product.product_id);
+    await productApi.updateStockStatus(getProductId(product));
     fetchProducts();
   };
 
@@ -284,7 +287,8 @@ const ProductPage = () => {
             </thead>
             <tbody>
               {filteredProducts.map((product) => {
-                const { product_id, name, stock_status, is_active } = product;
+                const { name, stock_status, is_active } = product;
+                const productId = getProductId(product);
                 const stockKey = stock_status || "out_of_stock";
 
                 // Sử dụng variantSummary nếu có, nếu không thì fallback về price
@@ -295,12 +299,12 @@ const ProductPage = () => {
 
                 return (
                   <tr
-                    key={product_id}
+                    key={productId}
                     className="hover:bg-gray-50 border-t cursor-pointer"
-                    onClick={() => navigate(`/admin/products/${product_id}`)}
+                    onClick={() => navigate(`/admin/products/${productId}`)}
                   >
                     <td className="px-3 py-2.5 text-xs font-semibold text-gray-600">
-                      {product_id}
+                      {productId || "-"}
                     </td>
                     <td className="px-3 py-2.5 text-xs font-medium text-gray-800">
                       {name}
@@ -392,7 +396,7 @@ const ProductPage = () => {
                                     label: "Chi tiết",
                                     tone: "primary",
                                     onClick: () =>
-                                      navigate(`/admin/products/${product_id}`),
+                                      navigate(`/admin/products/${productId}`),
                                   },
                                   {
                                     label: "Chỉnh sửa",
@@ -409,7 +413,7 @@ const ProductPage = () => {
                                     label: "Khôi phục",
                                     tone: "success",
                                     onClick: () =>
-                                      handleRestore(product.product_id),
+                                      handleRestore(productId),
                                   },
                                 ]
                           }

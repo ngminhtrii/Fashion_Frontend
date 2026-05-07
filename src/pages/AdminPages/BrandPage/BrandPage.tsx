@@ -6,7 +6,7 @@ import BrandLogoManager from "./BrandLogoManager";
 import AdminRowActionMenu from "../../../components/Admin/AdminRowActionMenu";
 
 interface Brand {
-  _id: string;
+  id: string;
   name: string;
   slug: string;
   description: string;
@@ -21,6 +21,50 @@ interface Brand {
   updatedAt: string;
 }
 
+type BrandApiItem = {
+  id?: string;
+  _id?: string;
+  name?: string;
+  slug?: string;
+  description?: string;
+  logoUrl?: string | null;
+  logoPublicId?: string | null;
+  logo?: { url?: string; public_id?: string };
+  isActive?: boolean;
+  is_active?: boolean;
+  deletedAt?: string | null;
+  deleted_at?: string | null;
+  deletedBy?: string | { _id: string; name?: string } | null;
+  deleted_by?: string | { _id: string; name?: string } | null;
+  createdAt?: string;
+  created_at?: string;
+  updatedAt?: string;
+  updated_at?: string;
+};
+
+const normalizeBrand = (brand: BrandApiItem): Brand => {
+  const logoUrl = brand?.logo?.url || brand?.logoUrl || null;
+  return {
+    id: brand?.id || brand?._id || "",
+    name: brand?.name || "",
+    slug: brand?.slug || "",
+    description: brand?.description || "",
+    logo: logoUrl
+      ? {
+          url: logoUrl,
+          public_id: brand?.logo?.public_id || brand?.logoPublicId || "",
+        }
+      : undefined,
+    isActive:
+      typeof brand?.isActive === "boolean"
+        ? brand.isActive
+        : !!brand?.is_active,
+    deletedAt: brand?.deletedAt || brand?.deleted_at || null,
+    deletedBy: brand?.deletedBy || brand?.deleted_by || null,
+    createdAt: brand?.createdAt || brand?.created_at || "",
+    updatedAt: brand?.updatedAt || brand?.updated_at || "",
+  };
+};
 
 const EditBrand: React.FC<{
   brand: Brand;
@@ -35,7 +79,7 @@ const EditBrand: React.FC<{
   const [error, setError] = useState<string | null>(null);
 
   const handleChange = (
-    e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>
+    e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>,
   ) => {
     const { name, value } = e.target;
     setFormData((prev) => ({ ...prev, [name]: value }));
@@ -46,7 +90,7 @@ const EditBrand: React.FC<{
     setLoading(true);
     setError(null);
     try {
-      await brandApi.update(brand._id, formData);
+      await brandApi.update(brand.id, formData);
       onSuccess();
       onClose();
     } catch {
@@ -124,7 +168,9 @@ const ListBrandsPage: React.FC = () => {
   const fetchBrands = async () => {
     try {
       const res = await brandApi.getAll();
-      setBrands(res.data.data || []);
+      setBrands(
+        Array.isArray(res.data.data) ? res.data.data.map(normalizeBrand) : [],
+      );
     } catch {
       setBrands([]);
     }
@@ -133,7 +179,9 @@ const ListBrandsPage: React.FC = () => {
   const fetchDeletedBrands = async () => {
     try {
       const res = await brandApi.getDeleted();
-      setDeletedBrands(res.data.data || []);
+      setDeletedBrands(
+        Array.isArray(res.data.data) ? res.data.data.map(normalizeBrand) : [],
+      );
     } catch {
       setDeletedBrands([]);
     }
@@ -158,7 +206,7 @@ const ListBrandsPage: React.FC = () => {
         brand.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
         brand.slug.toLowerCase().includes(searchQuery.toLowerCase())
       );
-    }
+    },
   );
 
   const handleSearchChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -169,9 +217,9 @@ const ListBrandsPage: React.FC = () => {
     setIsSearchVisible(true);
   };
 
-  const handleDeleteBrand = async (_id: string) => {
+  const handleDeleteBrand = async (id: string) => {
     try {
-      await brandApi.delete(_id);
+      await brandApi.delete(id);
       if (showDeleted) {
         fetchDeletedBrands();
       } else {
@@ -182,9 +230,9 @@ const ListBrandsPage: React.FC = () => {
     }
   };
 
-  const handleRestoreBrand = async (_id: string) => {
+  const handleRestoreBrand = async (id: string) => {
     try {
-      await brandApi.restore(_id);
+      await brandApi.restore(id);
       fetchDeletedBrands();
       fetchBrands();
     } catch {
@@ -192,9 +240,9 @@ const ListBrandsPage: React.FC = () => {
     }
   };
 
-  const handleUpdateStatus = async (_id: string, isActive: boolean) => {
+  const handleUpdateStatus = async (id: string, isActive: boolean) => {
     try {
-      await brandApi.updateStatus(_id, { is_active: isActive });
+      await brandApi.updateStatus(id, { isActive });
       fetchBrands();
     } catch {
       // Xử lý lỗi nếu cần
@@ -285,7 +333,9 @@ const ListBrandsPage: React.FC = () => {
           <thead className="bg-gray-50 text-gray-700 text-xs font-semibold uppercase">
             <tr>
               <th className="py-2.5 px-3 text-left border-b">ID</th>
-              <th className="py-2.5 px-3 text-left border-b">Tên Thương Hiệu</th>
+              <th className="py-2.5 px-3 text-left border-b">
+                Tên Thương Hiệu
+              </th>
               <th className="py-2.5 px-3 text-left border-b">Slug</th>
               <th className="py-2.5 px-3 text-left border-b">Mô Tả</th>
               <th className="py-2.5 px-3 text-center border-b">Logo</th>
@@ -296,56 +346,82 @@ const ListBrandsPage: React.FC = () => {
           <tbody>
             {filteredBrands.map((brand) => {
               return (
-              <tr key={brand._id} className="hover:bg-gray-50 border-t">
-                <td className="px-3 py-2.5 text-xs">{brand._id}</td>
-                <td className="px-3 py-2.5 text-xs">{brand.name}</td>
-                <td className="px-3 py-2.5 text-xs">{brand.slug}</td>
-                <td className="px-3 py-2.5 text-xs">{brand.description}</td>
-                <td className="px-3 py-2.5 text-center">
-                  {brand.logo?.url ? (
-                    <img
-                      src={brand.logo.url}
-                      alt={brand.name}
-                      className="h-10 w-10 object-contain mx-auto"
-                    />
-                  ) : (
-                    <span className="text-gray-400">Không có</span>
-                  )}
-                </td>
-                <td className="px-3 py-2.5 text-center">
-                  {brand.deletedAt ? (
-                    <span className="bg-red-100 text-red-700 px-2 py-1 rounded-full text-xs font-semibold">
-                      Đã xóa
-                    </span>
-                  ) : brand.isActive ? (
-                    <span className="bg-green-100 text-green-700 px-2 py-1 rounded-full text-xs font-semibold">
-                      Hoạt động
-                    </span>
-                  ) : (
-                    <span className="bg-yellow-100 text-yellow-700 px-2 py-1 rounded-full text-xs font-semibold">
-                      Không hoạt động
-                    </span>
-                  )}
-                </td>
-                <td className="px-3 py-2.5" onClick={(e) => e.stopPropagation()}>
-                  <div className="flex justify-center">
-                    <AdminRowActionMenu
-                      items={
-                        !showDeleted
-                          ? [
-                              { label: "Sửa", onClick: () => setEditingBrand(brand) },
-                              { label: "Xóa", tone: "danger", onClick: () => handleDeleteBrand(brand._id) },
-                              { label: brand.isActive ? "Tắt hoạt động" : "Kích hoạt", onClick: () => handleUpdateStatus(brand._id, !brand.isActive) },
-                              { label: "Quản lý logo", onClick: () => setShowLogoManager(brand) },
-                            ]
-                          : [
-                              { label: "Khôi phục", tone: "success", onClick: () => handleRestoreBrand(brand._id) },
-                            ]
-                      }
-                    />
-                  </div>
-                </td>
-              </tr>
+                <tr key={brand.id} className="hover:bg-gray-50 border-t">
+                  <td className="px-3 py-2.5 text-xs">{brand.id}</td>
+                  <td className="px-3 py-2.5 text-xs">{brand.name}</td>
+                  <td className="px-3 py-2.5 text-xs">{brand.slug}</td>
+                  <td className="px-3 py-2.5 text-xs">{brand.description}</td>
+                  <td className="px-3 py-2.5 text-center">
+                    {brand.logo?.url ? (
+                      <img
+                        src={brand.logo.url}
+                        alt={brand.name}
+                        className="h-10 w-10 object-contain mx-auto"
+                      />
+                    ) : (
+                      <span className="text-gray-400">Không có</span>
+                    )}
+                  </td>
+                  <td className="px-3 py-2.5 text-center">
+                    {brand.deletedAt ? (
+                      <span className="bg-red-100 text-red-700 px-2 py-1 rounded-full text-xs font-semibold">
+                        Đã xóa
+                      </span>
+                    ) : brand.isActive ? (
+                      <span className="bg-green-100 text-green-700 px-2 py-1 rounded-full text-xs font-semibold">
+                        Hoạt động
+                      </span>
+                    ) : (
+                      <span className="bg-yellow-100 text-yellow-700 px-2 py-1 rounded-full text-xs font-semibold">
+                        Không hoạt động
+                      </span>
+                    )}
+                  </td>
+                  <td
+                    className="px-3 py-2.5"
+                    onClick={(e) => e.stopPropagation()}
+                  >
+                    <div className="flex justify-center">
+                      <AdminRowActionMenu
+                        items={
+                          !showDeleted
+                            ? [
+                                {
+                                  label: "Sửa",
+                                  onClick: () => setEditingBrand(brand),
+                                },
+                                {
+                                  label: "Xóa",
+                                  tone: "danger",
+                                  onClick: () => handleDeleteBrand(brand.id),
+                                },
+                                {
+                                  label: brand.isActive
+                                    ? "Tắt hoạt động"
+                                    : "Kích hoạt",
+                                  onClick: () =>
+                                    handleUpdateStatus(
+                                      brand.id,
+                                      !brand.isActive,
+                                    ),
+                                },
+                                {
+                                  label: "Quản lý logo",
+                                  onClick: () => setShowLogoManager(brand),
+                                },
+                              ]
+                            : [
+                                {
+                                  label: "Khôi phục",
+                                  tone: "success",
+                                  onClick: () => handleRestoreBrand(brand.id),
+                                },
+                              ]
+                        }
+                      />
+                    </div>
+                  </td>
+                </tr>
               );
             })}
           </tbody>
@@ -362,7 +438,7 @@ const ListBrandsPage: React.FC = () => {
               ×
             </button>
             <BrandLogoManager
-              brandId={showLogoManager._id}
+              brandId={showLogoManager.id}
               logo={showLogoManager.logo}
               reloadBrand={fetchBrands}
             />

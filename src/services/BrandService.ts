@@ -54,7 +54,7 @@ export const brandApi = {
     const res = await axiosInstanceAuth.post(`/api/v1/brands/${id}/restore`);
     return { ...res, data: normalizeResponse(res.data) };
   },
-  updateStatus: async (id: string, data: { is_active: boolean; cascade?: boolean }) => {
+  updateStatus: async (id: string, data: { isActive: boolean; cascade?: boolean }) => {
     const res = await axiosInstanceAuth.patch(`/api/v1/brands/${id}/status`, data);
     return { ...res, data: normalizeResponse(res.data) };
   },

@@ -5,7 +5,6 @@ import AdminRowActionMenu from "../../../components/Admin/AdminRowActionMenu";
 
 interface Customer {
   customer_id: string;
-  user_code_display?: string | null;
   name: string;
   email: string;
   phone?: string;
@@ -33,8 +32,8 @@ interface Session {
 }
 
 interface AdminUserApi {
-  customer_id: string;
-  user_code_display?: string | null;
+  id: string;
+  customer_id?: string;
   name: string;
   email: string;
   phone?: string;
@@ -43,6 +42,27 @@ interface AdminUserApi {
   is_verified: boolean;
   blocked_at?: string | null;
   avatar_url?: string | null;
+}
+
+interface AdminSessionApi {
+  session_id: string;
+  user:
+    | string
+    | {
+        customer_id?: string;
+        id?: string;
+        name: string;
+        email: string;
+        role: string;
+      };
+  user_agent: string;
+  ip?: string | null;
+  created_at: string;
+  device?: {
+    browser?: {
+      name?: string;
+    };
+  };
 }
 
 const ListCustomerPage: React.FC = () => {
@@ -59,10 +79,9 @@ const ListCustomerPage: React.FC = () => {
   const fetchCustomers = async () => {
     try {
       const res = await sessionUserApi.getAllUsers();
-      const users = Array.isArray(res.data?.data) ? res.data.data : [];
+      const users = Array.isArray(res.data?.users) ? res.data.users : [];
       const normalizedUsers: Customer[] = users.map((user: AdminUserApi) => ({
-        customer_id: user.customer_id,
-        user_code_display: user.user_code_display,
+        customer_id: user.id || user.customer_id || "",
         name: user.name,
         email: user.email,
         phone: user.phone,
@@ -82,7 +101,20 @@ const ListCustomerPage: React.FC = () => {
   const fetchSessions = async () => {
     try {
       const res = await sessionUserApi.getAllSessions();
-      setSessions(Array.isArray(res.data?.data) ? res.data.data : []);
+      const sessions = Array.isArray(res.data?.sessions)
+        ? res.data.sessions
+        : [];
+      const normalizedSessions: Session[] = sessions.map(
+        (session: AdminSessionApi) => ({
+          session_id: session.session_id,
+          user: session.user,
+          user_agent: session.user_agent,
+          ip: session.ip || "Unknown",
+          created_at: session.created_at,
+          device: session.device,
+        }),
+      );
+      setSessions(normalizedSessions);
     } catch {
       setSessions([]);
     }
@@ -223,7 +255,7 @@ const ListCustomerPage: React.FC = () => {
                   className="hover:bg-gray-50 border-t"
                 >
                   <td className="px-3 py-2.5 text-xs">
-                    {customer.user_code_display || customer.customer_id}
+                    {customer.customer_id}
                   </td>
                   <td className="px-3 py-2.5">
                     <div className="flex justify-center">

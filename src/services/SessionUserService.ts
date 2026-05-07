@@ -8,5 +8,5 @@ export const sessionUserApi = {
   logoutUser: (userId: string) =>
     axiosInstanceAuth.delete(`/api/v1/users/admin/users/${userId}/sessions`),
   blockUser: (userId: string, isBlock: boolean) =>
-    axiosInstanceAuth.patch(`/api/v1/users/admin/users/${userId}/block`, { isBlock }),
+    axiosInstanceAuth.patch(`/api/v1/users/admin/users/${userId}/block`, { is_block: isBlock }),
 };
