@@ -7,7 +7,14 @@ const normalizeEntity = (entity: any): any => {
   const normalized: Record<string, any> = {};
 
   Object.entries(entity).forEach(([key, value]) => {
-    const nextKey = key === "publicId" ? "public_id" : key;
+    const nextKey =
+      key === "public_id"
+        ? "publicId"
+        : key === "is_main"
+          ? "isMain"
+          : key === "display_order"
+            ? "displayOrder"
+            : key;
     normalized[nextKey] = normalizeEntity(value);
   });
 
@@ -24,40 +31,24 @@ const normalizeProduct = (product: any): any => {
     return normalized;
   }
 
-  if (!normalized?.product_id) {
-    normalized.product_id = normalized?.id || normalized?._id || "";
+  if (!normalized?.id) normalized.id = normalized?._id || "";
+  if (!normalized?.categoryId) {
+    normalized.categoryId = normalized?.category?.id || normalized?.category_id || "";
   }
-  if (!normalized?.category_id) {
-    normalized.category_id =
-      normalized?.category?.category_id ||
-      normalized?.category?.id ||
-      normalized?.categoryId ||
-      "";
+  if (!normalized?.brandId) {
+    normalized.brandId = normalized?.brand?.id || normalized?.brand_id || "";
   }
-  if (!normalized?.brand_id) {
-    normalized.brand_id =
-      normalized?.brand?.brand_id ||
-      normalized?.brand?.id ||
-      normalized?.brandId ||
-      "";
-  }
-  if (normalized?.stockStatus && !normalized?.stock_status) {
-    normalized.stock_status = normalized.stockStatus;
+  if (normalized?.stock_status && !normalized?.stockStatus) {
+    normalized.stockStatus = normalized.stock_status;
   }
   if (
-    typeof normalized?.isActive === "boolean" &&
-    typeof normalized?.is_active !== "boolean"
+    typeof normalized?.is_active === "boolean" &&
+    typeof normalized?.isActive !== "boolean"
   ) {
-    normalized.is_active = normalized.isActive;
+    normalized.isActive = normalized.is_active;
   }
-  if (normalized?.variantSummary && !normalized?.variant_summary) {
-    normalized.variant_summary = normalized.variantSummary;
-  }
-  if (normalized?.category_id && !normalized?.category) {
-    normalized.category = normalized.category_id;
-  }
-  if (normalized?.brand_id && !normalized?.brand) {
-    normalized.brand = normalized.brand_id;
+  if (normalized?.variant_summary && !normalized?.variantSummary) {
+    normalized.variantSummary = normalizeEntity(normalized.variant_summary);
   }
 
   return normalized;
@@ -79,14 +70,10 @@ const normalizeApiResponse = (payload: any) => {
 
 const toAdminPayload = (data: any) => {
   const payload = { ...data };
-  if (payload.category) {
-    payload.category_id = payload.category;
-    delete payload.category;
-  }
-  if (payload.brand) {
-    payload.brand_id = payload.brand;
-    delete payload.brand;
-  }
+  if (payload.category && !payload.categoryId) payload.categoryId = payload.category;
+  if (payload.brand && !payload.brandId) payload.brandId = payload.brand;
+  delete payload.category;
+  delete payload.brand;
   return payload;
 };
 
@@ -138,7 +125,7 @@ export const productApi = {
   },
   updateStatus: async (
     id: string,
-    data: { is_active: boolean; cascade?: boolean },
+    data: { isActive: boolean; cascade?: boolean },
   ) => {
     const res = await axiosInstanceAuth.patch(
       `/api/v1/admin/products/${id}/status`,

@@ -8,10 +8,17 @@ import {
   UNIT_BY_CATEGORY_TYPE,
   type CategoryType,
 } from "../../../services/mockAdminData";
-import { Variant } from "../../../model/Product";
+import type { Variant } from "../../../model/Variant";
 
 interface VariantFormProps {
-  editingVariant: Variant | null;
+  editingVariant: (Variant & {
+    _id?: string;
+    product?: { _id?: string } | string;
+    color?: { _id?: string } | string;
+    costPrice?: number;
+    percentDiscount?: number;
+    sizes?: Array<{ size?: { _id?: string } | string; quantity: number }>;
+  }) | null;
   onSuccess: () => void;
   fixedProductId?: string;
   fixedCategoryType?: CategoryType | null;
@@ -115,7 +122,16 @@ const VariantForm: React.FC<VariantFormProps> = ({
   // Khi editingVariant thay đổi → populate form
   useEffect(() => {
     if (editingVariant) {
-      const productId = editingVariant.product?._id || editingVariant.product;
+      const productId =
+        typeof editingVariant.product === "string"
+          ? editingVariant.product
+          : editingVariant.product?._id ||
+            editingVariant.product?.product_id ||
+            editingVariant.product_id;
+      const colorId =
+        typeof editingVariant.color === "string"
+          ? editingVariant.color
+          : editingVariant.color?._id || editingVariant.color?.color_id || "";
       const matchedProduct = products.find((p) => p._id === productId);
       if (matchedProduct) {
         const catType = matchedProduct.category.type;
@@ -124,7 +140,7 @@ const VariantForm: React.FC<VariantFormProps> = ({
       }
       setForm({
         product: productId,
-        color: editingVariant.color?._id || editingVariant.color,
+        color: colorId,
         price: editingVariant.price,
         costPrice: editingVariant.costPrice ?? "",
         percentDiscount: editingVariant.percentDiscount ?? "",
@@ -223,7 +239,10 @@ const VariantForm: React.FC<VariantFormProps> = ({
       }
 
       if (editingVariant) {
-        await variantApi.updateVariant(editingVariant._id, form);
+        await variantApi.updateVariant(
+          editingVariant._id || editingVariant.variant_id,
+          form,
+        );
       } else {
         await variantApi.createVariant(form);
       }

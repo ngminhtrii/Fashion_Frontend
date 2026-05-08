@@ -9,7 +9,7 @@ import AdminRowActionMenu from "../../../components/Admin/AdminRowActionMenu";
 
 const ProductPage = () => {
   const getProductId = (product: Product) =>
-    product.product_id || (product as unknown as { id?: string; _id?: string }).id || (product as unknown as { _id?: string })._id || "";
+    product.id || (product as unknown as { _id?: string })._id || "";
 
   const navigate = useNavigate();
   const [products, setProducts] = useState<Product[]>([]);
@@ -22,10 +22,7 @@ const ProductPage = () => {
 
   // Modal cập nhật trạng thái active
   const [showActiveModal, setShowActiveModal] = useState(false);
-  const [activeForm, setActiveForm] = useState({
-    is_active: false,
-    cascade: true,
-  });
+  const [activeForm, setActiveForm] = useState({ isActive: false, cascade: true });
 
   // State cho form sửa
   const [editForm, setEditForm] = useState({
@@ -37,12 +34,10 @@ const ProductPage = () => {
   const [editLoading, setEditLoading] = useState(false);
   const [editError, setEditError] = useState<string | null>(null);
 
-  const [brands, setBrands] = useState<{ brand_id: string; name: string }[]>(
+  const [brands, setBrands] = useState<{ id: string; name: string }[]>([]);
+  const [categories, setCategories] = useState<{ id: string; name: string }[]>(
     [],
   );
-  const [categories, setCategories] = useState<
-    { category_id: string; name: string }[]
-  >([]);
   const [filterCategory, setFilterCategory] = useState<string>("");
 
   const fetchProducts = async () => {
@@ -66,7 +61,7 @@ const ProductPage = () => {
   useEffect(() => {
     categoryApi.getAll().then((res: unknown) => {
       const payload = (
-        res as { data?: { data?: { category_id: string; name: string }[] } }
+        res as { data?: { data?: { id: string; name: string }[] } }
       )?.data?.data;
       setCategories(payload || []);
     });
@@ -76,7 +71,7 @@ const ProductPage = () => {
     if (showEdit) {
       brandApi.getAll().then((res: unknown) => {
         const payload = (
-          res as { data?: { data?: { brand_id: string; name: string }[] } }
+          res as { data?: { data?: { id: string; name: string }[] } }
         )?.data?.data;
         setBrands(payload || []);
       });
@@ -84,7 +79,7 @@ const ProductPage = () => {
   }, [showEdit]);
 
   const filteredProducts = filterCategory
-    ? products.filter((p) => p.category_id === filterCategory)
+    ? products.filter((p) => p.categoryId === filterCategory)
     : products;
 
   const handleAddSuccess = () => {
@@ -97,8 +92,8 @@ const ProductPage = () => {
     setEditForm({
       name: product.name,
       description: product.description,
-      category: product.category_id,
-      brand: product.brand_id,
+      category: product.categoryId,
+      brand: product.brandId,
     });
     setEditError(null);
     setShowEdit(true);
@@ -149,7 +144,7 @@ const ProductPage = () => {
   // Mở modal cập nhật trạng thái active
   const openActiveModal = (product: Product) => {
     setSelectedProduct(product);
-    setActiveForm({ is_active: !product.is_active, cascade: true });
+    setActiveForm({ isActive: !product.isActive, cascade: true });
     setShowActiveModal(true);
   };
 
@@ -249,7 +244,7 @@ const ProductPage = () => {
         >
           <option value="">Tất cả danh mục</option>
           {categories.map((cat) => (
-            <option key={cat.category_id} value={cat.category_id}>
+            <option key={cat.id} value={cat.id}>
               {cat.name}
             </option>
           ))}
@@ -287,12 +282,12 @@ const ProductPage = () => {
             </thead>
             <tbody>
               {filteredProducts.map((product) => {
-                const { name, stock_status, is_active } = product;
+                const { name, stockStatus, isActive } = product;
                 const productId = getProductId(product);
-                const stockKey = stock_status || "out_of_stock";
+                const stockKey = stockStatus || "out_of_stock";
 
                 // Sử dụng variantSummary nếu có, nếu không thì fallback về price
-                const priceRange = product.variant_summary?.price_range || {
+                const priceRange = product.variantSummary?.priceRange || {
                   min: product.price,
                   max: product.price,
                 };
@@ -312,15 +307,15 @@ const ProductPage = () => {
                     <td className="px-3 py-2.5 text-xs">
                       {product.category?.name ||
                         categories.find(
-                          (cat) => cat.category_id === product.category_id,
+                          (cat) => cat.id === product.categoryId,
                         )?.name ||
-                        product.category_id}
+                        product.categoryId}
                     </td>
                     <td className="px-3 py-2.5 text-xs">
                       {product.brand?.name ||
-                        brands.find((b) => b.brand_id === product.brand_id)
+                        brands.find((b) => b.id === product.brandId)
                           ?.name ||
-                        product.brand_id}
+                        product.brandId}
                     </td>
                     <td className="px-3 py-2.5 text-xs">
                       {priceRange?.min && priceRange?.max
@@ -329,7 +324,7 @@ const ProductPage = () => {
                     </td>
                     <td className="px-3 py-2.5 text-center">
                       <span className="inline-flex items-center gap-1 text-xs bg-indigo-50 text-indigo-700 px-2 py-1 rounded-full font-medium">
-                        {product.variant_summary?.active ?? 0} biến thể
+                        {product.variantSummary?.active ?? 0} biến thể
                       </span>
                     </td>
                     <td
@@ -340,14 +335,14 @@ const ProductPage = () => {
                         <button
                           type="button"
                           className={`inline-block px-3 py-1 rounded-full text-xs font-semibold focus:outline-none transition ${
-                            is_active
+                            isActive
                               ? "bg-green-100 text-green-700 hover:bg-green-200"
                               : "bg-gray-100 text-gray-700 hover:bg-gray-200"
                           }`}
                           onClick={() => openActiveModal(product)}
                           title="Cập nhật trạng thái"
                         >
-                          {is_active ? "Đang bán" : "Ẩn"}
+                          {isActive ? "Đang bán" : "Ẩn"}
                         </button>
                       )}
                     </td>
@@ -483,7 +478,7 @@ const ProductPage = () => {
                 >
                   <option value="">Chọn danh mục</option>
                   {categories.map((cat) => (
-                    <option key={cat.category_id} value={cat.category_id}>
+                    <option key={cat.id} value={cat.id}>
                       {cat.name}
                     </option>
                   ))}
@@ -502,7 +497,7 @@ const ProductPage = () => {
                 >
                   <option value="">Chọn thương hiệu</option>
                   {brands.map((brand) => (
-                    <option key={brand.brand_id} value={brand.brand_id}>
+                    <option key={brand.id} value={brand.id}>
                       {brand.name}
                     </option>
                   ))}
@@ -568,19 +563,19 @@ const ProductPage = () => {
               <div className="mb-4 flex items-center gap-2">
                 <input
                   type="checkbox"
-                  id="is_active"
-                  checked={activeForm.is_active}
+                  id="isActive"
+                  checked={activeForm.isActive}
                   onChange={(e) =>
                     setActiveForm((f) => ({
                       ...f,
-                      is_active: e.target.checked,
+                      isActive: e.target.checked,
                     }))
                   }
                 />
-                <label htmlFor="is_active">
-                  {activeForm.is_active
-                    ? "Đang bán (is_active = true)"
-                    : "Ẩn (is_active = false)"}
+                <label htmlFor="isActive">
+                  {activeForm.isActive
+                    ? "Đang bán (isActive = true)"
+                    : "Ẩn (isActive = false)"}
                 </label>
               </div>
               <div className="mb-4 flex items-center gap-2">

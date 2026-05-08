@@ -17,10 +17,10 @@ const ProductDetail = ({ product, handleClose }: ProductDetailProps) => {
   useEffect(() => {
     setLoading(true);
     productApi
-      .getDetailById(product.product_id)
+      .getDetailById(product.id)
       .then((res) => setDetail(res.data.product))
       .finally(() => setLoading(false));
-  }, [product.product_id]);
+  }, [product.id]);
 
   if (loading) {
     return (
@@ -105,7 +105,7 @@ const ProductDetail = ({ product, handleClose }: ProductDetailProps) => {
                     low_stock: "Sắp hết hàng",
                     out_of_stock: "Hết hàng",
                   }[
-                    (detail.stock_status as
+                    (detail.stockStatus as
                       | "in_stock"
                       | "low_stock"
                       | "out_of_stock") || "out_of_stock"
@@ -278,10 +278,10 @@ const ProductDetail = ({ product, handleClose }: ProductDetailProps) => {
         </div>
 
         <div className="text-xs text-gray-500 mt-6 border-t pt-4 flex flex-wrap gap-6">
-          <div>ID: {detail.product_id}</div>
+          <div>ID: {detail.id}</div>
           <div>Slug: {detail.slug}</div>
-          <div>Ngày tạo: {new Date(detail.created_at).toLocaleString()}</div>
-          <div>Cập nhật: {new Date(detail.updated_at).toLocaleString()}</div>
+          <div>Ngày tạo: {new Date(detail.createdAt).toLocaleString()}</div>
+          <div>Cập nhật: {new Date(detail.updatedAt).toLocaleString()}</div>
         </div>
 
         {/* Modal quản lý ảnh */}
@@ -295,10 +295,10 @@ const ProductDetail = ({ product, handleClose }: ProductDetailProps) => {
                 ×
               </button>
               <ProductImagesManager
-                productId={detail.product_id}
+                productId={detail.id}
                 images={detail.images}
                 reloadImages={async () => {
-                  const res = await productApi.getDetailById(detail.product_id);
+                  const res = await productApi.getDetailById(detail.id);
                   setDetail(res.data.product);
                 }}
               />
