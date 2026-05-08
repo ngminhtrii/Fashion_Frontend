@@ -3,13 +3,18 @@ import { variantApi } from "../../../services/VariantService";
 import { productApi } from "../../../services/ProductService";
 import { colorApi } from "../../../services/ColorService";
 import { sizeApi } from "../../../services/Size";
-import { CATEGORY_TYPE_LABELS, UNIT_BY_CATEGORY_TYPE, type CategoryType } from "../../../services/mockAdminData";
+import {
+  CATEGORY_TYPE_LABELS,
+  UNIT_BY_CATEGORY_TYPE,
+  type CategoryType,
+} from "../../../services/mockAdminData";
+import { Variant } from "../../../model/Product";
 
 interface VariantFormProps {
-  editingVariant: any | null;
+  editingVariant: Variant | null;
   onSuccess: () => void;
-  /** Khi truyền vào, product sẽ bị lock cứng – không cho chọn lại */
   fixedProductId?: string;
+  fixedCategoryType?: CategoryType | null;
 }
 
 interface ProductOption {
@@ -34,7 +39,12 @@ interface SizeOption {
   type: CategoryType;
 }
 
-const VariantForm: React.FC<VariantFormProps> = ({ editingVariant, onSuccess, fixedProductId }) => {
+const VariantForm: React.FC<VariantFormProps> = ({
+  editingVariant,
+  onSuccess,
+  fixedProductId,
+  fixedCategoryType,
+}) => {
   const [form, setForm] = useState<any>({
     product: fixedProductId || "",
     color: "",
@@ -47,7 +57,8 @@ const VariantForm: React.FC<VariantFormProps> = ({ editingVariant, onSuccess, fi
   const [products, setProducts] = useState<ProductOption[]>([]);
   const [colors, setColors] = useState<ColorOption[]>([]);
   const [filteredSizes, setFilteredSizes] = useState<SizeOption[]>([]);
-  const [selectedCategoryType, setSelectedCategoryType] = useState<CategoryType | null>(null);
+  const [selectedCategoryType, setSelectedCategoryType] =
+    useState<CategoryType | null>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -60,8 +71,12 @@ const VariantForm: React.FC<VariantFormProps> = ({ editingVariant, onSuccess, fi
 
   // Load lists
   useEffect(() => {
-    productApi.getAll({ limit: 100 }).then((res) => setProducts((res.data.data as ProductOption[]) || []));
-    colorApi.getAll().then((res) => setColors((res.data.data as ColorOption[]) || []));
+    productApi
+      .getAll({ limit: 100 })
+      .then((res) => setProducts((res.data.data as ProductOption[]) || []));
+    colorApi
+      .getAll()
+      .then((res) => setColors((res.data.data as ColorOption[]) || []));
   }, []);
 
   const loadSizesByType = async (type: CategoryType) => {
@@ -75,15 +90,27 @@ const VariantForm: React.FC<VariantFormProps> = ({ editingVariant, onSuccess, fi
 
   // Nếu có fixedProductId → auto-select và lock sản phẩm ngay khi products load xong
   useEffect(() => {
-    if (!fixedProductId || products.length === 0) return;
-    const matched = products.find((p) => p._id === fixedProductId);
-    if (matched && !editingVariant) {
-      const catType = matched.category.type;
+    if (!fixedProductId || editingVariant) return;
+
+    const matched = products.length
+      ? products.find((p) => p._id === fixedProductId)
+      : undefined;
+    const catType = (fixedCategoryType ?? matched?.category?.type) as
+      | CategoryType
+      | undefined;
+
+    // Lock cứng product khi dialog được mở từ trang chi tiết.
+    setForm((prev: any) => ({ ...prev, product: fixedProductId }));
+
+    if (catType) {
       setSelectedCategoryType(catType);
+      setFilteredSizes([]);
       loadSizesByType(catType);
-      setForm((prev: any) => ({ ...prev, product: fixedProductId }));
+    } else {
+      setSelectedCategoryType(null);
+      setFilteredSizes([]);
     }
-  }, [fixedProductId, products, editingVariant]);
+  }, [fixedProductId, products, editingVariant, fixedCategoryType]);
 
   // Khi editingVariant thay đổi → populate form
   useEffect(() => {
@@ -115,16 +142,25 @@ const VariantForm: React.FC<VariantFormProps> = ({ editingVariant, onSuccess, fi
         percentDiscount: "",
         sizes: [{ size: "", quantity: "" }],
       });
-      setSelectedCategoryType(null);
-      setFilteredSizes([]);
+      if (!fixedProductId) {
+        setSelectedCategoryType(null);
+        setFilteredSizes([]);
+      } else if (fixedCategoryType) {
+        // Để cố định loại danh mục cho trường hợp add variant theo sản phẩm hiện tại.
+        setSelectedCategoryType(fixedCategoryType);
+      }
     }
     setError(null);
-  }, [editingVariant, products, fixedProductId]);
+  }, [editingVariant, products, fixedProductId, fixedCategoryType]);
 
   // Khi chọn sản phẩm → xác định loại danh mục → lọc sizes
   const handleProductChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
     const productId = e.target.value;
-    setForm((prev: any) => ({ ...prev, product: productId, sizes: [{ size: "", quantity: "" }] }));
+    setForm((prev: any) => ({
+      ...prev,
+      product: productId,
+      sizes: [{ size: "", quantity: "" }],
+    }));
     const matched = products.find((p) => p._id === productId);
     if (matched) {
       const catType = matched.category.type;
@@ -136,7 +172,10 @@ const VariantForm: React.FC<VariantFormProps> = ({ editingVariant, onSuccess, fi
     }
   };
 
-  const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>, idx?: number) => {
+  const handleChange = (
+    e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>,
+    idx?: number,
+  ) => {
     const { name, value } = e.target;
     if (name.startsWith("sizes.") && typeof idx === "number") {
       const field = name.split(".")[1];
@@ -151,11 +190,17 @@ const VariantForm: React.FC<VariantFormProps> = ({ editingVariant, onSuccess, fi
   };
 
   const handleAddSize = () => {
-    setForm((prev: any) => ({ ...prev, sizes: [...prev.sizes, { size: "", quantity: "" }] }));
+    setForm((prev: any) => ({
+      ...prev,
+      sizes: [...prev.sizes, { size: "", quantity: "" }],
+    }));
   };
 
   const handleRemoveSize = (idx: number) => {
-    setForm((prev: any) => ({ ...prev, sizes: prev.sizes.filter((_: any, i: number) => i !== idx) }));
+    setForm((prev: any) => ({
+      ...prev,
+      sizes: prev.sizes.filter((_: any, i: number) => i !== idx),
+    }));
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -183,8 +228,18 @@ const VariantForm: React.FC<VariantFormProps> = ({ editingVariant, onSuccess, fi
         await variantApi.createVariant(form);
       }
       onSuccess();
-      setForm({ product: fixedProductId || "", color: "", price: "", costPrice: "", percentDiscount: "", sizes: [{ size: "", quantity: "" }] });
-      if (!fixedProductId) { setSelectedCategoryType(null); setFilteredSizes([]); }
+      setForm({
+        product: fixedProductId || "",
+        color: "",
+        price: "",
+        costPrice: "",
+        percentDiscount: "",
+        sizes: [{ size: "", quantity: "" }],
+      });
+      if (!fixedProductId) {
+        setSelectedCategoryType(null);
+        setFilteredSizes([]);
+      }
     } catch {
       setError("Có lỗi xảy ra, vui lòng thử lại!");
     } finally {
@@ -192,16 +247,25 @@ const VariantForm: React.FC<VariantFormProps> = ({ editingVariant, onSuccess, fi
     }
   };
 
-  const unitLabel = selectedCategoryType ? UNIT_BY_CATEGORY_TYPE[selectedCategoryType] : "cái";
+  const unitLabel = selectedCategoryType
+    ? UNIT_BY_CATEGORY_TYPE[selectedCategoryType]
+    : "cái";
 
   return (
     <form onSubmit={handleSubmit} className="space-y-4">
       {/* Sản phẩm */}
       {!fixedProductId && (
         <div>
-          <label className="block text-sm font-medium text-black">Sản phẩm</label>
-          <select name="product" value={form.product} onChange={handleProductChange} required
-            className="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm sm:text-sm">
+          <label className="block text-sm font-medium text-black">
+            Sản phẩm
+          </label>
+          <select
+            name="product"
+            value={form.product}
+            onChange={handleProductChange}
+            required
+            className="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm sm:text-sm"
+          >
             <option value="">-- Chọn sản phẩm --</option>
             {products.map((p) => (
               <option key={p._id} value={p._id}>
@@ -211,14 +275,18 @@ const VariantForm: React.FC<VariantFormProps> = ({ editingVariant, onSuccess, fi
           </select>
           {selectedCategoryType && (
             <p className="text-xs text-blue-600 mt-1">
-              Danh mục: <strong>{CATEGORY_TYPE_LABELS[selectedCategoryType]}</strong> — chỉ hiển thị size phù hợp ({filteredSizes.length} size)
+              Danh mục:{" "}
+              <strong>{CATEGORY_TYPE_LABELS[selectedCategoryType]}</strong> —
+              chỉ hiển thị size phù hợp ({filteredSizes.length} size)
             </p>
           )}
         </div>
       )}
       {fixedProductId && selectedCategoryType && (
         <p className="text-xs text-blue-600 bg-blue-50 px-3 py-2 rounded-md">
-          Danh mục: <strong>{CATEGORY_TYPE_LABELS[selectedCategoryType]}</strong> — chỉ hiển thị {filteredSizes.length} size phù hợp
+          Danh mục:{" "}
+          <strong>{CATEGORY_TYPE_LABELS[selectedCategoryType]}</strong> — chỉ
+          hiển thị {filteredSizes.length} size phù hợp
         </p>
       )}
 
@@ -226,49 +294,106 @@ const VariantForm: React.FC<VariantFormProps> = ({ editingVariant, onSuccess, fi
       <div>
         <label className="block text-sm font-medium text-black">Màu sắc</label>
         <div className="flex items-center gap-3 mt-1">
-          <select name="color" value={form.color} onChange={handleChange} required
-            className="flex-1 px-3 py-2 border border-gray-300 rounded-md shadow-sm sm:text-sm">
+          <select
+            name="color"
+            value={form.color}
+            onChange={handleChange}
+            required
+            className="flex-1 px-3 py-2 border border-gray-300 rounded-md shadow-sm sm:text-sm"
+          >
             <option value="">-- Chọn màu --</option>
             {colors.map((c) => (
-              <option key={c._id} value={c._id}>{c.name}</option>
+              <option key={c._id} value={c._id}>
+                {c.name}
+              </option>
             ))}
           </select>
-          {form.color && (() => {
-            const c = colors.find((x) => x._id === form.color);
-            if (!c) return null;
-            const bg = c.type === "solid"
-              ? c.code
-              : `linear-gradient(90deg, ${(c.colors || []).join(", ")})`;
-            return <span className="w-7 h-7 rounded-full border border-gray-300 flex-shrink-0" style={{ background: bg }} title={c.name} />;
-          })()}
+          {form.color &&
+            (() => {
+              const c = colors.find((x) => x._id === form.color);
+              if (!c) return null;
+              const bg =
+                c.type === "solid"
+                  ? c.code
+                  : `linear-gradient(90deg, ${(c.colors || []).join(", ")})`;
+              return (
+                <span
+                  className="w-7 h-7 rounded-full border border-gray-300 flex-shrink-0"
+                  style={{ background: bg }}
+                  title={c.name}
+                />
+              );
+            })()}
         </div>
       </div>
 
       {/* Giá */}
       <div className="grid grid-cols-3 gap-3">
         <div>
-          <label className="block text-sm font-medium text-black">Giá niêm yết</label>
-          <input name="price" value={form.price} onChange={handleChange} type="number" required placeholder="VD: 299000"
-            className="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm sm:text-sm" />
+          <label className="block text-sm font-medium text-black">
+            Giá niêm yết
+          </label>
+          <input
+            name="price"
+            value={form.price}
+            onChange={handleChange}
+            type="number"
+            required
+            placeholder="VD: 299000"
+            className="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm sm:text-sm"
+          />
         </div>
         <div>
-          <label className="block text-sm font-medium text-black">Giá vốn</label>
-          <input name="costPrice" value={form.costPrice} onChange={handleChange} type="number" placeholder="VD: 150000"
-            className="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm sm:text-sm" />
+          <label className="block text-sm font-medium text-black">
+            Giá vốn
+          </label>
+          <input
+            name="costPrice"
+            value={form.costPrice}
+            onChange={handleChange}
+            type="number"
+            placeholder="VD: 150000"
+            className="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm sm:text-sm"
+          />
         </div>
         <div>
-          <label className="block text-sm font-medium text-black">% Giảm giá</label>
-          <input name="percentDiscount" value={form.percentDiscount} onChange={handleChange} type="number" min="0" max="100" placeholder="VD: 10"
-            className="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm sm:text-sm" />
+          <label className="block text-sm font-medium text-black">
+            % Giảm giá
+          </label>
+          <input
+            name="percentDiscount"
+            value={form.percentDiscount}
+            onChange={handleChange}
+            type="number"
+            min="0"
+            max="100"
+            placeholder="VD: 10"
+            className="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm sm:text-sm"
+          />
         </div>
       </div>
 
       {/* Preview giá */}
       {price > 0 && (
         <div className="bg-gray-50 rounded-md px-4 py-2 text-sm flex gap-6 flex-wrap">
-          <span>Giá bán: <strong className="text-blue-600">{priceFinal.toLocaleString()}đ</strong></span>
-          <span>Lợi nhuận: <strong className={profit >= 0 ? "text-green-600" : "text-red-600"}>{profit.toLocaleString()}đ</strong></span>
-          {costPrice > 0 && price > 0 && <span>Biên lợi nhuận: <strong>{((profit / priceFinal) * 100).toFixed(1)}%</strong></span>}
+          <span>
+            Giá bán:{" "}
+            <strong className="text-blue-600">
+              {priceFinal.toLocaleString()}đ
+            </strong>
+          </span>
+          <span>
+            Lợi nhuận:{" "}
+            <strong className={profit >= 0 ? "text-green-600" : "text-red-600"}>
+              {profit.toLocaleString()}đ
+            </strong>
+          </span>
+          {costPrice > 0 && price > 0 && (
+            <span>
+              Biên lợi nhuận:{" "}
+              <strong>{((profit / priceFinal) * 100).toFixed(1)}%</strong>
+            </span>
+          )}
         </div>
       )}
 
@@ -276,19 +401,27 @@ const VariantForm: React.FC<VariantFormProps> = ({ editingVariant, onSuccess, fi
       <div>
         <label className="block text-sm font-medium text-black mb-1">
           Size & Số lượng ({unitLabel})
-          {!form.product && <span className="text-gray-400 ml-1">— chọn sản phẩm trước</span>}
+          {!form.product && (
+            <span className="text-gray-400 ml-1">— chọn sản phẩm trước</span>
+          )}
         </label>
         {form.product && filteredSizes.length === 0 && (
           <p className="text-xs text-orange-500 mb-2">
-            Chưa có size nào cho loại sản phẩm này. Hãy thêm size tại trang Kích Thước trước.
+            Chưa có size nào cho loại sản phẩm này. Hãy thêm size tại trang Kích
+            Thước trước.
           </p>
         )}
         <div className="space-y-2">
           {form.sizes.map((s: any, idx: number) => (
             <div key={idx} className="flex gap-2">
-              <select name="sizes.size" value={s.size} onChange={(e) => handleChange(e, idx)}
+              <select
+                name="sizes.size"
+                value={s.size}
+                onChange={(e) => handleChange(e, idx)}
                 className="block w-1/2 px-3 py-2 border border-gray-300 rounded-md shadow-sm sm:text-sm"
-                required disabled={!form.product}>
+                required
+                disabled={!form.product}
+              >
                 <option value="">Chọn size</option>
                 {filteredSizes.map((sz) => (
                   <option key={sz._id} value={sz._id}>
@@ -296,18 +429,33 @@ const VariantForm: React.FC<VariantFormProps> = ({ editingVariant, onSuccess, fi
                   </option>
                 ))}
               </select>
-              <input name="sizes.quantity" value={s.quantity} onChange={(e) => handleChange(e, idx)}
-                placeholder={`Số lượng (${unitLabel})`} type="number" min="0"
+              <input
+                name="sizes.quantity"
+                value={s.quantity}
+                onChange={(e) => handleChange(e, idx)}
+                placeholder={`Số lượng (${unitLabel})`}
+                type="number"
+                min="0"
                 className="block w-1/2 px-3 py-2 border border-gray-300 rounded-md shadow-sm sm:text-sm"
-                required />
+                required
+              />
               {form.sizes.length > 1 && (
-                <button type="button" onClick={() => handleRemoveSize(idx)}
-                  className="bg-red-400 hover:bg-red-500 text-white px-2 rounded text-sm" title="Xóa size">×</button>
+                <button
+                  type="button"
+                  onClick={() => handleRemoveSize(idx)}
+                  className="bg-red-400 hover:bg-red-500 text-white px-2 rounded text-sm"
+                  title="Xóa size"
+                >
+                  ×
+                </button>
               )}
             </div>
           ))}
-          <button type="button" onClick={handleAddSize}
-            className="mt-1 bg-blue-500 hover:bg-blue-600 text-white px-3 py-1 rounded text-sm transition">
+          <button
+            type="button"
+            onClick={handleAddSize}
+            className="mt-1 bg-blue-500 hover:bg-blue-600 text-white px-3 py-1 rounded text-sm transition"
+          >
             + Thêm size
           </button>
         </div>
@@ -315,9 +463,16 @@ const VariantForm: React.FC<VariantFormProps> = ({ editingVariant, onSuccess, fi
 
       {error && <div className="text-red-500 text-sm">{error}</div>}
       <div className="flex justify-end">
-        <button type="submit" disabled={loading}
-          className="bg-blue-500 text-white px-4 py-2 rounded-md hover:bg-blue-600 transition duration-300">
-          {loading ? "Đang lưu..." : editingVariant ? "Cập nhật" : "Thêm Biến Thể"}
+        <button
+          type="submit"
+          disabled={loading}
+          className="bg-blue-500 text-white px-4 py-2 rounded-md hover:bg-blue-600 transition duration-300"
+        >
+          {loading
+            ? "Đang lưu..."
+            : editingVariant
+              ? "Cập nhật"
+              : "Thêm Biến Thể"}
         </button>
       </div>
     </form>
