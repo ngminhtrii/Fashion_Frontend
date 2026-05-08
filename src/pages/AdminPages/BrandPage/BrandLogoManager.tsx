@@ -5,14 +5,42 @@ import {
 } from "../../../services/ImageService";
 import { brandApi } from "../../../services/BrandService";
 
-const BrandLogoManager = ({ brandId, reloadBrand }: any) => {
+type BrandLogo = {
+  url: string;
+  public_id?: string;
+};
+
+const BrandLogoManager = ({
+  brandId,
+  logo: initialLogo,
+  reloadBrand,
+}: {
+  brandId: string;
+  logo?: BrandLogo;
+  reloadBrand: () => void;
+}) => {
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
-  const [logo, setLogo] = useState<any>(null);
+  const [logo, setLogo] = useState<BrandLogo | null>(initialLogo ?? null);
 
   const fetchBrandLogo = async () => {
     const res = await brandApi.getById(brandId);
-    setLogo(res.data.brand.logo);
+    const brand = res?.data?.brand;
+    const logoUrl = brand?.logo?.url || brand?.logoUrl || null;
+
+    if (!logoUrl) {
+      setLogo(null);
+      return;
+    }
+
+    setLogo({
+      url: logoUrl,
+      public_id: brand?.logo?.public_id || brand?.logoPublicId || "",
+    });
   };
+
+  useEffect(() => {
+    setLogo(initialLogo ?? null);
+  }, [initialLogo, brandId]);
 
   useEffect(() => {
     fetchBrandLogo();

@@ -23,7 +23,6 @@ interface Brand {
 
 type BrandApiItem = {
   id?: string;
-  _id?: string;
   name?: string;
   slug?: string;
   description?: string;
@@ -45,7 +44,7 @@ type BrandApiItem = {
 const normalizeBrand = (brand: BrandApiItem): Brand => {
   const logoUrl = brand?.logo?.url || brand?.logoUrl || null;
   return {
-    id: brand?.id || brand?._id || "",
+    id: brand?.id || "",
     name: brand?.name || "",
     slug: brand?.slug || "",
     description: brand?.description || "",
