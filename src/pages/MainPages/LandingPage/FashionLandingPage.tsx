@@ -1,11 +1,14 @@
 import React, { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import {
+  FiArrowRight,
   FiChevronRight,
+  FiClock,
   FiTruck,
   FiRefreshCw,
   FiCreditCard,
   FiPhoneCall,
+  FiStar,
 } from "react-icons/fi";
 import ProductCard from "../../../components/ProductCard/ProductCard";
 import {
@@ -43,9 +46,9 @@ const FashionLandingPage: React.FC = () => {
         setProductsError(null);
 
         const [newRes, bestRes, featuredRes] = await Promise.all([
-          productPublicService.getNewArrivals({ limit: 10 }),
-          productPublicService.getBestSellers({ limit: 10 }),
-          productPublicService.getFeaturedProducts({ limit: 6 }),
+          productPublicService.getProducts({ limit: 10, sort: "newest" }),
+          productPublicService.getProducts({ limit: 10, sort: "rating" }),
+          productPublicService.getProducts({ limit: 6, sort: "newest" }),
         ]);
 
         const newProducts = Array.isArray(newRes.data.products)
@@ -94,56 +97,82 @@ const FashionLandingPage: React.FC = () => {
   );
 
   return (
-    <div className="min-h-screen bg-white">
-      <section className="container mx-auto px-4 py-6 grid grid-cols-1 lg:grid-cols-3 gap-4">
-        <div className="lg:col-span-2 relative overflow-hidden rounded-xl">
+    <div className="min-h-screen bg-stone-50 text-stone-900">
+      <section className="container mx-auto px-4 md:px-6 py-6 md:py-8 grid grid-cols-1 lg:grid-cols-3 gap-4 md:gap-5">
+        <div className="lg:col-span-2 relative overflow-hidden rounded-2xl shadow-[0_20px_60px_rgba(0,0,0,0.16)]">
           <img
             src={heroImage.imageUrl}
             alt={heroImage.alt}
-            className="w-full h-[420px] object-cover"
+            className="w-full h-[500px] md:h-[560px] object-cover"
           />
-          <div className="absolute inset-0 bg-black/25" />
-          <div className="absolute bottom-6 left-6 text-white">
-            <p className="text-sm uppercase tracking-wide">Bộ sưu tập mới</p>
-            <h2 className="text-3xl font-bold mt-2">TechUrban Fashion 2026</h2>
+          <div className="absolute inset-0 bg-gradient-to-r from-black/70 via-black/35 to-black/15" />
+          <div className="absolute top-5 left-5 md:top-7 md:left-7 rounded-full border border-white/35 bg-white/15 px-3 py-1.5 text-white text-xs uppercase tracking-[0.16em] backdrop-blur-sm">
+            New Season 2026
+          </div>
+          <div className="absolute bottom-6 left-6 right-6 md:bottom-8 md:left-8 md:right-8 text-white">
+            <p className="text-xs md:text-sm uppercase tracking-[0.18em] text-white/90">
+              Bộ sưu tập mới
+            </p>
+            <h2 className="mt-2 text-3xl md:text-5xl font-semibold leading-tight tracking-tight">
+              TechUrban Fashion 2026
+            </h2>
+            <p className="mt-3 md:mt-4 text-sm md:text-base text-white/90 max-w-xl">
+              Định hình phong cách đô thị hiện đại với phom dáng tinh gọn, chất
+              liệu cao cấp và các điểm nhấn mang hơi thở runway.
+            </p>
             <Link
               to="/products"
-              className="inline-flex items-center mt-4 px-4 py-2 bg-white text-black rounded-md font-medium"
+              className="inline-flex items-center mt-6 px-5 py-2.5 bg-white text-stone-900 rounded-full font-semibold transition-colors duration-200 hover:bg-stone-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-stone-900"
             >
-              Xem ngay <FiChevronRight className="ml-1" />
+              Khám phá ngay <FiArrowRight className="ml-2" />
             </Link>
+            <div className="mt-5 md:mt-6 flex flex-wrap items-center gap-2.5 md:gap-3 text-xs md:text-sm">
+              <div className="rounded-full border border-white/30 bg-black/25 px-3 py-1.5">
+                <span className="font-semibold">+2.000</span> sản phẩm
+              </div>
+              <div className="rounded-full border border-white/30 bg-black/25 px-3 py-1.5">
+                <span className="font-semibold">4.9/5</span> đánh giá khách hàng
+              </div>
+            </div>
           </div>
         </div>
-        <div className="relative overflow-hidden rounded-xl">
+        <div className="relative overflow-hidden rounded-2xl shadow-[0_20px_60px_rgba(0,0,0,0.14)]">
           <img
             src={sideImage.imageUrl}
             alt={sideImage.alt}
-            className="w-full h-[420px] object-cover"
+            className="w-full h-[500px] md:h-[560px] object-cover"
           />
-          <div className="absolute inset-0 bg-black/20" />
-          <div className="absolute bottom-6 left-6 text-white">
-            <p className="text-sm">Mix & Match</p>
-            <h3 className="text-2xl font-semibold">Style mới mỗi ngày</h3>
+          <div className="absolute inset-0 bg-gradient-to-t from-black/65 via-black/25 to-transparent" />
+          <div className="absolute bottom-6 left-6 right-6 text-white">
+            <p className="text-xs uppercase tracking-[0.16em] text-white/85">
+              Mix & Match
+            </p>
+            <h3 className="mt-2 text-2xl md:text-3xl font-semibold leading-tight">
+              Style mới mỗi ngày
+            </h3>
+            <p className="mt-2 text-sm text-white/90">
+              Gợi ý outfit theo xu hướng và thời tiết trong tuần.
+            </p>
           </div>
         </div>
       </section>
 
-      <section className="container mx-auto px-4 py-5 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+      <section className="container mx-auto px-4 md:px-6 py-2 md:py-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
         {fashionHomeMockData.icondenimStyle.policies.map((policy, idx) => {
           const Icon = policyIcons[idx];
           return (
             <div
               key={policy.title}
-              className="bg-[#fafafa] border border-gray-200 rounded-lg px-4 py-3 min-h-[72px] flex items-start gap-2.5"
+              className="bg-white border border-stone-200 rounded-xl px-4 py-4 min-h-[84px] flex items-start gap-3 shadow-sm transition-colors duration-200 hover:border-stone-400"
             >
-              <div className="w-6 h-6 rounded-full border border-gray-300 bg-white flex items-center justify-center shrink-0 mt-0.5">
-                <Icon className="text-[11px] text-gray-700" />
+              <div className="w-8 h-8 rounded-full border border-amber-300/70 bg-amber-50 flex items-center justify-center shrink-0 mt-0.5">
+                <Icon className="text-[13px] text-amber-700" />
               </div>
               <div className="min-w-0">
-                <h4 className="font-semibold text-[13px] text-gray-900 leading-tight">
+                <h4 className="font-semibold text-[13px] text-stone-900 leading-tight">
                   {policy.title}
                 </h4>
-                <p className="text-[12px] text-gray-600 mt-1 leading-tight">
+                <p className="text-[12px] text-stone-600 mt-1 leading-tight">
                   {policy.description}
                 </p>
               </div>
@@ -152,18 +181,27 @@ const FashionLandingPage: React.FC = () => {
         })}
       </section>
 
-      <section className="container mx-auto px-4 py-10">
+      <section className="container mx-auto px-4 md:px-6 py-12">
         <div className="flex items-center justify-between mb-6">
-          <h2 className="text-2xl font-bold">Hàng mới</h2>
+          <div>
+            <p className="text-xs uppercase tracking-[0.15em] text-stone-500">
+              New In
+            </p>
+            <h2 className="text-2xl md:text-3xl font-semibold tracking-tight mt-1">
+              Hàng mới
+            </h2>
+          </div>
           <Link
             to="/products?sort=newest"
-            className="text-sm font-medium text-gray-700 hover:text-black"
+            className="text-sm font-semibold text-stone-700 inline-flex items-center gap-1 transition-colors duration-200 hover:text-stone-950 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-stone-900 rounded-full px-3 py-1.5"
           >
-            Xem tất cả
+            Xem tất cả <FiChevronRight />
           </Link>
         </div>
         {isLoadingProducts ? (
-          <div className="text-center py-8 text-gray-500">Đang tải sản phẩm...</div>
+          <div className="text-center py-8 text-stone-500">
+            Đang tải sản phẩm...
+          </div>
         ) : productsError ? (
           <div className="text-center py-8 text-red-500">{productsError}</div>
         ) : (
@@ -171,18 +209,27 @@ const FashionLandingPage: React.FC = () => {
         )}
       </section>
 
-      <section className="container mx-auto px-4 py-10">
+      <section className="container mx-auto px-4 md:px-6 py-8 md:py-10">
         <div className="flex items-center justify-between mb-6">
-          <h2 className="text-2xl font-bold">Bán chạy nhất</h2>
+          <div>
+            <p className="text-xs uppercase tracking-[0.15em] text-stone-500">
+              Best Picks
+            </p>
+            <h2 className="text-2xl md:text-3xl font-semibold tracking-tight mt-1">
+              Bán chạy
+            </h2>
+          </div>
           <Link
             to="/products?sort=popular"
-            className="text-sm font-medium text-gray-700 hover:text-black"
+            className="text-sm font-semibold text-stone-700 inline-flex items-center gap-1 transition-colors duration-200 hover:text-stone-950 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-stone-900 rounded-full px-3 py-1.5"
           >
-            Xem tất cả
+            Xem tất cả <FiChevronRight />
           </Link>
         </div>
         {isLoadingProducts ? (
-          <div className="text-center py-8 text-gray-500">Đang tải sản phẩm...</div>
+          <div className="text-center py-8 text-stone-500">
+            Đang tải sản phẩm...
+          </div>
         ) : productsError ? (
           <div className="text-center py-8 text-red-500">{productsError}</div>
         ) : (
@@ -190,11 +237,26 @@ const FashionLandingPage: React.FC = () => {
         )}
       </section>
 
-      <section className="bg-gray-50 py-12">
-        <div className="container mx-auto px-4">
-          <h2 className="text-2xl font-bold mb-6">Bộ sưu tập nổi bật</h2>
+      <section className="bg-gradient-to-b from-stone-100/70 to-stone-50 py-12 md:py-14">
+        <div className="container mx-auto px-4 md:px-6">
+          <div className="flex items-center justify-between mb-6">
+            <div>
+              <p className="text-xs uppercase tracking-[0.15em] text-stone-500">
+                Curated
+              </p>
+              <h2 className="text-2xl md:text-3xl font-semibold tracking-tight mt-1">
+                Bộ sưu tập nổi bật
+              </h2>
+            </div>
+            <div className="hidden md:flex items-center gap-2 text-sm text-stone-600">
+              <FiStar className="text-amber-600" />
+              Tuyển chọn bởi stylist
+            </div>
+          </div>
           {isLoadingProducts ? (
-            <div className="text-center py-8 text-gray-500">Đang tải sản phẩm...</div>
+            <div className="text-center py-8 text-stone-500">
+              Đang tải sản phẩm...
+            </div>
           ) : productsError ? (
             <div className="text-center py-8 text-red-500">{productsError}</div>
           ) : (
@@ -203,47 +265,82 @@ const FashionLandingPage: React.FC = () => {
         </div>
       </section>
 
-      <section className="container mx-auto px-4 py-12">
+      <section className="container mx-auto px-4 md:px-6 py-12">
         <div className="flex items-center justify-between mb-6">
-          <h2 className="text-2xl font-bold">Ưu đãi nổi bật</h2>
+          <div>
+            <p className="text-xs uppercase tracking-[0.15em] text-stone-500">
+              Special Offers
+            </p>
+            <h2 className="text-2xl md:text-3xl font-semibold tracking-tight mt-1">
+              Ưu đãi nổi bật
+            </h2>
+          </div>
           <Link
             to="/coupons"
-            className="text-sm font-medium text-gray-700 hover:text-black"
+            className="text-sm font-semibold text-stone-700 inline-flex items-center gap-1 transition-colors duration-200 hover:text-stone-950 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-stone-900 rounded-full px-3 py-1.5"
           >
-            Xem tất cả
+            Xem tất cả <FiChevronRight />
           </Link>
         </div>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           {fashionMockCoupons.map((coupon) => (
             <div
               key={coupon.coupon_id}
-              className="bg-white border border-gray-200 rounded-lg p-4"
+              className="bg-white border border-stone-200 rounded-xl p-5 transition-colors duration-200 hover:border-amber-500"
             >
-              <p className="text-sm text-gray-500">{coupon.description}</p>
+              <div className="inline-flex items-center gap-2 rounded-full border border-amber-300 bg-amber-50 px-3 py-1 text-xs font-medium text-amber-800">
+                <FiClock />
+                Ưu đãi giới hạn
+              </div>
+              <p className="text-sm text-stone-600 mt-3">
+                {coupon.description}
+              </p>
               <div className="mt-3 flex items-center justify-between">
-                <span className="font-mono font-semibold text-gray-900">
+                <span className="font-mono font-semibold text-stone-900">
                   {coupon.code}
                 </span>
-                <span className="text-sm text-gray-600">
+                <span className="text-sm text-amber-700 font-semibold">
                   {coupon.type === "percent"
                     ? `${coupon.value}%`
                     : `${coupon.value.toLocaleString()}đ`}
                 </span>
               </div>
+              <button
+                type="button"
+                className="mt-4 inline-flex items-center gap-1.5 text-sm font-semibold text-stone-800 hover:text-stone-950 cursor-pointer transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-stone-900 rounded-full px-2 py-1"
+              >
+                Dùng mã ngay <FiArrowRight />
+              </button>
             </div>
           ))}
         </div>
       </section>
 
-      <section className="bg-gray-50 py-12">
-        <div className="container mx-auto px-4">
-          <h2 className="text-2xl font-bold mb-6">Tin thời trang</h2>
+      <section className="bg-white py-12">
+        <div className="container mx-auto px-4 md:px-6">
+          <div className="flex items-center justify-between mb-6">
+            <div>
+              <p className="text-xs uppercase tracking-[0.15em] text-stone-500">
+                Editorial
+              </p>
+              <h2 className="text-2xl md:text-3xl font-semibold tracking-tight mt-1">
+                Tin thời trang
+              </h2>
+            </div>
+            <p className="hidden md:flex text-sm text-stone-600">
+              Cập nhật xu hướng và cảm hứng phối đồ mỗi tuần.
+            </p>
+          </div>
           {isLoadingProducts ? (
-            <div className="text-center py-8 text-gray-500">Đang tải tin...</div>
+            <div className="text-center py-8 text-stone-500">
+              Đang tải tin...
+            </div>
           ) : productsError ? (
             <div className="text-center py-8 text-red-500">{productsError}</div>
           ) : fashionNews.length === 0 ? (
-            <div className="text-center py-8 text-gray-500">Chưa có tin thời trang</div>
+            <div className="text-center py-8 text-stone-500">
+              Chưa có tin thời trang
+            </div>
           ) : (
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
               {fashionNews.map((item) => {
@@ -259,8 +356,10 @@ const FashionLandingPage: React.FC = () => {
                 return (
                   <article
                     key={item._id}
-                    className="bg-white border border-gray-200 rounded-lg overflow-hidden cursor-pointer"
-                    onClick={() => navigate(`/product/${item.slug || item._id}`)}
+                    className="bg-stone-50 border border-stone-200 rounded-xl overflow-hidden cursor-pointer transition-colors duration-200 hover:border-stone-400"
+                    onClick={() =>
+                      navigate(`/product/${item.slug || item._id}`)
+                    }
                   >
                     <img
                       src={thumbnail}
@@ -268,13 +367,16 @@ const FashionLandingPage: React.FC = () => {
                       className="w-full h-44 object-cover"
                     />
                     <div className="p-5">
-                      <p className="text-xs text-gray-500">
+                      <p className="text-xs text-stone-500">
                         {formatNewsDate(item.createdAt)}
                       </p>
-                      <h3 className="mt-2 font-semibold text-gray-900 leading-snug">
+                      <h3 className="mt-2 font-semibold text-stone-900 leading-snug">
                         {item.name}
                       </h3>
-                      <p className="text-sm text-gray-600 mt-2">{excerpt}</p>
+                      <p className="text-sm text-stone-600 mt-2">{excerpt}</p>
+                      <p className="mt-4 inline-flex items-center gap-1 text-sm font-semibold text-stone-800">
+                        Đọc thêm <FiArrowRight />
+                      </p>
                     </div>
                   </article>
                 );
@@ -284,8 +386,8 @@ const FashionLandingPage: React.FC = () => {
         </div>
       </section>
 
-      <section className="container mx-auto px-4 py-8">
-        <h3 className="text-sm font-semibold text-gray-700 mb-3">
+      <section className="container mx-auto px-4 md:px-6 py-9">
+        <h3 className="text-xs uppercase tracking-[0.15em] font-semibold text-stone-600 mb-3">
           Từ khóa nổi bật hôm nay
         </h3>
         <div className="flex flex-wrap gap-2">
@@ -293,7 +395,7 @@ const FashionLandingPage: React.FC = () => {
             (keyword) => (
               <span
                 key={keyword}
-                className="px-3 py-1.5 bg-gray-100 rounded-full text-sm text-gray-700"
+                className="px-3 py-1.5 bg-white border border-stone-200 rounded-full text-sm text-stone-700 cursor-pointer transition-colors duration-200 hover:bg-stone-900 hover:text-white"
               >
                 {keyword}
               </span>

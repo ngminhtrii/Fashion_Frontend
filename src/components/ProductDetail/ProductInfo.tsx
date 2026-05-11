@@ -1,7 +1,7 @@
 import React from "react";
 
 interface Brand {
-  _id: string;
+  id: string;
   name: string;
   logo?:
     | {
@@ -11,7 +11,7 @@ interface Brand {
 }
 
 interface Category {
-  _id: string;
+  id: string;
   name: string;
 }
 
@@ -24,7 +24,7 @@ interface Color {
 }
 
 interface Size {
-  _id: string;
+  id: string;
   value: string | number;
   description?: string;
 }
@@ -52,7 +52,7 @@ interface ProductAttributes {
 }
 
 interface Product {
-  _id: string;
+  id: string;
   name: string;
   description: string;
   category?: Category;
@@ -133,15 +133,15 @@ const ProductInfo: React.FC<ProductInfoProps> = ({ product, attributes }) => {
                   product.stockStatus === "in_stock"
                     ? "text-green-600"
                     : product.stockStatus === "low_stock"
-                    ? "text-orange-600"
-                    : "text-red-600"
+                      ? "text-orange-600"
+                      : "text-red-600"
                 }`}
               >
                 {product.stockStatus === "in_stock"
                   ? "Còn hàng"
                   : product.stockStatus === "low_stock"
-                  ? "Sắp hết hàng"
-                  : "Hết hàng"}
+                    ? "Sắp hết hàng"
+                    : "Hết hàng"}
               </span>
             </div>
 
@@ -220,7 +220,7 @@ const ProductInfo: React.FC<ProductInfoProps> = ({ product, attributes }) => {
                 <span className="text-gray-600 mb-1">Kích thước có sẵn:</span>
                 <div className="flex flex-wrap gap-1">
                   {getSortedSizes().map((size: Size) => (
-                    <div key={size._id} className="relative group inline-block">
+                    <div key={size.id} className="relative group inline-block">
                       <span className="inline-block px-2 py-1 bg-gray-100 rounded-md text-sm cursor-help">
                         {size.value}
                       </span>
@@ -264,9 +264,15 @@ const ProductInfo: React.FC<ProductInfoProps> = ({ product, attributes }) => {
                 <th className="border border-gray-300 px-4 py-2">
                   Vòng ngực (cm)
                 </th>
-                <th className="border border-gray-300 px-4 py-2">Vòng eo (cm)</th>
-                <th className="border border-gray-300 px-4 py-2">Vòng mông (cm)</th>
-                <th className="border border-gray-300 px-4 py-2">Chiều cao gợi ý</th>
+                <th className="border border-gray-300 px-4 py-2">
+                  Vòng eo (cm)
+                </th>
+                <th className="border border-gray-300 px-4 py-2">
+                  Vòng mông (cm)
+                </th>
+                <th className="border border-gray-300 px-4 py-2">
+                  Chiều cao gợi ý
+                </th>
               </tr>
             </thead>
             <tbody>

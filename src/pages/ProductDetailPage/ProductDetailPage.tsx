@@ -3,19 +3,18 @@ import { useParams, useLocation } from "react-router-dom";
 import { toast } from "react-hot-toast";
 import ProductDetail from "../../components/ProductDetail/ProductDetail";
 import { Product as ServiceProduct } from "../../services/ProductServiceV2";
-import { getAllFashionMockProducts } from "../../mocks/fashionHomeMockData";
+import { productPublicService } from "../../services/ProductServiceV2";
 
 interface Product {
-  _id: string;
-  id?: string;
+  id: string;
   name: string;
   description: string;
   category?: {
-    _id: string;
+    id: string;
     name: string;
   };
   brand?: {
-    _id: string;
+    id: string;
     name: string;
   };
   stockStatus: "in_stock" | "low_stock" | "out_of_stock";
@@ -32,7 +31,7 @@ interface Product {
   slug?: string;
   mainImage?: string;
   price?: number;
-  variants?: string[] | any[];
+  variants?: string[] | unknown[];
   isActive?: boolean;
   createdAt?: string;
   updatedAt?: string;
@@ -58,13 +57,23 @@ interface Product {
   };
 }
 
+type ServiceProductImage = NonNullable<ServiceProduct["images"]>[number] & {
+  publicId?: string;
+  public_id?: string;
+};
+
+type ServiceProductWithIdFields = ServiceProduct & {
+  id?: string;
+  _id?: string;
+  category?: (ServiceProduct["category"] & { id?: string; _id?: string }) | undefined;
+  brand?: (ServiceProduct["brand"] & { id?: string; _id?: string }) | undefined;
+  images?: ServiceProductImage[];
+};
+
 const ProductDetailPage: React.FC = () => {
   const { slug } = useParams<{ slug: string }>();
   const location = useLocation();
   const [product, setProduct] = useState<Product | null>(null);
-  const [attributes, setAttributes] = useState<any>(null);
-  const [variants, setVariants] = useState<any>(null);
-  const [images, setImages] = useState<any>(null);
   const [similarProducts, setSimilarProducts] = useState<Product[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -76,19 +85,41 @@ const ProductDetailPage: React.FC = () => {
 
   // Helper function to convert service product to local product
   const convertServiceProductToLocal = (
-    serviceProduct: ServiceProduct,
+    serviceProduct: ServiceProductWithIdFields,
   ): Product => {
+    const normalizedId = serviceProduct.id || serviceProduct._id || "";
+    const normalizedCategory = serviceProduct.category
+      ? {
+          id: serviceProduct.category.id || serviceProduct.category._id || "",
+          name: serviceProduct.category?.name || "Chưa phân loại",
+        }
+      : undefined;
+    const normalizedBrand = serviceProduct.brand
+      ? {
+          id: serviceProduct.brand.id || serviceProduct.brand._id || "",
+          name: serviceProduct.brand?.name || "Chưa có thương hiệu",
+        }
+      : undefined;
+
     return {
-      _id: serviceProduct._id,
+      id: normalizedId,
       name: serviceProduct.name,
-      description: serviceProduct.description,
-      category: serviceProduct.category,
-      brand: serviceProduct.brand,
+      description: serviceProduct.description || "",
+      category: normalizedCategory,
+      brand: normalizedBrand,
       stockStatus: serviceProduct.stockStatus,
       totalQuantity: serviceProduct.totalQuantity,
       rating: serviceProduct.rating,
       numReviews: serviceProduct.numReviews,
-      images: serviceProduct.images,
+      images: (serviceProduct.images || []).map((image) => {
+        const imageWithOptionalPublicId = image as ServiceProductImage;
+        return {
+          ...imageWithOptionalPublicId,
+          public_id:
+            imageWithOptionalPublicId.public_id ||
+            imageWithOptionalPublicId.publicId,
+        };
+      }),
       slug: serviceProduct.slug,
       mainImage: serviceProduct.mainImage,
       price: serviceProduct.price,
@@ -109,27 +140,6 @@ const ProductDetailPage: React.FC = () => {
     };
   };
 
-  const buildMockProductData = (slugValue: string) => {
-    const uniqueProducts = getAllFashionMockProducts();
-    const matched =
-      uniqueProducts.find((item) => item.slug === slugValue) ||
-      uniqueProducts.find((item) => item._id === slugValue);
-
-    if (!matched) {
-      return null;
-    }
-
-    const related = uniqueProducts
-      .filter((item) => item._id !== matched._id)
-      .slice(0, 8)
-      .map((item) => convertServiceProductToLocal(item));
-
-    return {
-      product: convertServiceProductToLocal(matched),
-      related,
-    };
-  };
-
   useEffect(() => {
     const fetchProduct = async () => {
       setLoading(true);
@@ -140,22 +150,61 @@ const ProductDetailPage: React.FC = () => {
         return;
       }
 
-      const mockResult = buildMockProductData(slug);
-      if (mockResult) {
-        setProduct(mockResult.product);
-        setSimilarProducts(mockResult.related);
-        setAttributes(null);
-        setVariants(null);
-        setImages(null);
+      try {
+        const productRes = await productPublicService.getProductBySlug(slug);
+        const fetchedProduct: ServiceProductWithIdFields | undefined =
+          productRes?.data?.data || productRes?.data?.product;
+
+        if (!fetchedProduct) {
+          throw new Error("Không tìm thấy dữ liệu sản phẩm");
+        }
+
+        const normalizedProduct = convertServiceProductToLocal(fetchedProduct);
+        setProduct(normalizedProduct);
         setError(null);
-      } else {
-        setError("Không tìm thấy sản phẩm");
+
+        const categoryId =
+          normalizedProduct.category?.id || fetchedProduct.category?.id;
+        if (categoryId) {
+          try {
+            const relatedRes = await productPublicService.getProducts({
+              category: categoryId,
+              limit: 8,
+              sort: "newest",
+            });
+            const relatedRaw = Array.isArray(relatedRes?.data?.products)
+              ? relatedRes.data.products
+              : Array.isArray(relatedRes?.data?.data)
+                ? relatedRes.data.data
+                : [];
+            const relatedProducts = relatedRaw
+              .map((item: ServiceProduct) => convertServiceProductToLocal(item))
+              .filter(
+                (item: Product) =>
+                  item.id !== normalizedProduct.id &&
+                  item.slug !== normalizedProduct.slug,
+              )
+              .slice(0, 8);
+
+            setSimilarProducts(relatedProducts);
+          } catch {
+            setSimilarProducts([]);
+          }
+        } else {
+          setSimilarProducts([]);
+        }
+      } catch (err: unknown) {
+        console.error("Failed to fetch product detail by slug:", err);
+        setError("Không thể tải chi tiết sản phẩm");
         setProduct(null);
         setSimilarProducts([]);
-        setAttributes(null);
-        setVariants(null);
-        setImages(null);
-        toast.error("Không tìm thấy sản phẩm mock tương ứng");
+        const status =
+          typeof err === "object" && err && "response" in err
+            ? (err as { response?: { status?: number } }).response?.status
+            : undefined;
+        if (status !== 404) {
+          toast.error("Lỗi khi tải chi tiết sản phẩm");
+        }
       }
       setLoading(false);
     };
@@ -208,9 +257,9 @@ const ProductDetailPage: React.FC = () => {
     <div>
       <ProductDetail
         product={product}
-        attributes={attributes || undefined}
-        variants={variants || undefined}
-        images={images || undefined}
+        attributes={undefined}
+        variants={undefined}
+        images={undefined}
         similarProducts={similarProducts}
       />
     </div>

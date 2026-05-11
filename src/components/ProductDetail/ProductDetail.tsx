@@ -1,12 +1,9 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useCallback, useMemo } from "react";
 import { useAuth } from "../../hooks/useAuth";
 import { useNavigate } from "react-router-dom";
 import cartService from "../../services/CartServiceV2";
 import wishlistService from "../../services/WishlistService";
-import {
-  Product as ProductType,
-  ProductCardProduct,
-} from "../../services/ProductServiceV2";
+import { ProductCardProduct } from "../../services/ProductServiceV2";
 import { AiOutlineHeart, AiFillHeart } from "react-icons/ai";
 import {
   FiMinus,
@@ -22,7 +19,7 @@ import toast from "react-hot-toast";
 import { FaStar, FaRegStar } from "react-icons/fa";
 
 interface Brand {
-  _id: string;
+  id: string;
   name: string;
   logo?:
     | {
@@ -32,7 +29,7 @@ interface Brand {
 }
 
 interface Category {
-  _id: string;
+  id: string;
   name: string;
 }
 
@@ -45,14 +42,9 @@ interface Color {
 }
 
 interface Size {
-  _id: string;
+  id: string;
   value: string | number;
   description?: string;
-}
-
-interface Gender {
-  id: string;
-  name: string;
 }
 
 interface ProductImage {
@@ -89,8 +81,7 @@ interface Variant {
 }
 
 interface Product {
-  _id: string;
-  id?: string;
+  id: string;
   name: string;
   description: string;
   category?: Category;
@@ -103,8 +94,7 @@ interface Product {
   slug?: string;
   mainImage?: string;
   price?: number;
-  // Add missing properties for compatibility
-  variants?: string[] | any[];
+  variants?: string[] | unknown[];
   isActive?: boolean;
   createdAt?: string;
   updatedAt?: string;
@@ -131,7 +121,6 @@ interface Product {
 }
 
 interface ProductAttributes {
-  genders?: Gender[];
   colors?: Color[];
   sizes?: Size[];
   priceRange?: {
@@ -153,6 +142,62 @@ interface ProductDetailProps {
   similarProducts?: Product[];
 }
 
+interface NormalizedVariant {
+  id: string;
+  colorId: string;
+  colorName: string;
+  colorCode?: string;
+  colorType?: "solid" | "gradient";
+  colorPalette?: string[];
+  sizes: VariantSize[];
+  price?: number;
+  priceFinal?: number;
+  percentDiscount?: number;
+  images?: ProductImage[];
+}
+
+const parseColorType = (value: unknown): "solid" | "gradient" | undefined => {
+  if (value === "solid" || value === "gradient") return value;
+  if (value === "half") return "gradient";
+  return undefined;
+};
+
+const toNumberOrUndefined = (value: unknown): number | undefined => {
+  if (typeof value === "number" && Number.isFinite(value)) return value;
+  if (typeof value === "string" && value.trim() !== "") {
+    const n = Number(value);
+    return Number.isFinite(n) ? n : undefined;
+  }
+  if (value && typeof value === "object") {
+    const obj = value as { toString?: () => string; toNumber?: () => number };
+    if (typeof obj.toNumber === "function") {
+      try {
+        const n = obj.toNumber();
+        return Number.isFinite(n) ? n : undefined;
+      } catch {
+        // fall through to toString
+      }
+    }
+    if (typeof obj.toString === "function") {
+      const n = Number(obj.toString());
+      return Number.isFinite(n) ? n : undefined;
+    }
+  }
+  return undefined;
+};
+
+const computeFinalPrice = (
+  price: number | undefined,
+  percentDiscount: number | undefined,
+): number | undefined => {
+  if (typeof price !== "number") return undefined;
+  const pct =
+    typeof percentDiscount === "number" && percentDiscount > 0
+      ? Math.min(percentDiscount, 100)
+      : 0;
+  return Math.round(price * (1 - pct / 100));
+};
+
 const ProductDetail: React.FC<ProductDetailProps> = ({
   product,
   attributes,
@@ -160,12 +205,14 @@ const ProductDetail: React.FC<ProductDetailProps> = ({
   images,
   similarProducts,
 }) => {
+  const getId = (value: { id?: string; _id?: string } | null | undefined) =>
+    value?.id || value?._id || "";
+
   const { isAuthenticated } = useAuth();
   const navigate = useNavigate();
 
   const [activeTab, setActiveTab] = useState("details");
   const [currentImageIndex, setCurrentImageIndex] = useState(0);
-  const [selectedGender, setSelectedGender] = useState<string | null>(null);
   const [selectedColorId, setSelectedColorId] = useState<string | null>(null);
   const [selectedSizeId, setSelectedSizeId] = useState<string | null>(null);
   const [selectedQuantity, setSelectedQuantity] = useState(1);
@@ -174,65 +221,203 @@ const ProductDetail: React.FC<ProductDetailProps> = ({
   const [loadingBuyNow, setLoadingBuyNow] = useState(false);
   const [displayedImages, setDisplayedImages] = useState<ProductImage[]>([]);
   const [showSizeGuide, setShowSizeGuide] = useState(false);
-  const [relatedProducts, setRelatedProducts] = useState<ProductType[]>([]);
+  const [relatedProducts, setRelatedProducts] = useState<Product[]>([]);
   const [loadingRelated, setLoadingRelated] = useState(false);
 
-  // Wishlist state
   const [isLiked, setIsLiked] = useState(false);
   const [likeLoading, setLikeLoading] = useState(false);
 
-  // Stock information for selected variant and size
   const [availableStock, setAvailableStock] = useState(0);
   const [selectedSizeInfo, setSelectedSizeInfo] = useState<VariantSize | null>(
-    null
+    null,
   );
 
-  // Fetch related products
   useEffect(() => {
     setLoadingRelated(true);
     setRelatedProducts([]);
     setLoadingRelated(false);
-  }, [product?._id, product?.id]);
+  }, [product?.id]);
 
-  // Cập nhật hiển thị ảnh theo variant được chọn
+  const normalizedVariants = useMemo<NormalizedVariant[]>(() => {
+    const variantFromRecord: NormalizedVariant[] = Object.entries(
+      variants || {},
+    ).map(([key, variant]) => {
+      const colorId = key.includes("-") ? key.split("-").pop() || key : key;
+      const colorMeta = attributes?.colors?.find((c) => c.id === colorId);
+      const basePrice = toNumberOrUndefined(variant.price);
+      const percentDiscount = toNumberOrUndefined(variant.percentDiscount);
+      const finalPrice =
+        toNumberOrUndefined(variant.priceFinal) ??
+        computeFinalPrice(basePrice, percentDiscount);
+      return {
+        id: variant.id,
+        colorId,
+        colorName: colorMeta?.name || "Màu sắc",
+        colorCode: colorMeta?.code,
+        colorType: parseColorType(colorMeta?.type),
+        colorPalette: colorMeta?.colors,
+        sizes: Array.isArray(variant.sizes) ? variant.sizes : [],
+        price: basePrice,
+        priceFinal: finalPrice,
+        percentDiscount,
+        images: images?.[key] || images?.[colorId] || [],
+      };
+    });
+
+    const variantFromProduct: NormalizedVariant[] = (
+      Array.isArray(product.variants) ? product.variants : []
+    )
+      .filter(
+        (item): item is Record<string, unknown> =>
+          typeof item === "object" && item !== null,
+      )
+      .map((item) => {
+        const colorRaw =
+          typeof item.color === "object" && item.color !== null
+            ? (item.color as Record<string, unknown>)
+            : null;
+        const colorId =
+          (typeof colorRaw?.id === "string" && colorRaw.id) ||
+          (typeof colorRaw?.color_id === "string" && colorRaw.color_id) ||
+          "";
+
+        const rawSizes = Array.isArray(item.sizes) ? item.sizes : [];
+        const sizes: VariantSize[] = rawSizes
+          .filter(
+            (s): s is Record<string, unknown> =>
+              typeof s === "object" && s !== null,
+          )
+          .map((s) => {
+            const sizeObj =
+              typeof s.size === "object" && s.size !== null
+                ? (s.size as Record<string, unknown>)
+                : null;
+            const sizeId =
+              (typeof s.sizeId === "string" && s.sizeId) ||
+              (typeof sizeObj?.id === "string" && sizeObj.id) ||
+              (typeof sizeObj?.size_id === "string" && sizeObj.size_id) ||
+              "";
+            return {
+              sizeId,
+              sizeValue:
+                typeof s.sizeValue === "string" ||
+                typeof s.sizeValue === "number"
+                  ? s.sizeValue
+                  : typeof sizeObj?.value === "string" ||
+                      typeof sizeObj?.value === "number"
+                    ? sizeObj.value
+                    : typeof s.size === "string"
+                      ? s.size
+                      : "",
+              quantity:
+                typeof s.quantity === "number"
+                  ? s.quantity
+                  : Number(s.quantity || 0),
+              description:
+                (typeof s.description === "string" && s.description) ||
+                (typeof sizeObj?.description === "string"
+                  ? sizeObj.description
+                  : undefined),
+            };
+          })
+          .filter((s) => Boolean(s.sizeId));
+
+        const variantImagesRaw = Array.isArray(item.images) ? item.images : [];
+        const mappedImages: ProductImage[] = variantImagesRaw
+          .filter(
+            (img): img is Record<string, unknown> =>
+              typeof img === "object" && img !== null,
+          )
+          .map((img) => ({
+            url: String(img.url || ""),
+            isMain: Boolean(img.isMain ?? img.is_main),
+            displayOrder:
+              typeof img.displayOrder === "number"
+                ? img.displayOrder
+                : typeof img.display_order === "number"
+                  ? img.display_order
+                  : undefined,
+          }))
+          .filter((img) => Boolean(img.url));
+
+        const basePrice = toNumberOrUndefined(item.price);
+        const percentDiscount =
+          toNumberOrUndefined(item.percentDiscount) ??
+          toNumberOrUndefined(item.percent_discount);
+        const finalPriceFromApi =
+          toNumberOrUndefined(item.priceFinal) ??
+          toNumberOrUndefined(item.price_final);
+        const finalPrice =
+          finalPriceFromApi ?? computeFinalPrice(basePrice, percentDiscount);
+
+        return {
+          id: String(item.id || item.variant_id || ""),
+          colorId,
+          colorName:
+            (typeof colorRaw?.name === "string" && colorRaw.name) || "Màu sắc",
+          colorCode:
+            (typeof colorRaw?.code === "string" && colorRaw.code) || undefined,
+          colorType: parseColorType(colorRaw?.type),
+          colorPalette: Array.isArray(colorRaw?.colors)
+            ? (colorRaw?.colors as string[])
+            : undefined,
+          sizes,
+          price: basePrice,
+          priceFinal: finalPrice,
+          percentDiscount,
+          images: mappedImages,
+        };
+      })
+      .filter((v) => Boolean(v.id) && Boolean(v.colorId));
+
+    const merged = [...variantFromProduct, ...variantFromRecord];
+    const dedup = new Map<string, NormalizedVariant>();
+    merged.forEach((item) => {
+      if (!dedup.has(item.id)) dedup.set(item.id, item);
+    });
+
+    return Array.from(dedup.values());
+  }, [attributes?.colors, images, product.variants, variants]);
+
+  const variantByColor = useMemo(() => {
+    const map = new Map<string, NormalizedVariant>();
+    normalizedVariants.forEach((v) => {
+      if (!map.has(v.colorId)) map.set(v.colorId, v);
+    });
+    return map;
+  }, [normalizedVariants]);
+
   useEffect(() => {
-    if (!images) {
-      if (product?.images?.length) {
-        setDisplayedImages(product.images);
-      }
+    const selectedVariant = selectedColorId
+      ? variantByColor.get(selectedColorId)
+      : null;
+    if (selectedVariant?.images?.length) {
+      setDisplayedImages(selectedVariant.images);
+      setCurrentImageIndex(0);
       return;
     }
-
-    if (selectedGender && selectedColorId) {
-      const key = `${selectedGender}-${selectedColorId}`;
-      if (images[key] && images[key].length > 0) {
-        setDisplayedImages(images[key]);
-        setCurrentImageIndex(0);
-        return;
-      }
-    }
-
     if (product?.images?.length) {
       setDisplayedImages(product.images);
+      setCurrentImageIndex(0);
+      return;
     }
-  }, [images, product?.images, selectedGender, selectedColorId]);
+    setDisplayedImages([]);
+  }, [product?.images, selectedColorId, variantByColor]);
 
-  // Fetch stock information when variant or size changes
   useEffect(() => {
     const fetchStockInfo = () => {
-      if (!variants || !selectedGender || !selectedColorId) {
+      if (!selectedColorId) {
         setAvailableStock(0);
         setSelectedSizeInfo(null);
         return;
       }
 
-      const variantKey = `${selectedGender}-${selectedColorId}`;
-      const variant = variants[variantKey];
+      const variant = variantByColor.get(selectedColorId);
 
       if (variant && variant.sizes) {
         if (selectedSizeId) {
           const sizeInfo = variant.sizes.find(
-            (size) => size.sizeId === selectedSizeId
+            (size) => size.sizeId === selectedSizeId,
           );
           setAvailableStock(sizeInfo?.quantity || 0);
           setSelectedSizeInfo(sizeInfo || null);
@@ -241,26 +426,14 @@ const ProductDetail: React.FC<ProductDetailProps> = ({
     };
 
     fetchStockInfo();
-  }, [variants, selectedGender, selectedColorId, selectedSizeId]);
+  }, [selectedColorId, selectedSizeId, variantByColor]);
 
-  // Tự động chọn gender và color mặc định khi tải sản phẩm
   useEffect(() => {
-    if (attributes?.genders?.length && !selectedGender) {
-      setSelectedGender(attributes.genders[0].id);
+    if (!selectedColorId && normalizedVariants.length > 0) {
+      setSelectedColorId(normalizedVariants[0].colorId);
     }
+  }, [normalizedVariants, selectedColorId]);
 
-    if (attributes?.colors?.length && selectedGender && !selectedColorId) {
-      for (const color of attributes.colors) {
-        const variantKey = `${selectedGender}-${color.id}`;
-        if (variants && variants[variantKey]) {
-          setSelectedColorId(color.id);
-          break;
-        }
-      }
-    }
-  }, [attributes, variants, selectedGender, selectedColorId]);
-
-  // Reset quantity when size changes
   useEffect(() => {
     setSelectedQuantity(1);
     setQuantityInput("1");
@@ -268,19 +441,15 @@ const ProductDetail: React.FC<ProductDetailProps> = ({
 
   const [quantityInput, setQuantityInput] = useState("1");
 
-  // Xử lý nhập số lượng
   const handleQuantityChange = (value: string) => {
-    // Chỉ cho phép nhập số dương
     const sanitizedValue = value.replace(/[^0-9]/g, "").slice(0, 2);
     setQuantityInput(sanitizedValue);
 
     const numValue = parseInt(sanitizedValue);
     if (!isNaN(numValue) && numValue > 0) {
-      // Giới hạn số lượng không vượt quá tồn kho
       const limitedValue = Math.min(numValue, availableStock);
       setSelectedQuantity(limitedValue);
 
-      // Nếu giới hạn tồn kho ít hơn số nhập, cập nhật lại input và hiển thị thông báo
       if (limitedValue < numValue) {
         setQuantityInput(limitedValue.toString());
         toast.error(`Số lượng tối đa có thể chọn là ${availableStock}`);
@@ -288,25 +457,22 @@ const ProductDetail: React.FC<ProductDetailProps> = ({
     }
   };
 
-  // Xử lý khi input mất focus
   const handleQuantityBlur = () => {
     const numValue = parseInt(quantityInput);
     if (isNaN(numValue) || numValue < 1) {
-      // Nếu giá trị không hợp lệ, đặt về 1
       setQuantityInput("1");
       setSelectedQuantity(1);
     }
   };
 
-  // Kiểm tra sản phẩm đã có trong wishlist khi component mount hoặc variant thay đổi
+  const getVariantId = useCallback(() => {
+    if (!selectedColorId) return null;
+    return variantByColor.get(selectedColorId)?.id || null;
+  }, [selectedColorId, variantByColor]);
+
   useEffect(() => {
     const checkWishlistStatus = async () => {
-      if (
-        isAuthenticated &&
-        product &&
-        (product._id || product.id) &&
-        selectedColorId
-      ) {
+      if (isAuthenticated && product && product.id && selectedColorId) {
         const variantId = getVariantId();
         if (!variantId) return;
 
@@ -314,15 +480,14 @@ const ProductDetail: React.FC<ProductDetailProps> = ({
           const wishlistResponse = await wishlistService.getWishlist();
           if (wishlistResponse.data && wishlistResponse.data.success) {
             const foundItem = wishlistResponse.data.wishlist.find((item) => {
-              const productIdMatches =
-                item.product._id === (product._id || product.id);
+              const productIdMatches = getId(item.product) === product.id;
               const variantIdMatches =
-                item.variant && item.variant._id === variantId;
+                !!item.variant && getId(item.variant) === variantId;
               return productIdMatches && variantIdMatches;
             });
 
             setIsLiked(!!foundItem);
-            setWishlistItemId(foundItem ? foundItem._id : null);
+            setWishlistItemId(foundItem ? getId(foundItem) : null);
           }
         } catch (error) {
           console.error("Lỗi khi kiểm tra trạng thái wishlist:", error);
@@ -331,7 +496,7 @@ const ProductDetail: React.FC<ProductDetailProps> = ({
     };
 
     checkWishlistStatus();
-  }, [isAuthenticated, product, selectedColorId, selectedGender, variants]);
+  }, [isAuthenticated, product, selectedColorId, getVariantId]);
 
   if (!product) {
     return (
@@ -343,37 +508,52 @@ const ProductDetail: React.FC<ProductDetailProps> = ({
 
   const currentImage = displayedImages[currentImageIndex];
 
-  // Tìm variantId theo gender và color
-  const getVariantId = () => {
-    if (!variants || !selectedGender || !selectedColorId) return null;
-    const variantKey = `${selectedGender}-${selectedColorId}`;
-    return variants[variantKey]?.id || null;
-  };
-
-  // Tìm variant hiện tại
   const getCurrentVariant = () => {
-    if (!variants || !selectedGender || !selectedColorId) return null;
-    const variantKey = `${selectedGender}-${selectedColorId}`;
-    return variants[variantKey] || null;
+    if (!selectedColorId) return null;
+    return variantByColor.get(selectedColorId) || null;
   };
+  const currentVariant = getCurrentVariant();
+  const fallbackBasePrice =
+    toNumberOrUndefined(product.price) ??
+    toNumberOrUndefined(product.priceRange?.min) ??
+    toNumberOrUndefined(product.variantSummary?.priceRange?.min) ??
+    null;
+  const variantBasePrice = toNumberOrUndefined(currentVariant?.price) ?? null;
+  const variantFinalPrice =
+    toNumberOrUndefined(currentVariant?.priceFinal) ?? null;
+  const displayPrice =
+    variantFinalPrice ?? variantBasePrice ?? fallbackBasePrice;
+  const basePrice = variantBasePrice ?? fallbackBasePrice;
+  const discountPercent =
+    toNumberOrUndefined(currentVariant?.percentDiscount) ?? 0;
+  const showDiscount =
+    discountPercent > 0 &&
+    typeof basePrice === "number" &&
+    typeof displayPrice === "number" &&
+    basePrice > displayPrice;
+  const selectionReady = Boolean(selectedColorId && selectedSizeId);
+  const canPurchase =
+    selectionReady && availableStock >= selectedQuantity && availableStock > 0;
 
-  // Lấy thông tin size từ attributes
   const getSizeDetails = (sizeId: string): Size | null => {
-    return attributes?.sizes?.find((size) => size._id === sizeId) || null;
+    return (
+      attributes?.sizes?.find((size) => {
+        const normalizedSize = size as Size & { _id?: string };
+        return normalizedSize.id === sizeId || normalizedSize._id === sizeId;
+      }) || null
+    );
   };
 
-  // Xử lý thêm vào giỏ hàng - Cập nhật với error handling tốt hơn
   const handleAddToCart = async () => {
     if (!isAuthenticated) {
       toast.error("Vui lòng đăng nhập để thêm sản phẩm vào giỏ hàng");
-      // Lưu URL hiện tại để quay lại sau khi đăng nhập
       navigate(
-        `/login?returnUrl=${encodeURIComponent(window.location.pathname)}`
+        `/login?returnUrl=${encodeURIComponent(window.location.pathname)}`,
       );
       return;
     }
 
-    if (!selectedGender || !selectedColorId || !selectedSizeId) {
+    if (!selectedColorId || !selectedSizeId) {
       toast.error("Vui lòng chọn đầy đủ thông tin sản phẩm");
       return;
     }
@@ -405,9 +585,7 @@ const ProductDetail: React.FC<ProductDetailProps> = ({
       console.error("Add to cart error:", error);
       const apiError = error as ApiError;
 
-      // Nếu lỗi xác thực, không hiển thị thông báo vì interceptor đã xử lý
       if (apiError.response?.status === 401) {
-        // Không cần hiển thị thông báo vì axios interceptor sẽ xử lý
         return;
       } else {
         const errorMessage =
@@ -421,17 +599,16 @@ const ProductDetail: React.FC<ProductDetailProps> = ({
     }
   };
 
-  // Xử lý mua ngay - Cập nhật với error handling tốt hơn
   const handleBuyNow = async () => {
     if (!isAuthenticated) {
       toast.error("Vui lòng đăng nhập để mua hàng");
       navigate(
-        `/login?returnUrl=${encodeURIComponent(window.location.pathname)}`
+        `/login?returnUrl=${encodeURIComponent(window.location.pathname)}`,
       );
       return;
     }
 
-    if (!selectedGender || !selectedColorId || !selectedSizeId) {
+    if (!selectedColorId || !selectedSizeId) {
       toast.error("Vui lòng chọn đầy đủ thông tin sản phẩm");
       return;
     }
@@ -475,11 +652,9 @@ const ProductDetail: React.FC<ProductDetailProps> = ({
     }
   };
 
-  // Xử lý yêu thích
   const handleToggleWishlist = async () => {
     if (!isAuthenticated) {
       toast.error("Vui lòng đăng nhập để sử dụng tính năng này");
-      // Lưu URL hiện tại để redirect sau khi đăng nhập
       const currentPath = window.location.pathname + window.location.search;
       navigate(`/login?redirect=${encodeURIComponent(currentPath)}`);
       return;
@@ -494,49 +669,44 @@ const ProductDetail: React.FC<ProductDetailProps> = ({
     setLikeLoading(true);
     try {
       if (isLiked && wishlistItemId) {
-        const response = await wishlistService.removeFromWishlist(
-          wishlistItemId
-        );
+        const response =
+          await wishlistService.removeFromWishlist(wishlistItemId);
         if (response.data && response.data.success) {
           setIsLiked(false);
           setWishlistItemId(null);
           toast.success("Đã xóa khỏi danh sách yêu thích");
         }
       } else {
-        // Thêm vào wishlist
-        const productId = product._id || product.id || "";
+        const productId = product.id;
         const response = await wishlistService.addToWishlist(
           productId,
-          variantId
+          variantId,
         );
 
         if (response.data && response.data.success) {
-          // Nếu thêm thành công hoặc đã tồn tại
           if (response.data.isExisting) {
             toast.success(
               response.data.message ||
-                "Sản phẩm đã có trong danh sách yêu thích"
+                "Sản phẩm đã có trong danh sách yêu thích",
             );
           } else {
             toast.success(
-              response.data.message || "Đã thêm vào danh sách yêu thích"
+              response.data.message || "Đã thêm vào danh sách yêu thích",
             );
           }
 
-          // Lấy danh sách wishlist mới để có được ID của item vừa thêm
           try {
             const wishlistRes = await wishlistService.getWishlist();
             const wishlistItems = wishlistRes.data.wishlist || [];
 
-            // Tìm item mới thêm vào
             const newItem = wishlistItems.find(
               (item) =>
-                item.product._id === (product._id || product.id) &&
-                item.variant?._id === variantId
+                getId(item.product) === product.id &&
+                getId(item.variant) === variantId,
             );
 
             if (newItem) {
-              setWishlistItemId(newItem._id);
+              setWishlistItemId(getId(newItem));
             }
           } catch (fetchError) {
             console.error("Lỗi khi tải lại wishlist:", fetchError);
@@ -545,28 +715,44 @@ const ProductDetail: React.FC<ProductDetailProps> = ({
           setIsLiked(true);
         }
       }
-    } catch (error: any) {
+    } catch (error: unknown) {
       console.error("Lỗi khi thêm/xóa wishlist:", error);
+      const apiError = error as ApiError;
       const errorMessage =
-        error.response?.data?.message || "Có lỗi xảy ra khi xử lý yêu thích";
+        apiError.response?.data?.message || "Có lỗi xảy ra khi xử lý yêu thích";
       toast.error(errorMessage);
     } finally {
       setLikeLoading(false);
     }
   };
 
-  // Convert ProductType to ProductCardProduct
   const convertToProductCardFormat = (
-    products: Product[]
+    products: Product[],
   ): ProductCardProduct[] => {
     return products.map((p) => {
-      // Calculate price range safely
       const variants = Array.isArray(p.variants) ? p.variants : [];
       const prices = variants
-        .filter((v) => v && typeof v === "object" && v.priceFinal !== undefined)
-        .map((v) => v.priceFinal);
+        .filter(
+          (v): v is Record<string, unknown> =>
+            typeof v === "object" && v !== null,
+        )
+        .map((v) => {
+          const basePrice = toNumberOrUndefined(v.price);
+          const pct =
+            toNumberOrUndefined(v.percentDiscount) ??
+            toNumberOrUndefined(
+              (v as { percent_discount?: unknown }).percent_discount,
+            );
+          return (
+            toNumberOrUndefined(v.priceFinal) ??
+            toNumberOrUndefined(
+              (v as { price_final?: unknown }).price_final,
+            ) ??
+            computeFinalPrice(basePrice, pct)
+          );
+        })
+        .filter((n): n is number => typeof n === "number");
 
-      // Fallback to variantSummary if available
       let priceRange = {
         min: 0,
         max: 0,
@@ -574,26 +760,28 @@ const ProductDetail: React.FC<ProductDetailProps> = ({
       };
 
       if (prices.length > 0) {
+        const min = Math.min(...prices);
+        const max = Math.max(...prices);
         priceRange = {
-          min: Math.min(...prices),
-          max: Math.max(...prices),
-          isSinglePrice: Math.min(...prices) === Math.max(...prices),
+          min,
+          max,
+          isSinglePrice: min === max,
         };
-      } else if (p.variantSummary?.priceRange) {
-        const min = p.variantSummary.priceRange.min || 0;
-        const max = p.variantSummary.priceRange.max || 0;
+      } else {
+        const summaryMin = toNumberOrUndefined(
+          p.variantSummary?.priceRange?.min,
+        );
+        const summaryMax = toNumberOrUndefined(
+          p.variantSummary?.priceRange?.max,
+        );
+        const fallback = toNumberOrUndefined(p.price);
+        const min = summaryMin ?? fallback ?? 0;
+        const max = summaryMax ?? fallback ?? min;
         const isSinglePrice =
-          p.variantSummary.priceRange.isSinglePrice !== false;
+          p.variantSummary?.priceRange?.isSinglePrice ?? min === max;
         priceRange = { min, max, isSinglePrice };
-      } else if (p.price !== undefined) {
-        priceRange = {
-          min: p.price,
-          max: p.price,
-          isSinglePrice: true,
-        };
       }
 
-      // Handle images safely
       const images = Array.isArray(p.images) ? p.images : [];
       let mainImage = "";
 
@@ -602,13 +790,12 @@ const ProductDetail: React.FC<ProductDetailProps> = ({
         mainImage = main?.url || "";
       }
 
-      // Xử lý brand.logo để đảm bảo đúng định dạng yêu cầu
       let brandLogo: { url: string; public_id: string } | undefined = undefined;
       if (p.brand?.logo) {
         if (typeof p.brand.logo === "string") {
           brandLogo = { url: p.brand.logo, public_id: "" };
         } else if (typeof p.brand.logo === "object") {
-          const logoObj = p.brand.logo as any;
+          const logoObj = p.brand.logo as { url?: string; public_id?: string };
           brandLogo = {
             url: logoObj.url || "",
             public_id: logoObj.public_id || "",
@@ -616,9 +803,8 @@ const ProductDetail: React.FC<ProductDetailProps> = ({
         }
       }
 
-      // Ensure all properties match ProductCardProduct interface from the service
       return {
-        _id: p._id,
+        _id: p.id,
         name: p.name || "",
         slug: p.slug || "",
         images: Array.isArray(p.images)
@@ -629,11 +815,14 @@ const ProductDetail: React.FC<ProductDetailProps> = ({
               displayOrder: img.displayOrder || 0,
             }))
           : [],
-        category: p.category || { _id: "", name: "Chưa phân loại" },
+        category: {
+          _id: p.category?.id || "",
+          name: p.category?.name || "Chưa phân loại",
+        },
         brand: {
-          _id: p.brand?._id || "",
+          _id: p.brand?.id || "",
           name: p.brand?.name || "Chưa có thương hiệu",
-          logo: brandLogo, // Sử dụng brandLogo đã được xử lý
+          logo: brandLogo,
         },
         priceRange: {
           min: priceRange.min || 0,
@@ -656,7 +845,7 @@ const ProductDetail: React.FC<ProductDetailProps> = ({
   };
 
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 overscroll-y-contain">
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 lg:gap-12">
         {/* Product Images */}
         <div className="space-y-4">
@@ -706,30 +895,49 @@ const ProductDetail: React.FC<ProductDetailProps> = ({
         {/* Product Info */}
         <div className="space-y-6">
           {/* Title and price */}
-          <div>
+          <div className="space-y-4 rounded-2xl border border-gray-200 bg-white p-4 sm:p-5">
             <h1 className="text-2xl font-bold text-gray-900 sm:text-3xl">
               {product.name}
             </h1>
+            <div className="flex flex-wrap items-center gap-2 text-sm">
+              <span className="rounded-full bg-gray-100 px-3 py-1 font-medium text-gray-700">
+                Thương hiệu: {product.brand?.name}
+              </span>
+              <span className="rounded-full bg-gray-100 px-3 py-1 font-medium text-gray-700">
+                Danh mục: {product.category?.name}
+              </span>
+              {/* <span className="rounded-full px-3 py-1 font-medium text-gray-700">
+                Trạng thái:{" "}
+                {product.stockStatus === "in_stock"
+                  ? "Còn hàng"
+                  : product.stockStatus === "low_stock"
+                    ? "Sắp hết"
+                    : "Hết hàng"}
+              </span> */}
+            </div>
 
             <div className="mt-3">
-              <p className="text-3xl font-bold text-gray-900">
-                {getCurrentVariant()?.priceFinal?.toLocaleString() ||
-                  getCurrentVariant()?.price?.toLocaleString() ||
-                  "Liên hệ"}
-                đ
-              </p>
-
-              {getCurrentVariant()?.percentDiscount &&
-                (getCurrentVariant()?.percentDiscount ?? 0) > 0 && (
-                  <div className="flex items-center space-x-2 mt-1">
-                    <span className="text-lg text-gray-500 line-through">
-                      {getCurrentVariant()?.price?.toLocaleString()}đ
-                    </span>
-                    <span className="text-sm font-medium text-red-600 bg-red-100 px-2 py-1 rounded">
-                      -{getCurrentVariant()?.percentDiscount}%
-                    </span>
-                  </div>
-                )}
+              {typeof displayPrice === "number" ? (
+                <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
+                  <span className="text-3xl font-bold text-red-600">
+                    {displayPrice.toLocaleString("vi-VN")}đ
+                  </span>
+                  {showDiscount && (
+                    <>
+                      <span className="text-lg text-gray-500 line-through">
+                        {basePrice?.toLocaleString("vi-VN")}đ
+                      </span>
+                      <span className="text-sm font-medium text-red-600 bg-red-100 px-2 py-1 rounded">
+                        -{discountPercent}%
+                      </span>
+                    </>
+                  )}
+                </div>
+              ) : (
+                <span className="text-base text-gray-500 italic">
+                  Vui lòng chọn biến thể để xem giá
+                </span>
+              )}
             </div>
           </div>
 
@@ -741,7 +949,7 @@ const ProductDetail: React.FC<ProductDetailProps> = ({
                   <FaStar key={i} className="text-yellow-400 w-4 h-4" />
                 ) : (
                   <FaRegStar key={i} className="text-yellow-400 w-4 h-4" />
-                )
+                ),
               )}
             </div>
             <span className="text-sm text-gray-600">
@@ -750,95 +958,75 @@ const ProductDetail: React.FC<ProductDetailProps> = ({
             </span>
           </div>
 
-          {/* Gender selection */}
-          {attributes?.genders && attributes.genders.length > 0 && (
+          {/* Color selection */}
+          {normalizedVariants.length > 0 && (
             <div>
-              <h3 className="text-lg font-medium mb-3">Giới tính:</h3>
-              <div className="flex gap-2">
-                {attributes.genders.map((gender) => (
+              <h3 className="text-lg font-medium mb-3">Màu sắc:</h3>
+              <div className="flex flex-wrap gap-2">
+                {Array.from(variantByColor.values()).map((colorVariant) => (
                   <button
-                    key={gender.id}
+                    key={colorVariant.id}
                     onClick={() => {
-                      setSelectedGender(gender.id);
-                      setSelectedColorId(null);
+                      setSelectedColorId(colorVariant.colorId);
                       setSelectedSizeId(null);
                     }}
-                    className={`px-4 py-2 border rounded-lg transition-colors ${
-                      selectedGender === gender.id
-                        ? "border-blue-500 bg-blue-50 text-blue-700"
+                    className={`flex items-center gap-2 px-3 py-2 border rounded-lg transition-colors ${
+                      selectedColorId === colorVariant.colorId
+                        ? "border-blue-500 bg-blue-50"
                         : "border-gray-300 hover:border-gray-400"
                     }`}
                   >
-                    {gender.name}
+                    {colorVariant.colorType === "solid" ? (
+                      <div
+                        className="w-4 h-4 rounded-full border"
+                        style={{
+                          backgroundColor: colorVariant.colorCode || "#d1d5db",
+                        }}
+                      />
+                    ) : (
+                      <div className="w-4 h-4 rounded-full border relative overflow-hidden">
+                        <div
+                          style={{
+                            backgroundColor:
+                              colorVariant.colorPalette?.[0] || "#fff",
+                            width: "100%",
+                            height: "100%",
+                            position: "absolute",
+                            left: 0,
+                            top: 0,
+                            clipPath: "inset(0 50% 0 0)",
+                          }}
+                        />
+                        <div
+                          style={{
+                            backgroundColor:
+                              colorVariant.colorPalette?.[1] || "#fff",
+                            width: "100%",
+                            height: "100%",
+                            position: "absolute",
+                            right: 0,
+                            top: 0,
+                            clipPath: "inset(0 0 0 50%)",
+                          }}
+                        />
+                      </div>
+                    )}
+                    <span>{colorVariant.colorName}</span>
                   </button>
                 ))}
               </div>
             </div>
           )}
 
-          {/* Color selection */}
-          {selectedGender && attributes?.colors && (
-            <div>
-              <h3 className="text-lg font-medium mb-3">Màu sắc:</h3>
-              <div className="flex flex-wrap gap-2">
-                {attributes.colors
-                  .filter((color) => {
-                    const variantKey = `${selectedGender}-${color.id}`;
-                    return variants && variants[variantKey];
-                  })
-                  .map((color) => (
-                    <button
-                      key={color.id}
-                      onClick={() => {
-                        setSelectedColorId(color.id);
-                        setSelectedSizeId(null);
-                      }}
-                      className={`flex items-center gap-2 px-3 py-2 border rounded-lg transition-colors ${
-                        selectedColorId === color.id
-                          ? "border-blue-500 bg-blue-50"
-                          : "border-gray-300 hover:border-gray-400"
-                      }`}
-                    >
-                      {color.type === "solid" ? (
-                        <div
-                          className="w-4 h-4 rounded-full border"
-                          style={{ backgroundColor: color.code }}
-                        />
-                      ) : (
-                        <div className="w-4 h-4 rounded-full border relative overflow-hidden">
-                          <div
-                            style={{
-                              backgroundColor: color.colors?.[0] || "#fff",
-                              width: "100%",
-                              height: "100%",
-                              position: "absolute",
-                              left: 0,
-                              top: 0,
-                              clipPath: "inset(0 50% 0 0)",
-                            }}
-                          />
-                          <div
-                            style={{
-                              backgroundColor: color.colors?.[1] || "#fff",
-                              width: "100%",
-                              height: "100%",
-                              position: "absolute",
-                              right: 0,
-                              top: 0,
-                              clipPath: "inset(0 0 0 50%)",
-                            }}
-                          />
-                        </div>
-                      )}
-                      <span>{color.name}</span>
-                    </button>
-                  ))}
-              </div>
+          {normalizedVariants.length === 0 && (
+            <div className="rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-800">
+              Sản phẩm này chưa có biến thể màu/size hoặc dữ liệu biến thể chưa
+              đúng định dạng.
             </div>
           )}
 
           {/* Size selection với size description */}
-          {selectedGender && selectedColorId && getCurrentVariant() && (
+          {selectedColorId && getCurrentVariant() && (
             <div>
               <div className="flex items-center justify-between mb-3">
                 <h3 className="text-lg font-medium">Kích thước:</h3>
@@ -863,8 +1051,8 @@ const ProductDetail: React.FC<ProductDetailProps> = ({
                           selectedSizeId === sizeInfo.sizeId
                             ? "border-blue-500 bg-blue-50 text-blue-700"
                             : sizeInfo.quantity === 0
-                            ? "border-gray-200 bg-gray-100 text-gray-400 cursor-not-allowed"
-                            : "border-gray-300 hover:border-gray-400"
+                              ? "border-gray-200 bg-gray-100 text-gray-400 cursor-not-allowed"
+                              : "border-gray-300 hover:border-gray-400"
                         }`}
                       >
                         {sizeInfo.sizeValue}
@@ -910,8 +1098,13 @@ const ProductDetail: React.FC<ProductDetailProps> = ({
                   <div className="text-sm text-gray-600 space-y-1">
                     <p>• Đo vòng ngực, vòng eo và vòng mông chính xác</p>
                     <p>• So sánh số đo cơ thể với bảng size của sản phẩm</p>
-                    <p>• Nếu nằm giữa 2 size, ưu tiên size lớn hơn để thoải mái</p>
-                    <p>• Với form ôm, nên chọn đúng size; form rộng có thể giảm 1 size</p>
+                    <p>
+                      • Nếu nằm giữa 2 size, ưu tiên size lớn hơn để thoải mái
+                    </p>
+                    <p>
+                      • Với form ôm, nên chọn đúng size; form rộng có thể giảm 1
+                      size
+                    </p>
                   </div>
                 </div>
               )}
@@ -936,6 +1129,7 @@ const ProductDetail: React.FC<ProductDetailProps> = ({
 
                 <input
                   type="text"
+                  inputMode="numeric"
                   value={quantityInput}
                   onChange={(e) => handleQuantityChange(e.target.value)}
                   onBlur={handleQuantityBlur}
@@ -946,7 +1140,7 @@ const ProductDetail: React.FC<ProductDetailProps> = ({
                   onClick={() => {
                     const newQty = Math.min(
                       availableStock,
-                      selectedQuantity + 1
+                      selectedQuantity + 1,
                     );
                     setSelectedQuantity(newQty);
                     setQuantityInput(newQty.toString());
@@ -963,76 +1157,73 @@ const ProductDetail: React.FC<ProductDetailProps> = ({
           )}
 
           {/* Add to cart & buy now buttons */}
-          <div className="flex flex-wrap gap-4 pt-4">
-            <button
-              onClick={handleAddToCart}
-              disabled={
-                loadingAdd ||
-                !selectedSizeId ||
-                availableStock < selectedQuantity
-              }
-              className={`flex items-center justify-center gap-2 px-6 py-3 rounded-lg font-medium ${
-                loadingAdd ||
-                !selectedSizeId ||
-                availableStock < selectedQuantity
-                  ? "bg-gray-300 text-gray-500 cursor-not-allowed"
-                  : "bg-blue-600 text-white hover:bg-blue-700 transform hover:scale-105 transition-all duration-200"
-              }`}
-            >
-              {loadingAdd ? (
-                <div className="animate-spin h-5 w-5 border-2 border-white border-t-transparent rounded-full"></div>
-              ) : (
-                <>
-                  <FiShoppingCart size={20} />
-                  <span>Thêm vào giỏ hàng</span>
-                </>
-              )}
-            </button>
+          <div className="space-y-3 rounded-2xl border border-gray-200 bg-gray-50 p-4">
+            <p className="text-sm text-gray-600">
+              {!selectionReady
+                ? "Chọn đầy đủ giới tính, màu và size để tiếp tục."
+                : availableStock > 0
+                  ? `Sẵn sàng đặt hàng - còn ${availableStock} sản phẩm.`
+                  : "Biến thể đã chọn hiện đang hết hàng."}
+            </p>
+            <div className="flex flex-wrap gap-4 pt-1">
+              <button
+                onClick={handleAddToCart}
+                disabled={loadingAdd || !canPurchase}
+                className={`flex cursor-pointer items-center justify-center gap-2 px-6 py-3 rounded-lg font-medium transition-colors duration-200 ${
+                  loadingAdd || !canPurchase
+                    ? "bg-gray-300 text-gray-500 cursor-not-allowed"
+                    : "bg-blue-600 text-white hover:bg-blue-700"
+                }`}
+              >
+                {loadingAdd ? (
+                  <div className="animate-spin h-5 w-5 border-2 border-white border-t-transparent rounded-full"></div>
+                ) : (
+                  <>
+                    <FiShoppingCart size={20} />
+                    <span>Thêm vào giỏ hàng</span>
+                  </>
+                )}
+              </button>
 
-            <button
-              onClick={handleBuyNow}
-              disabled={
-                loadingBuyNow ||
-                !selectedSizeId ||
-                availableStock < selectedQuantity
-              }
-              className={`flex items-center justify-center gap-2 px-6 py-3 rounded-lg font-medium ${
-                loadingBuyNow ||
-                !selectedSizeId ||
-                availableStock < selectedQuantity
-                  ? "bg-gray-300 text-gray-500 cursor-not-allowed"
-                  : "bg-red-600 text-white hover:bg-red-700 transform hover:scale-105 transition-all duration-200"
-              }`}
-            >
-              {loadingBuyNow ? (
-                <div className="animate-spin h-5 w-5 border-2 border-white border-t-transparent rounded-full"></div>
-              ) : (
-                <>
-                  <FiShoppingBag size={20} />
-                  <span>Mua ngay</span>
-                </>
-              )}
-            </button>
+              <button
+                onClick={handleBuyNow}
+                disabled={loadingBuyNow || !canPurchase}
+                className={`flex cursor-pointer items-center justify-center gap-2 px-6 py-3 rounded-lg font-medium transition-colors duration-200 ${
+                  loadingBuyNow || !canPurchase
+                    ? "bg-gray-300 text-gray-500 cursor-not-allowed"
+                    : "bg-red-600 text-white hover:bg-red-700"
+                }`}
+              >
+                {loadingBuyNow ? (
+                  <div className="animate-spin h-5 w-5 border-2 border-white border-t-transparent rounded-full"></div>
+                ) : (
+                  <>
+                    <FiShoppingBag size={20} />
+                    <span>Mua ngay</span>
+                  </>
+                )}
+              </button>
 
-            <button
-              onClick={handleToggleWishlist}
-              disabled={likeLoading || !selectedColorId}
-              className={`flex items-center justify-center gap-2 px-4 py-3 rounded-lg border font-medium ${
-                likeLoading || !selectedColorId
-                  ? "border-gray-300 text-gray-400 cursor-not-allowed"
-                  : isLiked
-                  ? "border-red-500 text-red-500 bg-red-50 hover:bg-red-100"
-                  : "border-gray-300 text-gray-700 hover:border-gray-400 hover:bg-gray-50"
-              }`}
-            >
-              {likeLoading ? (
-                <div className="animate-spin h-5 w-5 border-2 border-gray-500 border-t-transparent rounded-full"></div>
-              ) : isLiked ? (
-                <AiFillHeart size={20} className="text-red-500" />
-              ) : (
-                <AiOutlineHeart size={20} />
-              )}
-            </button>
+              <button
+                onClick={handleToggleWishlist}
+                disabled={likeLoading || !selectedColorId}
+                className={`flex cursor-pointer items-center justify-center gap-2 px-4 py-3 rounded-lg border font-medium transition-colors duration-200 ${
+                  likeLoading || !selectedColorId
+                    ? "border-gray-300 text-gray-400 cursor-not-allowed"
+                    : isLiked
+                      ? "border-red-500 text-red-500 bg-red-50 hover:bg-red-100"
+                      : "border-gray-300 text-gray-700 hover:border-gray-400 hover:bg-gray-50"
+                }`}
+              >
+                {likeLoading ? (
+                  <div className="animate-spin h-5 w-5 border-2 border-gray-500 border-t-transparent rounded-full"></div>
+                ) : isLiked ? (
+                  <AiFillHeart size={20} className="text-red-500" />
+                ) : (
+                  <AiOutlineHeart size={20} />
+                )}
+              </button>
+            </div>
           </div>
 
           {/* Tabs */}
@@ -1062,7 +1253,7 @@ const ProductDetail: React.FC<ProductDetailProps> = ({
             <div className="py-4">
               {activeTab === "details" && <ProductInfo product={product} />}
               {activeTab === "reviews" && (
-                <ProductComments productId={product._id || product.id || ""} />
+                <ProductComments productId={product.id} />
               )}
             </div>
           </div>
@@ -1102,7 +1293,6 @@ const ProductDetail: React.FC<ProductDetailProps> = ({
           ) : (
             <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-4 md:gap-6">
               {(() => {
-                // Use relatedProducts first, fallback to similarProducts
                 const sourceProducts =
                   relatedProducts.length > 0
                     ? relatedProducts
@@ -1121,7 +1311,7 @@ const ProductDetail: React.FC<ProductDetailProps> = ({
                         navigate(
                           `/product/${
                             relatedProduct.slug || relatedProduct._id
-                          }`
+                          }`,
                         )
                       }
                     />

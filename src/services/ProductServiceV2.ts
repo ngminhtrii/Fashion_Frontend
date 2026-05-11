@@ -1,7 +1,6 @@
 import { axiosInstance, axiosInstanceAuth } from "../utils/axiosIntance";
 import { toast } from "react-hot-toast";
 
-// Product Interfaces
 export interface ProductImage {
   url: string;
   public_id: string;
@@ -37,8 +36,6 @@ export interface Product {
   updatedAt: string;
   deletedAt?: string | null;
   deletedBy?: string | { _id: string; name?: string } | null;
-
-  // Add missing fields for ProductCard compatibility
   priceRange?: {
     min: number | null;
     max: number | null;
@@ -71,11 +68,10 @@ export interface Product {
   totalInventory?: number;
 }
 
-// Add ProductCardProduct interface for explicit ProductCard usage
 export interface ProductCardProduct {
   _id: string;
   name: string;
-  slug?: string; // Cập nhật để có thể là optional
+  slug?: string;
   images?: ProductImage[];
   category?: {
     _id: string;
@@ -107,16 +103,57 @@ export interface ProductCardProduct {
   mainImage?: string;
 }
 
-// Helper type to convert Product to ProductCardProduct
 export type ProductToCardProduct = (product: Product) => ProductCardProduct;
 
-// Helper function to convert Product to ProductCardProduct
+const coerceNumber = (value: unknown): number | undefined => {
+  if (typeof value === "number" && Number.isFinite(value)) return value;
+  if (typeof value === "string" && value.trim() !== "") {
+    const n = Number(value);
+    return Number.isFinite(n) ? n : undefined;
+  }
+  if (value && typeof value === "object") {
+    const obj = value as { toNumber?: () => number; toString?: () => string };
+    if (typeof obj.toNumber === "function") {
+      try {
+        const n = obj.toNumber();
+        if (Number.isFinite(n)) return n;
+      } catch {
+        /* fall through */
+      }
+    }
+    if (typeof obj.toString === "function") {
+      const n = Number(obj.toString());
+      if (Number.isFinite(n)) return n;
+    }
+  }
+  return undefined;
+};
+
 export const convertToProductCardProduct: ProductToCardProduct = (product) => {
-  const priceRange = product.priceRange || {
-    min: 0,
-    max: 0,
-    isSinglePrice: true,
-  };
+  const summaryRange = product.variantSummary?.priceRange;
+  const topRange = product.priceRange;
+
+  const rawMin = coerceNumber(topRange?.min) ?? coerceNumber(summaryRange?.min);
+  const rawMax = coerceNumber(topRange?.max) ?? coerceNumber(summaryRange?.max);
+  const fallbackPrice = coerceNumber(product.price);
+
+  const min = rawMin ?? fallbackPrice ?? 0;
+  const max = rawMax ?? fallbackPrice ?? min;
+  const isSinglePrice =
+    topRange?.isSinglePrice ?? summaryRange?.isSinglePrice ?? min === max;
+
+  const discountInfo = product.variantSummary?.discount;
+  const discountPercent =
+    coerceNumber(product.discountPercent) ??
+    coerceNumber(product.maxDiscountPercent) ??
+    coerceNumber(discountInfo?.maxPercent) ??
+    0;
+  const hasDiscount =
+    typeof product.hasDiscount === "boolean"
+      ? product.hasDiscount
+      : (discountInfo?.hasDiscount ?? discountPercent > 0);
+  const salePercentage =
+    coerceNumber(product.salePercentage) ?? (hasDiscount ? discountPercent : 0);
 
   return {
     _id: product._id,
@@ -126,20 +163,24 @@ export const convertToProductCardProduct: ProductToCardProduct = (product) => {
     category: product.category,
     brand: product.brand,
     priceRange: {
-      min: priceRange.min || 0,
-      max: priceRange.max || 0,
-      isSinglePrice: priceRange.isSinglePrice !== false,
+      min,
+      max,
+      isSinglePrice,
     },
-    originalPrice: product.originalPrice,
-    averageRating: product.averageRating || product.rating || 0,
-    reviewCount: product.reviewCount || product.numReviews || 0,
+    originalPrice: coerceNumber(product.originalPrice),
+    averageRating:
+      coerceNumber(product.averageRating) ?? coerceNumber(product.rating) ?? 0,
+    reviewCount:
+      coerceNumber(product.reviewCount) ??
+      coerceNumber(product.numReviews) ??
+      0,
     isNew: product.isNew,
-    salePercentage: product.salePercentage,
+    salePercentage,
     stockStatus: product.stockStatus,
     totalQuantity: product.totalQuantity,
-    price: product.price,
-    discountPercent: product.discountPercent,
-    hasDiscount: product.hasDiscount,
+    price: fallbackPrice ?? min,
+    discountPercent,
+    hasDiscount,
     mainImage: product.mainImage,
   };
 };
@@ -243,13 +284,13 @@ export interface ProductInventoryInfo {
 export const productAdminService = {
   // Lấy danh sách sản phẩm (có phân trang và filter)
   getProducts: (
-    params?: ProductQueryParams
+    params?: ProductQueryParams,
   ): Promise<{ data: ApiResponse<Product[]> }> =>
     axiosInstanceAuth.get("/api/v1/admin/products", { params }),
 
   // Lấy danh sách sản phẩm đã xóa
   getDeletedProducts: (
-    params?: ProductQueryParams
+    params?: ProductQueryParams,
   ): Promise<{ data: ApiResponse<Product[]> }> =>
     axiosInstanceAuth.get("/api/v1/admin/products/deleted", { params }),
 
@@ -259,14 +300,14 @@ export const productAdminService = {
 
   // Tạo sản phẩm mới
   createProduct: (
-    data: CreateProductData
+    data: CreateProductData,
   ): Promise<{ data: ApiResponse<Product> }> =>
     axiosInstanceAuth.post("/api/v1/admin/products", data),
 
   // Cập nhật sản phẩm
   updateProduct: (
     id: string,
-    data: UpdateProductData
+    data: UpdateProductData,
   ): Promise<{ data: ApiResponse<Product> }> =>
     axiosInstanceAuth.put(`/api/v1/admin/products/${id}`, data),
 
@@ -277,7 +318,7 @@ export const productAdminService = {
   // Khôi phục sản phẩm đã xóa
   restoreProduct: (
     id: string,
-    restoreVariants: boolean = true
+    restoreVariants: boolean = true,
   ): Promise<{ data: ApiResponse<Product> }> =>
     axiosInstanceAuth.put(`/api/v1/admin/products/${id}/restore`, {
       restoreVariants,
@@ -289,7 +330,7 @@ export const productAdminService = {
     data: {
       isActive: boolean;
       cascade?: boolean;
-    }
+    },
   ): Promise<{ data: ApiResponse<Product> }> =>
     axiosInstanceAuth.patch(`/api/v1/admin/products/${id}/status`, data),
 
@@ -302,7 +343,7 @@ export const productAdminService = {
 export const productPublicService = {
   // Lấy danh sách sản phẩm công khai với filter phức tạp
   getProducts: (
-    params?: ProductQueryParams
+    params?: ProductQueryParams,
   ): Promise<{ data: ApiResponse<Product[]> }> =>
     axiosInstance.get("/api/v1/products", { params }),
 
@@ -343,7 +384,7 @@ export const productPublicService = {
     try {
       const response = await axiosInstance.get(
         `/api/v1/products/related/${id}`,
-        { params }
+        { params },
       );
       return response;
     } catch (error: any) {
