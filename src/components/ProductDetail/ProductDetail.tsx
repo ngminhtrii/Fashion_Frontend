@@ -1160,10 +1160,10 @@ const ProductDetail: React.FC<ProductDetailProps> = ({
           <div className="space-y-3 rounded-2xl border border-gray-200 bg-gray-50 p-4">
             <p className="text-sm text-gray-600">
               {!selectionReady
-                ? "Chọn đầy đủ giới tính, màu và size để tiếp tục."
+                ? "Chọn màu và size để tiếp tục."
                 : availableStock > 0
                   ? `Sẵn sàng đặt hàng - còn ${availableStock} sản phẩm.`
-                  : "Biến thể đã chọn hiện đang hết hàng."}
+                  : "Sản phẩm đã chọn hiện đang hết hàng."}
             </p>
             <div className="flex flex-wrap gap-4 pt-1">
               <button

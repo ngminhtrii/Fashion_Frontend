@@ -151,6 +151,26 @@ const createMockAdminUser = (normalizedEmail: string): User => ({
   isVerified: true,
 });
 
+const mapAuthServiceUser = (authUser: {
+  id: string;
+  name: string;
+  email: string;
+  role: string;
+  phone?: string | null;
+  avatarUrl?: string | null;
+  isVerified?: boolean;
+  isActive?: boolean;
+}): User => ({
+  id: authUser.id,
+  name: authUser.name,
+  email: authUser.email,
+  role: authUser.role,
+  phone: authUser.phone,
+  avatarUrl: authUser.avatarUrl,
+  isVerified: authUser.isVerified,
+  isActive: authUser.isActive,
+});
+
 export const AuthProvider: React.FC<{ children: ReactNode }> = ({
   children,
 }) => {
@@ -175,11 +195,11 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({
     [],
   );
 
-  const checkStoredAuth = useCallback(() => {
-    const token = localStorage.getItem(AUTH_STORAGE_KEYS.token);
+  const checkStoredAuth = useCallback(async () => {
+    const token = localStorage.getItem(AUTH_STORAGE_KEYS.accessToken);
     const storedUser = localStorage.getItem(AUTH_STORAGE_KEYS.user);
 
-    if (!token || !storedUser) {
+    if (!token) {
       clearAuthState();
       return;
     }
@@ -187,14 +207,34 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({
     try {
       const decodedToken = jwtDecode<{ exp: number }>(token);
       const currentTime = Date.now() / 1000;
-
       if (decodedToken.exp < currentTime) {
         clearAuthState();
         return;
       }
 
-      const userData = JSON.parse(storedUser) as User;
-      setUser(userData);
+      localStorage.setItem(AUTH_STORAGE_KEYS.token, token);
+
+      if (storedUser) {
+        const userData = JSON.parse(storedUser) as User;
+        setUser(userData);
+        setIsAuthenticated(true);
+        return;
+      }
+
+      const meResponse = await authService.getMe();
+      const meUser = meResponse.data?.data;
+
+      if (!meUser) {
+        clearAuthState();
+        return;
+      }
+
+      const normalizedUser = mapAuthServiceUser(meUser);
+      localStorage.setItem(
+        AUTH_STORAGE_KEYS.user,
+        JSON.stringify(normalizedUser),
+      );
+      setUser(normalizedUser);
       setIsAuthenticated(true);
     } catch {
       clearAuthState();
@@ -241,12 +281,12 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({
    * Kiểm tra xem người dùng đã đăng nhập hay chưa khi khởi động app
    */
   useEffect(() => {
-    const initializeAuth = () => {
-      checkStoredAuth();
+    const initializeAuth = async () => {
+      await checkStoredAuth();
       setLoading(false);
       setIsLoading(false);
     };
-    initializeAuth();
+    void initializeAuth();
   }, [checkStoredAuth]);
 
   /**
@@ -290,16 +330,7 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({
           throw new Error(t("auth.error.login.missingToken"));
         }
 
-        const userInfo: User = {
-          id: authUser.id,
-          name: authUser.name,
-          email: authUser.email,
-          role: authUser.role,
-          phone: authUser.phone,
-          avatarUrl: authUser.avatarUrl,
-          isVerified: authUser.isVerified,
-          isActive: authUser.isActive,
-        };
+        const userInfo: User = mapAuthServiceUser(authUser);
 
         setAuthenticatedUser(userInfo, accessToken, refreshToken);
 

@@ -92,7 +92,8 @@ interface CustomAxiosRequestConfig extends InternalAxiosRequestConfig {
 // Request interceptor cho authenticated routes
 axiosInstanceAuth.interceptors.request.use(
   (config) => {
-    const accessToken = localStorage.getItem("accessToken");
+    const accessToken =
+      localStorage.getItem("accessToken") || localStorage.getItem("token");
     if (accessToken) {
       config.headers.Authorization = `Bearer ${accessToken}`;
     }
@@ -137,6 +138,7 @@ axiosInstanceAuth.interceptors.response.use(
 
           // Lưu token mới vào localStorage
           localStorage.setItem("accessToken", newAccessToken);
+          localStorage.setItem("token", newAccessToken);
 
           // Cập nhật Authorization header và thực hiện lại request
           originalRequest.headers.Authorization = `Bearer ${newAccessToken}`;
@@ -145,6 +147,7 @@ axiosInstanceAuth.interceptors.response.use(
           return axiosInstanceAuth(originalRequest as AxiosRequestConfig);
         } else {
           // Nếu refresh không thành công, đăng xuất
+          localStorage.removeItem("token");
           localStorage.removeItem("accessToken");
           localStorage.removeItem("refreshToken");
           localStorage.removeItem("user");
@@ -154,6 +157,7 @@ axiosInstanceAuth.interceptors.response.use(
         }
       } catch (refreshError) {
         // Xử lý lỗi refresh token
+        localStorage.removeItem("token");
         localStorage.removeItem("accessToken");
         localStorage.removeItem("refreshToken");
         localStorage.removeItem("user");
