@@ -8,17 +8,42 @@ import {
   UNIT_BY_CATEGORY_TYPE,
   type CategoryType,
 } from "../../../services/mockAdminData";
-import type { Variant } from "../../../model/Variant";
+
+export interface VariantFormEditingValue {
+  _id?: string;
+  variant_id?: string;
+  product_id?: string;
+  product?: { _id?: string; product_id?: string } | string;
+  color?:
+    | string
+    | {
+        id?: string;
+        color_id?: string;
+        _id?: string;
+        name?: string;
+        code?: string;
+        type?: "solid" | "half";
+        colors?: string[];
+      };
+  price?: number;
+  costPrice?: number;
+  percentDiscount?: number;
+  sizes?: Array<{
+    size?:
+      | string
+      | {
+          _id?: string;
+          size_id?: string;
+          value?: string | number;
+          description?: string;
+          type?: CategoryType;
+        };
+    quantity: number;
+  }>;
+}
 
 interface VariantFormProps {
-  editingVariant: (Variant & {
-    _id?: string;
-    product?: { _id?: string } | string;
-    color?: { id?: string; color_id?: string } | string;
-    costPrice?: number;
-    percentDiscount?: number;
-    sizes?: Array<{ size?: { _id?: string } | string; quantity: number }>;
-  }) | null;
+  editingVariant: VariantFormEditingValue | null;
   onSuccess: () => void;
   fixedProductId?: string;
   fixedCategoryType?: CategoryType | null;
@@ -46,20 +71,45 @@ interface SizeOption {
   type: CategoryType;
 }
 
+interface VariantFormSizeRow {
+  size: string;
+  quantity: string | number;
+}
+
+interface VariantFormState {
+  product: string;
+  color: string;
+  price: string | number;
+  costPrice: string | number;
+  percentDiscount: string | number;
+  sizes: VariantFormSizeRow[];
+}
+
+const emptyFormState = (product: string): VariantFormState => ({
+  product,
+  color: "",
+  price: "",
+  costPrice: "",
+  percentDiscount: "",
+  sizes: [{ size: "", quantity: "" }],
+});
+
+function readListPayload<T>(payload: unknown): T[] {
+  if (payload == null || typeof payload !== "object") return [];
+  const o = payload as Record<string, unknown>;
+  const raw = o.data ?? o.products;
+  return Array.isArray(raw) ? (raw as T[]) : [];
+}
+
 const VariantForm: React.FC<VariantFormProps> = ({
   editingVariant,
   onSuccess,
   fixedProductId,
   fixedCategoryType,
 }) => {
-  const [form, setForm] = useState<any>({
-    product: fixedProductId || "",
-    color: "",
-    price: "",
-    costPrice: "",
-    percentDiscount: "",
-    sizes: [{ size: "", quantity: "" }],
-  });
+  const [form, setForm] = useState<VariantFormState>(() =>
+    emptyFormState(fixedProductId || ""),
+  );
 
   const [products, setProducts] = useState<ProductOption[]>([]);
   const [colors, setColors] = useState<ColorOption[]>([]);
@@ -69,33 +119,30 @@ const VariantForm: React.FC<VariantFormProps> = ({
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  // Tính giá bán sau giảm và lợi nhuận dự kiến
   const price = Number(form.price) || 0;
   const costPrice = Number(form.costPrice) || 0;
   const pctDiscount = Number(form.percentDiscount) || 0;
   const priceFinal = Math.round(price * (1 - pctDiscount / 100));
   const profit = priceFinal - costPrice;
 
-  // Load lists
   useEffect(() => {
     productApi
       .getAll({ limit: 100 })
-      .then((res) => setProducts((res.data.data as ProductOption[]) || []));
+      .then((res) => setProducts(readListPayload<ProductOption>(res.data)));
     colorApi
       .getAll()
-      .then((res) => setColors((res.data.data as ColorOption[]) || []));
+      .then((res) => setColors(readListPayload<ColorOption>(res.data)));
   }, []);
 
   const loadSizesByType = async (type: CategoryType) => {
     try {
       const res = await sizeApi.getByType(type);
-      setFilteredSizes((res.data.data as SizeOption[]) || []);
+      setFilteredSizes(readListPayload<SizeOption>(res.data));
     } catch {
       setFilteredSizes([]);
     }
   };
 
-  // Nếu có fixedProductId → auto-select và lock sản phẩm ngay khi products load xong
   useEffect(() => {
     if (!fixedProductId || editingVariant) return;
 
@@ -106,8 +153,7 @@ const VariantForm: React.FC<VariantFormProps> = ({
       | CategoryType
       | undefined;
 
-    // Lock cứng product khi dialog được mở từ trang chi tiết.
-    setForm((prev: any) => ({ ...prev, product: fixedProductId }));
+    setForm((prev) => ({ ...prev, product: fixedProductId }));
 
     if (catType) {
       setSelectedCategoryType(catType);
@@ -119,7 +165,6 @@ const VariantForm: React.FC<VariantFormProps> = ({
     }
   }, [fixedProductId, products, editingVariant, fixedCategoryType]);
 
-  // Khi editingVariant thay đổi → populate form
   useEffect(() => {
     if (editingVariant) {
       const productId =
@@ -133,6 +178,7 @@ const VariantForm: React.FC<VariantFormProps> = ({
           ? editingVariant.color
           : editingVariant.color?.id ||
             editingVariant.color?.color_id ||
+            editingVariant.color?._id ||
             "";
       const matchedProduct = products.find((p) => p._id === productId);
       if (matchedProduct) {
@@ -141,40 +187,34 @@ const VariantForm: React.FC<VariantFormProps> = ({
         loadSizesByType(catType);
       }
       setForm({
-        product: productId,
+        product: String(productId ?? ""),
         color: colorId,
-        price: editingVariant.price,
+        price: editingVariant.price ?? "",
         costPrice: editingVariant.costPrice ?? "",
         percentDiscount: editingVariant.percentDiscount ?? "",
-        sizes: editingVariant.sizes?.map((s: any) => ({
-          size: s.size?._id || s.size,
+        sizes: editingVariant.sizes?.map((s) => ({
+          size:
+            typeof s.size === "string"
+              ? s.size
+              : (s.size?._id ?? s.size?.size_id ?? ""),
           quantity: s.quantity,
         })) || [{ size: "", quantity: "" }],
       });
     } else {
-      setForm({
-        product: fixedProductId || "",
-        color: "",
-        price: "",
-        costPrice: "",
-        percentDiscount: "",
-        sizes: [{ size: "", quantity: "" }],
-      });
+      setForm(emptyFormState(fixedProductId || ""));
       if (!fixedProductId) {
         setSelectedCategoryType(null);
         setFilteredSizes([]);
       } else if (fixedCategoryType) {
-        // Để cố định loại danh mục cho trường hợp add variant theo sản phẩm hiện tại.
         setSelectedCategoryType(fixedCategoryType);
       }
     }
     setError(null);
   }, [editingVariant, products, fixedProductId, fixedCategoryType]);
 
-  // Khi chọn sản phẩm → xác định loại danh mục → lọc sizes
   const handleProductChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
     const productId = e.target.value;
-    setForm((prev: any) => ({
+    setForm((prev) => ({
       ...prev,
       product: productId,
       sizes: [{ size: "", quantity: "" }],
@@ -197,27 +237,35 @@ const VariantForm: React.FC<VariantFormProps> = ({
     const { name, value } = e.target;
     if (name.startsWith("sizes.") && typeof idx === "number") {
       const field = name.split(".")[1];
-      setForm((prev: any) => {
-        const sizes = [...prev.sizes];
-        sizes[idx][field] = value;
+      if (field !== "size" && field !== "quantity") return;
+      setForm((prev) => {
+        const sizes = prev.sizes.map((row, i) =>
+          i === idx ? { ...row, [field]: value } : row,
+        );
         return { ...prev, sizes };
       });
-    } else {
-      setForm((prev: any) => ({ ...prev, [name]: value }));
+    } else if (
+      name === "product" ||
+      name === "color" ||
+      name === "price" ||
+      name === "costPrice" ||
+      name === "percentDiscount"
+    ) {
+      setForm((prev) => ({ ...prev, [name]: value }));
     }
   };
 
   const handleAddSize = () => {
-    setForm((prev: any) => ({
+    setForm((prev) => ({
       ...prev,
       sizes: [...prev.sizes, { size: "", quantity: "" }],
     }));
   };
 
   const handleRemoveSize = (idx: number) => {
-    setForm((prev: any) => ({
+    setForm((prev) => ({
       ...prev,
-      sizes: prev.sizes.filter((_: any, i: number) => i !== idx),
+      sizes: prev.sizes.filter((_, i) => i !== idx),
     }));
   };
 
@@ -234,29 +282,29 @@ const VariantForm: React.FC<VariantFormProps> = ({
         setError("Vui lòng chọn màu sắc.");
         return;
       }
-      const hasInvalidSize = (form.sizes || []).some((s: any) => !s.size);
+      const hasInvalidSize = (form.sizes || []).some((s) => !s.size);
       if (hasInvalidSize) {
         setError("Vui lòng chọn đầy đủ kích thước cho từng dòng.");
         return;
       }
 
       if (editingVariant) {
-        await variantApi.updateVariant(
-          editingVariant._id || editingVariant.variant_id,
-          form,
-        );
+        const variantKey =
+          editingVariant._id ?? editingVariant.variant_id ?? "";
+        if (!variantKey) {
+          setError("Không xác định được biến thể để cập nhật.");
+          return;
+        }
+        await variantApi.updateVariant(variantKey, {
+          ...form,
+        } as Record<string, unknown>);
       } else {
-        await variantApi.createVariant(form);
+        await variantApi.createVariant({
+          ...form,
+        } as Record<string, unknown>);
       }
       onSuccess();
-      setForm({
-        product: fixedProductId || "",
-        color: "",
-        price: "",
-        costPrice: "",
-        percentDiscount: "",
-        sizes: [{ size: "", quantity: "" }],
-      });
+      setForm(emptyFormState(fixedProductId || ""));
       if (!fixedProductId) {
         setSelectedCategoryType(null);
         setFilteredSizes([]);
@@ -433,7 +481,7 @@ const VariantForm: React.FC<VariantFormProps> = ({
           </p>
         )}
         <div className="space-y-2">
-          {form.sizes.map((s: any, idx: number) => (
+          {form.sizes.map((s, idx) => (
             <div key={idx} className="flex gap-2">
               <select
                 name="sizes.size"
