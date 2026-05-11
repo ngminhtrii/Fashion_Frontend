@@ -1,16 +1,17 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useMemo, useCallback } from "react";
 import { useNavigate } from "react-router-dom";
+import { HiOutlineInbox } from "react-icons/hi2";
+import { IoIosSearch } from "react-icons/io";
 import { productApi } from "../../../services/ProductService";
 import { brandApi } from "../../../services/BrandService";
 import { categoryApi } from "../../../services/CategoryService";
 import { Product } from "../../../model/Product";
 import AddProduct from "./AddProduct";
+import EditProduct from "./EditProduct";
 import AdminRowActionMenu from "../../../components/Admin/AdminRowActionMenu";
 
 const ProductPage = () => {
-  const getProductId = (product: Product) =>
-    product.id || (product as unknown as { _id?: string })._id || "";
-
+  const getProductId = (product: Product) => product.id;
   const navigate = useNavigate();
   const [products, setProducts] = useState<Product[]>([]);
   const [loading, setLoading] = useState(true);
@@ -19,20 +20,12 @@ const ProductPage = () => {
   const [showEdit, setShowEdit] = useState(false);
   const [showDelete, setShowDelete] = useState(false);
   const [showDeleted, setShowDeleted] = useState(false);
-
-  // Modal cập nhật trạng thái active
+  const [searchQuery, setSearchQuery] = useState("");
   const [showActiveModal, setShowActiveModal] = useState(false);
-  const [activeForm, setActiveForm] = useState({ isActive: false, cascade: true });
-
-  // State cho form sửa
-  const [editForm, setEditForm] = useState({
-    name: "",
-    description: "",
-    category: "",
-    brand: "",
+  const [activeForm, setActiveForm] = useState({
+    isActive: false,
+    cascade: true,
   });
-  const [editLoading, setEditLoading] = useState(false);
-  const [editError, setEditError] = useState<string | null>(null);
 
   const [brands, setBrands] = useState<{ id: string; name: string }[]>([]);
   const [categories, setCategories] = useState<{ id: string; name: string }[]>(
@@ -40,23 +33,24 @@ const ProductPage = () => {
   );
   const [filterCategory, setFilterCategory] = useState<string>("");
 
-  const fetchProducts = async () => {
+  const fetchProducts = useCallback(async () => {
     setLoading(true);
     try {
       const res = showDeleted
         ? await productApi.getDeleted()
         : await productApi.getAll();
-      setProducts(res.data.data || []);
+      const payload = (res as { data?: { data?: Product[] } })?.data?.data;
+      setProducts(payload || []);
     } catch {
       setProducts([]);
     } finally {
       setLoading(false);
     }
-  };
+  }, [showDeleted]);
 
   useEffect(() => {
     fetchProducts();
-  }, [showDeleted]);
+  }, [fetchProducts]);
 
   useEffect(() => {
     categoryApi.getAll().then((res: unknown) => {
@@ -68,19 +62,49 @@ const ProductPage = () => {
   }, []);
 
   useEffect(() => {
-    if (showEdit) {
-      brandApi.getAll().then((res: unknown) => {
-        const payload = (
-          res as { data?: { data?: { id: string; name: string }[] } }
-        )?.data?.data;
-        setBrands(payload || []);
-      });
-    }
-  }, [showEdit]);
+    brandApi.getAll().then((res: unknown) => {
+      const payload = (
+        res as { data?: { data?: { id: string; name: string }[] } }
+      )?.data?.data;
+      setBrands(payload || []);
+    });
+  }, []);
 
-  const filteredProducts = filterCategory
-    ? products.filter((p) => p.categoryId === filterCategory)
-    : products;
+  const filteredProducts = useMemo(
+    () =>
+      products.filter((product) => {
+        const categoryName =
+          product.category?.name ||
+          categories.find((cat) => cat.id === product.categoryId)?.name ||
+          "";
+        const brandName =
+          product.brand?.name ||
+          brands.find((brand) => brand.id === product.brandId)?.name ||
+          "";
+        const query = searchQuery.trim().toLowerCase();
+        const matchesSearch = query
+          ? [product.name, product.description, categoryName, brandName]
+              .filter(Boolean)
+              .some((value) => value.toLowerCase().includes(query))
+          : true;
+        const matchesCategory = filterCategory
+          ? product.categoryId === filterCategory
+          : true;
+
+        return matchesSearch && matchesCategory;
+      }),
+    [brands, categories, filterCategory, products, searchQuery],
+  );
+
+  const hasActiveFilters = Boolean(searchQuery.trim()) || filterCategory !== "";
+  const isListEmpty = products.length === 0;
+  const isFilterEmpty =
+    filteredProducts.length === 0 && products.length > 0 && hasActiveFilters;
+
+  const handleClearFilters = () => {
+    setSearchQuery("");
+    setFilterCategory("");
+  };
 
   const handleAddSuccess = () => {
     setShowAdd(false);
@@ -89,39 +113,13 @@ const ProductPage = () => {
 
   const openEditModal = (product: Product) => {
     setSelectedProduct(product);
-    setEditForm({
-      name: product.name,
-      description: product.description,
-      category: product.categoryId,
-      brand: product.brandId,
-    });
-    setEditError(null);
     setShowEdit(true);
   };
 
-  const handleEditChange = (
-    e: React.ChangeEvent<
-      HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement
-    >,
-  ) => {
-    const { name, value } = e.target;
-    setEditForm((prev) => ({ ...prev, [name]: value }));
-  };
-
-  const handleEditSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
-    e.preventDefault();
-    if (!selectedProduct) return;
-    setEditLoading(true);
-    setEditError(null);
-    try {
-      await productApi.update(getProductId(selectedProduct), editForm);
-      setShowEdit(false);
-      fetchProducts();
-    } catch {
-      setEditError("Cập nhật sản phẩm thất bại!");
-    } finally {
-      setEditLoading(false);
-    }
+  const handleEditClose = () => {
+    setShowEdit(false);
+    setSelectedProduct(null);
+    fetchProducts();
   };
 
   const openDeleteModal = (product: Product) => {
@@ -196,354 +194,390 @@ const ProductPage = () => {
   };
 
   return (
-    <div className="p-6 w-full font-sans">
-      <h2 className="text-3xl font-bold text-gray-800 tracking-tight leading-snug mb-6">
-        Danh Sách Sản Phẩm
-      </h2>
-      {/* Tab chuyển đổi */}
-      <div className="flex border-b mb-4">
-        <button
-          onClick={() => setShowDeleted(false)}
-          className={`px-4 py-2 font-medium transition border-b-2 -mb-px ${
-            !showDeleted
-              ? "text-blue-600 border-blue-600"
-              : "text-gray-500 border-transparent hover:text-blue-600"
-          }`}
-        >
-          Sản phẩm
-        </button>
-        <button
-          onClick={() => setShowDeleted(true)}
-          className={`px-4 py-2 font-medium transition border-b-2 -mb-px ${
-            showDeleted
-              ? "text-blue-600 border-blue-600"
-              : "text-gray-500 border-transparent hover:text-blue-600"
-          }`}
-        >
-          Sản phẩm đã xóa
-        </button>
-        {!showDeleted && (
-          <button
-            className="ml-auto px-4 py-2 bg-slate-500 text-white rounded-3xl font-medium"
-            onClick={() => openModal("add")}
-          >
-            Thêm Sản Phẩm
-          </button>
-        )}
-      </div>
-
-      {/* Bộ lọc */}
-      <div className="flex items-center gap-3 mb-4">
-        <label className="text-sm font-medium text-gray-600 whitespace-nowrap">
-          Danh Mục:
-        </label>
-        <select
-          value={filterCategory}
-          onChange={(e) => setFilterCategory(e.target.value)}
-          className="px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-300 min-w-[180px]"
-        >
-          <option value="">Tất cả danh mục</option>
-          {categories.map((cat) => (
-            <option key={cat.id} value={cat.id}>
-              {cat.name}
-            </option>
-          ))}
-        </select>
-        {filterCategory && (
-          <button
-            onClick={() => setFilterCategory("")}
-            className="text-xs text-gray-400 hover:text-gray-600 transition"
-          >
-            ✕ Xóa lọc
-          </button>
-        )}
-        <span className="ml-auto text-sm text-gray-400">
-          {filteredProducts.length} sản phẩm
-        </span>
-      </div>
-
-      {loading ? (
-        <p>Đang tải...</p>
-      ) : (
-        <div className="overflow-x-auto shadow rounded-lg">
-          <table className="min-w-full w-full bg-white rounded-md overflow-hidden border font-sans text-[13px]">
-            <thead className="bg-gray-50 text-gray-700 text-xs font-semibold uppercase">
-              <tr>
-                <th className="py-2.5 px-3 text-left border-b">Mã SP</th>
-                <th className="py-2.5 px-3 text-left border-b">Tên Sản Phẩm</th>
-                <th className="py-2.5 px-3 text-left border-b">Danh Mục</th>
-                <th className="py-2.5 px-3 text-left border-b">Thương Hiệu</th>
-                <th className="py-2.5 px-3 text-left border-b">Giá</th>
-                <th className="py-2.5 px-3 text-center border-b">Biến thể</th>
-                <th className="py-2.5 px-3 text-center border-b">Trạng Thái</th>
-                <th className="py-2.5 px-3 text-center border-b">Tồn Kho</th>
-                <th className="py-2.5 px-3 text-center border-b">Hành động</th>
-              </tr>
-            </thead>
-            <tbody>
-              {filteredProducts.map((product) => {
-                const { name, stockStatus, isActive } = product;
-                const productId = getProductId(product);
-                const stockKey = stockStatus || "out_of_stock";
-
-                // Sử dụng variantSummary nếu có, nếu không thì fallback về price
-                const priceRange = product.variantSummary?.priceRange || {
-                  min: product.price,
-                  max: product.price,
-                };
-
-                return (
-                  <tr
-                    key={productId}
-                    className="hover:bg-gray-50 border-t cursor-pointer"
-                    onClick={() => navigate(`/admin/products/${productId}`)}
-                  >
-                    <td className="px-3 py-2.5 text-xs font-semibold text-gray-600">
-                      {productId || "-"}
-                    </td>
-                    <td className="px-3 py-2.5 text-xs font-medium text-gray-800">
-                      {name}
-                    </td>
-                    <td className="px-3 py-2.5 text-xs">
-                      {product.category?.name ||
-                        categories.find(
-                          (cat) => cat.id === product.categoryId,
-                        )?.name ||
-                        product.categoryId}
-                    </td>
-                    <td className="px-3 py-2.5 text-xs">
-                      {product.brand?.name ||
-                        brands.find((b) => b.id === product.brandId)
-                          ?.name ||
-                        product.brandId}
-                    </td>
-                    <td className="px-3 py-2.5 text-xs">
-                      {priceRange?.min && priceRange?.max
-                        ? `${priceRange.min.toLocaleString()} - ${priceRange.max.toLocaleString()} VND`
-                        : ""}
-                    </td>
-                    <td className="px-3 py-2.5 text-center">
-                      <span className="inline-flex items-center gap-1 text-xs bg-indigo-50 text-indigo-700 px-2 py-1 rounded-full font-medium">
-                        {product.variantSummary?.active ?? 0} biến thể
-                      </span>
-                    </td>
-                    <td
-                      className="px-4 py-3 text-center"
-                      onClick={(e) => e.stopPropagation()}
-                    >
-                      {!showDeleted && (
-                        <button
-                          type="button"
-                          className={`inline-block px-3 py-1 rounded-full text-xs font-semibold focus:outline-none transition ${
-                            isActive
-                              ? "bg-green-100 text-green-700 hover:bg-green-200"
-                              : "bg-gray-100 text-gray-700 hover:bg-gray-200"
-                          }`}
-                          onClick={() => openActiveModal(product)}
-                          title="Cập nhật trạng thái"
-                        >
-                          {isActive ? "Đang bán" : "Ẩn"}
-                        </button>
-                      )}
-                    </td>
-                    <td
-                      className="px-4 py-3 text-center select-none cursor-pointer"
-                      title={
-                        !showDeleted
-                          ? "Nhấn để cập nhật trạng thái tồn kho"
-                          : ""
-                      }
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        if (!showDeleted) handleUpdateStockStatus(product);
-                      }}
-                    >
-                      {
-                        {
-                          in_stock: (
-                            <span className="bg-green-100 text-green-700 px-2 py-1 rounded-full text-xs font-semibold">
-                              Còn hàng
-                            </span>
-                          ),
-                          low_stock: (
-                            <span className="bg-yellow-100 text-yellow-700 px-2 py-1 rounded-full text-xs font-semibold">
-                              Sắp hết hàng
-                            </span>
-                          ),
-                          out_of_stock: (
-                            <span className="bg-red-100 text-red-700 px-2 py-1 rounded-full text-xs font-semibold">
-                              Hết hàng
-                            </span>
-                          ),
-                        }[stockKey]
-                      }
-                    </td>
-                    <td
-                      className="px-4 py-3"
-                      onClick={(e) => e.stopPropagation()}
-                    >
-                      <div className="flex justify-center">
-                        <AdminRowActionMenu
-                          items={
-                            !showDeleted
-                              ? [
-                                  {
-                                    label: "Chi tiết",
-                                    tone: "primary",
-                                    onClick: () =>
-                                      navigate(`/admin/products/${productId}`),
-                                  },
-                                  {
-                                    label: "Chỉnh sửa",
-                                    onClick: () => openModal("edit", product),
-                                  },
-                                  {
-                                    label: "Xóa",
-                                    tone: "danger",
-                                    onClick: () => openModal("delete", product),
-                                  },
-                                ]
-                              : [
-                                  {
-                                    label: "Khôi phục",
-                                    tone: "success",
-                                    onClick: () =>
-                                      handleRestore(productId),
-                                  },
-                                ]
-                          }
-                        />
-                      </div>
-                    </td>
-                  </tr>
-                );
-              })}
-            </tbody>
-          </table>
+    <div className="min-h-full w-full bg-slate-50/80 font-sans">
+      <div className="mx-auto max-w-7xl px-4 py-6 sm:px-6 sm:py-8">
+        <div className="mb-6 flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
+          <div className="min-w-0">
+            <h1 className="text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">
+              Danh sách sản phẩm
+            </h1>
+          </div>
+          <div className="flex w-full flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-center sm:justify-end lg:max-w-2xl lg:shrink-0">
+            {!showDeleted && (
+              <button
+                type="button"
+                className="inline-flex shrink-0 cursor-pointer items-center justify-center rounded-xl border border-slate-800/80 bg-slate-900 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition-colors duration-200 hover:border-slate-700 hover:bg-slate-800 focus:outline-none focus-visible:ring-2 focus-visible:ring-slate-900 focus-visible:ring-offset-2 active:bg-slate-950 sm:ml-0"
+                onClick={() => openModal("add")}
+              >
+                Thêm sản phẩm
+              </button>
+            )}
+          </div>
         </div>
-      )}
 
-      {showAdd && <AddProduct handleClose={handleAddSuccess} />}
-
-      {showEdit && selectedProduct && (
-        <div className="fixed inset-0 bg-gray-300 bg-opacity-75 flex justify-center items-center z-50">
-          <div className="bg-white p-8 rounded-2xl shadow-lg w-auto relative text-black">
-            <button
-              type="button"
-              onClick={() => closeModal("edit")}
-              className="absolute top-2 right-2 text-gray-500 hover:text-gray-700 transition duration-300"
-            >
-              &times;
-            </button>
-            <h2 className="text-xl font-bold mb-8 text-center">Sửa Sản Phẩm</h2>
-            <form className="space-y-4" onSubmit={handleEditSubmit}>
-              <div className="mb-4">
-                <label className="block text-sm font-bold text-gray-600">
-                  Tên sản phẩm
-                </label>
+        <div className="mb-5 rounded-2xl border border-slate-200 bg-white p-3 shadow-sm">
+          <div className="flex flex-col gap-3 lg:flex-row lg:items-end lg:justify-between">
+            <div className="grid min-w-0 flex-1 grid-cols-1 gap-3 md:grid-cols-[minmax(260px,1fr)_240px_auto]">
+              <label className="relative block">
+                <span className="mb-1.5 block text-xs font-semibold uppercase tracking-wide text-slate-500">
+                  Tìm kiếm
+                </span>
+                <IoIosSearch
+                  className="pointer-events-none absolute bottom-3 left-3 text-lg text-slate-400"
+                  aria-hidden
+                />
                 <input
-                  type="text"
-                  name="name"
-                  value={editForm.name}
-                  onChange={handleEditChange}
-                  placeholder="Nhập tên sản phẩm"
-                  className="mt-2 block w-full px-4 py-2 border border-gray-300 rounded-md"
-                  required
+                  type="search"
+                  value={searchQuery}
+                  onChange={(e) => setSearchQuery(e.target.value)}
+                  placeholder="Tên, mô tả, danh mục, thương hiệu..."
+                  className="h-11 w-full rounded-xl border border-slate-200 bg-slate-50/70 pl-10 pr-3 text-sm text-slate-900 shadow-inner shadow-slate-100/70 transition-colors duration-200 placeholder:text-slate-400 hover:border-slate-300 focus:border-slate-300 focus:bg-white focus:outline-none focus:ring-2 focus:ring-slate-900/10"
                 />
-              </div>
-              <div className="mb-4">
-                <label className="block text-sm font-bold text-gray-600">
-                  Mô tả
-                </label>
-                <textarea
-                  name="description"
-                  value={editForm.description}
-                  onChange={handleEditChange}
-                  placeholder="Nhập mô tả"
-                  className="mt-2 block w-full px-4 py-2 border border-gray-300 rounded-md"
-                  rows={3}
-                  required
-                />
-              </div>
-              <div className="mb-4">
-                <label className="block text-sm font-bold text-gray-600">
+              </label>
+              <label className="block">
+                <span className="mb-1.5 block text-xs font-semibold uppercase tracking-wide text-slate-500">
                   Danh mục
-                </label>
+                </span>
                 <select
-                  name="category"
-                  value={editForm.category}
-                  onChange={handleEditChange}
-                  className="mt-2 block w-full px-4 py-2 border border-gray-300 rounded-md"
-                  required
+                  id="product-category-filter"
+                  value={filterCategory}
+                  onChange={(e) => setFilterCategory(e.target.value)}
+                  className="h-11 w-full cursor-pointer rounded-xl border border-slate-200 bg-slate-50/70 px-3 text-sm font-medium text-slate-800 shadow-inner shadow-slate-100/70 transition-colors duration-200 hover:border-slate-300 focus:border-slate-300 focus:bg-white focus:outline-none focus:ring-2 focus:ring-slate-900/10"
                 >
-                  <option value="">Chọn danh mục</option>
+                  <option value="">Tất cả danh mục</option>
                   {categories.map((cat) => (
                     <option key={cat.id} value={cat.id}>
                       {cat.name}
                     </option>
                   ))}
                 </select>
+              </label>
+              <div className="flex items-end">
+                <span className="inline-flex h-11 w-full items-center justify-center rounded-xl bg-slate-100 px-4 text-sm font-semibold text-slate-600 md:w-auto">
+                  {filteredProducts.length} sản phẩm
+                </span>
               </div>
-              <div className="mb-4">
-                <label className="block text-sm font-bold text-gray-600">
-                  Thương hiệu
-                </label>
-                <select
-                  name="brand"
-                  value={editForm.brand}
-                  onChange={handleEditChange}
-                  className="mt-2 block w-full px-4 py-2 border border-gray-300 rounded-md"
-                  required
-                >
-                  <option value="">Chọn thương hiệu</option>
-                  {brands.map((brand) => (
-                    <option key={brand.id} value={brand.id}>
-                      {brand.name}
-                    </option>
-                  ))}
-                </select>
-              </div>
-              {editError && (
-                <div className="text-red-500 text-sm mb-2">{editError}</div>
-              )}
-              <div className="flex justify-end gap-4">
-                <button
-                  type="button"
-                  onClick={() => closeModal("edit")}
-                  className="bg-gray-500 hover:bg-gray-600 text-white px-6 py-2 rounded-md"
-                >
-                  Hủy
-                </button>
-                <button
-                  type="submit"
-                  disabled={editLoading}
-                  className="bg-blue-500 hover:bg-blue-600 text-white px-6 py-2 rounded-md"
-                >
-                  {editLoading ? "Đang cập nhật..." : "Cập nhật"}
-                </button>
-              </div>
-            </form>
+            </div>
+            {hasActiveFilters && (
+              <button
+                type="button"
+                onClick={handleClearFilters}
+                className="inline-flex h-11 shrink-0 cursor-pointer items-center justify-center rounded-xl border border-slate-200 bg-white px-4 text-sm font-medium text-slate-600 transition-colors duration-200 hover:border-slate-300 hover:bg-slate-50 hover:text-slate-900 focus:outline-none focus-visible:ring-2 focus-visible:ring-slate-400"
+              >
+                Xóa bộ lọc
+              </button>
+            )}
           </div>
         </div>
+
+        <div className="mb-4 flex flex-wrap gap-1 border-b border-slate-200">
+          <button
+            type="button"
+            onClick={() => setShowDeleted(false)}
+            className={`cursor-pointer border-b-2 -mb-px px-4 py-2.5 text-sm font-medium transition-colors duration-200 ${
+              !showDeleted
+                ? "border-slate-900 text-slate-900"
+                : "border-transparent text-slate-600 hover:border-slate-300 hover:text-slate-900"
+            }`}
+          >
+            Đang hoạt động
+          </button>
+          <button
+            type="button"
+            onClick={() => setShowDeleted(true)}
+            className={`cursor-pointer border-b-2 -mb-px px-4 py-2.5 text-sm font-medium transition-colors duration-200 ${
+              showDeleted
+                ? "border-slate-900 text-slate-900"
+                : "border-transparent text-slate-600 hover:border-slate-300 hover:text-slate-900"
+            }`}
+          >
+            Đã xóa
+          </button>
+        </div>
+
+        {loading ? (
+          <div className="rounded-xl border border-slate-200 bg-white px-4 py-14 text-center shadow-sm">
+            <p className="text-sm font-medium text-slate-700">Đang tải...</p>
+          </div>
+        ) : (
+          <div className="overflow-x-auto overflow-y-visible rounded-xl border border-slate-200 bg-white shadow-sm">
+            <table className="min-w-[1080px] table-fixed text-[13px] text-slate-800">
+              <colgroup>
+                <col className="w-[56px]" />
+                <col className="w-[24%]" />
+                <col className="w-[13%]" />
+                <col className="w-[13%]" />
+                <col className="w-[17%]" />
+                <col className="w-[104px]" />
+                <col className="w-[112px]" />
+                <col className="w-[118px]" />
+                <col className="w-[80px]" />
+              </colgroup>
+              <thead className="border-b border-slate-200 bg-slate-50/90 text-left text-xs font-semibold uppercase tracking-wide text-slate-600">
+                <tr>
+                  <th className="whitespace-nowrap px-3 py-3">Mã SP</th>
+                  <th className="px-4 py-3">Tên sản phẩm</th>
+                  <th className="px-4 py-3">Danh mục</th>
+                  <th className="px-4 py-3">Thương hiệu</th>
+                  <th className="px-4 py-3">Giá</th>
+                  <th className="px-3 py-3 text-center">Biến thể</th>
+                  <th className="px-3 py-3 text-center">Trạng thái</th>
+                  <th className="px-3 py-3 text-center">Tồn kho</th>
+                  <th className="px-3 py-3 text-center">Thao tác</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-slate-100">
+                {filteredProducts.map((product) => {
+                  const { name, stockStatus, isActive } = product;
+                  const productId = getProductId(product);
+                  const stockKey = stockStatus || "out_of_stock";
+
+                  // Sử dụng variantSummary nếu có, nếu không thì fallback về price.
+                  const priceRange = product.variantSummary?.priceRange || {
+                    min: product.price,
+                    max: product.price,
+                  };
+                  const categoryLabel =
+                    product.category?.name ||
+                    categories.find((cat) => cat.id === product.categoryId)
+                      ?.name ||
+                    product.categoryId;
+                  const brandLabel =
+                    product.brand?.name ||
+                    brands.find((b) => b.id === product.brandId)?.name ||
+                    product.brandId;
+                  const priceLabel =
+                    priceRange?.min && priceRange?.max
+                      ? `${priceRange.min.toLocaleString()} - ${priceRange.max.toLocaleString()} VND`
+                      : "-";
+
+                  return (
+                    <tr
+                      key={productId}
+                      className="cursor-pointer transition-colors duration-150 hover:bg-slate-50/90"
+                      onClick={() => navigate(`/admin/products/${productId}`)}
+                    >
+                      <td className="px-3 py-3 font-mono text-xs tabular-nums text-slate-500">
+                        <span
+                          className="block max-w-8 truncate"
+                          title={productId || undefined}
+                        >
+                          {productId || "-"}
+                        </span>
+                      </td>
+                      <td className="px-4 py-3 text-sm font-medium text-slate-900">
+                        <p
+                          className="line-clamp-2 leading-relaxed"
+                          title={name}
+                        >
+                          {name}
+                        </p>
+                      </td>
+                      <td className="px-4 py-3 text-slate-600">
+                        <span className="block truncate" title={categoryLabel}>
+                          {categoryLabel}
+                        </span>
+                      </td>
+                      <td className="px-4 py-3 text-slate-600">
+                        <span className="block truncate" title={brandLabel}>
+                          {brandLabel}
+                        </span>
+                      </td>
+                      <td className="px-4 py-3 font-medium text-slate-700">
+                        <span
+                          className="block max-w-full truncate"
+                          title={priceLabel}
+                        >
+                          {priceLabel}
+                        </span>
+                      </td>
+                      <td className="px-3 py-3 text-center">
+                        <span className="inline-flex items-center rounded-full bg-indigo-100 px-2.5 py-1 text-xs font-semibold text-indigo-800 ring-1 ring-inset ring-indigo-600/10">
+                          {product.variantSummary?.active}
+                        </span>
+                      </td>
+                      <td
+                        className="px-3 py-3 text-center"
+                        onClick={(e) => e.stopPropagation()}
+                      >
+                        {showDeleted ? (
+                          <span className="inline-flex items-center rounded-full bg-red-100 px-2.5 py-1 text-xs font-semibold text-red-800 ring-1 ring-inset ring-red-600/10">
+                            Đã xóa
+                          </span>
+                        ) : (
+                          <button
+                            type="button"
+                            className={`inline-flex cursor-pointer items-center rounded-full px-2.5 py-1 text-xs font-semibold ring-1 ring-inset transition-colors duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-slate-400 ${
+                              isActive
+                                ? "bg-emerald-100 text-emerald-800 ring-emerald-600/10 hover:bg-emerald-200"
+                                : "bg-amber-100 text-amber-900 ring-amber-600/15 hover:bg-amber-200"
+                            }`}
+                            onClick={() => openActiveModal(product)}
+                            title="Cập nhật trạng thái"
+                          >
+                            {isActive ? "Đang bán" : "Ẩn"}
+                          </button>
+                        )}
+                      </td>
+                      <td
+                        className={`px-3 py-3 text-center ${
+                          !showDeleted ? "cursor-pointer select-none" : ""
+                        }`}
+                        title={
+                          !showDeleted
+                            ? "Nhấn để cập nhật trạng thái tồn kho"
+                            : ""
+                        }
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          if (!showDeleted) handleUpdateStockStatus(product);
+                        }}
+                      >
+                        {
+                          {
+                            in_stock: (
+                              <span className="inline-flex items-center rounded-full bg-emerald-100 px-2.5 py-1 text-xs font-semibold text-emerald-800 ring-1 ring-inset ring-emerald-600/10">
+                                Còn hàng
+                              </span>
+                            ),
+                            low_stock: (
+                              <span className="inline-flex items-center rounded-full bg-amber-100 px-2.5 py-1 text-xs font-semibold text-amber-900 ring-1 ring-inset ring-amber-600/15">
+                                Sắp hết hàng
+                              </span>
+                            ),
+                            out_of_stock: (
+                              <span className="inline-flex items-center rounded-full bg-red-100 px-2.5 py-1 text-xs font-semibold text-red-800 ring-1 ring-inset ring-red-600/10">
+                                Hết hàng
+                              </span>
+                            ),
+                          }[stockKey]
+                        }
+                      </td>
+                      <td
+                        className="px-3 py-3"
+                        onClick={(e) => e.stopPropagation()}
+                      >
+                        <div className="flex justify-center">
+                          <AdminRowActionMenu
+                            items={
+                              !showDeleted
+                                ? [
+                                    {
+                                      label: "Chi tiết",
+                                      tone: "primary",
+                                      onClick: () =>
+                                        navigate(
+                                          `/admin/products/${productId}`,
+                                        ),
+                                    },
+                                    {
+                                      label: "Chỉnh sửa",
+                                      onClick: () => openModal("edit", product),
+                                    },
+                                    {
+                                      label: "Xóa",
+                                      tone: "danger",
+                                      onClick: () =>
+                                        openModal("delete", product),
+                                    },
+                                  ]
+                                : [
+                                    {
+                                      label: "Khôi phục",
+                                      tone: "success",
+                                      onClick: () => handleRestore(productId),
+                                    },
+                                  ]
+                            }
+                          />
+                        </div>
+                      </td>
+                    </tr>
+                  );
+                })}
+                {filteredProducts.length === 0 && (
+                  <tr>
+                    <td colSpan={9} className="px-4 py-14 sm:px-6">
+                      <div className="mx-auto flex max-w-md flex-col items-center text-center">
+                        <span className="mb-3 flex h-12 w-12 items-center justify-center rounded-2xl border border-slate-200 bg-slate-50 text-slate-500">
+                          <HiOutlineInbox className="h-6 w-6" aria-hidden />
+                        </span>
+                        {isFilterEmpty ? (
+                          <>
+                            <p className="text-sm font-medium text-slate-900">
+                              Không tìm thấy sản phẩm
+                            </p>
+                            <p className="mt-1 text-sm text-slate-600">
+                              Thử từ khóa khác hoặc xóa bộ lọc hiện tại.
+                            </p>
+                            <button
+                              type="button"
+                              onClick={handleClearFilters}
+                              className="mt-4 cursor-pointer rounded-xl border border-slate-200 bg-white px-4 py-2 text-sm font-medium text-slate-700 transition-colors duration-200 hover:bg-slate-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-slate-400"
+                            >
+                              Xóa bộ lọc
+                            </button>
+                          </>
+                        ) : isListEmpty ? (
+                          <>
+                            <p className="text-sm font-medium text-slate-900">
+                              {showDeleted
+                                ? "Chưa có sản phẩm đã xóa"
+                                : "Chưa có sản phẩm nào"}
+                            </p>
+                            <p className="mt-1 text-sm text-slate-600">
+                              {showDeleted
+                                ? "Các sản phẩm đã xóa sẽ hiển thị tại đây."
+                                : "Tạo sản phẩm đầu tiên để bắt đầu quản lý kho."}
+                            </p>
+                            {!showDeleted && (
+                              <button
+                                type="button"
+                                onClick={() => openModal("add")}
+                                className="mt-4 cursor-pointer rounded-xl bg-slate-900 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition-colors duration-200 hover:bg-slate-800 focus:outline-none focus-visible:ring-2 focus-visible:ring-slate-900 focus-visible:ring-offset-2"
+                              >
+                                Thêm sản phẩm
+                              </button>
+                            )}
+                          </>
+                        ) : null}
+                      </div>
+                    </td>
+                  </tr>
+                )}
+              </tbody>
+            </table>
+          </div>
+        )}
+      </div>
+
+      {showAdd && <AddProduct handleClose={handleAddSuccess} />}
+
+      {showEdit && selectedProduct && (
+        <EditProduct product={selectedProduct} handleClose={handleEditClose} />
       )}
 
       {showDelete && selectedProduct && (
-        <div className="fixed inset-0 bg-gray-300 bg-opacity-75 flex justify-center items-center z-50">
-          <div className="bg-white p-8 rounded-2xl shadow-lg w-auto relative text-black">
-            <h2 className="text-xl font-bold mb-4 text-center">Xác nhận xóa</h2>
-            <p className="text-center mb-6">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4 backdrop-blur-[1px]">
+          <div className="relative w-full max-w-md rounded-2xl border border-slate-200 bg-white p-6 text-slate-900 shadow-xl sm:p-8">
+            <h2 className="mb-3 text-center text-xl font-bold text-slate-900">
+              Xác nhận xóa
+            </h2>
+            <p className="mb-6 text-center text-sm leading-relaxed text-slate-600">
               Bạn có chắc chắn muốn xóa sản phẩm "{selectedProduct.name}"?
             </p>
-            <div className="flex justify-center gap-4">
+            <div className="flex justify-center gap-3">
               <button
+                type="button"
                 onClick={() => closeModal("delete")}
-                className="bg-gray-500 hover:bg-gray-600 text-white px-6 py-2 rounded-md"
+                className="cursor-pointer rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-medium text-slate-700 transition-colors duration-200 hover:bg-slate-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-slate-400"
               >
                 Hủy
               </button>
               <button
+                type="button"
                 onClick={handleDelete}
-                className="bg-red-500 hover:bg-red-600 text-white px-6 py-2 rounded-md"
+                className="cursor-pointer rounded-xl border border-red-600 bg-red-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition-colors duration-200 hover:bg-red-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-red-500 focus-visible:ring-offset-2"
               >
                 Xóa
               </button>
@@ -554,17 +588,18 @@ const ProductPage = () => {
 
       {/* Modal cập nhật trạng thái active */}
       {showActiveModal && selectedProduct && (
-        <div className="fixed inset-0 bg-black bg-opacity-40 flex items-center justify-center z-50">
-          <div className="bg-white rounded-lg p-6 w-full max-w-sm relative">
-            <h2 className="text-xl font-bold mb-4">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4 backdrop-blur-[1px]">
+          <div className="relative w-full max-w-md rounded-2xl border border-slate-200 bg-white p-6 text-slate-900 shadow-xl">
+            <h2 className="mb-5 text-xl font-bold text-slate-900">
               Cập nhật trạng thái sản phẩm
             </h2>
-            <form onSubmit={handleActiveSubmit}>
-              <div className="mb-4 flex items-center gap-2">
+            <form onSubmit={handleActiveSubmit} className="space-y-4">
+              <div className="flex items-start gap-3 rounded-xl border border-slate-200 bg-slate-50/80 p-3">
                 <input
                   type="checkbox"
                   id="isActive"
                   checked={activeForm.isActive}
+                  className="mt-1 h-4 w-4 cursor-pointer rounded border-slate-300 text-slate-900 focus:ring-slate-900/20"
                   onChange={(e) =>
                     setActiveForm((f) => ({
                       ...f,
@@ -572,34 +607,43 @@ const ProductPage = () => {
                     }))
                   }
                 />
-                <label htmlFor="isActive">
+                <label
+                  htmlFor="isActive"
+                  className="cursor-pointer text-sm font-medium text-slate-700"
+                >
                   {activeForm.isActive
-                    ? "Đang bán (isActive = true)"
-                    : "Ẩn (isActive = false)"}
+                    ? "Đang bán"
+                    : "Ẩn khỏi danh sách đang bán"}
                 </label>
               </div>
-              <div className="mb-4 flex items-center gap-2">
+              <div className="flex items-start gap-3 rounded-xl border border-slate-200 bg-slate-50/80 p-3">
                 <input
                   type="checkbox"
                   id="cascade"
                   checked={activeForm.cascade}
+                  className="mt-1 h-4 w-4 cursor-pointer rounded border-slate-300 text-slate-900 focus:ring-slate-900/20"
                   onChange={(e) =>
                     setActiveForm((f) => ({ ...f, cascade: e.target.checked }))
                   }
                 />
-                <label htmlFor="cascade">Cập nhật cho biến thể (cascade)</label>
+                <label
+                  htmlFor="cascade"
+                  className="cursor-pointer text-sm font-medium text-slate-700"
+                >
+                  Cập nhật cho biến thể
+                </label>
               </div>
-              <div className="flex justify-end gap-2">
+              <div className="flex justify-end gap-3 pt-2">
                 <button
                   type="button"
-                  className="px-4 py-2 bg-gray-300 rounded"
+                  className="cursor-pointer rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-medium text-slate-700 transition-colors duration-200 hover:bg-slate-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-slate-400"
                   onClick={() => closeModal("active")}
                 >
                   Hủy
                 </button>
                 <button
                   type="submit"
-                  className="px-4 py-2 bg-blue-500 text-white rounded"
+                  className="cursor-pointer rounded-xl border border-slate-800/80 bg-slate-900 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition-colors duration-200 hover:bg-slate-800 focus:outline-none focus-visible:ring-2 focus-visible:ring-slate-900 focus-visible:ring-offset-2"
                 >
                   Lưu
                 </button>

@@ -1,33 +1,94 @@
-import React, { useState } from "react";
-import { Product } from "../../../model/Product";
+import React, { useEffect, useState } from "react";
+import { productApi } from "../../../services/ProductService";
+import { brandApi } from "../../../services/BrandService";
+import { categoryApi } from "../../../services/CategoryService";
+import type { Product } from "../../../model/Product";
 
 interface EditProductProps {
   handleClose: () => void;
   product: Product;
 }
 
+interface Brand {
+  id: string;
+  name: string;
+}
+
+interface Category {
+  id: string;
+  name: string;
+}
+
 const EditProduct: React.FC<EditProductProps> = ({ handleClose, product }) => {
-  const [formData, setFormData] = useState(product);
+  const [formData, setFormData] = useState({
+    name: product.name,
+    description: product.description,
+    categoryId: product.categoryId || product.category?.id || "",
+    brandId: product.brandId || product.brand?.id || "",
+  });
+  const [brands, setBrands] = useState<Brand[]>([]);
+  const [categories, setCategories] = useState<Category[]>([]);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    setFormData({
+      name: product.name,
+      description: product.description,
+      categoryId: product.categoryId || product.category?.id || "",
+      brandId: product.brandId || product.brand?.id || "",
+    });
+  }, [product]);
+
+  useEffect(() => {
+    const fetchBrands = async () => {
+      try {
+        const res = await brandApi.getAll();
+        setBrands((res.data.data as Brand[]) || []);
+      } catch {
+        setBrands([]);
+      }
+    };
+
+    const fetchCategories = async () => {
+      try {
+        const res = await categoryApi.getAll();
+        setCategories((res.data.data as Category[]) || []);
+      } catch {
+        setCategories([]);
+      }
+    };
+
+    fetchBrands();
+    fetchCategories();
+  }, []);
 
   const handleChange = (
     e: React.ChangeEvent<
       HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement
-    >
+    >,
   ) => {
     const { name, value } = e.target;
     setFormData({ ...formData, [name]: value });
   };
 
-  const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
+  const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-    // Handle form submission logic here
-    console.log("Product updated:", formData);
-    handleClose();
+    setLoading(true);
+    setError(null);
+    try {
+      await productApi.update(product.id, formData);
+      handleClose();
+    } catch {
+      setError("Cập nhật sản phẩm thất bại!");
+    } finally {
+      setLoading(false);
+    }
   };
 
   return (
-    <div className="fixed inset-0 bg-gray-300 bg-opacity-75 flex justify-center items-center">
-      <div className="bg-white p-8 rounded-2xl shadow-lg w-auto relative text-black">
+    <div className="fixed inset-0 bg-gray-300 bg-opacity-75 flex justify-center items-center z-50 p-4">
+      <div className="bg-white p-8 rounded-2xl shadow-lg w-full max-w-2xl relative text-black max-h-[90vh] overflow-y-auto">
         <button
           type="button"
           onClick={handleClose}
@@ -35,9 +96,7 @@ const EditProduct: React.FC<EditProductProps> = ({ handleClose, product }) => {
         >
           &times;
         </button>
-        <h2 className="text-xl font-bold mb-8 text-center">
-          Chỉnh Sửa Sản Phẩm
-        </h2>
+        <h2 className="text-2xl font-bold mb-8 text-center">Sửa Sản Phẩm</h2>
         <form className="space-y-4" onSubmit={handleSubmit}>
           <div className="mb-4">
             <label className="block text-sm font-medium text-black">
@@ -48,16 +107,7 @@ const EditProduct: React.FC<EditProductProps> = ({ handleClose, product }) => {
               name="name"
               value={formData.name}
               onChange={handleChange}
-              className="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
-            />
-          </div>
-          <div className="mb-4">
-            <label className="block text-sm font-medium text-black">Slug</label>
-            <input
-              type="text"
-              name="slug"
-              value={formData.slug}
-              onChange={handleChange}
+              required
               className="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
             />
           </div>
@@ -69,73 +119,56 @@ const EditProduct: React.FC<EditProductProps> = ({ handleClose, product }) => {
               name="description"
               value={formData.description}
               onChange={handleChange}
+              required
               className="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
             ></textarea>
-          </div>{" "}
+          </div>
           <div className="mb-4">
             <label className="block text-sm font-medium text-black">
               Danh Mục
             </label>
-            <input
-              type="text"
-              name="category"
-              value={
-                typeof formData.category === "object"
-                  ? formData.category?.name || ""
-                  : formData.category || ""
-              }
-              onChange={handleChange}
-              className="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
-            />
-          </div>{" "}
-          <div className="mb-4">
-            <label className="block text-sm font-medium text-black">
-              Thương Hiệu
-            </label>
-            <input
-              type="text"
-              name="brand"
-              value={
-                typeof formData.brand === "object"
-                  ? formData.brand?.name || ""
-                  : formData.brand || ""
-              }
-              onChange={handleChange}
-              className="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
-            />{" "}
-          </div>
-          <div className="mb-4">
-            <label className="block text-sm font-medium text-black">
-              Trạng Thái Kho
-            </label>
             <select
-              name="stockStatus"
-              value={formData.stockStatus}
+              name="categoryId"
+              value={formData.categoryId}
               onChange={handleChange}
+              required
               className="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
             >
-              <option value="in_stock">Còn hàng</option>
-              <option value="low_stock">Sắp hết hàng</option>
-              <option value="out_of_stock">Hết hàng</option>
+              <option value="">-- Chọn danh mục --</option>
+              {categories.map((cat) => (
+                <option key={cat.id} value={cat.id}>
+                  {cat.name}
+                </option>
+              ))}
             </select>
           </div>
           <div className="mb-4">
             <label className="block text-sm font-medium text-black">
-              Hình Ảnh
+              Thương Hiệu
             </label>
-            <input
-              type="file"
-              name="images"
+            <select
+              name="brandId"
+              value={formData.brandId}
               onChange={handleChange}
-              className="mt-1 block w-full text-sm text-gray-500 file:mr-2 file:py-1 file:px-2 file:rounded file:border file:border-gray-300 file:text-sm file:font-semibold file:bg-gray-50 file:text-gray-700 hover:file:bg-gray-100"
-            />
+              required
+              className="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
+            >
+              <option value="">-- Chọn thương hiệu --</option>
+              {brands.map((brand) => (
+                <option key={brand.id} value={brand.id}>
+                  {brand.name}
+                </option>
+              ))}
+            </select>
           </div>
+          {error && <div className="text-red-500 text-sm">{error}</div>}
           <div className="flex justify-end">
             <button
               type="submit"
+              disabled={loading}
               className="bg-blue-500 text-white px-4 py-2 rounded-md hover:bg-blue-600 transition duration-300"
             >
-              Lưu
+              {loading ? "Đang cập nhật..." : "Cập nhật"}
             </button>
           </div>
         </form>

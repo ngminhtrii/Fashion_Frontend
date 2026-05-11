@@ -10,12 +10,12 @@ import AddSize from "./AddSixe";
 import AdminRowActionMenu from "../../../components/Admin/AdminRowActionMenu";
 
 interface Size {
-  _id: string;
+  id: string;
   value: number;
   description: string;
   type: CategoryType;
   deletedAt: string | null;
-  deletedBy: string | { _id: string; name?: string } | null;
+  deletedBy: string | { id: string; name?: string } | null;
   createdAt: string;
   updatedAt: string;
 }
@@ -59,7 +59,7 @@ const EditSizeModal: React.FC<{
     setLoading(true);
     setError(null);
     try {
-      await sizeApi.update(size._id, { value, description, type: sizeType });
+      await sizeApi.update(size.id, { value, description, type: sizeType });
       onSuccess();
       onClose();
     } catch {
@@ -386,7 +386,7 @@ const SizePage: React.FC = () => {
             <tbody className="divide-y divide-slate-100">
               {filteredSizes.map((size) => (
                 <tr
-                  key={size._id}
+                  key={size.id}
                   className="transition-colors duration-150 hover:bg-slate-50/90"
                 >
                   <td className="px-3 py-3 font-mono text-xs tabular-nums text-slate-900 sm:px-4">
@@ -430,14 +430,14 @@ const SizePage: React.FC = () => {
                                 {
                                   label: "Xóa",
                                   tone: "danger",
-                                  onClick: () => handleDeleteSize(size._id),
+                                  onClick: () => handleDeleteSize(size.id),
                                 },
                               ]
                             : [
                                 {
                                   label: "Khôi phục",
                                   tone: "success",
-                                  onClick: () => handleRestoreSize(size._id),
+                                  onClick: () => handleRestoreSize(size.id),
                                 },
                               ]
                         }
