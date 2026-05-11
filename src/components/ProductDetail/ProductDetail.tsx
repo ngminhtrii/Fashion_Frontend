@@ -37,7 +37,7 @@ interface Category {
 }
 
 interface Color {
-  _id: string;
+  id: string;
   name: string;
   code: string;
   type: "solid" | "gradient";
@@ -251,9 +251,9 @@ const ProductDetail: React.FC<ProductDetailProps> = ({
 
     if (attributes?.colors?.length && selectedGender && !selectedColorId) {
       for (const color of attributes.colors) {
-        const variantKey = `${selectedGender}-${color._id}`;
+        const variantKey = `${selectedGender}-${color.id}`;
         if (variants && variants[variantKey]) {
-          setSelectedColorId(color._id);
+          setSelectedColorId(color.id);
           break;
         }
       }
@@ -783,18 +783,18 @@ const ProductDetail: React.FC<ProductDetailProps> = ({
               <div className="flex flex-wrap gap-2">
                 {attributes.colors
                   .filter((color) => {
-                    const variantKey = `${selectedGender}-${color._id}`;
+                    const variantKey = `${selectedGender}-${color.id}`;
                     return variants && variants[variantKey];
                   })
                   .map((color) => (
                     <button
-                      key={color._id}
+                      key={color.id}
                       onClick={() => {
-                        setSelectedColorId(color._id);
+                        setSelectedColorId(color.id);
                         setSelectedSizeId(null);
                       }}
                       className={`flex items-center gap-2 px-3 py-2 border rounded-lg transition-colors ${
-                        selectedColorId === color._id
+                        selectedColorId === color.id
                           ? "border-blue-500 bg-blue-50"
                           : "border-gray-300 hover:border-gray-400"
                       }`}

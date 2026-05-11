@@ -35,7 +35,7 @@ export interface Variant {
   color_id: string;
   color?:
     | {
-        _id?: string;
+        id?: string;
         color_id?: string;
         name?: string;
       }

@@ -14,7 +14,7 @@ interface VariantFormProps {
   editingVariant: (Variant & {
     _id?: string;
     product?: { _id?: string } | string;
-    color?: { _id?: string } | string;
+    color?: { id?: string; color_id?: string } | string;
     costPrice?: number;
     percentDiscount?: number;
     sizes?: Array<{ size?: { _id?: string } | string; quantity: number }>;
@@ -32,7 +32,7 @@ interface ProductOption {
 }
 
 interface ColorOption {
-  _id: string;
+  id: string;
   name: string;
   code?: string;
   type: "solid" | "half";
@@ -131,7 +131,9 @@ const VariantForm: React.FC<VariantFormProps> = ({
       const colorId =
         typeof editingVariant.color === "string"
           ? editingVariant.color
-          : editingVariant.color?._id || editingVariant.color?.color_id || "";
+          : editingVariant.color?.id ||
+            editingVariant.color?.color_id ||
+            "";
       const matchedProduct = products.find((p) => p._id === productId);
       if (matchedProduct) {
         const catType = matchedProduct.category.type;
@@ -322,14 +324,14 @@ const VariantForm: React.FC<VariantFormProps> = ({
           >
             <option value="">-- Chọn màu --</option>
             {colors.map((c) => (
-              <option key={c._id} value={c._id}>
+              <option key={c.id} value={c.id}>
                 {c.name}
               </option>
             ))}
           </select>
           {form.color &&
             (() => {
-              const c = colors.find((x) => x._id === form.color);
+              const c = colors.find((x) => x.id === form.color);
               if (!c) return null;
               const bg =
                 c.type === "solid"

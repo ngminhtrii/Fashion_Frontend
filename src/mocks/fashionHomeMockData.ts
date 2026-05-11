@@ -363,10 +363,9 @@ export const fashionMockFilters: {
     { _id: "brand-mono", name: "Mono Atelier", slug: "mono-atelier" },
   ],
   colors: [
-    { _id: "color-black", id: "color-black", name: "Đen", type: "solid", code: "#111111" },
-    { _id: "color-white", id: "color-white", name: "Trắng", type: "solid", code: "#F5F5F5" },
+    { id: "color-black", name: "Đen", type: "solid", code: "#111111" },
+    { id: "color-white", name: "Trắng", type: "solid", code: "#F5F5F5" },
     {
-      _id: "color-beige-brown",
       id: "color-beige-brown",
       name: "Be/Nâu",
       type: "half",

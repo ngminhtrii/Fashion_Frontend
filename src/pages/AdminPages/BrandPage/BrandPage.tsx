@@ -1,7 +1,9 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useMemo } from "react";
+import { HiOutlineInbox, HiOutlinePhoto } from "react-icons/hi2";
 import { IoIosSearch } from "react-icons/io";
 import { brandApi } from "../../../services/BrandService";
 import AddBrand from "./AddBrand";
+import EditBrand from "./EditBrand";
 import BrandLogoManager from "./BrandLogoManager";
 import AdminRowActionMenu from "../../../components/Admin/AdminRowActionMenu";
 
@@ -12,11 +14,11 @@ interface Brand {
   description: string;
   logo?: {
     url: string;
-    public_id: string;
+    publicId: string;
   };
   isActive: boolean;
   deletedAt: string | null;
-  deletedBy: string | { _id: string; name?: string } | null;
+  deletedBy: string | { id: string; name?: string } | null;
   createdAt: string;
   updatedAt: string;
 }
@@ -28,17 +30,12 @@ type BrandApiItem = {
   description?: string;
   logoUrl?: string | null;
   logoPublicId?: string | null;
-  logo?: { url?: string; public_id?: string };
+  logo?: { url?: string; publicId?: string };
   isActive?: boolean;
-  is_active?: boolean;
   deletedAt?: string | null;
-  deleted_at?: string | null;
-  deletedBy?: string | { _id: string; name?: string } | null;
-  deleted_by?: string | { _id: string; name?: string } | null;
+  deletedBy?: string | { id: string; name?: string } | null;
   createdAt?: string;
-  created_at?: string;
   updatedAt?: string;
-  updated_at?: string;
 };
 
 const normalizeBrand = (brand: BrandApiItem): Brand => {
@@ -51,107 +48,16 @@ const normalizeBrand = (brand: BrandApiItem): Brand => {
     logo: logoUrl
       ? {
           url: logoUrl,
-          public_id: brand?.logo?.public_id || brand?.logoPublicId || "",
+          publicId: brand?.logo?.publicId || brand?.logoPublicId || "",
         }
       : undefined,
     isActive:
-      typeof brand?.isActive === "boolean"
-        ? brand.isActive
-        : !!brand?.is_active,
-    deletedAt: brand?.deletedAt || brand?.deleted_at || null,
-    deletedBy: brand?.deletedBy || brand?.deleted_by || null,
-    createdAt: brand?.createdAt || brand?.created_at || "",
-    updatedAt: brand?.updatedAt || brand?.updated_at || "",
+      typeof brand?.isActive === "boolean" ? brand.isActive : !!brand?.isActive,
+    deletedAt: brand?.deletedAt || null,
+    deletedBy: brand?.deletedBy || null,
+    createdAt: brand?.createdAt || "",
+    updatedAt: brand?.updatedAt || "",
   };
-};
-
-const EditBrand: React.FC<{
-  brand: Brand;
-  onClose: () => void;
-  onSuccess: () => void;
-}> = ({ brand, onClose, onSuccess }) => {
-  const [formData, setFormData] = useState({
-    name: brand.name,
-    description: brand.description,
-  });
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-
-  const handleChange = (
-    e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>,
-  ) => {
-    const { name, value } = e.target;
-    setFormData((prev) => ({ ...prev, [name]: value }));
-  };
-
-  const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
-    e.preventDefault();
-    setLoading(true);
-    setError(null);
-    try {
-      await brandApi.update(brand.id, formData);
-      onSuccess();
-      onClose();
-    } catch {
-      setError("Cập nhật thương hiệu thất bại!");
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  return (
-    <div className="fixed inset-0 bg-gray-300 bg-opacity-75 flex justify-center items-center z-50">
-      <div className="bg-white p-8 rounded-2xl shadow-lg w-full max-w-md relative text-black">
-        <button
-          type="button"
-          onClick={onClose}
-          className="absolute top-2 right-2 text-gray-500 hover:text-gray-700 text-2xl"
-        >
-          &times;
-        </button>
-        <h2 className="text-xl font-bold mb-6 text-center">
-          Cập nhật Thương Hiệu
-        </h2>
-        <form className="space-y-4" onSubmit={handleSubmit}>
-          <div>
-            <label className="block text-sm font-medium text-black">
-              Tên Thương Hiệu
-            </label>
-            <input
-              type="text"
-              name="name"
-              value={formData.name}
-              onChange={handleChange}
-              required
-              className="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
-            />
-          </div>
-          <div>
-            <label className="block text-sm font-medium text-black">
-              Mô Tả
-            </label>
-            <textarea
-              name="description"
-              value={formData.description}
-              onChange={handleChange}
-              required
-              className="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
-            />
-          </div>
-          {error && <div className="text-red-500 text-sm">{error}</div>}
-          <div className="flex justify-end">
-            <button
-              type="submit"
-              disabled={loading}
-              className="bg-blue-500 text-white px-4 py-2 rounded-md hover:bg-blue-600 transition"
-            >
-              {loading ? "Đang cập nhật..." : "Cập nhật"}
-            </button>
-          </div>
-        </form>
-      </div>
-    </div>
-  );
 };
 
 const ListBrandsPage: React.FC = () => {
@@ -199,14 +105,19 @@ const ListBrandsPage: React.FC = () => {
     setSearchQuery("");
   };
 
-  const filteredBrands = (showDeleted ? deletedBrands : brands).filter(
-    (brand) => {
-      return (
-        brand.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-        brand.slug.toLowerCase().includes(searchQuery.toLowerCase())
-      );
-    },
+  const sourceList = showDeleted ? deletedBrands : brands;
+
+  const filteredBrands = useMemo(
+    () =>
+      sourceList.filter((brand) =>
+        brand.name.toLowerCase().includes(searchQuery.toLowerCase()),
+      ),
+    [sourceList, searchQuery],
   );
+
+  const isListEmpty = sourceList.length === 0;
+  const isFilterEmpty =
+    filteredBrands.length === 0 && sourceList.length > 0 && searchQuery.trim();
 
   const handleSearchChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     setSearchQuery(e.target.value);
@@ -249,135 +160,165 @@ const ListBrandsPage: React.FC = () => {
   };
 
   return (
-    <div className="p-6 w-full font-sans">
-      <div className="flex items-center justify-between mb-4">
-        <h2 className="text-3xl font-bold text-gray-800 tracking-tight leading-snug">
-          Danh Sách Thương Hiệu
-        </h2>
-        {!isSearchVisible ? (
-          <button
-            onClick={toggleSearchVisibility}
-            className="flex items-center gap-2 border border-gray-300 bg-white hover:bg-gray-100 text-gray-700 px-5 py-2 rounded-3xl shadow transition-colors font-medium focus:outline-none focus:ring-2 focus:ring-blue-300 active:bg-gray-200"
-          >
-            <IoIosSearch className="text-xl text-gray-500" />
-            <span className="font-medium">Tìm kiếm</span>
-          </button>
-        ) : (
-          <div className="flex items-center space-x-2 w-full max-w-md">
-            <IoIosSearch
-              onClick={handleBack}
-              className="text-gray-400 cursor-pointer text-xl"
-            />
-            <input
-              type="text"
-              value={searchQuery}
-              onChange={handleSearchChange}
-              placeholder="Tìm theo tên hoặc slug..."
-              className="w-full px-4 py-2 border border-gray-300 rounded-3xl focus:outline-none focus:ring-2 focus:ring-blue-400"
-            />
+    <div className="min-h-full w-full bg-slate-50/80 font-sans">
+      <div className="mx-auto max-w-7xl px-4 py-6 sm:px-6 sm:py-8">
+        {/* Page header + toolbar */}
+        <div className="mb-6 flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
+          <div className="min-w-0">
+            <h1 className="text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">
+              Danh sách thương hiệu
+            </h1>
+            {/* <p className="mt-1 max-w-xl text-sm leading-relaxed text-slate-600">
+              Quản lý tên, mô tả và logo. Dùng tab bên dưới để chuyển giữa đang
+              hoạt động và đã xóa.
+            </p> */}
           </div>
-        )}
-      </div>
+          <div className="flex w-full flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-center sm:justify-end lg:max-w-2xl lg:shrink-0">
+            {!isSearchVisible ? (
+              <button
+                type="button"
+                onClick={toggleSearchVisibility}
+                className="inline-flex cursor-pointer items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-medium text-slate-700 shadow-sm transition-colors duration-200 hover:border-slate-300 hover:bg-slate-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-slate-400 focus-visible:ring-offset-2"
+              >
+                <IoIosSearch className="text-lg text-slate-500" aria-hidden />
+                Tìm kiếm
+              </button>
+            ) : (
+              <div className="flex min-w-0 flex-1 items-center gap-2 sm:max-w-md">
+                <button
+                  type="button"
+                  onClick={handleBack}
+                  className="shrink-0 cursor-pointer rounded-lg p-2 text-slate-500 transition-colors duration-200 hover:bg-slate-200/80 hover:text-slate-800 focus:outline-none focus-visible:ring-2 focus-visible:ring-slate-400"
+                  aria-label="Đóng tìm kiếm"
+                >
+                  <IoIosSearch className="text-xl" aria-hidden />
+                </button>
+                <input
+                  type="search"
+                  value={searchQuery}
+                  onChange={handleSearchChange}
+                  placeholder="Tìm theo tên..."
+                  autoFocus
+                  className="min-w-0 flex-1 rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 shadow-sm transition-colors duration-200 focus:border-slate-300 focus:outline-none focus:ring-2 focus:ring-slate-900/10"
+                />
+              </div>
+            )}
+            {!showDeleted && (
+              <button
+                type="button"
+                onClick={() => setShowAddBrand(true)}
+                className="inline-flex shrink-0 cursor-pointer items-center justify-center rounded-xl border border-slate-800/80 bg-slate-900 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition-colors duration-200 hover:bg-slate-800 hover:border-slate-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-slate-900 focus-visible:ring-offset-2 active:bg-slate-950 sm:ml-0"
+              >
+                Thêm thương hiệu
+              </button>
+            )}
+          </div>
+        </div>
 
-      {/* Tab chuyển đổi */}
-      <div className="flex border-b mb-4">
-        <button
-          onClick={() => setShowDeleted(false)}
-          className={`px-4 py-2 font-medium transition border-b-2 -mb-px ${
-            !showDeleted
-              ? "text-blue-600 border-blue-600"
-              : "text-gray-500 border-transparent hover:text-blue-600"
-          }`}
-        >
-          Thương hiệu đang hoạt động
-        </button>
-        <button
-          onClick={() => setShowDeleted(true)}
-          className={`px-4 py-2 font-medium transition border-b-2 -mb-px ${
-            showDeleted
-              ? "text-blue-600 border-blue-600"
-              : "text-gray-500 border-transparent hover:text-blue-600"
-          }`}
-        >
-          Thương hiệu đã xóa
-        </button>
-        {!showDeleted && (
+        {/* Tabs */}
+        <div className="mb-4 flex flex-wrap gap-1 border-b border-slate-200">
           <button
-            className="ml-auto px-4 py-2 bg-slate-500 text-white rounded-3xl font-medium"
-            onClick={() => setShowAddBrand(true)}
+            type="button"
+            onClick={() => setShowDeleted(false)}
+            className={`cursor-pointer px-4 py-2.5 text-sm font-medium transition-colors duration-200 border-b-2 -mb-px ${
+              !showDeleted
+                ? "border-slate-900 text-slate-900"
+                : "border-transparent text-slate-600 hover:border-slate-300 hover:text-slate-900"
+            }`}
           >
-            Thêm Thương Hiệu
+            Đang hoạt động
           </button>
-        )}
-      </div>
+          <button
+            type="button"
+            onClick={() => setShowDeleted(true)}
+            className={`cursor-pointer px-4 py-2.5 text-sm font-medium transition-colors duration-200 border-b-2 -mb-px ${
+              showDeleted
+                ? "border-slate-900 text-slate-900"
+                : "border-transparent text-slate-600 hover:border-slate-300 hover:text-slate-900"
+            }`}
+          >
+            Đã xóa
+          </button>
+        </div>
 
-      {/* Add Brand Modal */}
-      {showAddBrand && (
-        <AddBrand
-          handleClose={() => setShowAddBrand(false)}
-          onSuccess={fetchBrands}
-        />
-      )}
-      {/* Edit Brand Modal */}
-      {editingBrand && (
-        <EditBrand
-          brand={editingBrand}
-          onClose={() => setEditingBrand(null)}
-          onSuccess={fetchBrands}
-        />
-      )}
-      {/* Brands Table */}
-      <div className="overflow-x-auto overflow-y-visible shadow rounded-lg">
-        <table className="min-w-full bg-white rounded-md overflow-hidden border text-[13px]">
-          <thead className="bg-gray-50 text-gray-700 text-xs font-semibold uppercase">
-            <tr>
-              <th className="py-2.5 px-3 text-left border-b">ID</th>
-              <th className="py-2.5 px-3 text-left border-b">
-                Tên Thương Hiệu
-              </th>
-              <th className="py-2.5 px-3 text-left border-b">Slug</th>
-              <th className="py-2.5 px-3 text-left border-b">Mô Tả</th>
-              <th className="py-2.5 px-3 text-center border-b">Logo</th>
-              <th className="py-2.5 px-3 text-center border-b">Trạng Thái</th>
-              <th className="py-2.5 px-3 text-center border-b">Thao Tác</th>
-            </tr>
-          </thead>
-          <tbody>
-            {filteredBrands.map((brand) => {
-              return (
-                <tr key={brand.id} className="hover:bg-gray-50 border-t">
-                  <td className="px-3 py-2.5 text-xs">{brand.id}</td>
-                  <td className="px-3 py-2.5 text-xs">{brand.name}</td>
-                  <td className="px-3 py-2.5 text-xs">{brand.slug}</td>
-                  <td className="px-3 py-2.5 text-xs">{brand.description}</td>
-                  <td className="px-3 py-2.5 text-center">
+        {/* Brands table */}
+        <div className="overflow-x-auto overflow-y-visible rounded-xl border border-slate-200 bg-white shadow-sm">
+          <table className="min-w-full text-[13px] text-slate-800">
+            <thead className="border-b border-slate-200 bg-slate-50/90 text-left text-xs font-semibold uppercase tracking-wide text-slate-600">
+              <tr>
+                <th className="w-20 whitespace-nowrap px-3 py-3 sm:px-4">ID</th>
+                <th className="min-w-[140px] px-3 py-3 sm:px-4">
+                  Tên thương hiệu
+                </th>
+                <th className="min-w-[180px] max-w-md px-3 py-3 sm:px-4">
+                  Mô tả
+                </th>
+                <th className="w-24 px-3 py-3 text-center sm:px-4">Logo</th>
+                <th className="w-36 px-3 py-3 text-center sm:px-4">
+                  Trạng thái
+                </th>
+                <th className="w-24 px-3 py-3 text-center sm:px-4">Thao tác</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-slate-100">
+              {filteredBrands.map((brand) => (
+                <tr
+                  key={brand.id}
+                  className="transition-colors duration-150 hover:bg-slate-50/90"
+                >
+                  <td className="px-3 py-3 font-mono text-xs tabular-nums text-slate-500 sm:px-4">
+                    <span
+                      className="block max-w-[4.5rem] truncate"
+                      title={brand.id}
+                    >
+                      {brand.id}
+                    </span>
+                  </td>
+                  <td className="px-3 py-3 text-sm font-medium text-slate-900 sm:px-4">
+                    {brand.name}
+                  </td>
+                  <td className="max-w-md px-3 py-3 text-slate-600 sm:px-4">
+                    <p
+                      className="line-clamp-2 text-xs leading-relaxed sm:text-[13px]"
+                      title={brand.description}
+                    >
+                      {brand.description}
+                    </p>
+                  </td>
+                  <td className="px-3 py-3 text-center sm:px-4">
                     {brand.logo?.url ? (
                       <img
                         src={brand.logo.url}
-                        alt={brand.name}
-                        className="h-10 w-10 object-contain mx-auto"
+                        alt={`Logo ${brand.name}`}
+                        className="mx-auto h-10 w-10 rounded-lg border border-slate-100 bg-white object-contain p-0.5"
                       />
                     ) : (
-                      <span className="text-gray-400">Không có</span>
+                      <div
+                        className="mx-auto flex h-10 w-10 items-center justify-center rounded-lg border border-dashed border-slate-200 bg-slate-50 text-slate-400"
+                        title="Chưa có logo"
+                      >
+                        <HiOutlinePhoto className="h-5 w-5" aria-hidden />
+                        <span className="sr-only">Chưa có logo</span>
+                      </div>
                     )}
                   </td>
-                  <td className="px-3 py-2.5 text-center">
+                  <td className="px-3 py-3 text-center sm:px-4">
                     {brand.deletedAt ? (
-                      <span className="bg-red-100 text-red-700 px-2 py-1 rounded-full text-xs font-semibold">
+                      <span className="inline-flex items-center rounded-full bg-red-100 px-2.5 py-1 text-xs font-semibold text-red-800 ring-1 ring-inset ring-red-600/10">
                         Đã xóa
                       </span>
                     ) : brand.isActive ? (
-                      <span className="bg-green-100 text-green-700 px-2 py-1 rounded-full text-xs font-semibold">
+                      <span className="inline-flex items-center rounded-full bg-emerald-100 px-2.5 py-1 text-xs font-semibold text-emerald-800 ring-1 ring-inset ring-emerald-600/10">
                         Hoạt động
                       </span>
                     ) : (
-                      <span className="bg-yellow-100 text-yellow-700 px-2 py-1 rounded-full text-xs font-semibold">
+                      <span className="inline-flex items-center rounded-full bg-amber-100 px-2.5 py-1 text-xs font-semibold text-amber-900 ring-1 ring-inset ring-amber-600/15">
                         Không hoạt động
                       </span>
                     )}
                   </td>
                   <td
-                    className="px-3 py-2.5"
+                    className="px-3 py-3 sm:px-4"
                     onClick={(e) => e.stopPropagation()}
                   >
                     <div className="flex justify-center">
@@ -421,18 +362,84 @@ const ListBrandsPage: React.FC = () => {
                     </div>
                   </td>
                 </tr>
-              );
-            })}
-          </tbody>
-        </table>
+              ))}
+              {filteredBrands.length === 0 && (
+                <tr>
+                  <td colSpan={6} className="px-4 py-14 sm:px-6">
+                    <div className="mx-auto flex max-w-md flex-col items-center text-center">
+                      <span className="mb-3 flex h-12 w-12 items-center justify-center rounded-2xl border border-slate-200 bg-slate-50 text-slate-500">
+                        <HiOutlineInbox className="h-6 w-6" aria-hidden />
+                      </span>
+                      {isFilterEmpty ? (
+                        <>
+                          <p className="text-sm font-medium text-slate-900">
+                            Không tìm thấy thương hiệu
+                          </p>
+                          <p className="mt-1 text-sm text-slate-600">
+                            Thử từ khóa khác hoặc xóa bộ lọc tìm kiếm.
+                          </p>
+                          <button
+                            type="button"
+                            onClick={handleBack}
+                            className="mt-4 cursor-pointer rounded-xl border border-slate-200 bg-white px-4 py-2 text-sm font-medium text-slate-700 transition-colors duration-200 hover:bg-slate-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-slate-400"
+                          >
+                            Xóa tìm kiếm
+                          </button>
+                        </>
+                      ) : isListEmpty ? (
+                        <>
+                          <p className="text-sm font-medium text-slate-900">
+                            {showDeleted
+                              ? "Chưa có thương hiệu đã xóa"
+                              : "Chưa có thương hiệu nào"}
+                          </p>
+                          <p className="mt-1 text-sm text-slate-600">
+                            {showDeleted
+                              ? "Các mục đã xóa sẽ hiển thị tại đây."
+                              : "Tạo thương hiệu đầu tiên để dùng trong sản phẩm."}
+                          </p>
+                          {!showDeleted && (
+                            <button
+                              type="button"
+                              onClick={() => setShowAddBrand(true)}
+                              className="mt-4 cursor-pointer rounded-xl bg-slate-900 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition-colors duration-200 hover:bg-slate-800 focus:outline-none focus-visible:ring-2 focus-visible:ring-slate-900 focus-visible:ring-offset-2"
+                            >
+                              Thêm thương hiệu
+                            </button>
+                          )}
+                        </>
+                      ) : null}
+                    </div>
+                  </td>
+                </tr>
+              )}
+            </tbody>
+          </table>
+        </div>
       </div>
-      {/* Modal quản lý logo */}
+
+      {showAddBrand && (
+        <AddBrand
+          handleClose={() => setShowAddBrand(false)}
+          onSuccess={fetchBrands}
+        />
+      )}
+      {editingBrand && (
+        <EditBrand
+          key={editingBrand.id}
+          brand={editingBrand}
+          onClose={() => setEditingBrand(null)}
+          onSuccess={fetchBrands}
+        />
+      )}
       {showLogoManager && (
-        <div className="fixed inset-0 bg-black bg-opacity-40 flex items-center justify-center z-50">
-          <div className="bg-white rounded-lg p-4 w-full max-w-md relative">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4 backdrop-blur-[1px]">
+          <div className="relative w-full max-w-md rounded-2xl border border-slate-200 bg-white p-4 shadow-xl">
             <button
-              className="absolute top-2 right-2 text-xl font-bold"
+              type="button"
+              className="absolute right-3 top-3 rounded-lg p-1.5 text-slate-500 transition-colors duration-200 hover:bg-slate-100 hover:text-slate-800 focus:outline-none focus-visible:ring-2 focus-visible:ring-slate-400 cursor-pointer"
               onClick={() => setShowLogoManager(null)}
+              aria-label="Đóng"
             >
               ×
             </button>

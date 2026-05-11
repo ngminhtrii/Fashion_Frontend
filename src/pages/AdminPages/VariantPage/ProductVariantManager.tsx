@@ -9,7 +9,7 @@ import VariantImagesManager from "./VariantImagesManager";
 interface VariantItem {
   _id: string;
   product: { _id: string; name: string } | string;
-  color: { _id: string; name: string; code?: string; type: "solid" | "half"; colors?: string[] } | string;
+  color: { id: string; name: string; code?: string; type: "solid" | "half"; colors?: string[] } | string;
   price: number;
   costPrice?: number;
   percentDiscount?: number;

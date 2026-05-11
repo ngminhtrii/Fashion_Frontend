@@ -16,7 +16,7 @@ interface Category {
 }
 
 interface Color {
-  _id: string;
+  id: string;
   name: string;
   code: string;
   type: "solid" | "gradient";
@@ -179,7 +179,7 @@ const ProductInfo: React.FC<ProductInfoProps> = ({ product, attributes }) => {
                 <span className="text-gray-600 mb-1">Màu sắc có sẵn:</span>
                 <div className="flex flex-wrap gap-2">
                   {attributes.colors?.map((color: Color) => (
-                    <div key={color._id} className="flex items-center gap-1">
+                    <div key={color.id} className="flex items-center gap-1">
                       {color.type === "solid" ? (
                         <div
                           className="w-4 h-4 rounded-full border"

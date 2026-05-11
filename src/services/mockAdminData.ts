@@ -136,7 +136,7 @@ const CATEGORIES = [
 // ─── Colors ───────────────────────────────────────────────────────────────────
 const COLORS = [
   {
-    _id: "color-1",
+    id: "color-1",
     name: "Đen",
     code: "#1C1C1C",
     colors: ["#1C1C1C"],
@@ -147,7 +147,7 @@ const COLORS = [
     updatedAt: nowIso,
   },
   {
-    _id: "color-2",
+    id: "color-2",
     name: "Trắng",
     code: "#F5F5F5",
     colors: ["#F5F5F5"],
@@ -158,7 +158,7 @@ const COLORS = [
     updatedAt: nowIso,
   },
   {
-    _id: "color-3",
+    id: "color-3",
     name: "Xanh Navy",
     code: "#1B2A4A",
     colors: ["#1B2A4A"],
@@ -209,7 +209,7 @@ const VARIANTS = [
   {
     _id: "variant-1",
     product: { _id: "product-1", name: "Áo Thun Nam Cổ Tròn Basic Aristino" },
-    color: { _id: "color-1", name: "Đen", code: "#1C1C1C", type: "solid" as "solid" | "half", colors: ["#1C1C1C"] },
+    color: { id: "color-1", name: "Đen", code: "#1C1C1C", type: "solid" as "solid" | "half", colors: ["#1C1C1C"] },
     price: 299000,
     costPrice: 150000,
     percentDiscount: 10,
@@ -233,7 +233,7 @@ const VARIANTS = [
   {
     _id: "variant-2",
     product: { _id: "product-2", name: "Giày Sneaker Nam Aristino Runner" },
-    color: { _id: "color-1", name: "Đen", code: "#1C1C1C", type: "solid" as "solid" | "half", colors: ["#1C1C1C"] },
+    color: { id: "color-1", name: "Đen", code: "#1C1C1C", type: "solid" as "solid" | "half", colors: ["#1C1C1C"] },
     price: 899000,
     costPrice: 450000,
     percentDiscount: 0,

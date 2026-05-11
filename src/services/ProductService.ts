@@ -33,7 +33,8 @@ const normalizeProduct = (product: any): any => {
 
   if (!normalized?.id) normalized.id = normalized?._id || "";
   if (!normalized?.categoryId) {
-    normalized.categoryId = normalized?.category?.id || normalized?.category_id || "";
+    normalized.categoryId =
+      normalized?.category?.id || normalized?.category_id || "";
   }
   if (!normalized?.brandId) {
     normalized.brandId = normalized?.brand?.id || normalized?.brand_id || "";
@@ -70,10 +71,26 @@ const normalizeApiResponse = (payload: any) => {
 
 const toAdminPayload = (data: any) => {
   const payload = { ...data };
-  if (payload.category && !payload.categoryId) payload.categoryId = payload.category;
-  if (payload.brand && !payload.brandId) payload.brandId = payload.brand;
+  if (
+    payload.category != null &&
+    payload.category !== "" &&
+    !payload.categoryId
+  ) {
+    payload.categoryId = payload.category;
+  }
+  if (payload.brand != null && payload.brand !== "" && !payload.brandId) {
+    payload.brandId = payload.brand;
+  }
   delete payload.category;
   delete payload.brand;
+
+  for (const key of ["categoryId", "brandId"] as const) {
+    const raw = payload[key];
+    if (raw === "" || raw == null) continue;
+    const n = Number(raw);
+    if (Number.isFinite(n)) payload[key] = n;
+  }
+
   return payload;
 };
 

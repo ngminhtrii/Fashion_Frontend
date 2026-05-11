@@ -2,7 +2,6 @@ import { axiosInstance } from "../utils/axiosIntance";
 
 // Filter Interfaces
 export interface ColorFilter {
-  _id: string;
   id: string;
   name: string;
   type: "solid" | "half";
@@ -76,18 +75,14 @@ export interface SuggestionsParams {
   limit?: number;
 }
 
-// Filter Service
 export const filterService = {
-  // Lấy thuộc tính lọc cho sản phẩm
   getFilterAttributes: (): Promise<{ data: FiltersResponse }> =>
     axiosInstance.get("/api/v1/filters/attributes"),
 
-  // Lấy gợi ý tìm kiếm
   getSuggestions: (
-    params: SuggestionsParams
+    params: SuggestionsParams,
   ): Promise<{ data: SuggestionsResponse }> =>
     axiosInstance.get("/api/v1/filters/suggestions", { params }),
 };
 
-// Export default service
 export default filterService;

@@ -1,21 +1,48 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useMemo } from "react";
+import { HiOutlineInbox } from "react-icons/hi2";
 import { IoIosSearch } from "react-icons/io";
 import { colorApi } from "../../../services/ColorService";
 import AddColor from "./AddColor";
 import AdminRowActionMenu from "../../../components/Admin/AdminRowActionMenu";
 
 interface Color {
-  _id: string;
+  id: string;
   name: string;
   code: string | null;
   colors: string[];
   type: "solid" | "half";
   deletedAt: string | null;
-  deletedBy: string | { _id: string; name?: string } | null;
+  deletedBy: string | { id: string; name?: string } | null;
   createdAt: string;
   updatedAt: string;
 }
 
+type ColorApiItem = {
+  id?: string;
+  name?: string;
+  code?: string | null;
+  colors?: string[];
+  type?: "solid" | "half";
+  deletedAt?: string | null;
+  deletedBy?: string | { id: string; name?: string } | null;
+  createdAt?: string;
+  updatedAt?: string;
+};
+
+const normalizeColor = (c: ColorApiItem): Color => {
+  const id = c.id ?? "";
+  return {
+    id,
+    name: c.name || "",
+    code: c.code ?? null,
+    colors: Array.isArray(c.colors) ? c.colors : [],
+    type: c.type === "half" ? "half" : "solid",
+    deletedAt: c.deletedAt || null,
+    deletedBy: c.deletedBy ?? null,
+    createdAt: c.createdAt || "",
+    updatedAt: c.updatedAt || "",
+  };
+};
 
 const EditColorModal: React.FC<{
   color: Color;
@@ -36,9 +63,9 @@ const EditColorModal: React.FC<{
     setError(null);
     try {
       if (type === "solid") {
-        await colorApi.update(color._id, { name, code, type });
+        await colorApi.update(color.id, { name, code, type });
       } else {
-        await colorApi.update(color._id, {
+        await colorApi.update(color.id, {
           name,
           colors: [color1, color2],
           type,
@@ -54,38 +81,41 @@ const EditColorModal: React.FC<{
   };
 
   return (
-    <div className="fixed inset-0 bg-gray-300 bg-opacity-75 flex justify-center items-center z-50">
-      <div className="bg-white p-8 rounded-2xl shadow-lg w-full max-w-md relative text-black">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4 backdrop-blur-[1px]">
+      <div className="relative w-full max-w-md rounded-2xl border border-slate-200 bg-white p-6 shadow-xl sm:p-8">
         <button
           type="button"
           onClick={onClose}
-          className="absolute top-2 right-2 text-gray-500 hover:text-gray-700 text-2xl"
+          className="absolute right-3 top-3 rounded-lg p-1.5 text-slate-500 transition-colors duration-200 hover:bg-slate-100 hover:text-slate-800 focus:outline-none focus-visible:ring-2 focus-visible:ring-slate-400 cursor-pointer"
+          aria-label="Đóng"
         >
-          &times;
+          ×
         </button>
-        <h2 className="text-xl font-bold mb-6 text-center">Cập nhật Màu</h2>
+        <h2 className="mb-6 text-center text-xl font-bold text-slate-900">
+          Cập nhật màu
+        </h2>
         <form onSubmit={handleSubmit}>
           <div className="mb-4">
-            <label className="block text-sm font-bold text-gray-600">
-              Tên Màu
+            <label className="block text-sm font-semibold text-slate-700">
+              Tên màu
             </label>
             <input
               type="text"
               value={name}
               onChange={(e) => setName(e.target.value)}
               placeholder="Nhập tên màu"
-              className="mt-2 block w-full px-4 py-2 border border-gray-300 rounded-md"
+              className="mt-2 block w-full rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm text-slate-900 shadow-sm transition-colors focus:border-slate-300 focus:outline-none focus:ring-2 focus:ring-slate-900/10"
               required
             />
           </div>
           <div className="mb-4">
-            <label className="block text-sm font-bold text-gray-600">
+            <label className="block text-sm font-semibold text-slate-700">
               Loại màu
             </label>
             <select
               value={type}
               onChange={(e) => setType(e.target.value as "solid" | "half")}
-              className="mt-2 block w-full px-4 py-2 border border-gray-300 rounded-md"
+              className="mt-2 block w-full rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm text-slate-900 shadow-sm focus:border-slate-300 focus:outline-none focus:ring-2 focus:ring-slate-900/10"
             >
               <option value="solid">Solid</option>
               <option value="half">Half</option>
@@ -93,63 +123,73 @@ const EditColorModal: React.FC<{
           </div>
           {type === "solid" ? (
             <div className="mb-4">
-              <label className="block text-sm font-bold text-gray-600">
+              <label className="block text-sm font-semibold text-slate-700">
                 Mã màu (HEX)
               </label>
-              <input
-                type="color"
-                value={code}
-                onChange={(e) => setCode(e.target.value)}
-                className="mt-2 w-16 h-10 border border-gray-300 rounded"
-                required
-              />
-              <span className="ml-2">{code}</span>
+              <div className="mt-2 flex items-center gap-2">
+                <input
+                  type="color"
+                  value={code}
+                  onChange={(e) => setCode(e.target.value)}
+                  className="h-10 w-16 cursor-pointer rounded-lg border border-slate-200"
+                  required
+                />
+                <span className="text-sm text-slate-600">{code}</span>
+              </div>
             </div>
           ) : (
-            <div className="mb-4 flex gap-4">
+            <div className="mb-4 flex flex-wrap gap-4">
               <div>
-                <label className="block text-sm font-bold text-gray-600">
+                <label className="block text-sm font-semibold text-slate-700">
                   Màu 1 (HEX)
                 </label>
-                <input
-                  type="color"
-                  value={color1}
-                  onChange={(e) => setColor1(e.target.value)}
-                  className="mt-2 w-16 h-10 border border-gray-300 rounded"
-                  required
-                />
-                <span className="ml-2">{color1}</span>
+                <div className="mt-2 flex items-center gap-2">
+                  <input
+                    type="color"
+                    value={color1}
+                    onChange={(e) => setColor1(e.target.value)}
+                    className="h-10 w-16 cursor-pointer rounded-lg border border-slate-200"
+                    required
+                  />
+                  <span className="text-sm text-slate-600">{color1}</span>
+                </div>
               </div>
               <div>
-                <label className="block text-sm font-bold text-gray-600">
+                <label className="block text-sm font-semibold text-slate-700">
                   Màu 2 (HEX)
                 </label>
-                <input
-                  type="color"
-                  value={color2}
-                  onChange={(e) => setColor2(e.target.value)}
-                  className="mt-2 w-16 h-10 border border-gray-300 rounded"
-                  required
-                />
-                <span className="ml-2">{color2}</span>
+                <div className="mt-2 flex items-center gap-2">
+                  <input
+                    type="color"
+                    value={color2}
+                    onChange={(e) => setColor2(e.target.value)}
+                    className="h-10 w-16 cursor-pointer rounded-lg border border-slate-200"
+                    required
+                  />
+                  <span className="text-sm text-slate-600">{color2}</span>
+                </div>
               </div>
             </div>
           )}
-          {error && <div className="text-red-500 text-sm mb-2">{error}</div>}
-          <div className="flex justify-end gap-4">
-            <button
-              type="submit"
-              disabled={loading}
-              className="bg-blue-500 hover:bg-blue-600 text-white px-6 py-2 rounded-md"
-            >
-              {loading ? "Đang cập nhật..." : "Cập nhật"}
-            </button>
+          {error && (
+            <div className="mb-3 text-sm text-red-600" role="alert">
+              {error}
+            </div>
+          )}
+          <div className="flex justify-end gap-3 pt-2">
             <button
               type="button"
               onClick={onClose}
-              className="bg-gray-200 hover:bg-gray-300 text-gray-700 px-6 py-2 rounded-md"
+              className="cursor-pointer rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-medium text-slate-700 transition-colors hover:bg-slate-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-slate-400"
             >
               Hủy
+            </button>
+            <button
+              type="submit"
+              disabled={loading}
+              className="cursor-pointer rounded-xl border border-slate-800/80 bg-slate-900 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-slate-800 disabled:opacity-60 focus:outline-none focus-visible:ring-2 focus-visible:ring-slate-900 focus-visible:ring-offset-2"
+            >
+              {loading ? "Đang cập nhật..." : "Cập nhật"}
             </button>
           </div>
         </form>
@@ -159,18 +199,22 @@ const EditColorModal: React.FC<{
 };
 
 const ColorPage: React.FC = () => {
-  const [showAddColor, setShowAddColor] = useState(false);
-  const [showEditColor, setShowEditColor] = useState<Color | null>(null);
   const [isSearchVisible, setIsSearchVisible] = useState<boolean>(false);
   const [searchQuery, setSearchQuery] = useState<string>("");
   const [colors, setColors] = useState<Color[]>([]);
   const [deletedColors, setDeletedColors] = useState<Color[]>([]);
+  const [showAddColor, setShowAddColor] = useState(false);
   const [showDeleted, setShowDeleted] = useState(false);
+  const [showEditColor, setShowEditColor] = useState<Color | null>(null);
 
   const fetchColors = async () => {
     try {
       const res = await colorApi.getAll();
-      setColors((res.data.data as Color[]) || []);
+      setColors(
+        Array.isArray(res.data.data)
+          ? res.data.data.map((item: ColorApiItem) => normalizeColor(item))
+          : [],
+      );
     } catch {
       setColors([]);
     }
@@ -179,7 +223,11 @@ const ColorPage: React.FC = () => {
   const fetchDeletedColors = async () => {
     try {
       const res = await colorApi.getDeleted();
-      setDeletedColors((res.data.data as Color[]) || []);
+      setDeletedColors(
+        Array.isArray(res.data.data)
+          ? res.data.data.map((item: ColorApiItem) => normalizeColor(item))
+          : [],
+      );
     } catch {
       setDeletedColors([]);
     }
@@ -198,11 +246,19 @@ const ColorPage: React.FC = () => {
     setSearchQuery("");
   };
 
-  const filteredColors = (showDeleted ? deletedColors : colors).filter(
-    (color) => {
-      return color.name.toLowerCase().includes(searchQuery.toLowerCase());
-    }
+  const sourceList = showDeleted ? deletedColors : colors;
+
+  const filteredColors = useMemo(
+    () =>
+      sourceList.filter((color) =>
+        color.name.toLowerCase().includes(searchQuery.toLowerCase()),
+      ),
+    [sourceList, searchQuery],
   );
+
+  const isListEmpty = sourceList.length === 0;
+  const isFilterEmpty =
+    filteredColors.length === 0 && sourceList.length > 0 && searchQuery.trim();
 
   const handleSearchChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     setSearchQuery(e.target.value);
@@ -212,9 +268,9 @@ const ColorPage: React.FC = () => {
     setIsSearchVisible(true);
   };
 
-  const handleDeleteColor = async (_id: string) => {
+  const handleDeleteColor = async (id: string) => {
     try {
-      await colorApi.delete(_id);
+      await colorApi.delete(id);
       if (showDeleted) {
         fetchDeletedColors();
       } else {
@@ -225,9 +281,9 @@ const ColorPage: React.FC = () => {
     }
   };
 
-  const handleRestoreColor = async (_id: string) => {
+  const handleRestoreColor = async (id: string) => {
     try {
-      await colorApi.restore(_id);
+      await colorApi.restore(id);
       fetchDeletedColors();
       fetchColors();
     } catch {
@@ -236,175 +292,264 @@ const ColorPage: React.FC = () => {
   };
 
   return (
-    <div className="p-6 w-full font-sans">
-      <div className="flex items-center justify-between mb-4">
-        <h2 className="text-3xl font-bold text-gray-800 tracking-tight leading-snug">
-          Danh Sách Màu Sắc
-        </h2>
-        {!isSearchVisible ? (
-          <button
-            onClick={toggleSearchVisibility}
-            className="flex items-center gap-2 border border-gray-300 bg-white hover:bg-gray-100 text-gray-700 px-5 py-2 rounded-3xl shadow transition-colors font-medium focus:outline-none focus:ring-2 focus:ring-blue-300 active:bg-gray-200"
-          >
-            <IoIosSearch className="text-xl text-gray-500" />
-            <span className="font-medium">Tìm kiếm</span>
-          </button>
-        ) : (
-          <div className="flex items-center space-x-2 w-full max-w-md">
-            <IoIosSearch
-              onClick={handleBack}
-              className="text-gray-400 cursor-pointer text-xl"
-            />
-            <input
-              type="text"
-              value={searchQuery}
-              onChange={handleSearchChange}
-              placeholder="Nhập tên màu"
-              className="w-full px-4 py-2 border border-gray-300 rounded-3xl focus:outline-none focus:ring-2 focus:ring-blue-400"
-            />
+    <div className="min-h-full w-full bg-slate-50/80 font-sans">
+      <div className="mx-auto max-w-7xl px-4 py-6 sm:px-6 sm:py-8">
+        <div className="mb-6 flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
+          <div className="min-w-0">
+            <h1 className="text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">
+              Danh sách màu sắc
+            </h1>
           </div>
-        )}
-      </div>
-      {/* Tab chuyển đổi */}
-      <div className="flex border-b mb-4">
-        <button
-          className={`px-4 py-2 font-medium transition border-b-2 -mb-px ${
-            !showDeleted
-              ? "text-blue-600 border-blue-600"
-              : "text-gray-500 border-transparent hover:text-blue-600"
-          }`}
-          onClick={() => setShowDeleted(false)}
-        >
-          Màu đang hoạt động
-        </button>
-        <button
-          className={`px-4 py-2 font-medium transition border-b-2 -mb-px ${
-            showDeleted
-              ? "text-blue-600 border-blue-600"
-              : "text-gray-500 border-transparent hover:text-blue-600"
-          }`}
-          onClick={() => setShowDeleted(true)}
-        >
-          Màu đã xóa
-        </button>
-        {!showDeleted && (
+          <div className="flex w-full flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-center sm:justify-end lg:max-w-2xl lg:shrink-0">
+            {!isSearchVisible ? (
+              <button
+                type="button"
+                onClick={toggleSearchVisibility}
+                className="inline-flex cursor-pointer items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-medium text-slate-700 shadow-sm transition-colors duration-200 hover:border-slate-300 hover:bg-slate-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-slate-400 focus-visible:ring-offset-2"
+              >
+                <IoIosSearch className="text-lg text-slate-500" aria-hidden />
+                Tìm kiếm
+              </button>
+            ) : (
+              <div className="flex min-w-0 flex-1 items-center gap-2 sm:max-w-md">
+                <button
+                  type="button"
+                  onClick={handleBack}
+                  className="shrink-0 cursor-pointer rounded-lg p-2 text-slate-500 transition-colors duration-200 hover:bg-slate-200/80 hover:text-slate-800 focus:outline-none focus-visible:ring-2 focus-visible:ring-slate-400"
+                  aria-label="Đóng tìm kiếm"
+                >
+                  <IoIosSearch className="text-xl" aria-hidden />
+                </button>
+                <input
+                  type="search"
+                  value={searchQuery}
+                  onChange={handleSearchChange}
+                  placeholder="Tìm theo tên..."
+                  autoFocus
+                  className="min-w-0 flex-1 rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 shadow-sm transition-colors duration-200 focus:border-slate-300 focus:outline-none focus:ring-2 focus:ring-slate-900/10"
+                />
+              </div>
+            )}
+            {!showDeleted && (
+              <button
+                type="button"
+                onClick={() => setShowAddColor(true)}
+                className="inline-flex shrink-0 cursor-pointer items-center justify-center rounded-xl border border-slate-800/80 bg-slate-900 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition-colors duration-200 hover:bg-slate-800 hover:border-slate-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-slate-900 focus-visible:ring-offset-2 active:bg-slate-950 sm:ml-0"
+              >
+                Thêm màu
+              </button>
+            )}
+          </div>
+        </div>
+
+        <div className="mb-4 flex flex-wrap gap-1 border-b border-slate-200">
           <button
-            className="ml-auto px-4 py-2 bg-slate-500 text-white rounded-3xl font-medium"
-            onClick={() => setShowAddColor(true)}
+            type="button"
+            onClick={() => setShowDeleted(false)}
+            className={`cursor-pointer px-4 py-2.5 text-sm font-medium transition-colors duration-200 border-b-2 -mb-px ${
+              !showDeleted
+                ? "border-slate-900 text-slate-900"
+                : "border-transparent text-slate-600 hover:border-slate-300 hover:text-slate-900"
+            }`}
           >
-            Thêm Màu
+            Đang hoạt động
           </button>
-        )}
+          <button
+            type="button"
+            onClick={() => setShowDeleted(true)}
+            className={`cursor-pointer px-4 py-2.5 text-sm font-medium transition-colors duration-200 border-b-2 -mb-px ${
+              showDeleted
+                ? "border-slate-900 text-slate-900"
+                : "border-transparent text-slate-600 hover:border-slate-300 hover:text-slate-900"
+            }`}
+          >
+            Đã xóa
+          </button>
+        </div>
+
+        <div className="overflow-x-auto overflow-y-visible rounded-xl border border-slate-200 bg-white shadow-sm">
+          <table className="min-w-full text-[13px] text-slate-800">
+            <thead className="border-b border-slate-200 bg-slate-50/90 text-left text-xs font-semibold uppercase tracking-wide text-slate-600">
+              <tr>
+                <th className="w-20 whitespace-nowrap px-3 py-3 sm:px-4">ID</th>
+                <th className="min-w-[140px] px-3 py-3 sm:px-4">Tên màu</th>
+                <th className="w-28 px-3 py-3 text-center sm:px-4">Mẫu màu</th>
+                <th className="w-24 px-3 py-3 sm:px-4">Loại</th>
+                <th className="w-36 px-3 py-3 text-center sm:px-4">
+                  Trạng thái
+                </th>
+                <th className="w-24 px-3 py-3 text-center sm:px-4">Thao tác</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-slate-100">
+              {filteredColors.map((color) => (
+                <tr
+                  key={color.id}
+                  className="transition-colors duration-150 hover:bg-slate-50/90"
+                >
+                  <td className="px-3 py-3 font-mono text-xs tabular-nums text-slate-500 sm:px-4">
+                    <span
+                      className="block max-w-[4.5rem] truncate"
+                      title={color.id}
+                    >
+                      {color.id}
+                    </span>
+                  </td>
+                  <td className="px-3 py-3 text-sm font-medium text-slate-900 sm:px-4">
+                    {color.name}
+                  </td>
+                  <td className="px-3 py-3 text-center sm:px-4">
+                    {color.type === "solid" ? (
+                      <div
+                        className="mx-auto h-10 w-10 rounded-full border border-slate-200 shadow-inner"
+                        style={{ backgroundColor: color.code || "#FFFFFF" }}
+                        title={color.code || undefined}
+                      />
+                    ) : (
+                      <div
+                        className="relative mx-auto h-10 w-10 flex-shrink-0 overflow-hidden rounded-full border border-slate-200 shadow-inner"
+                        style={{ minWidth: 40, minHeight: 40 }}
+                      >
+                        <div
+                          style={{
+                            backgroundColor: color.colors[0] || "#fff",
+                            width: "100%",
+                            height: "100%",
+                            position: "absolute",
+                            left: 0,
+                            top: 0,
+                            clipPath: "inset(0 50% 0 0)",
+                          }}
+                        />
+                        <div
+                          style={{
+                            backgroundColor: color.colors[1] || "#fff",
+                            width: "100%",
+                            height: "100%",
+                            position: "absolute",
+                            right: 0,
+                            top: 0,
+                            clipPath: "inset(0 0 0 50%)",
+                          }}
+                        />
+                      </div>
+                    )}
+                  </td>
+                  <td className="px-3 py-3 text-slate-700 sm:px-4">
+                    {color.type === "solid" ? "Solid" : "Half"}
+                  </td>
+                  <td className="px-3 py-3 text-center sm:px-4">
+                    {color.deletedAt ? (
+                      <span className="inline-flex items-center rounded-full bg-red-100 px-2.5 py-1 text-xs font-semibold text-red-800 ring-1 ring-inset ring-red-600/10">
+                        Đã xóa
+                      </span>
+                    ) : (
+                      <span className="inline-flex items-center rounded-full bg-emerald-100 px-2.5 py-1 text-xs font-semibold text-emerald-800 ring-1 ring-inset ring-emerald-600/10">
+                        Hoạt động
+                      </span>
+                    )}
+                  </td>
+                  <td
+                    className="px-3 py-3 sm:px-4"
+                    onClick={(e) => e.stopPropagation()}
+                  >
+                    <div className="flex justify-center">
+                      <AdminRowActionMenu
+                        items={
+                          !showDeleted
+                            ? [
+                                {
+                                  label: "Sửa",
+                                  onClick: () => setShowEditColor(color),
+                                },
+                                {
+                                  label: "Xóa",
+                                  tone: "danger",
+                                  onClick: () => handleDeleteColor(color.id),
+                                },
+                              ]
+                            : [
+                                {
+                                  label: "Khôi phục",
+                                  tone: "success",
+                                  onClick: () => handleRestoreColor(color.id),
+                                },
+                              ]
+                        }
+                      />
+                    </div>
+                  </td>
+                </tr>
+              ))}
+              {filteredColors.length === 0 && (
+                <tr>
+                  <td colSpan={6} className="px-4 py-14 sm:px-6">
+                    <div className="mx-auto flex max-w-md flex-col items-center text-center">
+                      <span className="mb-3 flex h-12 w-12 items-center justify-center rounded-2xl border border-slate-200 bg-slate-50 text-slate-500">
+                        <HiOutlineInbox className="h-6 w-6" aria-hidden />
+                      </span>
+                      {isFilterEmpty ? (
+                        <>
+                          <p className="text-sm font-medium text-slate-900">
+                            Không tìm thấy màu
+                          </p>
+                          <p className="mt-1 text-sm text-slate-600">
+                            Thử từ khóa khác hoặc xóa bộ lọc tìm kiếm.
+                          </p>
+                          <button
+                            type="button"
+                            onClick={handleBack}
+                            className="mt-4 cursor-pointer rounded-xl border border-slate-200 bg-white px-4 py-2 text-sm font-medium text-slate-700 transition-colors duration-200 hover:bg-slate-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-slate-400"
+                          >
+                            Xóa tìm kiếm
+                          </button>
+                        </>
+                      ) : isListEmpty ? (
+                        <>
+                          <p className="text-sm font-medium text-slate-900">
+                            {showDeleted
+                              ? "Chưa có màu đã xóa"
+                              : "Chưa có màu nào"}
+                          </p>
+                          <p className="mt-1 text-sm text-slate-600">
+                            {showDeleted
+                              ? "Các mục đã xóa sẽ hiển thị tại đây."
+                              : "Thêm màu đầu tiên để dùng trong sản phẩm."}
+                          </p>
+                          {!showDeleted && (
+                            <button
+                              type="button"
+                              onClick={() => setShowAddColor(true)}
+                              className="mt-4 cursor-pointer rounded-xl bg-slate-900 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition-colors duration-200 hover:bg-slate-800 focus:outline-none focus-visible:ring-2 focus-visible:ring-slate-900 focus-visible:ring-offset-2"
+                            >
+                              Thêm màu
+                            </button>
+                          )}
+                        </>
+                      ) : null}
+                    </div>
+                  </td>
+                </tr>
+              )}
+            </tbody>
+          </table>
+        </div>
       </div>
-      {/* Add Color Modal */}
+
       {showAddColor && (
         <AddColor
           handleClose={() => setShowAddColor(false)}
-          onSuccess={() => {
-            setShowAddColor(false);
-            fetchColors();
-          }}
+          onSuccess={fetchColors}
         />
       )}
-      {/* Edit Color Modal */}
       {showEditColor && (
         <EditColorModal
+          key={showEditColor.id}
           color={showEditColor}
           onClose={() => setShowEditColor(null)}
           onSuccess={fetchColors}
         />
       )}
-      {/* Colors Table */}
-      <div className="overflow-x-auto overflow-y-visible shadow rounded-lg">
-        <table className="min-w-full bg-white rounded-md overflow-hidden border text-[13px]">
-          <thead className="bg-gray-50 text-gray-700 text-xs font-semibold uppercase">
-            <tr>
-              <th className="py-2.5 px-3 text-left border-b">ID</th>
-              <th className="py-2.5 px-3 text-left border-b">Tên Màu</th>
-              <th className="py-2.5 px-3 text-left border-b">Mã Màu</th>
-              <th className="py-2.5 px-3 text-left border-b">Loại</th>
-              <th className="py-2.5 px-3 text-center border-b">Trạng Thái</th>
-              <th className="py-2.5 px-3 text-center border-b">Thao Tác</th>
-            </tr>
-          </thead>
-          <tbody>
-            {filteredColors.map((color) => {
-              return (
-              <tr key={color._id} className="hover:bg-gray-50 border-t">
-                <td className="py-2 px-3 border-b text-xs">{color._id}</td>
-                <td className="py-2 px-3 border-b text-xs">{color.name}</td>
-                <td className="py-2 px-3 border-b text-xs">
-                  {color.type === "solid" ? (
-                    <div
-                      className="w-6 h-6 rounded-full border"
-                      style={{ backgroundColor: color.code || "#FFFFFF" }}
-                    ></div>
-                  ) : (
-                    <div
-                      className="w-6 h-6 rounded-full border relative overflow-hidden flex-shrink-0"
-                      style={{ minWidth: 24, minHeight: 24 }}
-                    >
-                      <div
-                        style={{
-                          backgroundColor: color.colors[0] || "#fff",
-                          width: "100%",
-                          height: "100%",
-                          position: "absolute",
-                          left: 0,
-                          top: 0,
-                          clipPath: "inset(0 50% 0 0)",
-                        }}
-                      />
-                      <div
-                        style={{
-                          backgroundColor: color.colors[1] || "#fff",
-                          width: "100%",
-                          height: "100%",
-                          position: "absolute",
-                          right: 0,
-                          top: 0,
-                          clipPath: "inset(0 0 0 50%)",
-                        }}
-                      />
-                    </div>
-                  )}
-                </td>
-                <td className="py-2 px-3 border-b text-xs">
-                  {color.type === "solid" ? "Solid" : "Half"}
-                </td>
-                <td className="py-2 px-3 border-b text-center text-xs">
-                  {color.deletedAt ? (
-                    <span className="bg-red-100 text-red-700 px-2 py-1 rounded-full text-xs font-semibold">
-                      Đã xóa
-                    </span>
-                  ) : (
-                    <span className="bg-green-100 text-green-700 px-2 py-1 rounded-full text-xs font-semibold">
-                      Hoạt động
-                    </span>
-                  )}
-                </td>
-                <td className="py-2 px-3 border-b text-center text-xs" onClick={(e) => e.stopPropagation()}>
-                  <div className="flex justify-center">
-                    <AdminRowActionMenu
-                      items={
-                        !showDeleted
-                          ? [
-                              { label: "Sửa", onClick: () => setShowEditColor(color) },
-                              { label: "Xóa", tone: "danger", onClick: () => handleDeleteColor(color._id) },
-                            ]
-                          : [
-                              { label: "Khôi phục", tone: "success", onClick: () => handleRestoreColor(color._id) },
-                            ]
-                      }
-                    />
-                  </div>
-                </td>
-              </tr>
-              );
-            })}
-          </tbody>
-        </table>
-      </div>
     </div>
   );
 };

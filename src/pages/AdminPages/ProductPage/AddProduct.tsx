@@ -8,12 +8,12 @@ interface AddProductProps {
 }
 
 interface Brand {
-  _id: string;
+  id: string;
   name: string;
 }
 
 interface Category {
-  _id: string;
+  id: string;
   name: string;
 }
 
@@ -21,8 +21,8 @@ const AddProduct: React.FC<AddProductProps> = ({ handleClose }) => {
   const [formData, setFormData] = useState({
     name: "",
     description: "",
-    category: "",
-    brand: "",
+    categoryId: "",
+    brandId: "",
   });
   const [brands, setBrands] = useState<Brand[]>([]);
   const [categories, setCategories] = useState<Category[]>([]);
@@ -55,7 +55,7 @@ const AddProduct: React.FC<AddProductProps> = ({ handleClose }) => {
   const handleChange = (
     e: React.ChangeEvent<
       HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement
-    >
+    >,
   ) => {
     const { name, value } = e.target;
     setFormData({ ...formData, [name]: value });
@@ -68,7 +68,7 @@ const AddProduct: React.FC<AddProductProps> = ({ handleClose }) => {
     try {
       await productApi.create(formData);
       handleClose();
-    } catch (err: any) {
+    } catch {
       setError("Thêm sản phẩm thất bại!");
     } finally {
       setLoading(false);
@@ -117,15 +117,15 @@ const AddProduct: React.FC<AddProductProps> = ({ handleClose }) => {
               Danh Mục
             </label>
             <select
-              name="category"
-              value={formData.category}
+              name="categoryId"
+              value={formData.categoryId}
               onChange={handleChange}
               required
               className="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
             >
               <option value="">-- Chọn danh mục --</option>
               {categories.map((cat) => (
-                <option key={cat._id} value={cat._id}>
+                <option key={cat.id} value={cat.id}>
                   {cat.name}
                 </option>
               ))}
@@ -136,15 +136,15 @@ const AddProduct: React.FC<AddProductProps> = ({ handleClose }) => {
               Thương Hiệu
             </label>
             <select
-              name="brand"
-              value={formData.brand}
+              name="brandId"
+              value={formData.brandId}
               onChange={handleChange}
               required
               className="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
             >
               <option value="">-- Chọn thương hiệu --</option>
               {brands.map((brand) => (
-                <option key={brand._id} value={brand._id}>
+                <option key={brand.id} value={brand.id}>
                   {brand.name}
                 </option>
               ))}
