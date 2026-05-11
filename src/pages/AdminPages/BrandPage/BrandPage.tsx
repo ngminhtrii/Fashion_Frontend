@@ -257,7 +257,7 @@ const ListBrandsPage: React.FC = () => {
                 <th className="w-36 px-3 py-3 text-center sm:px-4">
                   Trạng thái
                 </th>
-                <th className="w-24 px-3 py-3 text-center sm:px-4">Thao tác</th>
+                <th className="w-32 px-3 py-3 text-center sm:px-4">Thao tác</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100">
