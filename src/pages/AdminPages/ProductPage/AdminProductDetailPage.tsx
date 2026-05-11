@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useCallback, useEffect, useState } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import { productApi } from "../../../services/ProductService";
 import { variantApi } from "../../../services/VariantService";
@@ -12,8 +12,6 @@ import {
 import VariantForm from "../VariantPage/VariantForm";
 import VariantImagesManager from "../VariantPage/VariantImagesManager";
 import ProductImagesManager from "./ProductImagesManager";
-
-// ─── Types ────────────────────────────────────────────────────────────────────
 
 interface ProductDetail {
   _id: string;
@@ -74,7 +72,19 @@ interface VariantItem {
   }[];
 }
 
-// ─── Sub-components ───────────────────────────────────────────────────────────
+type ProductDetailResponse = {
+  product?: ProductDetail | null;
+};
+
+type VariantsResponse = {
+  variants?: VariantItem[];
+};
+
+type VariantDetailResponse = {
+  variant?: {
+    imagesvariant?: VariantItem["imagesvariant"];
+  };
+};
 
 const ColorSwatch: React.FC<{ color: VariantItem["color"] }> = ({ color }) => {
   if (typeof color === "string")
@@ -114,8 +124,6 @@ const StockBadge: React.FC<{ status: string }> = ({ status }) =>
     ),
   })[status] ?? null;
 
-// ─── Main component ───────────────────────────────────────────────────────────
-
 const AdminProductDetailPage: React.FC = () => {
   const { productId } = useParams<{ productId: string }>();
   const navigate = useNavigate();
@@ -123,7 +131,6 @@ const AdminProductDetailPage: React.FC = () => {
   const [product, setProduct] = useState<ProductDetail | null>(null);
   const [loadingProduct, setLoadingProduct] = useState(true);
 
-  // Variants tab
   const [variants, setVariants] = useState<VariantItem[]>([]);
   const [deletedVariants, setDeletedVariants] = useState<VariantItem[]>([]);
   const [loadingVariants, setLoadingVariants] = useState(false);
@@ -137,7 +144,6 @@ const AdminProductDetailPage: React.FC = () => {
     VariantItem["imagesvariant"]
   >([]);
 
-  // Edit product form
   const [showEditForm, setShowEditForm] = useState(false);
   const [editForm, setEditForm] = useState({
     name: "",
@@ -152,55 +158,55 @@ const AdminProductDetailPage: React.FC = () => {
     [],
   );
 
-  // Active tab
   const [tab, setTab] = useState<"info" | "variants" | "images">("info");
 
-  if (!productId) return null;
-
-  // ── Load product ─────────────────────────────────────────────────────────────
-  const fetchProduct = async () => {
+  const fetchProduct = useCallback(async () => {
+    if (!productId) return;
     setLoadingProduct(true);
     try {
       const res = await productApi.getDetailById(productId);
-      setProduct((res.data as any).product || null);
+      const payload = res.data as unknown as ProductDetailResponse;
+      setProduct(payload.product || null);
     } finally {
       setLoadingProduct(false);
     }
-  };
+  }, [productId]);
 
   useEffect(() => {
     fetchProduct();
-  }, [productId]);
+  }, [fetchProduct]);
 
-  // ── Load variants ─────────────────────────────────────────────────────────────
-  const fetchVariants = async () => {
+  const fetchVariants = useCallback(async () => {
+    if (!productId) return;
     setLoadingVariants(true);
     try {
       const res = await variantApi.getByProductId(productId, false);
-      setVariants(((res.data as any).variants || []) as VariantItem[]);
+      const payload = res.data as unknown as VariantsResponse;
+      setVariants(payload.variants || []);
     } finally {
       setLoadingVariants(false);
     }
-  };
+  }, [productId]);
 
-  const fetchDeletedVariants = async () => {
+  const fetchDeletedVariants = useCallback(async () => {
+    if (!productId) return;
     setLoadingVariants(true);
     try {
       const res = await variantApi.getByProductId(productId, true);
-      const all: VariantItem[] = (res.data as any).variants || [];
+      const payload = res.data as unknown as VariantsResponse;
+      const all = payload.variants || [];
       setDeletedVariants(all.filter((v) => !!v.deletedAt));
     } finally {
       setLoadingVariants(false);
     }
-  };
+  }, [productId]);
 
   useEffect(() => {
     if (tab !== "variants") return;
     if (showDeletedVariants) fetchDeletedVariants();
     else fetchVariants();
-  }, [tab, productId, showDeletedVariants]);
+  }, [tab, showDeletedVariants, fetchDeletedVariants, fetchVariants]);
 
-  // ── Edit product ──────────────────────────────────────────────────────────────
   const openEditForm = () => {
     if (!product) return;
     setEditForm({
@@ -239,7 +245,6 @@ const AdminProductDetailPage: React.FC = () => {
     }
   };
 
-  // ── Variant actions ───────────────────────────────────────────────────────────
   const handleVariantFormSuccess = () => {
     setShowVariantForm(false);
     setEditingVariant(null);
@@ -267,10 +272,10 @@ const AdminProductDetailPage: React.FC = () => {
     setVariantImages(v.imagesvariant || []);
   };
 
-  // ── Derived ───────────────────────────────────────────────────────────────────
   const catType = product?.category?.type;
   const unit = catType ? UNIT_BY_CATEGORY_TYPE[catType] : "cái";
-  const catLabel = catType ? CATEGORY_TYPE_LABELS[catType] : "";
+  const catTypeLabel = catType ? CATEGORY_TYPE_LABELS[catType] : "";
+  const categoryName = product?.category?.name || catTypeLabel;
   const productImage =
     product?.images?.find((i) => i.isMain)?.url || product?.images?.[0]?.url;
   const displayedVariants = showDeletedVariants ? deletedVariants : variants;
@@ -278,6 +283,8 @@ const AdminProductDetailPage: React.FC = () => {
     (acc, v) => acc + v.sizes.reduce((a, s) => a + s.quantity, 0),
     0,
   );
+
+  if (!productId) return null;
 
   return (
     <div className="p-6 w-full font-sans max-w-6xl mx-auto">
@@ -322,17 +329,19 @@ const AdminProductDetailPage: React.FC = () => {
                   {product.brand?.name}
                 </span>
                 <span>·</span>
-                <span className="text-blue-600 font-medium">{catLabel}</span>
-                {catType && (
+                {/* <span className="text-blue-600 font-medium">
+                  {categoryName}
+                </span> */}
+                {catType && catTypeLabel && catTypeLabel !== categoryName && (
                   <span className="text-xs bg-blue-50 text-blue-600 px-2 py-0.5 rounded-full border border-blue-100">
-                    {CATEGORY_TYPE_LABELS[catType]}
+                    {catTypeLabel}
                   </span>
                 )}
                 <span>·</span>
                 <StockBadge status={product.stockStatus} />
                 <span>·</span>
                 <span>
-                  {variants.length} biến thể · {totalStock} {unit}
+                  {product.variantSummary?.active ?? variants.length} biến thể
                 </span>
               </div>
             </div>
@@ -397,11 +406,13 @@ const AdminProductDetailPage: React.FC = () => {
                     value: (
                       <span className="flex items-center gap-2">
                         {product.category?.name}
-                        {catType && (
-                          <span className="text-xs bg-blue-100 text-blue-700 px-2 py-0.5 rounded-full">
-                            {CATEGORY_TYPE_LABELS[catType]}
-                          </span>
-                        )}
+                        {catType &&
+                          catTypeLabel &&
+                          catTypeLabel !== categoryName && (
+                            <span className="text-xs bg-blue-100 text-blue-700 px-2 py-0.5 rounded-full">
+                              {catTypeLabel}
+                            </span>
+                          )}
                       </span>
                     ),
                   },
@@ -731,7 +742,7 @@ const AdminProductDetailPage: React.FC = () => {
           {tab === "images" && (
             <div>
               <ProductImagesManager
-                productId={product._id}
+                productId={productId}
                 images={product.images || []}
                 reloadImages={fetchProduct}
               />
@@ -868,7 +879,7 @@ const AdminProductDetailPage: React.FC = () => {
               <div className="flex items-center gap-2 bg-blue-50 rounded-lg px-3 py-2 mb-4 text-sm text-blue-700">
                 <span className="font-medium">{product.name}</span>
                 <span className="text-blue-400">·</span>
-                <span>{catLabel}</span>
+                <span>{categoryName}</span>
               </div>
             )}
             <VariantForm
@@ -893,10 +904,11 @@ const AdminProductDetailPage: React.FC = () => {
             </button>
             <VariantImagesManager
               variantId={showImageManager}
-              images={variantImages}
+              images={variantImages || []}
               reloadImages={async () => {
                 const res = await variantApi.getVariantById(showImageManager);
-                const updated = (res.data as any).variant?.imagesvariant || [];
+                const payload = res.data as unknown as VariantDetailResponse;
+                const updated = payload.variant?.imagesvariant || [];
                 setVariantImages(updated);
                 fetchVariants();
               }}
