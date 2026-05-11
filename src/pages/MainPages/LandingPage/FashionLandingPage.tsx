@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import {
   FiChevronRight,
@@ -11,19 +11,75 @@ import ProductCard from "../../../components/ProductCard/ProductCard";
 import {
   convertToProductCardProduct,
   Product,
+  productPublicService,
 } from "../../../services/ProductServiceV2";
 import {
   fashionHomeMockData,
   fashionMockCoupons,
-  fashionMockProducts,
 } from "../../../mocks/fashionHomeMockData";
 
 const FashionLandingPage: React.FC = () => {
   const navigate = useNavigate();
+  const [newArrivals, setNewArrivals] = useState<Product[]>([]);
+  const [bestSellers, setBestSellers] = useState<Product[]>([]);
+  const [featuredProducts, setFeaturedProducts] = useState<Product[]>([]);
+  const [isLoadingProducts, setIsLoadingProducts] = useState<boolean>(true);
+  const [productsError, setProductsError] = useState<string | null>(null);
 
   const policyIcons = [FiTruck, FiRefreshCw, FiCreditCard, FiPhoneCall];
   const heroImage = fashionHomeMockData.bannerImages[0];
   const sideImage = fashionHomeMockData.bannerImages[1];
+  const fashionNews = [...featuredProducts, ...newArrivals].slice(0, 3);
+
+  const formatNewsDate = (date?: string) => {
+    if (!date) return "";
+    return new Date(date).toLocaleDateString("vi-VN");
+  };
+
+  useEffect(() => {
+    const fetchHomeProducts = async () => {
+      try {
+        setIsLoadingProducts(true);
+        setProductsError(null);
+
+        const [newRes, bestRes, featuredRes] = await Promise.all([
+          productPublicService.getNewArrivals({ limit: 10 }),
+          productPublicService.getBestSellers({ limit: 10 }),
+          productPublicService.getFeaturedProducts({ limit: 6 }),
+        ]);
+
+        const newProducts = Array.isArray(newRes.data.products)
+          ? newRes.data.products
+          : Array.isArray(newRes.data.data)
+            ? newRes.data.data
+            : [];
+        const bestProducts = Array.isArray(bestRes.data.products)
+          ? bestRes.data.products
+          : Array.isArray(bestRes.data.data)
+            ? bestRes.data.data
+            : [];
+        const featured = Array.isArray(featuredRes.data.products)
+          ? featuredRes.data.products
+          : Array.isArray(featuredRes.data.data)
+            ? featuredRes.data.data
+            : [];
+
+        setNewArrivals(newProducts);
+        setBestSellers(bestProducts);
+        setFeaturedProducts(featured);
+      } catch (error) {
+        console.error("Failed to fetch home products:", error);
+        setProductsError("Không thể tải sản phẩm trang chủ");
+        setNewArrivals([]);
+        setBestSellers([]);
+        setFeaturedProducts([]);
+      } finally {
+        setIsLoadingProducts(false);
+      }
+    };
+
+    fetchHomeProducts();
+  }, []);
 
   const renderProductGrid = (products: Product[]) => (
     <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-4 md:gap-6">
@@ -106,7 +162,13 @@ const FashionLandingPage: React.FC = () => {
             Xem tất cả
           </Link>
         </div>
-        {renderProductGrid(fashionMockProducts.newArrivals)}
+        {isLoadingProducts ? (
+          <div className="text-center py-8 text-gray-500">Đang tải sản phẩm...</div>
+        ) : productsError ? (
+          <div className="text-center py-8 text-red-500">{productsError}</div>
+        ) : (
+          renderProductGrid(newArrivals)
+        )}
       </section>
 
       <section className="container mx-auto px-4 py-10">
@@ -119,31 +181,25 @@ const FashionLandingPage: React.FC = () => {
             Xem tất cả
           </Link>
         </div>
-        {renderProductGrid(fashionMockProducts.bestSellers)}
+        {isLoadingProducts ? (
+          <div className="text-center py-8 text-gray-500">Đang tải sản phẩm...</div>
+        ) : productsError ? (
+          <div className="text-center py-8 text-red-500">{productsError}</div>
+        ) : (
+          renderProductGrid(bestSellers)
+        )}
       </section>
 
       <section className="bg-gray-50 py-12">
         <div className="container mx-auto px-4">
           <h2 className="text-2xl font-bold mb-6">Bộ sưu tập nổi bật</h2>
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-            {fashionHomeMockData.icondenimStyle.collections.map((item) => (
-              <div
-                key={item.title}
-                className="relative rounded-xl overflow-hidden"
-              >
-                <img
-                  src={item.imageUrl}
-                  alt={item.title}
-                  className="w-full h-72 object-cover"
-                />
-                <div className="absolute inset-0 bg-black/30" />
-                <div className="absolute bottom-4 left-4 text-white">
-                  <h3 className="text-xl font-semibold">{item.title}</h3>
-                  <p className="text-sm mt-1">{item.subtitle}</p>
-                </div>
-              </div>
-            ))}
-          </div>
+          {isLoadingProducts ? (
+            <div className="text-center py-8 text-gray-500">Đang tải sản phẩm...</div>
+          ) : productsError ? (
+            <div className="text-center py-8 text-red-500">{productsError}</div>
+          ) : (
+            renderProductGrid(featuredProducts)
+          )}
         </div>
       </section>
 
@@ -182,27 +238,49 @@ const FashionLandingPage: React.FC = () => {
       <section className="bg-gray-50 py-12">
         <div className="container mx-auto px-4">
           <h2 className="text-2xl font-bold mb-6">Tin thời trang</h2>
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-            {fashionHomeMockData.icondenimStyle.blogPosts.map((post) => (
-              <article
-                key={post.title}
-                className="bg-white border border-gray-200 rounded-lg overflow-hidden"
-              >
-                <img
-                  src={post.imageUrl}
-                  alt={post.title}
-                  className="w-full h-44 object-cover"
-                />
-                <div className="p-5">
-                  <p className="text-xs text-gray-500">{post.date}</p>
-                  <h3 className="mt-2 font-semibold text-gray-900 leading-snug">
-                    {post.title}
-                  </h3>
-                  <p className="text-sm text-gray-600 mt-2">{post.excerpt}</p>
-                </div>
-              </article>
-            ))}
-          </div>
+          {isLoadingProducts ? (
+            <div className="text-center py-8 text-gray-500">Đang tải tin...</div>
+          ) : productsError ? (
+            <div className="text-center py-8 text-red-500">{productsError}</div>
+          ) : fashionNews.length === 0 ? (
+            <div className="text-center py-8 text-gray-500">Chưa có tin thời trang</div>
+          ) : (
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+              {fashionNews.map((item) => {
+                const thumbnail =
+                  item.images?.find((img) => img.isMain)?.url ||
+                  item.images?.[0]?.url ||
+                  item.mainImage ||
+                  "https://via.placeholder.com/800x450?text=Fashion";
+                const excerpt =
+                  item.description?.trim().slice(0, 120) ||
+                  "Khám phá thêm xu hướng thời trang mới nhất từ bộ sưu tập của chúng tôi.";
+
+                return (
+                  <article
+                    key={item._id}
+                    className="bg-white border border-gray-200 rounded-lg overflow-hidden cursor-pointer"
+                    onClick={() => navigate(`/product/${item.slug || item._id}`)}
+                  >
+                    <img
+                      src={thumbnail}
+                      alt={item.name}
+                      className="w-full h-44 object-cover"
+                    />
+                    <div className="p-5">
+                      <p className="text-xs text-gray-500">
+                        {formatNewsDate(item.createdAt)}
+                      </p>
+                      <h3 className="mt-2 font-semibold text-gray-900 leading-snug">
+                        {item.name}
+                      </h3>
+                      <p className="text-sm text-gray-600 mt-2">{excerpt}</p>
+                    </div>
+                  </article>
+                );
+              })}
+            </div>
+          )}
         </div>
       </section>
 

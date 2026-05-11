@@ -5,7 +5,6 @@ import ProductDetail from "../../components/ProductDetail/ProductDetail";
 import { Product as ServiceProduct } from "../../services/ProductServiceV2";
 import { getAllFashionMockProducts } from "../../mocks/fashionHomeMockData";
 
-// Local Product interface for component compatibility
 interface Product {
   _id: string;
   id?: string;
@@ -77,7 +76,7 @@ const ProductDetailPage: React.FC = () => {
 
   // Helper function to convert service product to local product
   const convertServiceProductToLocal = (
-    serviceProduct: ServiceProduct
+    serviceProduct: ServiceProduct,
   ): Product => {
     return {
       _id: serviceProduct._id,

@@ -1,11 +1,11 @@
-import React, { useMemo } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import ProductCard from "../../components/ProductCard/ProductCard";
 import {
   Product,
   convertToProductCardProduct,
+  productPublicService,
 } from "../../services/ProductServiceV2";
-import { fashionMockProducts } from "../../mocks/fashionHomeMockData";
 
 const SECTION_CONFIG: Record<
   string,
@@ -114,6 +114,9 @@ const SECTION_CONFIG: Record<
 const ProductListPage: React.FC = () => {
   const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
+  const [products, setProducts] = useState<Product[]>([]);
+  const [loading, setLoading] = useState<boolean>(true);
+  const [error, setError] = useState<string | null>(null);
 
   const sectionKey = searchParams.get("section") || "new";
   const searchKeyword = (searchParams.get("name") || "").trim().toLowerCase();
@@ -135,41 +138,76 @@ const ProductListPage: React.FC = () => {
     .split(" ")
     .filter(Boolean)
     .map(
-      (word) =>
-        `${word.charAt(0).toLocaleUpperCase("vi-VN")}${word.slice(1)}`
+      (word) => `${word.charAt(0).toLocaleUpperCase("vi-VN")}${word.slice(1)}`,
     )
     .join(" ");
 
+  useEffect(() => {
+    const fetchProducts = async () => {
+      try {
+        setLoading(true);
+        setError(null);
+        const response = await productPublicService.getProducts({
+          limit: 200,
+          isActive: true,
+        });
+        const payload = response.data;
+        const productList = Array.isArray(payload.products)
+          ? payload.products
+          : Array.isArray(payload.data)
+            ? payload.data
+            : [];
+        setProducts(productList);
+      } catch (fetchError) {
+        console.error("Failed to fetch products:", fetchError);
+        setProducts([]);
+        setError("Không thể tải danh sách sản phẩm");
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchProducts();
+  }, []);
+
   const filteredProducts = useMemo(() => {
-    const allProducts = [...fashionMockProducts.allProducts];
+    const allProducts = [...products];
 
     let output = allProducts.filter((item) => {
       const content = `${item.name} ${item.description}`.toLowerCase();
-      return section.keywords.some((key) => content.includes(key.toLowerCase()));
+      return section.keywords.some((key) =>
+        content.includes(key.toLowerCase()),
+      );
     });
 
     if (searchKeyword) {
       output = output.filter((item) =>
-        `${item.name} ${item.description}`.toLowerCase().includes(searchKeyword)
+        `${item.name} ${item.description}`
+          .toLowerCase()
+          .includes(searchKeyword),
       );
     }
 
     if (sort === "price-asc") {
-      output.sort((a, b) => (a.priceRange?.min || 0) - (b.priceRange?.min || 0));
+      output.sort(
+        (a, b) => (a.priceRange?.min || 0) - (b.priceRange?.min || 0),
+      );
     } else if (sort === "price-desc") {
-      output.sort((a, b) => (b.priceRange?.min || 0) - (a.priceRange?.min || 0));
+      output.sort(
+        (a, b) => (b.priceRange?.min || 0) - (a.priceRange?.min || 0),
+      );
     } else if (sort === "rating") {
       output.sort((a, b) => (b.averageRating || 0) - (a.averageRating || 0));
     }
 
     return output;
-  }, [section.keywords, searchKeyword, sort]);
+  }, [products, section.keywords, searchKeyword, sort]);
 
   const totalPages = Math.max(1, Math.ceil(filteredProducts.length / limit));
   const currentPage = Math.min(Math.max(page, 1), totalPages);
   const visibleProducts = filteredProducts.slice(
     (currentPage - 1) * limit,
-    currentPage * limit
+    currentPage * limit,
   );
 
   const updateParams = (next: Record<string, string>) => {
@@ -179,7 +217,10 @@ const ProductListPage: React.FC = () => {
   };
 
   return (
-    <div className="min-h-screen bg-white" style={{ fontFamily: modernFontStack }}>
+    <div
+      className="min-h-screen bg-white"
+      style={{ fontFamily: modernFontStack }}
+    >
       <div className="container mx-auto px-4 pt-6 pb-4 text-xs md:text-sm tracking-wide text-gray-500">
         <Link to="/" className="hover:text-gray-800 transition-colors">
           Trang chủ
@@ -187,7 +228,9 @@ const ProductListPage: React.FC = () => {
         <span className="text-gray-300"> / </span>
         <span>Danh mục</span>
         <span className="text-gray-300"> / </span>
-        <span className="text-gray-900 font-semibold normal-case">{breadcrumbTitle}</span>
+        <span className="text-gray-900 font-semibold normal-case">
+          {breadcrumbTitle}
+        </span>
       </div>
 
       <section className="container mx-auto px-4">
@@ -212,7 +255,8 @@ const ProductListPage: React.FC = () => {
       <section className="container mx-auto px-4 py-10 md:py-12">
         <div className="flex items-center justify-between mb-7 md:mb-8 border-b border-gray-100 pb-4">
           <p className="text-gray-600 text-sm md:text-base">
-            Hiển thị {visibleProducts.length} / {filteredProducts.length} sản phẩm
+            Hiển thị {visibleProducts.length} / {filteredProducts.length} sản
+            phẩm
           </p>
           <select
             value={sort}
@@ -226,15 +270,25 @@ const ProductListPage: React.FC = () => {
           </select>
         </div>
 
-        {visibleProducts.length === 0 ? (
-          <div className="text-center py-12 text-gray-500">Không có sản phẩm phù hợp</div>
+        {loading ? (
+          <div className="text-center py-12 text-gray-500">
+            Đang tải sản phẩm...
+          </div>
+        ) : error ? (
+          <div className="text-center py-12 text-red-500">{error}</div>
+        ) : visibleProducts.length === 0 ? (
+          <div className="text-center py-12 text-gray-500">
+            Không có sản phẩm phù hợp
+          </div>
         ) : (
           <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-5 md:gap-7">
             {visibleProducts.map((product: Product) => (
               <ProductCard
                 key={product._id}
                 product={convertToProductCardProduct(product)}
-                onClick={() => navigate(`/product/${product.slug || product._id}`)}
+                onClick={() =>
+                  navigate(`/product/${product.slug || product._id}`)
+                }
               />
             ))}
           </div>
