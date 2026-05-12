@@ -6,13 +6,13 @@ import AdminNavbar from '../../components/Navbar/AdminNavbar'
 const AdminLayout = () => {
     return (
         <>
-            <div className='flex flex-row bg-gray-100'>
-                <div>
+            <div className='flex min-h-screen min-w-0 flex-row bg-gray-100'>
+                <div className='shrink-0'>
                     <AdminSidebar />
                 </div>
-                <div className='flex flex-col w-full min-h-screen'>
+                <div className='flex min-h-screen min-w-0 flex-1 flex-col'>
                     <AdminNavbar />
-                    <div className='p-4'>
+                    <div className='min-w-0 flex-1 p-4'>
                         <Outlet />
                     </div>
                 </div>

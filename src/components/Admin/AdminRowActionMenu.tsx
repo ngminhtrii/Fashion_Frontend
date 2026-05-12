@@ -98,7 +98,7 @@ const AdminRowActionMenu = ({
         onClick={() => setOpen((prev) => !prev)}
         title={triggerLabel}
         aria-label={triggerLabel}
-        className="inline-flex h-7 w-7 items-center justify-center rounded-full border border-slate-200 bg-slate-50 text-slate-600 hover:bg-slate-100 transition"
+        className="inline-flex h-7 w-7 cursor-pointer items-center justify-center rounded-full border border-slate-200 bg-slate-50 text-slate-600 transition-colors duration-200 hover:bg-slate-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-300 focus-visible:ring-offset-2"
       >
         <svg viewBox="0 0 24 24" className="h-4 w-4" fill="currentColor">
           <circle cx="12" cy="5" r="1.8" />
@@ -123,7 +123,7 @@ const AdminRowActionMenu = ({
                 setOpen(false);
                 item.onClick();
               }}
-              className={`w-full text-left px-3 py-2 text-xs rounded-md transition ${toneClass(
+              className={`w-full cursor-pointer text-left px-3 py-2 text-xs rounded-md transition ${toneClass(
                 item.tone || "neutral"
               )} disabled:opacity-50 disabled:cursor-not-allowed`}
             >

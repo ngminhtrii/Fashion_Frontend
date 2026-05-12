@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useCallback, useMemo } from "react";
 import { debounce } from "lodash";
-import { HiOutlineSearch } from "react-icons/hi";
+import { HiOutlineSearch, HiOutlineX } from "react-icons/hi";
 import { adminOrderService } from "../../../services/OrderServiceV2";
 import type { OrderQuery } from "../../../services/OrderServiceV2";
 import CancelRequestList from "./CancelRequestList";
@@ -23,9 +23,11 @@ const STATUS_LABEL_TO_API: Record<string, OrderQuery["status"] | undefined> = {
   "": undefined,
   "Chờ xác nhận": "pending",
   "Đã xác nhận": "confirmed",
+  "Đang xử lý": "processing",
   "Đang giao hàng": "shipping",
-  "Giao hàng thành công": "delivered",
+  "Giao hàng thành công": "completed",
   "Đã hủy": "cancelled",
+  "Hoàn tiền": "refunded",
 };
 
 const PAGE_SIZE = 15;
@@ -36,8 +38,9 @@ const PAYMENT_LABEL_TO_API: Record<
 > = {
   "": undefined,
   "Đã thanh toán": "paid",
-  /** Gần đúng: chủ yếu COD chưa hoàn tất; giao dịch thất bại vẫn có thể hiện ở trang khác. */
-  "Chưa thanh toán": "pending",
+  "Chưa thanh toán": "not_paid",
+  "Thanh toán thất bại": "failed",
+  "Đã hoàn tiền": "refunded",
 };
 
 function mapApiOrderToRow(o: Record<string, unknown>): Order {
@@ -46,7 +49,8 @@ function mapApiOrderToRow(o: Record<string, unknown>): Order {
   const ship = (o.shippingAddress ?? {}) as Record<string, unknown>;
   const payment = (o.payment ?? {}) as Record<string, unknown>;
   const total = o.totalAfterDiscountAndShipping as number | undefined;
-  const status = String(o.status ?? "");
+  const status = String(o.orderStatus ?? o.status ?? "");
+  const ps = String(payment?.paymentStatus ?? "").toLowerCase();
 
   return {
     _id: id,
@@ -58,7 +62,15 @@ function mapApiOrderToRow(o: Record<string, unknown>): Order {
     phone: String(ship?.phone ?? user?.phone ?? ""),
     price: total != null ? `${Number(total).toLocaleString("vi-VN")} ₫` : "—",
     paymentStatus:
-      payment?.paymentStatus === "paid" ? "Đã thanh toán" : "Chưa thanh toán",
+      ps === "paid"
+        ? "Đã thanh toán"
+        : ps === "failed"
+          ? "Thanh toán thất bại"
+          : ps === "refunded"
+            ? "Đã hoàn tiền"
+            : ps === "partial_refund"
+              ? "Hoàn một phần"
+              : "Chưa thanh toán",
     paymentMethod:
       payment?.method === "VNPAY"
         ? "VNPAY"
@@ -70,13 +82,17 @@ function mapApiOrderToRow(o: Record<string, unknown>): Order {
         ? "Chờ xác nhận"
         : status === "confirmed"
           ? "Đã xác nhận"
+          : status === "processing"
+            ? "Đang xử lý"
           : status === "shipping"
             ? "Đang giao hàng"
-            : status === "delivered"
+            : status === "delivered" || status === "completed"
               ? "Giao hàng thành công"
               : status === "cancelled"
                 ? "Đã hủy"
-                : status,
+                : status === "refunded"
+                  ? "Hoàn tiền"
+                  : status,
     orderStatusRaw: status,
   };
 }
@@ -89,6 +105,7 @@ const ListOrderPage: React.FC = () => {
   const [orders, setOrders] = useState<Order[]>([]);
   const [selectedOrder, setSelectedOrder] = useState<Order | null>(null);
   const [loading, setLoading] = useState(false);
+  const [fetchError, setFetchError] = useState<string | null>(null);
   const [tab, setTab] = useState<"orders" | "cancel">("orders");
   const [page, setPage] = useState(1);
   const [pagination, setPagination] = useState({
@@ -114,6 +131,7 @@ const ListOrderPage: React.FC = () => {
 
   const fetchOrders = useCallback(async () => {
     setLoading(true);
+    setFetchError(null);
     try {
       const statusApi = STATUS_LABEL_TO_API[statusFilter];
       const paymentApi = PAYMENT_LABEL_TO_API[paymentFilter];
@@ -139,6 +157,9 @@ const ListOrderPage: React.FC = () => {
       });
     } catch {
       setOrders([]);
+      setFetchError(
+        "Không tải được danh sách đơn. Kiểm tra kết nối và thử lại.",
+      );
     } finally {
       setLoading(false);
     }
@@ -147,6 +168,15 @@ const ListOrderPage: React.FC = () => {
   useEffect(() => {
     if (tab === "orders") void fetchOrders();
   }, [tab, fetchOrders]);
+
+  useEffect(() => {
+    if (!selectedOrder) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setSelectedOrder(null);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [selectedOrder]);
 
   const handleSearchChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     setSearchInput(e.target.value);
@@ -194,10 +224,15 @@ const ListOrderPage: React.FC = () => {
         return "bg-amber-50 text-amber-800 ring-1 ring-amber-200";
       case "confirmed":
         return "bg-sky-50 text-sky-800 ring-1 ring-sky-200";
+      case "processing":
+        return "bg-cyan-50 text-cyan-800 ring-1 ring-cyan-200";
       case "shipping":
         return "bg-violet-50 text-violet-800 ring-1 ring-violet-200";
       case "delivered":
+      case "completed":
         return "bg-emerald-50 text-emerald-800 ring-1 ring-emerald-200";
+      case "refunded":
+        return "bg-orange-50 text-orange-900 ring-1 ring-orange-200";
       case "cancelled":
         return "bg-slate-100 text-slate-600 ring-1 ring-slate-200";
       default:
@@ -205,37 +240,66 @@ const ListOrderPage: React.FC = () => {
     }
   };
 
+  const paymentBadgeClass = (label: string) => {
+    if (label === "Đã thanh toán")
+      return "bg-emerald-50 text-emerald-800 ring-1 ring-emerald-200";
+    if (label === "Thanh toán thất bại")
+      return "bg-rose-50 text-rose-800 ring-1 ring-rose-200";
+    if (label === "Đã hoàn tiền" || label === "Hoàn một phần")
+      return "bg-orange-50 text-orange-900 ring-1 ring-orange-200";
+    return "bg-amber-50 text-amber-900 ring-1 ring-amber-200";
+  };
+
+  const rangeStart = pagination.total === 0 ? 0 : (page - 1) * PAGE_SIZE + 1;
+  const rangeEnd = Math.min(page * PAGE_SIZE, pagination.total);
+
+  const skeletonRows = Array.from({ length: 6 }, (_, i) => i);
+
   return (
-    <div className="min-h-screen w-full bg-slate-50/80 p-4 font-sans text-slate-900 md:p-8">
-      <div className="mx-auto max-w-7xl space-y-6">
-        <header className="space-y-1">
+    <div className="min-h-0 w-full min-w-0 max-w-full bg-slate-50/80 px-0 py-2 font-sans text-slate-900 sm:px-2 md:py-4 md:px-4">
+      <div className="mx-auto max-w-7xl min-w-0 space-y-6">
+        <header className="rounded-2xl border border-slate-200/80 bg-white px-5 py-6 shadow-sm md:px-8 md:py-7">
           <h1 className="text-2xl font-semibold tracking-tight text-slate-900 md:text-3xl">
             Quản lý đơn hàng
           </h1>
-          <p className="text-sm text-slate-600 md:text-base">
+          <p className="mt-2 max-w-2xl text-sm leading-relaxed text-slate-600 md:text-base">
             Theo dõi đơn, cập nhật trạng thái giao hàng và xử lý yêu cầu hủy.
           </p>
         </header>
 
-        <div className="flex flex-wrap gap-2 border-b border-slate-200 pb-1">
+        <div
+          className="flex min-w-0 flex-wrap gap-1 rounded-xl border border-slate-200 bg-slate-100/70 p-1"
+          role="tablist"
+          aria-label="Phân khu quản lý đơn"
+        >
           <button
+            role="tab"
             type="button"
+            id="orders-tab"
+            aria-selected={tab === "orders"}
+            aria-controls="orders-panel"
+            tabIndex={tab === "orders" ? 0 : -1}
             onClick={() => setTab("orders")}
-            className={`cursor-pointer rounded-t-lg px-4 py-2.5 text-sm font-medium transition-colors duration-200 ${
+            className={`min-w-0 flex-1 cursor-pointer rounded-lg px-3 py-2.5 text-center text-sm font-medium transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-400 focus-visible:ring-offset-2 sm:flex-none sm:px-4 ${
               tab === "orders"
-                ? "border-b-2 border-slate-900 text-slate-900"
-                : "text-slate-500 hover:text-slate-800"
+                ? "bg-white text-slate-900 shadow-sm ring-1 ring-slate-200/80"
+                : "text-slate-600 hover:text-slate-900"
             }`}
           >
             Danh sách đơn hàng
           </button>
           <button
+            role="tab"
             type="button"
+            id="cancel-tab"
+            aria-selected={tab === "cancel"}
+            aria-controls="cancel-panel"
+            tabIndex={tab === "cancel" ? 0 : -1}
             onClick={() => setTab("cancel")}
-            className={`cursor-pointer rounded-t-lg px-4 py-2.5 text-sm font-medium transition-colors duration-200 ${
+            className={`min-w-0 flex-1 cursor-pointer rounded-lg px-3 py-2.5 text-center text-sm font-medium transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-400 focus-visible:ring-offset-2 sm:flex-none sm:px-4 ${
               tab === "cancel"
-                ? "border-b-2 border-slate-900 text-slate-900"
-                : "text-slate-500 hover:text-slate-800"
+                ? "bg-white text-slate-900 shadow-sm ring-1 ring-slate-200/80"
+                : "text-slate-600 hover:text-slate-900"
             }`}
           >
             Yêu cầu hủy đơn
@@ -243,128 +307,217 @@ const ListOrderPage: React.FC = () => {
         </div>
 
         {tab === "orders" && (
-          <>
-            <div className="flex flex-col gap-4 rounded-xl border border-slate-200 bg-white p-4 shadow-sm md:flex-row md:items-end md:justify-between">
-              <div className="relative max-w-md flex-1">
-                <HiOutlineSearch
-                  className="pointer-events-none absolute left-3 top-1/2 h-5 w-5 -translate-y-1/2 text-slate-400"
-                  aria-hidden
-                />
-                <input
-                  type="search"
-                  value={searchInput}
-                  onChange={handleSearchChange}
-                  placeholder="Mã đơn, tên, email hoặc SĐT khách…"
-                  className="w-full cursor-text rounded-lg border border-slate-200 bg-white py-2.5 pl-10 pr-4 text-sm text-slate-900 outline-none transition-shadow duration-200 placeholder:text-slate-400 focus:border-slate-400 focus:ring-2 focus:ring-slate-200"
-                  aria-label="Tìm kiếm đơn hàng"
-                />
+          <div
+            id="orders-panel"
+            role="tabpanel"
+            aria-labelledby="orders-tab"
+            className="space-y-4"
+          >
+            {fetchError ? (
+              <div
+                className="flex flex-col gap-3 rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 sm:flex-row sm:items-center sm:justify-between"
+                role="alert"
+              >
+                <p className="min-w-0 break-words text-sm text-rose-900">
+                  {fetchError}
+                </p>
+                <button
+                  type="button"
+                  onClick={() => void fetchOrders()}
+                  disabled={loading}
+                  className="cursor-pointer shrink-0 rounded-lg bg-rose-700 px-4 py-2 text-sm font-medium text-white transition-colors duration-200 hover:bg-rose-800 disabled:cursor-not-allowed disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-400 focus-visible:ring-offset-2"
+                >
+                  Thử lại
+                </button>
               </div>
-              <p className="text-sm text-slate-600">
-                Tổng{" "}
-                <span className="font-semibold text-slate-900">
-                  {pagination.total}
-                </span>{" "}
-                đơn
-              </p>
-            </div>
+            ) : null}
 
-            <div className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
-              <div className="overflow-x-auto">
-                <table className="min-w-full divide-y divide-slate-200 text-left text-sm">
-                  <thead className="bg-slate-50 text-xs font-semibold uppercase tracking-wide text-slate-600">
+            <section className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm md:p-5">
+              <div className="flex flex-col gap-4">
+                <div className="relative w-full max-w-xl">
+                  <HiOutlineSearch
+                    className="pointer-events-none absolute left-3 top-1/2 h-5 w-5 -translate-y-1/2 text-slate-400"
+                    aria-hidden
+                  />
+                  <input
+                    type="search"
+                    value={searchInput}
+                    onChange={handleSearchChange}
+                    placeholder="Mã đơn, tên, email hoặc SĐT khách…"
+                    className="w-full cursor-text rounded-lg border border-slate-200 bg-white py-2.5 pl-10 pr-4 text-sm text-slate-900 outline-none transition-shadow duration-200 placeholder:text-slate-400 focus:border-slate-400 focus:ring-2 focus:ring-slate-200 focus-visible:ring-2"
+                    aria-label="Tìm kiếm đơn hàng"
+                  />
+                </div>
+                <div className="flex flex-col gap-3 border-t border-slate-100 pt-4 sm:flex-row sm:flex-wrap sm:items-end sm:justify-between">
+                  <div className="flex flex-1 flex-col gap-3 sm:flex-row sm:gap-4">
+                    <div className="min-w-0 flex-1 sm:max-w-[220px]">
+                      <label
+                        htmlFor="filter-payment"
+                        className="block text-xs font-semibold uppercase tracking-wide text-slate-500"
+                      >
+                        Thanh toán
+                      </label>
+                      <select
+                        id="filter-payment"
+                        className="mt-1.5 w-full cursor-pointer rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm text-slate-800 outline-none transition-colors duration-200 hover:border-slate-300 focus-visible:border-slate-400 focus-visible:ring-2 focus-visible:ring-slate-200"
+                        onChange={(e) => handlePaymentFilter(e.target.value)}
+                        value={paymentFilter}
+                        aria-label="Lọc theo trạng thái thanh toán"
+                      >
+                        <option value="">Tất cả</option>
+                        <option value="Đã thanh toán">Đã thanh toán</option>
+                        <option value="Chưa thanh toán">Chưa thanh toán</option>
+                        <option value="Thanh toán thất bại">Thanh toán thất bại</option>
+                        <option value="Đã hoàn tiền">Đã hoàn tiền</option>
+                      </select>
+                    </div>
+                    <div className="min-w-0 flex-1 sm:max-w-[260px]">
+                      <label
+                        htmlFor="filter-status"
+                        className="block text-xs font-semibold uppercase tracking-wide text-slate-500"
+                      >
+                        Trạng thái đơn
+                      </label>
+                      <select
+                        id="filter-status"
+                        className="mt-1.5 w-full cursor-pointer rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm text-slate-800 outline-none transition-colors duration-200 hover:border-slate-300 focus-visible:border-slate-400 focus-visible:ring-2 focus-visible:ring-slate-200"
+                        onChange={(e) => handleStatusFilter(e.target.value)}
+                        value={statusFilter}
+                        aria-label="Lọc theo trạng thái đơn hàng"
+                      >
+                        <option value="">Tất cả</option>
+                        <option value="Chờ xác nhận">Chờ xác nhận</option>
+                        <option value="Đã xác nhận">Đã xác nhận</option>
+                        <option value="Đang xử lý">Đang xử lý</option>
+                        <option value="Đang giao hàng">Đang giao hàng</option>
+                        <option value="Giao hàng thành công">
+                          Giao hàng thành công
+                        </option>
+                        <option value="Đã hủy">Đã hủy</option>
+                        <option value="Hoàn tiền">Hoàn tiền</option>
+                      </select>
+                    </div>
+                  </div>
+                  <p className="text-sm text-slate-600 sm:shrink-0 sm:text-right">
+                    Tổng{" "}
+                    <span className="font-semibold text-slate-900">
+                      {pagination.total}
+                    </span>{" "}
+                    đơn
+                  </p>
+                </div>
+              </div>
+            </section>
+
+            <div className="max-w-full min-w-0 overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
+              <div className="max-h-[min(70vh,720px)] max-w-full min-w-0 overflow-x-auto overflow-y-auto overscroll-contain">
+                <table className="w-full min-w-[720px] divide-y divide-slate-200 text-left text-sm sm:min-w-[860px]">
+                  <thead className="sticky top-0 z-10 bg-slate-50 text-xs font-semibold uppercase tracking-wide text-slate-600 shadow-[inset_0_-1px_0_0_rgb(226_232_240)]">
                     <tr>
-                      <th className="whitespace-nowrap px-4 py-3">Mã đơn</th>
-                      <th className="whitespace-nowrap px-4 py-3">
+                      <th className="whitespace-nowrap px-4 py-3.5">Mã đơn</th>
+                      <th className="whitespace-nowrap px-4 py-3.5">
                         Khách hàng
                       </th>
-                      <th className="min-w-[180px] px-4 py-3">Địa chỉ</th>
-                      <th className="whitespace-nowrap px-4 py-3">SĐT</th>
-                      <th className="whitespace-nowrap px-4 py-3">Tổng</th>
-                      <th className="whitespace-nowrap px-4 py-3">
-                        <span className="mb-1 block">Thanh toán</span>
-                        <select
-                          className="mt-1 w-full cursor-pointer rounded-md border border-slate-200 bg-white px-2 py-1 text-xs font-normal normal-case text-slate-800 outline-none transition-colors duration-200 hover:border-slate-300"
-                          onChange={(e) => handlePaymentFilter(e.target.value)}
-                          value={paymentFilter}
-                          aria-label="Lọc trạng thái thanh toán"
-                        >
-                          <option value="">Tất cả</option>
-                          <option value="Đã thanh toán">Đã thanh toán</option>
-                          <option value="Chưa thanh toán">
-                            Chưa thanh toán
-                          </option>
-                        </select>
+                      <th className="min-w-[180px] px-4 py-3.5">Địa chỉ</th>
+                      <th className="whitespace-nowrap px-4 py-3.5">SĐT</th>
+                      <th className="whitespace-nowrap px-4 py-3.5">Tổng</th>
+                      <th className="whitespace-nowrap px-4 py-3.5">
+                        Thanh toán
                       </th>
-                      <th className="whitespace-nowrap px-4 py-3">PTTT</th>
-                      <th className="whitespace-nowrap px-4 py-3">
-                        <span className="mb-1 block">Trạng thái</span>
-                        <select
-                          className="mt-1 w-full min-w-[9rem] cursor-pointer rounded-md border border-slate-200 bg-white px-2 py-1 text-xs font-normal normal-case text-slate-800 outline-none transition-colors duration-200 hover:border-slate-300"
-                          onChange={(e) => handleStatusFilter(e.target.value)}
-                          value={statusFilter}
-                          aria-label="Lọc trạng thái đơn"
-                        >
-                          <option value="">Tất cả</option>
-                          <option value="Chờ xác nhận">Chờ xác nhận</option>
-                          <option value="Đã xác nhận">Đã xác nhận</option>
-                          <option value="Đang giao hàng">Đang giao hàng</option>
-                          <option value="Giao hàng thành công">
-                            Giao hàng thành công
-                          </option>
-                          <option value="Đã hủy">Đã hủy</option>
-                        </select>
+                      {/* <th className="whitespace-nowrap px-4 py-3.5">PTTT</th> */}
+                      <th className="whitespace-nowrap px-4 py-3.5">
+                        Trạng thái
                       </th>
-                      <th className="px-4 py-3 text-center">Thao tác</th>
+                      <th className="px-4 py-3.5 text-center">Thao tác</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-slate-100">
+                  <tbody className="divide-y divide-slate-100 bg-white">
                     {loading ? (
-                      <tr>
-                        <td colSpan={9} className="px-4 py-10">
-                          <div className="mx-auto max-w-md space-y-2 motion-reduce:animate-none">
-                            <div className="h-3 animate-pulse rounded bg-slate-100 motion-reduce:animate-none" />
-                            <div className="h-3 w-4/5 animate-pulse rounded bg-slate-100 motion-reduce:animate-none" />
-                            <div className="h-3 w-3/5 animate-pulse rounded bg-slate-100 motion-reduce:animate-none" />
-                          </div>
-                        </td>
-                      </tr>
+                      skeletonRows.map((row) => (
+                        <tr
+                          key={`sk-${row}`}
+                          className="animate-pulse motion-reduce:animate-none"
+                        >
+                          <td className="px-4 py-3.5">
+                            <div className="h-3 w-20 rounded bg-slate-100 motion-reduce:animate-none" />
+                          </td>
+                          <td className="px-4 py-3.5">
+                            <div className="h-3 w-24 rounded bg-slate-100 motion-reduce:animate-none" />
+                          </td>
+                          <td className="px-4 py-3.5">
+                            <div className="h-3 max-w-[200px] rounded bg-slate-100 motion-reduce:animate-none" />
+                          </td>
+                          <td className="px-4 py-3.5">
+                            <div className="h-3 w-24 rounded bg-slate-100 motion-reduce:animate-none" />
+                          </td>
+                          <td className="px-4 py-3.5">
+                            <div className="h-3 w-16 rounded bg-slate-100 motion-reduce:animate-none" />
+                          </td>
+                          <td className="px-4 py-3.5">
+                            <div className="h-6 w-28 rounded-full bg-slate-100 motion-reduce:animate-none" />
+                          </td>
+                          <td className="px-4 py-3.5">
+                            <div className="h-3 w-20 rounded bg-slate-100 motion-reduce:animate-none" />
+                          </td>
+                          <td className="px-4 py-3.5">
+                            <div className="h-6 w-24 rounded-full bg-slate-100 motion-reduce:animate-none" />
+                          </td>
+                          <td className="px-4 py-3.5 text-center">
+                            <div className="mx-auto h-7 w-7 rounded-full bg-slate-100 motion-reduce:animate-none" />
+                          </td>
+                        </tr>
+                      ))
                     ) : orders.length === 0 ? (
                       <tr>
-                        <td
-                          colSpan={9}
-                          className="px-4 py-12 text-center text-slate-500"
-                        >
-                          Không có đơn hàng phù hợp.
+                        <td colSpan={9} className="px-4 py-14 text-center">
+                          {fetchError ? (
+                            <p className="text-sm text-slate-500">
+                              Xem thông báo lỗi phía trên để thử tải lại.
+                            </p>
+                          ) : (
+                            <>
+                              <p className="text-base font-medium text-slate-800">
+                                Không có đơn hàng phù hợp
+                              </p>
+                              <p className="mt-2 text-sm text-slate-500">
+                                Thử đổi bộ lọc hoặc từ khóa tìm kiếm.
+                              </p>
+                            </>
+                          )}
                         </td>
                       </tr>
                     ) : (
                       orders.map((order) => (
                         <tr
                           key={order._id}
-                          className="transition-colors duration-150 hover:bg-slate-50/80"
+                          className="transition-colors duration-150 hover:bg-slate-50/90"
                         >
-                          <td className="whitespace-nowrap px-4 py-3 font-mono text-xs text-slate-800">
+                          <td className="whitespace-nowrap px-4 py-3.5 font-mono text-xs text-slate-800">
                             {order.orderCode}
                           </td>
-                          <td className="max-w-[140px] truncate px-4 py-3 text-slate-800">
+                          <td className="max-w-[140px] truncate px-4 py-3.5 text-slate-800">
                             {order.customerName || "—"}
                           </td>
-                          <td className="max-w-xs px-4 py-3 text-xs leading-relaxed text-slate-600">
+                          <td className="max-w-xs px-4 py-3.5 text-xs leading-relaxed text-slate-600">
                             {order.address || "—"}
                           </td>
-                          <td className="whitespace-nowrap px-4 py-3 text-slate-800">
+                          <td className="whitespace-nowrap px-4 py-3.5 text-slate-800">
                             {order.phone || "—"}
                           </td>
-                          <td className="whitespace-nowrap px-4 py-3 font-medium text-slate-900">
+                          <td className="whitespace-nowrap px-4 py-3.5 font-medium tabular-nums text-slate-900">
                             {order.price}
                           </td>
-                          <td className="whitespace-nowrap px-4 py-3 text-slate-700">
-                            {order.paymentStatus}
+                          <td className="whitespace-nowrap px-4 py-3.5">
+                            <span
+                              className={`inline-flex rounded-full px-2.5 py-0.5 text-xs font-medium ${paymentBadgeClass(order.paymentStatus)}`}
+                            >
+                              {order.paymentStatus}
+                            </span>
                           </td>
-                          <td className="whitespace-nowrap px-4 py-3 text-slate-600">
-                            {order.paymentMethod}
-                          </td>
-                          <td className="px-4 py-3">
+                          {/* <td className="max-w-[160px] truncate px-4 py-3.5 text-xs text-slate-600">
+                            {order.paymentMethod || "—"}
+                          </td> */}
+                          <td className="px-4 py-3.5">
                             <span
                               className={`inline-flex rounded-full px-2.5 py-0.5 text-xs font-medium ${statusBadgeClass(order.orderStatusRaw)}`}
                             >
@@ -372,7 +525,7 @@ const ListOrderPage: React.FC = () => {
                             </span>
                           </td>
                           <td
-                            className="px-4 py-3 text-center"
+                            className="px-4 py-3.5 text-center"
                             onClick={(e) => e.stopPropagation()}
                           >
                             <div className="flex justify-center">
@@ -430,39 +583,66 @@ const ListOrderPage: React.FC = () => {
                 </table>
               </div>
 
-              {pagination.totalPages > 1 && (
-                <div className="flex flex-wrap items-center justify-between gap-3 border-t border-slate-200 bg-slate-50/50 px-4 py-3">
-                  <p className="text-xs text-slate-600">
-                    Trang {page} / {pagination.totalPages}
+              {!loading ? (
+                <div className="flex flex-wrap items-center justify-between gap-3 border-t border-slate-200 bg-slate-50/60 px-4 py-3">
+                  <p className="min-w-0 flex-1 text-xs leading-relaxed text-slate-600">
+                    {pagination.total === 0 ? (
+                      "Chưa có đơn trong danh sách hiện tại."
+                    ) : (
+                      <>
+                        Hiển thị{" "}
+                        <span className="font-medium text-slate-800">
+                          {rangeStart}–{rangeEnd}
+                        </span>{" "}
+                        trong{" "}
+                        <span className="font-medium text-slate-800">
+                          {pagination.total}
+                        </span>{" "}
+                        đơn
+                        {pagination.totalPages > 1 ? (
+                          <>
+                            {" "}
+                            · Trang {page}/{pagination.totalPages}
+                          </>
+                        ) : null}
+                      </>
+                    )}
                   </p>
-                  <div className="flex gap-2">
-                    <button
-                      type="button"
-                      disabled={!pagination.hasPrev || loading}
-                      onClick={() => setPage((p) => Math.max(1, p - 1))}
-                      className="cursor-pointer rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-sm font-medium text-slate-700 transition-colors duration-200 hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-50"
-                    >
-                      Trước
-                    </button>
-                    <button
-                      type="button"
-                      disabled={!pagination.hasNext || loading}
-                      onClick={() =>
-                        setPage((p) => (pagination.hasNext ? p + 1 : p))
-                      }
-                      className="cursor-pointer rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-sm font-medium text-slate-700 transition-colors duration-200 hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-50"
-                    >
-                      Sau
-                    </button>
-                  </div>
+                  {pagination.totalPages > 1 ? (
+                    <div className="flex shrink-0 gap-2">
+                      <button
+                        type="button"
+                        disabled={!pagination.hasPrev || loading}
+                        onClick={() => setPage((p) => Math.max(1, p - 1))}
+                        className="cursor-pointer rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-sm font-medium text-slate-700 transition-colors duration-200 hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-300"
+                      >
+                        Trước
+                      </button>
+                      <button
+                        type="button"
+                        disabled={!pagination.hasNext || loading}
+                        onClick={() =>
+                          setPage((p) => (pagination.hasNext ? p + 1 : p))
+                        }
+                        className="cursor-pointer rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-sm font-medium text-slate-700 transition-colors duration-200 hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-300"
+                      >
+                        Sau
+                      </button>
+                    </div>
+                  ) : null}
                 </div>
-              )}
+              ) : null}
             </div>
-          </>
+          </div>
         )}
 
         {tab === "cancel" && (
-          <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm md:p-6">
+          <div
+            id="cancel-panel"
+            role="tabpanel"
+            aria-labelledby="cancel-tab"
+            className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm md:p-6"
+          >
             <CancelRequestList />
           </div>
         )}
@@ -471,19 +651,24 @@ const ListOrderPage: React.FC = () => {
       {selectedOrder && (
         <div
           className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/40 p-4 backdrop-blur-[2px]"
-          role="dialog"
-          aria-modal="true"
-          aria-labelledby="order-detail-title"
+          onClick={handleCloseModal}
+          role="presentation"
         >
-          <div className="relative max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-2xl border border-slate-200 bg-white p-6 shadow-xl md:p-8">
+          <div
+            className="relative max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-2xl border border-slate-200 bg-white p-6 shadow-xl md:p-8"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="order-detail-title"
+            onClick={(e) => e.stopPropagation()}
+          >
             <button
               type="button"
               onClick={handleCloseModal}
-              className="absolute right-4 top-4 cursor-pointer rounded-lg p-1 text-2xl leading-none text-slate-400 transition-colors duration-200 hover:bg-slate-100 hover:text-slate-700"
+              className="absolute right-4 top-4 cursor-pointer rounded-lg p-2 text-slate-500 transition-colors duration-200 hover:bg-slate-100 hover:text-slate-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-300"
               title="Đóng"
               aria-label="Đóng"
             >
-              ×
+              <HiOutlineX className="h-5 w-5" aria-hidden />
             </button>
             <h2
               id="order-detail-title"
@@ -533,15 +718,19 @@ const ListOrderPage: React.FC = () => {
                   Thanh toán
                 </dt>
                 <dd className="text-right text-slate-900">
-                  {selectedOrder.paymentStatus}
+                  <span
+                    className={`inline-flex rounded-full px-2.5 py-0.5 text-xs font-medium ${paymentBadgeClass(selectedOrder.paymentStatus)}`}
+                  >
+                    {selectedOrder.paymentStatus}
+                  </span>
                 </dd>
               </div>
-              <div className="flex justify-between gap-4">
+              {/* <div className="flex justify-between gap-4">
                 <dt className="shrink-0 font-medium text-slate-500">PTTT</dt>
                 <dd className="text-right text-slate-900">
                   {selectedOrder.paymentMethod}
                 </dd>
-              </div>
+              </div> */}
               <div className="flex justify-between gap-4">
                 <dt className="shrink-0 font-medium text-slate-500">
                   Trạng thái
@@ -559,7 +748,7 @@ const ListOrderPage: React.FC = () => {
               <button
                 type="button"
                 onClick={handleCloseModal}
-                className="cursor-pointer rounded-lg bg-slate-900 px-6 py-2.5 text-sm font-medium text-white shadow transition-colors duration-200 hover:bg-slate-800"
+                className="cursor-pointer rounded-lg bg-slate-900 px-6 py-2.5 text-sm font-medium text-white shadow transition-colors duration-200 hover:bg-slate-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-400 focus-visible:ring-offset-2"
               >
                 Đóng
               </button>

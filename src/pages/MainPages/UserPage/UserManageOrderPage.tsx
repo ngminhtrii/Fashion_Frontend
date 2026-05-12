@@ -23,8 +23,9 @@ const UserManageOrder: React.FC = () => {
   const [stats, setStats] = useState({
     pending: 0,
     confirmed: 0,
+    processing: 0,
     shipping: 0,
-    delivered: 0,
+    completed: 0,
     cancelled: 0,
     total: 0,
   });
@@ -58,10 +59,20 @@ const UserManageOrder: React.FC = () => {
       const pagination = extractPaginationFromOrdersListBody(body);
       const normalized = rawList.map((row) => normalizeOrderFromApi(row));
       setOrders(normalized);
-      const statsFromApi = body.stats as typeof stats | undefined;
+      const statsFromApi = body.stats as Record<string, unknown> | undefined;
       setStats(
         statsFromApi && typeof statsFromApi === "object"
-          ? statsFromApi
+          ? {
+              pending: Number(statsFromApi.pending ?? 0),
+              confirmed: Number(statsFromApi.confirmed ?? 0),
+              processing: Number(statsFromApi.processing ?? 0),
+              shipping: Number(statsFromApi.shipping ?? 0),
+              completed: Number(
+                statsFromApi.completed ?? statsFromApi.delivered ?? 0,
+              ),
+              cancelled: Number(statsFromApi.cancelled ?? 0),
+              total: Number(statsFromApi.total ?? 0),
+            }
           : computeOrderStatsFromPage(normalized, pagination),
       );
     } catch (error) {
@@ -144,6 +155,7 @@ const UserManageOrder: React.FC = () => {
         selectedOrderForRepay._id,
       );
       if (response.data.data.paymentUrl) {
+        console.log("[VNPAY_FE_REDIRECT]", response.data.data.paymentUrl);
         window.location.href = response.data.data.paymentUrl;
       } else {
         toast.success("Đã gửi yêu cầu thanh toán lại");
@@ -175,7 +187,12 @@ const UserManageOrder: React.FC = () => {
       case "shipping":
         return "text-purple-600 bg-purple-100";
       case "delivered":
+      case "completed":
         return "text-green-600 bg-green-100";
+      case "processing":
+        return "text-cyan-600 bg-cyan-100";
+      case "refunded":
+        return "text-orange-600 bg-orange-100";
       case "cancelled":
         return "text-red-600 bg-red-100";
       default:
@@ -192,7 +209,12 @@ const UserManageOrder: React.FC = () => {
       case "shipping":
         return "Đang giao";
       case "delivered":
+      case "completed":
         return "Đã giao";
+      case "processing":
+        return "Đang xử lý";
+      case "refunded":
+        return "Hoàn tiền";
       case "cancelled":
         return "Đã hủy";
       default:
@@ -207,11 +229,12 @@ const UserManageOrder: React.FC = () => {
   };
 
   const canRepayOrder = (order: Order) => {
-    return (
-      order.payment.method === "VNPAY" &&
-      order.payment.paymentStatus === "pending" &&
-      order.status === "pending"
-    );
+    if (order.payment.method !== "VNPAY") return false;
+    if (order.status === "pending" && order.payment.paymentStatus === "pending")
+      return true;
+    if (order.status === "cancelled" && order.payment.paymentStatus === "failed")
+      return true;
+    return false;
   };
 
   const handleViewDetail = (orderId: string) => {
@@ -223,7 +246,7 @@ const UserManageOrder: React.FC = () => {
     { key: "pending", label: "Chờ xác nhận", count: stats.pending },
     { key: "confirmed", label: "Đã xác nhận", count: stats.confirmed },
     { key: "shipping", label: "Đang giao", count: stats.shipping },
-    { key: "delivered", label: "Đã giao", count: stats.delivered },
+    { key: "completed", label: "Đã giao", count: stats.completed },
     { key: "cancelled", label: "Đã hủy", count: stats.cancelled },
   ];
 

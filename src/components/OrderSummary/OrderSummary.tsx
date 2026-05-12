@@ -238,6 +238,7 @@ const OrderSummary: React.FC = () => {
       if (res.data.success) {
         // Nếu chọn VNPAY và có paymentUrl thì chuyển hướng
         if (paymentMethod === "VNPAY" && res.data.data?.paymentUrl) {
+          console.log("[VNPAY_FE_REDIRECT]", res.data.data.paymentUrl);
           window.location.href = res.data.data.paymentUrl;
           return;
         }

@@ -1,5 +1,30 @@
 import { axiosInstanceAuth, axiosInstance } from "../utils/axiosIntance";
 
+export type OrderLifecycleStatus =
+  | "pending"
+  | "confirmed"
+  | "processing"
+  | "shipping"
+  | "completed"
+  | "cancelled"
+  | "refunded";
+
+export type PaymentLifecycleStatus =
+  | "pending"
+  | "unpaid"
+  | "paid"
+  | "failed"
+  | "refunded"
+  | "partial_refund";
+
+export type ShippingLifecycleStatus =
+  | "pending"
+  | "packing"
+  | "shipping"
+  | "delivered"
+  | "delivery_failed"
+  | "returned";
+
 export interface OrderItem {
   _id: string;
   variant: {
@@ -57,7 +82,9 @@ export interface Order {
   };
   note: string;
   subTotal: number;
-  status: "pending" | "confirmed" | "shipping" | "delivered" | "cancelled";
+  status: OrderLifecycleStatus;
+  /** Carrier / warehouse state (distinct from `status`). */
+  shippingStatus?: ShippingLifecycleStatus;
   inventoryDeducted: boolean;
   statusHistory: Array<{
     status: string;
@@ -67,7 +94,7 @@ export interface Order {
   }>;
   payment: {
     method: "COD" | "VNPAY";
-    paymentStatus: "pending" | "paid" | "failed";
+    paymentStatus: PaymentLifecycleStatus;
     transactionId?: string;
     paidAt?: string;
   };
@@ -116,10 +143,11 @@ export interface CreateOrderData {
 export interface OrderQuery {
   page?: number;
   limit?: number;
-  status?: "pending" | "confirmed" | "shipping" | "delivered" | "cancelled";
+  status?: OrderLifecycleStatus;
   search?: string;
   sort?: string;
-  paymentStatus?: "pending" | "paid" | "failed";
+  paymentStatus?: PaymentLifecycleStatus | "not_paid";
+  shippingStatus?: ShippingLifecycleStatus;
 }
 
 export interface CancelOrderData {
@@ -142,8 +170,9 @@ export interface OrdersResponse {
   stats: {
     pending: number;
     confirmed: number;
+    processing: number;
     shipping: number;
-    delivered: number;
+    completed: number;
     cancelled: number;
     total: number;
   };
@@ -189,12 +218,12 @@ export interface CancelRequest {
   order: {
     _id: string;
     code: string;
-    status: "pending" | "confirmed" | "shipping" | "delivered" | "cancelled";
+    status: OrderLifecycleStatus;
     totalAfterDiscountAndShipping: number;
     user: { name: string; email: string };
     payment: {
       method: "COD" | "VNPAY";
-      paymentStatus: "pending" | "paid" | "failed";
+      paymentStatus: PaymentLifecycleStatus;
       transactionId?: string;
     };
     createdAt: string;
@@ -278,14 +307,49 @@ function isRecord(v: unknown): v is Record<string, unknown> {
 const ORDER_STATUSES = new Set<string>([
   "pending",
   "confirmed",
+  "processing",
   "shipping",
-  "delivered",
+  "completed",
   "cancelled",
+  "refunded",
 ]);
 
 function parseOrderStatus(v: unknown): Order["status"] {
-  const s = String(v ?? "");
-  return ORDER_STATUSES.has(s) ? (s as Order["status"]) : "pending";
+  const raw = String(v ?? "");
+  const normalized = raw === "delivered" ? "completed" : raw;
+  if (ORDER_STATUSES.has(normalized)) {
+    return normalized as Order["status"];
+  }
+  return "pending";
+}
+
+const PAYMENT_STATUSES = new Set<string>([
+  "pending",
+  "unpaid",
+  "paid",
+  "failed",
+  "refunded",
+  "partial_refund",
+]);
+
+function parsePaymentStatus(v: unknown): PaymentLifecycleStatus {
+  const s = String(v ?? "").toLowerCase();
+  return PAYMENT_STATUSES.has(s) ? (s as PaymentLifecycleStatus) : "pending";
+}
+
+const SHIPPING_STATUSES = new Set<string>([
+  "pending",
+  "packing",
+  "shipping",
+  "delivered",
+  "delivery_failed",
+  "returned",
+]);
+
+function parseShippingStatus(v: unknown): ShippingLifecycleStatus | undefined {
+  const s = String(v ?? "").toLowerCase();
+  if (!s || !SHIPPING_STATUSES.has(s)) return undefined;
+  return s as ShippingLifecycleStatus;
 }
 
 type VariantImage = OrderItem["variant"]["product"]["images"][number];
@@ -417,8 +481,7 @@ export function normalizeOrderFromApi(raw: unknown): Order {
   const psRaw = String(
     pay.paymentStatus ?? r.paymentStatus ?? "pending",
   ).toLowerCase();
-  const paymentStatus: "pending" | "paid" | "failed" =
-    psRaw === "paid" ? "paid" : psRaw === "failed" ? "failed" : "pending";
+  const paymentStatus = parsePaymentStatus(psRaw);
 
   const paidAtVal = pay.paidAt ?? r.paidAt;
   const payment = {
@@ -532,7 +595,8 @@ export function normalizeOrderFromApi(raw: unknown): Order {
     shippingAddress,
     note: String(r.note ?? ""),
     subTotal: Number(r.subTotal ?? 0),
-    status: parseOrderStatus(r.status),
+    status: parseOrderStatus(r.orderStatus ?? r.status),
+    shippingStatus: parseShippingStatus(r.shippingStatus),
     inventoryDeducted: Boolean(r.inventoryDeducted),
     statusHistory,
     payment,
@@ -582,8 +646,9 @@ export function computeOrderStatsFromPage(
   return {
     pending: orders.filter((o) => o.status === "pending").length,
     confirmed: orders.filter((o) => o.status === "confirmed").length,
+    processing: orders.filter((o) => o.status === "processing").length,
     shipping: orders.filter((o) => o.status === "shipping").length,
-    delivered: orders.filter((o) => o.status === "delivered").length,
+    completed: orders.filter((o) => o.status === "completed").length,
     cancelled: orders.filter((o) => o.status === "cancelled").length,
     total: pagination?.total ?? orders.length,
   };
@@ -623,8 +688,7 @@ export function normalizeCancelRequestFromApi(raw: unknown): CancelRequest {
       (orderRaw?.payment as Record<string, unknown>)?.paymentStatus ??
       "pending",
   ).toLowerCase();
-  const paymentStatus: "pending" | "paid" | "failed" =
-    psRaw === "paid" ? "paid" : psRaw === "failed" ? "failed" : "pending";
+  const paymentStatus = parsePaymentStatus(psRaw);
   const userRaw = (r?.user ?? {}) as Record<string, unknown>;
   const avatarUrl = userRaw?.avatarUrl as string | undefined;
   return {
@@ -632,7 +696,7 @@ export function normalizeCancelRequestFromApi(raw: unknown): CancelRequest {
     order: {
       _id: String(orderRaw?.id ?? orderRaw?._id ?? ""),
       code: String(orderRaw?.code ?? ""),
-      status: orderRaw?.status as CancelRequest["order"]["status"],
+      status: parseOrderStatus(orderRaw?.status),
       totalAfterDiscountAndShipping: Number(
         orderRaw?.totalAfterDiscountAndShipping ?? 0,
       ),
@@ -700,6 +764,7 @@ export const adminOrderService = {
         status: params.status,
         search: params.search,
         paymentStatus: params.paymentStatus,
+        shippingStatus: params.shippingStatus,
         sort: params.sort,
       },
     });
@@ -752,6 +817,45 @@ export const adminOrderService = {
     },
   ): Promise<{ data: { success: boolean; message: string; data: unknown } }> =>
     axiosInstanceAuth.patch(`/api/v1/orders/${orderId}/status`, data),
+
+  confirmOrder: (
+    orderId: string,
+    data?: { note?: string },
+  ): Promise<{ data: { success: boolean; message: string; data: unknown } }> =>
+    axiosInstanceAuth.patch(`/api/v1/orders/${orderId}/confirm`, data ?? {}),
+
+  updateShippingStatus: (
+    orderId: string,
+    data: { status: string; note?: string },
+  ): Promise<{ data: { success: boolean; message: string; data: unknown } }> =>
+    axiosInstanceAuth.patch(
+      `/api/v1/orders/${orderId}/shipping-status`,
+      data,
+    ),
+
+  markDelivered: (
+    orderId: string,
+    data?: { note?: string },
+  ): Promise<{ data: { success: boolean; message: string; data: unknown } }> =>
+    axiosInstanceAuth.patch(
+      `/api/v1/orders/${orderId}/mark-delivered`,
+      data ?? {},
+    ),
+
+  markDeliveryFailed: (
+    orderId: string,
+    data?: { note?: string },
+  ): Promise<{ data: { success: boolean; message: string; data: unknown } }> =>
+    axiosInstanceAuth.patch(
+      `/api/v1/orders/${orderId}/mark-delivery-failed`,
+      data ?? {},
+    ),
+
+  refundOrder: (
+    orderId: string,
+    data: { partial?: boolean; note?: string },
+  ): Promise<{ data: { success: boolean; message: string; data: unknown } }> =>
+    axiosInstanceAuth.post(`/api/v1/orders/${orderId}/refund`, data),
 
   getCancelRequests: async (params?: {
     page?: number;
@@ -826,6 +930,11 @@ export const orderApi = {
   adminGetOrders: adminOrderService.getAllOrders,
   adminGetOrderById: adminOrderService.getOrderDetail,
   adminUpdateOrderStatus: adminOrderService.updateOrderStatus,
+  adminConfirmOrder: adminOrderService.confirmOrder,
+  adminUpdateShippingStatus: adminOrderService.updateShippingStatus,
+  adminMarkDelivered: adminOrderService.markDelivered,
+  adminMarkDeliveryFailed: adminOrderService.markDeliveryFailed,
+  adminRefundOrder: adminOrderService.refundOrder,
   adminGetCancelRequests: adminOrderService.getCancelRequests,
   adminProcessCancelRequest: adminOrderService.processCancelRequest,
 

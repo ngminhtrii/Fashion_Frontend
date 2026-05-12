@@ -106,6 +106,7 @@ const UserOrderDetailPage: React.FC = () => {
     try {
       const response = await userOrderService.repayOrder(order._id);
       if (response.data.data.paymentUrl) {
+        console.log("[VNPAY_FE_REDIRECT]", response.data.data.paymentUrl);
         window.location.href = response.data.data.paymentUrl;
       } else {
         toast.success("Đã gửi yêu cầu thanh toán lại");
@@ -135,7 +136,12 @@ const UserOrderDetailPage: React.FC = () => {
       case "shipping":
         return "text-purple-600 bg-purple-100";
       case "delivered":
+      case "completed":
         return "text-green-600 bg-green-100";
+      case "processing":
+        return "text-cyan-600 bg-cyan-100";
+      case "refunded":
+        return "text-orange-600 bg-orange-100";
       case "cancelled":
         return "text-red-600 bg-red-100";
       default:
@@ -152,7 +158,12 @@ const UserOrderDetailPage: React.FC = () => {
       case "shipping":
         return "Đang giao";
       case "delivered":
+      case "completed":
         return "Đã giao";
+      case "processing":
+        return "Đang xử lý";
+      case "refunded":
+        return "Hoàn tiền";
       case "cancelled":
         return "Đã hủy";
       default:
@@ -167,11 +178,12 @@ const UserOrderDetailPage: React.FC = () => {
   };
 
   const canRepayOrder = (order: Order) => {
-    return (
-      order.payment.method === "VNPAY" &&
-      order.payment.paymentStatus === "pending" &&
-      order.status === "pending"
-    );
+    if (order.payment.method !== "VNPAY") return false;
+    if (order.status === "pending" && order.payment.paymentStatus === "pending")
+      return true;
+    if (order.status === "cancelled" && order.payment.paymentStatus === "failed")
+      return true;
+    return false;
   };
 
   if (loading) {
@@ -323,14 +335,23 @@ const UserOrderDetailPage: React.FC = () => {
                             ? "bg-green-100 text-green-800"
                             : order.payment?.paymentStatus === "failed"
                               ? "bg-red-100 text-red-800"
-                              : "bg-yellow-100 text-yellow-800"
+                              : order.payment?.paymentStatus === "refunded" ||
+                                  order.payment?.paymentStatus === "partial_refund"
+                                ? "bg-orange-100 text-orange-800"
+                                : "bg-yellow-100 text-yellow-800"
                         }`}
                       >
                         {order.payment?.paymentStatus === "paid"
                           ? "Đã thanh toán"
                           : order.payment?.paymentStatus === "failed"
                             ? "Thất bại"
-                            : "Chờ thanh toán"}
+                            : order.payment?.paymentStatus === "unpaid"
+                              ? "Chưa thanh toán (COD)"
+                              : order.payment?.paymentStatus === "refunded"
+                                ? "Đã hoàn tiền"
+                                : order.payment?.paymentStatus === "partial_refund"
+                                  ? "Hoàn một phần"
+                                  : "Chờ thanh toán"}
                       </span>
                     </p>
                     {order.payment?.transactionId && (

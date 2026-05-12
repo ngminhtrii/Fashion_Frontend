@@ -61,6 +61,38 @@ const CancelRequestList: React.FC = () => {
       req.user.email.toLowerCase().includes(searchQuery.toLowerCase()),
   );
 
+  const orderRowStatusLabel = (s: string) =>
+    s === "pending"
+      ? "Chờ xác nhận"
+      : s === "confirmed"
+        ? "Đã xác nhận"
+        : s === "processing"
+          ? "Xử lý"
+          : s === "shipping"
+            ? "Đang giao"
+            : s === "completed"
+              ? "Hoàn thành"
+              : s === "cancelled"
+                ? "Đã hủy"
+                : s === "refunded"
+                  ? "Hoàn tiền"
+                  : s === "delivered"
+                    ? "Hoàn thành"
+                    : s;
+
+  const paymentShortLabel = (ps: string) =>
+    ps === "paid"
+      ? "Đã TT"
+      : ps === "failed"
+        ? "Thất bại"
+        : ps === "unpaid" || ps === "pending"
+          ? "Chưa TT"
+          : ps === "refunded"
+            ? "Hoàn tiền"
+            : ps === "partial_refund"
+              ? "Hoàn một phần"
+              : ps;
+
   const statusLabel = (s: string) =>
     s === "pending"
       ? "Chờ duyệt"
@@ -81,10 +113,8 @@ const CancelRequestList: React.FC = () => {
   };
 
   return (
-    <div className="w-full space-y-4 font-sans text-slate-900">
-      <h2 className="text-lg font-semibold text-slate-900 md:text-xl">
-        Yêu cầu hủy đơn
-      </h2>
+    <div className="w-full min-w-0 space-y-4 font-sans text-slate-900">
+      <h2 className="sr-only">Yêu cầu hủy đơn</h2>
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div className="relative max-w-md flex-1">
           <HiOutlineSearch
@@ -122,9 +152,9 @@ const CancelRequestList: React.FC = () => {
         </div>
       </div>
 
-      <div className="overflow-hidden rounded-xl border border-slate-200">
-        <div className="overflow-x-auto">
-          <table className="min-w-full divide-y divide-slate-200 text-left text-sm">
+      <div className="max-w-full min-w-0 overflow-hidden rounded-xl border border-slate-200">
+        <div className="max-w-full min-w-0 overflow-x-auto">
+          <table className="min-w-[640px] w-full divide-y divide-slate-200 text-left text-sm">
             <thead className="bg-slate-50 text-xs font-semibold uppercase tracking-wide text-slate-600">
               <tr>
                 <th className="px-4 py-3">Mã đơn</th>
@@ -179,14 +209,10 @@ const CancelRequestList: React.FC = () => {
                       {req.reason}
                     </td>
                     <td className="whitespace-nowrap px-4 py-3 text-xs text-slate-600">
-                      <div>{statusLabel(req.order.status)}</div>
+                      <div>{orderRowStatusLabel(req.order.status)}</div>
                       <div className="mt-0.5 text-slate-500">
                         {req.order.payment.method} ·{" "}
-                        {req.order.payment.paymentStatus === "paid"
-                          ? "Đã TT"
-                          : req.order.payment.paymentStatus === "failed"
-                            ? "Thất bại"
-                            : "Chưa TT"}
+                        {paymentShortLabel(req.order.payment.paymentStatus)}
                       </div>
                     </td>
                     <td className="px-4 py-3">
