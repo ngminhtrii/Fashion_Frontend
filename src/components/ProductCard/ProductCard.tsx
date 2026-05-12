@@ -118,7 +118,7 @@ const ProductCard: React.FC<ProductCardProps> = ({ product, onClick }) => {
           <FaStar key={i} className="text-yellow-400 w-4 h-4" />
         ) : (
           <FaRegStar key={i} className="text-yellow-400 w-4 h-4" />
-        )
+        ),
       );
     }
 

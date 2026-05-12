@@ -4,7 +4,11 @@ import Sidebar from "../../../components/User/Sidebar";
 import OrderCard from "../../../components/User/OrderCard";
 import CancelOrderModal from "../../../components/Modal/CancelOrderModal";
 import RepayOrderModal from "../../../components/Modal/RepayOrderModal";
-import { userOrderService, Order } from "../../../services/OrderServiceV2";
+import {
+  userOrderService,
+  Order,
+  normalizeOrderFromApi,
+} from "../../../services/OrderServiceV2";
 // Thay đổi từ react-toastify sang react-hot-toast
 import toast from "react-hot-toast";
 import {
@@ -33,7 +37,7 @@ const UserOrderDetailPage: React.FC = () => {
     setLoading(true);
     try {
       const res = await userOrderService.getOrderById(orderId);
-      setOrder(res.data.data);
+      setOrder(normalizeOrderFromApi(res.data.data));
     } catch (error: any) {
       console.error("Lỗi khi tải chi tiết đơn hàng:", error);
       toast.error("Không thể tải chi tiết đơn hàng");
@@ -228,7 +232,7 @@ const UserOrderDetailPage: React.FC = () => {
                   </h2>
                   <span
                     className={`inline-block px-4 py-2 rounded-full text-sm font-medium ${getStatusColor(
-                      order.status
+                      order.status,
                     )}`}
                     style={{
                       color: "#374151",
@@ -318,15 +322,15 @@ const UserOrderDetailPage: React.FC = () => {
                           order.payment?.paymentStatus === "paid"
                             ? "bg-green-100 text-green-800"
                             : order.payment?.paymentStatus === "failed"
-                            ? "bg-red-100 text-red-800"
-                            : "bg-yellow-100 text-yellow-800"
+                              ? "bg-red-100 text-red-800"
+                              : "bg-yellow-100 text-yellow-800"
                         }`}
                       >
                         {order.payment?.paymentStatus === "paid"
                           ? "Đã thanh toán"
                           : order.payment?.paymentStatus === "failed"
-                          ? "Thất bại"
-                          : "Chờ thanh toán"}
+                            ? "Thất bại"
+                            : "Chờ thanh toán"}
                       </span>
                     </p>
                     {order.payment?.transactionId && (
@@ -447,6 +451,7 @@ const UserOrderDetailPage: React.FC = () => {
                         price={item.price}
                         image={item.image}
                         size={item.size?.value}
+                        sizeDescription={item.size?.description}
                         color={item.variant?.color?.name}
                       />
                     </div>

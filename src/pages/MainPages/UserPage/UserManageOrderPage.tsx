@@ -4,8 +4,15 @@ import Sidebar from "../../../components/User/Sidebar";
 import OrderCard from "../../../components/User/OrderCard";
 import CancelOrderModal from "../../../components/Modal/CancelOrderModal";
 import RepayOrderModal from "../../../components/Modal/RepayOrderModal";
-import { userOrderService } from "../../../services/OrderServiceV2";
-import { Order, OrderQuery } from "../../../services/OrderServiceV2";
+import {
+  userOrderService,
+  Order,
+  OrderQuery,
+  normalizeOrderFromApi,
+  computeOrderStatsFromPage,
+  extractOrdersListFromResponseBody,
+  extractPaginationFromOrdersListBody,
+} from "../../../services/OrderServiceV2";
 // Thay đổi từ react-toastify sang react-hot-toast
 import toast from "react-hot-toast";
 
@@ -46,8 +53,17 @@ const UserManageOrder: React.FC = () => {
       }
 
       const res = await userOrderService.getOrders(query);
-      setOrders(res.data.orders || []);
-      setStats(res.data.stats || stats);
+      const body = res.data as Record<string, unknown>;
+      const rawList = extractOrdersListFromResponseBody(body);
+      const pagination = extractPaginationFromOrdersListBody(body);
+      const normalized = rawList.map((row) => normalizeOrderFromApi(row));
+      setOrders(normalized);
+      const statsFromApi = body.stats as typeof stats | undefined;
+      setStats(
+        statsFromApi && typeof statsFromApi === "object"
+          ? statsFromApi
+          : computeOrderStatsFromPage(normalized, pagination),
+      );
     } catch (error) {
       console.error("Lỗi khi tải đơn hàng:", error);
       setOrders([]);
@@ -78,7 +94,7 @@ const UserManageOrder: React.FC = () => {
         selectedOrderForCancel._id,
         {
           reason: reason,
-        }
+        },
       );
 
       // Hiển thị thông báo thành công từ response
@@ -88,7 +104,7 @@ const UserManageOrder: React.FC = () => {
             "Yêu cầu hủy đơn hàng đã được gửi thành công",
           {
             duration: 5000, // Tương đương với autoClose: 5000 trong react-toastify
-          }
+          },
         );
       }
 
@@ -125,7 +141,7 @@ const UserManageOrder: React.FC = () => {
     setRepayLoading(selectedOrderForRepay._id);
     try {
       const response = await userOrderService.repayOrder(
-        selectedOrderForRepay._id
+        selectedOrderForRepay._id,
       );
       if (response.data.data.paymentUrl) {
         window.location.href = response.data.data.paymentUrl;
@@ -260,7 +276,7 @@ const UserManageOrder: React.FC = () => {
                     </h2>
                     <span
                       className={`inline-block px-3 py-1 rounded-full text-sm font-medium mt-2 ${getStatusColor(
-                        order.status
+                        order.status,
                       )}`}
                     >
                       {getStatusText(order.status)}
@@ -352,6 +368,7 @@ const UserManageOrder: React.FC = () => {
                         price={item.price}
                         image={item.image}
                         size={item.size?.value}
+                        sizeDescription={item.size?.description}
                         color={item.variant?.color?.name}
                       />
                       {idx < order.orderItems.length - 1 && (
