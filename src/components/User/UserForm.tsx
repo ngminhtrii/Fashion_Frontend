@@ -249,7 +249,9 @@ const UserForm: React.FC = () => {
   return (
     <div className="mx-auto w-full max-w-4xl rounded-3xl border border-slate-200 bg-slate-50 p-4 sm:p-6">
       <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
-        <h2 className="text-2xl font-bold text-slate-900">Thông tin tài khoản</h2>
+        <h2 className="text-2xl font-bold text-slate-900">
+          Thông tin tài khoản
+        </h2>
         <p className="mt-1 text-sm text-slate-600">
           Quản lý ảnh đại diện, tên hiển thị và danh sách địa chỉ giao hàng.
         </p>
@@ -330,7 +332,9 @@ const UserForm: React.FC = () => {
             ) : (
               <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                 <div>
-                  <p className="text-lg font-semibold text-slate-900">{user.name}</p>
+                  <p className="text-lg font-semibold text-slate-900">
+                    {user.name}
+                  </p>
                   <p className="text-sm text-slate-600">{user.email}</p>
                 </div>
                 <button
@@ -348,7 +352,9 @@ const UserForm: React.FC = () => {
 
       <div className="mt-5 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
         <div className="mb-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-          <h3 className="text-lg font-semibold text-slate-900">Địa chỉ giao hàng</h3>
+          <h3 className="text-lg font-semibold text-slate-900">
+            Địa chỉ giao hàng
+          </h3>
           <button
             className="cursor-pointer rounded-xl bg-blue-600 px-4 py-2 text-sm font-medium text-white transition-colors duration-200 hover:bg-blue-700"
             onClick={() => setIsAddModalOpen(true)}
@@ -422,7 +428,9 @@ const UserForm: React.FC = () => {
           aria-label="Chỉnh sửa địa chỉ"
         >
           <div className="w-full max-w-xl rounded-2xl border border-slate-200 bg-white p-5 shadow-lg sm:p-6">
-            <h3 className="text-lg font-semibold text-slate-900">Chỉnh sửa địa chỉ</h3>
+            <h3 className="text-lg font-semibold text-slate-900">
+              Chỉnh sửa địa chỉ
+            </h3>
             <form
               onSubmit={async (e) => {
                 e.preventDefault();
@@ -496,7 +504,9 @@ const UserForm: React.FC = () => {
           aria-label="Thêm địa chỉ mới"
         >
           <div className="w-full max-w-xl rounded-2xl border border-slate-200 bg-white p-5 shadow-lg sm:p-6">
-            <h3 className="text-lg font-semibold text-slate-900">Thêm địa chỉ mới</h3>
+            <h3 className="text-lg font-semibold text-slate-900">
+              Thêm địa chỉ mới
+            </h3>
             <form onSubmit={handleAddAddress} className="mt-4 space-y-3">
               {ADDRESS_FIELDS.map(({ key, label }) => (
                 <label key={key} className="block">

@@ -1,4 +1,4 @@
-import default_avatar from "../../assets/default_avatar.png";
+// import default_avatar from "../../assets/default_avatar.png";
 // @ts-expect-error - Ignore type error
 import "@fontsource/lobster";
 import { useState, useEffect } from "react";
@@ -13,29 +13,24 @@ const AdminNavbar = () => {
   const location = useLocation();
   const [isOpen, setIsOpen] = useState(false);
 
-  // Đóng sidebar khi chuyển trang
   useEffect(() => {
     setIsOpen(false);
   }, [location.pathname]);
 
-  // Xử lý logout
   const handleLogout = async () => {
     try {
       await logout();
-      // Delay trước khi navigate để toast kịp hiển thị
       setTimeout(() => {
         navigate("/login");
       }, 500);
     } catch (error) {
       console.error("Logout error:", error);
-      // Fallback navigation nếu có lỗi
       setTimeout(() => {
         navigate("/login");
       }, 500);
     }
   };
 
-  // Tiêu đề trang dựa vào URL
   const getPageTitle = () => {
     const path = location.pathname;
     if (path === "/admin" || path === "/admin/dashboard") return "Dashboard";
@@ -60,21 +55,21 @@ const AdminNavbar = () => {
               fontFamily: "'Lobster', cursive",
               fontSize: "3rem",
               color: "white",
-            }} // Tăng kích thước chữ và đổi màu
+            }}
             className="text-2xl"
           >
             FashionStore
           </h1>
         </div>
       </div>
-      <div className="h-12 flex items-center gap-3 hover:bg-gray-600 cursor-pointer p-2 pr-4 rounded-full transition-all duration-300">
+      {/* <div className="h-12 flex items-center gap-3 hover:bg-gray-600 cursor-pointer p-2 pr-4 rounded-full transition-all duration-300">
         <img
           src={default_avatar}
           alt="avatar"
           className="w-10 h-10 rounded-full border-2 border-white"
         />
         <p className="text-lg font-semibold">Admin</p>
-      </div>
+      </div> */}
 
       {/* Mobile menu button */}
       <div className="flex items-center justify-between px-4 py-3 lg:hidden">

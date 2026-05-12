@@ -69,10 +69,145 @@ export interface PreviewOrderResponse {
   };
 }
 
+const toNumber = (value: unknown, fallback = 0) => {
+  const parsed = Number(value);
+  return Number.isFinite(parsed) ? parsed : fallback;
+};
+
+const normalizeCart = (raw: any): Cart | null => {
+  if (!raw || typeof raw !== "object") return null;
+
+  const rawItems = Array.isArray(raw.cartItems)
+    ? raw.cartItems
+    : Array.isArray(raw.items)
+      ? raw.items
+      : Array.isArray(raw.cart_items)
+        ? raw.cart_items
+        : [];
+
+  const cartItems: CartItem[] = rawItems.map((item: any) => ({
+    _id: item?._id || item?.id || item?.cart_item_id || "",
+    variant: {
+      _id: item?.variant?._id || item?.variant?.id || item?.variant_id || "",
+      color: {
+        name: item?.variant?.color?.name || "",
+        code: item?.variant?.color?.code || "",
+      },
+      price: toNumber(item?.variant?.price),
+      priceFinal: toNumber(item?.variant?.priceFinal ?? item?.variant?.price_final),
+      product: item?.variant?.product
+        ? {
+            _id:
+              item?.variant?.product?._id ||
+              item?.variant?.product?.id ||
+              item?.variant?.product?.product_id ||
+              "",
+            name: item?.variant?.product?.name,
+          }
+        : undefined,
+    },
+    size: {
+      _id: item?.size?._id || item?.size?.id || item?.size_id || "",
+      value: item?.size?.value ?? "",
+    },
+    quantity: toNumber(item?.quantity, 1),
+    price: toNumber(item?.price),
+    productName: item?.productName || item?.product_name || "",
+    image: item?.image || "",
+    isSelected: Boolean(item?.isSelected ?? item?.is_selected ?? true),
+    isAvailable: Boolean(item?.isAvailable ?? item?.is_available ?? true),
+    unavailableReason: item?.unavailableReason || item?.unavailable_reason,
+  }));
+
+  return {
+    _id: raw._id || raw.id || raw.cart_id || "",
+    user: raw.user || raw.userId || raw.user_id || "",
+    cartItems,
+    totalQuantity:
+      raw.totalQuantity ??
+      raw.total_quantity ??
+      cartItems.reduce((sum, item) => sum + item.quantity, 0),
+    totalPrice:
+      raw.totalPrice ??
+      raw.total_price ??
+      cartItems.reduce((sum, item) => sum + item.price * item.quantity, 0),
+  };
+};
+
+const normalizePreview = (raw: any): PreviewOrderResponse["preview"] => {
+  if (!raw || typeof raw !== "object") {
+    return {
+      items: 0,
+      itemsDetail: [],
+      totalQuantity: 0,
+      subTotal: 0,
+      discount: 0,
+      shippingFee: 0,
+      totalPrice: 0,
+      couponApplied: false,
+    };
+  }
+
+  const items = Array.isArray(raw.items) ? raw.items : [];
+  const discount = toNumber(raw.discount);
+  const shippingFee = toNumber(raw.shippingFee ?? raw.shipping_fee, 30000);
+  const subTotal = toNumber(raw.subTotal ?? raw.sub_total);
+  const totalPrice = toNumber(
+    raw.totalPrice ?? raw.total ?? subTotal + shippingFee - discount,
+  );
+  const coupon = raw.coupon || null;
+
+  return {
+    items: items.length,
+    itemsDetail: items.map((item: any) => ({
+      productName: item?.productName || item?.product_name || "",
+      color: {
+        name: item?.variant?.color?.name || "",
+        code: item?.variant?.color?.code || "",
+      },
+      sizeValue: item?.size?.value ?? "",
+      price: toNumber(item?.price),
+      quantity: toNumber(item?.quantity, 1),
+      image: item?.image || "",
+      totalPrice: toNumber(item?.price) * toNumber(item?.quantity, 1),
+    })),
+    totalQuantity: items.reduce(
+      (sum: number, item: any) => sum + toNumber(item?.quantity, 1),
+      0,
+    ),
+    subTotal,
+    discount,
+    shippingFee,
+    totalPrice,
+    couponApplied: Boolean(coupon),
+    couponDetail: coupon
+      ? {
+          code: coupon.code,
+          type: coupon.type,
+          value: toNumber(coupon.value),
+          maxDiscount:
+            coupon.maxDiscount !== null && coupon.maxDiscount !== undefined
+              ? toNumber(coupon.maxDiscount)
+              : undefined,
+        }
+      : undefined,
+  };
+};
+
 export const cartApi = {
   // Lấy giỏ hàng hiện tại
   getCart: (): Promise<{ data: { success: boolean; cart: Cart } }> =>
-    axiosInstanceAuth.get("/api/v1/cart"),
+    axiosInstanceAuth.get("/api/v1/cart").then((response) => {
+      const rawCart = response.data?.cart ?? response.data?.data;
+      const cart = normalizeCart(rawCart);
+      return {
+        ...response,
+        data: {
+          ...response.data,
+          cart: (cart || (rawCart as Cart)) as Cart,
+        },
+      };
+    }),
 
   // Thêm sản phẩm vào giỏ hàng
   addToCart: (data: {
@@ -90,8 +225,11 @@ export const cartApi = {
     axiosInstanceAuth.put(`/api/v1/cart/items/${itemId}`, data),
 
   // Toggle chọn sản phẩm
-  toggleSelectCartItem: (itemId: string): Promise<{ data: any }> =>
-    axiosInstanceAuth.patch(`/api/v1/cart/items/${itemId}/toggle`),
+  toggleSelectCartItem: (
+    itemId: string,
+    isSelected: boolean,
+  ): Promise<{ data: any }> =>
+    axiosInstanceAuth.patch(`/api/v1/cart/items/${itemId}/select`, { isSelected }),
 
   // Xóa sản phẩm đã chọn
   removeSelectedItems: (): Promise<{ data: any }> =>
@@ -105,7 +243,17 @@ export const cartApi = {
   previewBeforeOrder: (
     data: PreviewOrderData = {}
   ): Promise<{ data: PreviewOrderResponse }> =>
-    axiosInstanceAuth.post("/api/v1/cart/preview-before-order", data),
+    axiosInstanceAuth.post("/api/v1/cart/preview", data).then((response) => {
+      const payload = response.data || {};
+      const preview = normalizePreview(payload.preview ?? payload.data);
+      return {
+        ...response,
+        data: {
+          ...payload,
+          preview,
+        },
+      };
+    }),
 };
 
 export default cartApi;

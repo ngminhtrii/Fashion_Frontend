@@ -430,7 +430,10 @@ const Cart: React.FC = () => {
       });
 
       try {
-        const response = await cartService.toggleCartItem(itemId);
+        const response = await cartService.toggleCartItem(
+          itemId,
+          !currentItem.isSelected
+        );
         if (response.data.success) {
           const updatedCart = response.data.cart;
           if (updatedCart) {
@@ -455,16 +458,11 @@ const Cart: React.FC = () => {
     }
 
     try {
-      const response = await cartService.removeSelectedItems();
-      if (response.data.success) {
-        const updatedCart = response.data.cart;
-        if (updatedCart) {
-          setCart(updatedCart);
-          // Clear optimistic quantities cho items đã xóa
-          setOptimisticQuantities(new Map());
-        }
-        toast.success(`Đã xóa ${selectedItems.length} sản phẩm`);
-      }
+      await Promise.all(
+        selectedItems.map((item: CartItem) => cartService.removeCartItem(item._id))
+      );
+      await fetchCart();
+      toast.success(`Đã xóa ${selectedItems.length} sản phẩm`);
     } catch (error: any) {
       if (error.response?.status === 401) {
         toast.error("Phiên đăng nhập đã hết hạn");
@@ -473,7 +471,7 @@ const Cart: React.FC = () => {
       }
       toast.error("Không thể xóa sản phẩm");
     }
-  }, [selectedItems, navigate]);
+  }, [selectedItems, navigate, fetchCart]);
 
   // Apply coupon
   const applyCoupon = useCallback(async () => {
@@ -536,7 +534,7 @@ const Cart: React.FC = () => {
     try {
       for (const item of availableItems) {
         if (item.isSelected === allSelected) {
-          await cartService.toggleCartItem(item._id);
+            await cartService.toggleCartItem(item._id, !allSelected);
         }
       }
       await fetchCart();
