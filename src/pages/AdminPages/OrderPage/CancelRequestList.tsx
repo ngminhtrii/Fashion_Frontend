@@ -1,92 +1,117 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useState, useCallback } from "react";
+import { HiOutlineSearch } from "react-icons/hi";
 import { adminOrderService } from "../../../services/OrderServiceV2";
-
-interface CancelRequest {
-  _id: string;
-  order: {
-    _id: string;
-    code: string;
-    status: string;
-    totalAfterDiscountAndShipping: number;
-    user: { name: string; email: string };
-    payment: { method: string; paymentStatus: string };
-  };
-  user: {
-    name: string;
-    email: string;
-    phone: string;
-    avatar?: { url: string };
-  };
-  reason: string;
-  status: string;
-  adminResponse?: string; // Make optional to match service interface
-  createdAt: string;
-  updatedAt: string;
-  resolvedAt?: string;
-}
+import type { CancelRequest } from "../../../services/OrderServiceV2";
 
 const CancelRequestList: React.FC = () => {
   const [requests, setRequests] = useState<CancelRequest[]>([]);
   const [loading, setLoading] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
-  const [statusFilter, setStatusFilter] = useState("");
+  const [statusFilter, setStatusFilter] = useState<
+    "" | "pending" | "approved" | "rejected"
+  >("");
 
-  const fetchRequests = async () => {
+  const fetchRequests = useCallback(async () => {
     setLoading(true);
     try {
-      const res = await adminOrderService.getCancelRequests();
-      // Sửa dòng này:
+      const res = await adminOrderService.getCancelRequests({
+        limit: 50,
+        status: statusFilter || undefined,
+      });
       setRequests(res.data.data.cancelRequests || []);
     } catch {
       setRequests([]);
     } finally {
       setLoading(false);
     }
-  };
+  }, [statusFilter]);
+
+  useEffect(() => {
+    void fetchRequests();
+  }, [fetchRequests]);
 
   const handleApprove = async (id: string) => {
-    await adminOrderService.processCancelRequest(id, {
-      status: "approved",
-      adminResponse: "Chấp nhận cho phép hủy đơn",
-    });
-    fetchRequests();
+    try {
+      await adminOrderService.processCancelRequest(id, {
+        status: "approved",
+        adminResponse: "Chấp nhận yêu cầu hủy đơn",
+      });
+      await fetchRequests();
+    } catch {
+      /* toast từ axios */
+    }
   };
 
   const handleReject = async (id: string) => {
-    await adminOrderService.processCancelRequest(id, {
-      status: "rejected",
-      adminResponse: "Từ chối yêu cầu hủy đơn",
-    });
-    fetchRequests();
+    try {
+      await adminOrderService.processCancelRequest(id, {
+        status: "rejected",
+        adminResponse: "Từ chối yêu cầu hủy đơn",
+      });
+      await fetchRequests();
+    } catch {
+      /* toast từ axios */
+    }
   };
-
-  useEffect(() => {
-    fetchRequests();
-  }, []);
 
   const filteredRequests = requests.filter(
     (req) =>
-      (req.order.code.toLowerCase().includes(searchQuery.toLowerCase()) ||
-        req.user.name.toLowerCase().includes(searchQuery.toLowerCase())) &&
-      (statusFilter ? req.status === statusFilter : true)
+      req.order.code.toLowerCase().includes(searchQuery.toLowerCase()) ||
+      req.user.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
+      req.user.email.toLowerCase().includes(searchQuery.toLowerCase()),
   );
 
+  const statusLabel = (s: string) =>
+    s === "pending"
+      ? "Chờ duyệt"
+      : s === "approved"
+        ? "Đã chấp nhận"
+        : s === "rejected"
+          ? "Đã từ chối"
+          : s;
+
+  const statusClass = (s: string) => {
+    if (s === "pending")
+      return "bg-amber-50 text-amber-900 ring-1 ring-amber-200";
+    if (s === "approved")
+      return "bg-emerald-50 text-emerald-900 ring-1 ring-emerald-200";
+    if (s === "rejected")
+      return "bg-rose-50 text-rose-900 ring-1 ring-rose-200";
+    return "bg-slate-50 text-slate-700 ring-1 ring-slate-200";
+  };
+
   return (
-    <div className="p-6 w-full font-sans">
-      <h2 className="text-2xl font-semibold mb-4">Danh sách yêu cầu hủy đơn</h2>
-      <div className="mb-4 flex items-center gap-4">
-        <input
-          type="text"
-          value={searchQuery}
-          onChange={(e) => setSearchQuery(e.target.value)}
-          placeholder="Tìm mã đơn hoặc tên khách hàng"
-          className="px-4 py-2 w-1/3 border border-gray-300 rounded-3xl focus:outline-none focus:ring-2 focus:ring-blue-400"
-        />
+    <div className="w-full space-y-4 font-sans text-slate-900">
+      <h2 className="text-lg font-semibold text-slate-900 md:text-xl">
+        Yêu cầu hủy đơn
+      </h2>
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <div className="relative max-w-md flex-1">
+          <HiOutlineSearch
+            className="pointer-events-none absolute left-3 top-1/2 h-5 w-5 -translate-y-1/2 text-slate-400"
+            aria-hidden
+          />
+          <input
+            type="search"
+            value={searchQuery}
+            onChange={(e) => setSearchQuery(e.target.value)}
+            placeholder="Mã đơn, tên hoặc email…"
+            className="w-full cursor-text rounded-lg border border-slate-200 py-2.5 pl-10 pr-4 text-sm outline-none transition-shadow duration-200 placeholder:text-slate-400 focus:border-slate-400 focus:ring-2 focus:ring-slate-200"
+            aria-label="Tìm yêu cầu hủy"
+          />
+        </div>
         <div className="flex items-center gap-2">
-          <span className="text-sm">Trạng thái</span>
+          <label htmlFor="cancel-status" className="text-sm text-slate-600">
+            Trạng thái
+          </label>
           <select
-            className="py-1 px-2 border rounded-md"
-            onChange={(e) => setStatusFilter(e.target.value)}
+            id="cancel-status"
+            className="cursor-pointer rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm text-slate-800 outline-none transition-colors duration-200 hover:border-slate-300"
+            onChange={(e) =>
+              setStatusFilter(
+                e.target.value as "" | "pending" | "approved" | "rejected",
+              )
+            }
             value={statusFilter}
           >
             <option value="">Tất cả</option>
@@ -96,84 +121,112 @@ const CancelRequestList: React.FC = () => {
           </select>
         </div>
       </div>
-      <div className="overflow-x-auto shadow rounded-lg">
-        <table className="min-w-full bg-white rounded-md overflow-hidden border">
-          <thead className="bg-gray-50 text-gray-700 text-sm font-semibold uppercase">
-            <tr>
-              <th className="py-3 px-4 text-left border-b">Mã đơn</th>
-              <th className="py-3 px-4 text-left border-b">Khách hàng</th>
-              <th className="py-3 px-4 text-left border-b">Lý do hủy</th>
-              <th className="py-3 px-4 text-left border-b">Trạng thái</th>
-              <th className="py-3 px-4 text-left border-b">Phản hồi admin</th>
-              <th className="py-3 px-4 text-center border-b">Thao tác</th>
-            </tr>
-          </thead>
-          <tbody>
-            {loading ? (
+
+      <div className="overflow-hidden rounded-xl border border-slate-200">
+        <div className="overflow-x-auto">
+          <table className="min-w-full divide-y divide-slate-200 text-left text-sm">
+            <thead className="bg-slate-50 text-xs font-semibold uppercase tracking-wide text-slate-600">
               <tr>
-                <td colSpan={6} className="text-center py-4">
-                  Đang tải...
-                </td>
+                <th className="px-4 py-3">Mã đơn</th>
+                <th className="px-4 py-3">Khách hàng</th>
+                <th className="px-4 py-3">Lý do</th>
+                <th className="px-4 py-3">TT đơn / Thanh toán</th>
+                <th className="px-4 py-3">Trạng thái</th>
+                <th className="px-4 py-3">Phản hồi</th>
+                <th className="px-4 py-3 text-center">Thao tác</th>
               </tr>
-            ) : filteredRequests.length === 0 ? (
-              <tr>
-                <td colSpan={6} className="text-center py-4">
-                  Không có yêu cầu
-                </td>
-              </tr>
-            ) : (
-              filteredRequests.map((req) => (
-                <tr key={req._id} className="hover:bg-gray-50">
-                  <td className="py-2 px-4 border-b text-sm">
-                    {req.order.code}
+            </thead>
+            <tbody className="divide-y divide-slate-100 bg-white">
+              {loading ? (
+                <tr>
+                  <td colSpan={7} className="px-4 py-10">
+                    <div className="mx-auto max-w-md space-y-2 motion-reduce:animate-none">
+                      <div className="h-3 animate-pulse rounded bg-slate-100 motion-reduce:animate-none" />
+                      <div className="h-3 w-4/5 animate-pulse rounded bg-slate-100 motion-reduce:animate-none" />
+                    </div>
                   </td>
-                  <td className="py-2 px-4 border-b text-sm">
-                    {req.user.name}
-                    <br />
-                    <span className="text-xs text-gray-500">
-                      {req.user.phone}
-                    </span>
+                </tr>
+              ) : filteredRequests.length === 0 ? (
+                <tr>
+                  <td
+                    colSpan={7}
+                    className="px-4 py-12 text-center text-slate-500"
+                  >
+                    Không có yêu cầu phù hợp.
                   </td>
-                  <td className="py-2 px-4 border-b text-sm">{req.reason}</td>
-                  <td className="py-2 px-4 border-b text-sm">
-                    {req.status === "pending"
-                      ? "Chờ duyệt"
-                      : req.status === "approved"
-                      ? "Đã chấp nhận"
-                      : req.status === "rejected"
-                      ? "Đã từ chối"
-                      : req.status}
-                  </td>
-                  <td className="py-2 px-4 border-b text-sm">
-                    {req.adminResponse || "-"}
-                  </td>
-                  <td className="py-2 px-4 border-b text-center text-sm">
-                    <div className="flex flex-col gap-2 min-w-[120px]">
+                </tr>
+              ) : (
+                filteredRequests.map((req) => (
+                  <tr
+                    key={req._id}
+                    className="transition-colors duration-150 hover:bg-slate-50/80"
+                  >
+                    <td className="whitespace-nowrap px-4 py-3 font-mono text-xs text-slate-800">
+                      {req.order.code}
+                    </td>
+                    <td className="px-4 py-3 text-slate-800">
+                      <div className="font-medium">{req.user.name}</div>
+                      <div className="text-xs text-slate-500">
+                        {req.user.email}
+                      </div>
+                      {req.user.phone ? (
+                        <div className="text-xs text-slate-500">
+                          {req.user.phone}
+                        </div>
+                      ) : null}
+                    </td>
+                    <td className="max-w-xs px-4 py-3 text-xs leading-relaxed text-slate-600">
+                      {req.reason}
+                    </td>
+                    <td className="whitespace-nowrap px-4 py-3 text-xs text-slate-600">
+                      <div>{statusLabel(req.order.status)}</div>
+                      <div className="mt-0.5 text-slate-500">
+                        {req.order.payment.method} ·{" "}
+                        {req.order.payment.paymentStatus === "paid"
+                          ? "Đã TT"
+                          : req.order.payment.paymentStatus === "failed"
+                            ? "Thất bại"
+                            : "Chưa TT"}
+                      </div>
+                    </td>
+                    <td className="px-4 py-3">
+                      <span
+                        className={`inline-flex rounded-full px-2.5 py-0.5 text-xs font-medium ${statusClass(req.status)}`}
+                      >
+                        {statusLabel(req.status)}
+                      </span>
+                    </td>
+                    <td className="max-w-[160px] px-4 py-3 text-xs text-slate-600">
+                      {req.adminResponse || "—"}
+                    </td>
+                    <td className="px-4 py-3 text-center">
                       {req.status === "pending" ? (
-                        <>
+                        <div className="flex flex-col items-center justify-center gap-2 sm:flex-row">
                           <button
-                            className="inline-flex items-center justify-center bg-green-500 hover:bg-green-600 text-white text-xs px-3 py-1 rounded-full shadow-sm transition-all"
-                            onClick={() => handleApprove(req._id)}
+                            type="button"
+                            className="cursor-pointer rounded-lg bg-emerald-600 px-3 py-1.5 text-xs font-medium text-white shadow-sm transition-colors duration-200 hover:bg-emerald-700"
+                            onClick={() => void handleApprove(req._id)}
                           >
                             Duyệt
                           </button>
                           <button
-                            className="inline-flex items-center justify-center bg-red-500 hover:bg-red-600 text-white text-xs px-3 py-1 rounded-full shadow-sm transition-all"
-                            onClick={() => handleReject(req._id)}
+                            type="button"
+                            className="cursor-pointer rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-medium text-slate-800 transition-colors duration-200 hover:bg-slate-50"
+                            onClick={() => void handleReject(req._id)}
                           >
                             Từ chối
                           </button>
-                        </>
+                        </div>
                       ) : (
-                        <span>-</span>
+                        <span className="text-slate-400">—</span>
                       )}
-                    </div>
-                  </td>
-                </tr>
-              ))
-            )}
-          </tbody>
-        </table>
+                    </td>
+                  </tr>
+                ))
+              )}
+            </tbody>
+          </table>
+        </div>
       </div>
     </div>
   );

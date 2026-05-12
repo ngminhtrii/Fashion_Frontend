@@ -1,5 +1,4 @@
 import { axiosInstanceAuth, axiosInstance } from "../utils/axiosIntance";
-import { mockAdminData, mockResponse } from "./mockAdminData";
 
 export interface OrderItem {
   _id: string;
@@ -120,6 +119,7 @@ export interface OrderQuery {
   status?: "pending" | "confirmed" | "shipping" | "delivered" | "cancelled";
   search?: string;
   sort?: string;
+  paymentStatus?: "pending" | "paid" | "failed";
 }
 
 export interface CancelOrderData {
@@ -178,7 +178,6 @@ export interface VnpayCallbackParams {
   vnp_TxnRef: string;
   vnp_SecureHashType: string;
   vnp_SecureHash: string;
-  // Các tham số bổ sung từ backend redirect
   orderId?: string;
   orderCode?: string;
   message?: string;
@@ -208,7 +207,7 @@ export interface CancelRequest {
   };
   reason: string;
   status: "pending" | "approved" | "rejected";
-  adminResponse?: string; // Make optional since it might not exist initially
+  adminResponse?: string;
   createdAt: string;
   updatedAt: string;
   resolvedAt?: string;
@@ -264,7 +263,6 @@ export interface VnpayResponse {
   };
 }
 
-/** GET /orders — backend `paginatedResponse` trả mảng trong `data`, không phải `orders`. */
 export interface OrdersListApiBody {
   success: boolean;
   message: string;
@@ -273,54 +271,110 @@ export interface OrdersListApiBody {
   stats?: OrdersResponse["stats"];
 }
 
-function mapApiOrderItem(item: any, idx: number): OrderItem {
-  const lineId = String(item?.id ?? item?._id ?? `line-${idx}`);
-  const price = Number(item?.price ?? 0);
-  const v = item?.variant;
-  const s = item?.size;
-  if (v && s) {
+function isRecord(v: unknown): v is Record<string, unknown> {
+  return typeof v === "object" && v !== null && !Array.isArray(v);
+}
+
+const ORDER_STATUSES = new Set<string>([
+  "pending",
+  "confirmed",
+  "shipping",
+  "delivered",
+  "cancelled",
+]);
+
+function parseOrderStatus(v: unknown): Order["status"] {
+  const s = String(v ?? "");
+  return ORDER_STATUSES.has(s) ? (s as Order["status"]) : "pending";
+}
+
+type VariantImage = OrderItem["variant"]["product"]["images"][number];
+
+function parseVariantImage(img: unknown): VariantImage {
+  if (!isRecord(img)) {
+    return { url: "", public_id: "", isMain: false, displayOrder: 0 };
+  }
+  return {
+    url: String(img.url ?? ""),
+    public_id: String(img.public_id ?? img.publicId ?? ""),
+    isMain: Boolean(img.isMain ?? img.is_main),
+    displayOrder: Number(img.displayOrder ?? img.display_order ?? 0),
+  };
+}
+
+function parseCouponField(raw: unknown): Order["coupon"] | undefined {
+  if (!isRecord(raw)) return undefined;
+  const id = String(raw._id ?? raw.id ?? "");
+  const code = String(raw.code ?? "");
+  if (!code && !id) return undefined;
+  const type: "percent" | "fixed" = raw.type === "fixed" ? "fixed" : "percent";
+  return {
+    _id: id || code,
+    code: code || id,
+    type,
+    value: Number(raw.value ?? 0),
+    maxDiscount: raw.maxDiscount != null ? Number(raw.maxDiscount) : undefined,
+  };
+}
+
+function mapApiOrderItem(item: unknown, idx: number): OrderItem {
+  const row = isRecord(item) ? item : {};
+  const lineId = String(row.id ?? row._id ?? `line-${idx}`);
+  const price = Number(row.price ?? 0);
+  const v = row.variant;
+  const s = row.size;
+  if (isRecord(v) && isRecord(s)) {
+    const color = isRecord(v.color) ? v.color : {};
+    const product = isRecord(v.product) ? v.product : {};
+    const imagesRaw = product.images;
+    const images: VariantImage[] = Array.isArray(imagesRaw)
+      ? imagesRaw.map(parseVariantImage)
+      : [];
+    const colorType = color.type;
     return {
       _id: lineId,
-      productName: String(item.productName ?? ""),
-      quantity: Number(item.quantity ?? 0),
+      productName: String(row.productName ?? ""),
+      quantity: Number(row.quantity ?? 0),
       price,
-      image: String(item.image ?? ""),
+      image: String(row.image ?? ""),
       size: {
         _id: String(s.id ?? s._id ?? ""),
         value: Number(s.value ?? 0),
-        description: s.description,
+        description: s.description != null ? String(s.description) : undefined,
       },
       variant: {
         _id: String(v.id ?? v._id ?? ""),
         color: {
-          _id: String(v.color?.id ?? v.color?._id ?? ""),
-          name: String(v.color?.name ?? ""),
-          code: String(v.color?.code ?? ""),
-          type: v.color?.type,
+          _id: String(color.id ?? color._id ?? ""),
+          name: String(color.name ?? ""),
+          code: String(color.code ?? ""),
+          ...(colorType != null ? { type: String(colorType) } : {}),
         },
         product: {
-          _id: String(v.product?.id ?? v.product?._id ?? ""),
-          name: String(v.product?.name ?? ""),
-          slug: String(v.product?.slug ?? ""),
-          images: Array.isArray(v.product?.images) ? v.product.images : [],
+          _id: String(product.id ?? product._id ?? ""),
+          name: String(product.name ?? ""),
+          slug: String(product.slug ?? ""),
+          images,
         },
         price: Number(v.price ?? price),
       },
     };
   }
+  const sLoose = isRecord(row.size) ? row.size : {};
   return {
     _id: lineId,
-    productName: String(item?.productName ?? ""),
-    quantity: Number(item?.quantity ?? 0),
+    productName: String(row.productName ?? ""),
+    quantity: Number(row.quantity ?? 0),
     price,
-    image: String(item?.image ?? ""),
+    image: String(row.image ?? ""),
     size: {
-      _id: String(item?.sizeId ?? s?.id ?? s?._id ?? ""),
-      value: Number(s?.value ?? 0),
-      description: s?.description,
+      _id: String(row.sizeId ?? sLoose.id ?? sLoose._id ?? ""),
+      value: Number(sLoose.value ?? 0),
+      description:
+        sLoose.description != null ? String(sLoose.description) : undefined,
     },
     variant: {
-      _id: String(item?.variantId ?? ""),
+      _id: String(row.variantId ?? ""),
       color: { _id: "", name: "", code: "" },
       product: { _id: "", name: "", slug: "", images: [] },
       price,
@@ -328,119 +382,199 @@ function mapApiOrderItem(item: any, idx: number): OrderItem {
   };
 }
 
-/**
- * Chuẩn hóa payload Prisma/REST (`id`, `items`, `shippingName`, …) sang `Order` dùng trong UI.
- */
-export function normalizeOrderFromApi(raw: any): Order {
-  const id = String(raw?.id ?? raw?._id ?? "");
-  const itemsSrc: any[] = Array.isArray(raw?.items)
-    ? raw.items
-    : Array.isArray(raw?.orderItems)
-      ? raw.orderItems
+export function normalizeOrderFromApi(raw: unknown): Order {
+  const r = isRecord(raw) ? raw : {};
+  const id = String(r.id ?? r._id ?? "");
+  const itemsSrc: unknown[] = Array.isArray(r.items)
+    ? r.items
+    : Array.isArray(r.orderItems)
+      ? r.orderItems
       : [];
 
-  const shippingAddress =
-    raw?.shippingAddress && typeof raw.shippingAddress === "object"
-      ? raw.shippingAddress
-      : {
-          name: String(raw?.shippingName ?? ""),
-          phone: String(raw?.shippingPhone ?? ""),
-          province: String(raw?.shippingProvince ?? ""),
-          district: String(raw?.shippingDistrict ?? ""),
-          ward: String(raw?.shippingWard ?? ""),
-          detail: String(raw?.shippingDetail ?? ""),
-        };
+  const shippingAddress = isRecord(r.shippingAddress)
+    ? {
+        name: String(r.shippingAddress.name ?? ""),
+        phone: String(r.shippingAddress.phone ?? ""),
+        province: String(r.shippingAddress.province ?? ""),
+        district: String(r.shippingAddress.district ?? ""),
+        ward: String(r.shippingAddress.ward ?? ""),
+        detail: String(r.shippingAddress.detail ?? ""),
+      }
+    : {
+        name: String(r.shippingName ?? ""),
+        phone: String(r.shippingPhone ?? ""),
+        province: String(r.shippingProvince ?? ""),
+        district: String(r.shippingDistrict ?? ""),
+        ward: String(r.shippingWard ?? ""),
+        detail: String(r.shippingDetail ?? ""),
+      };
 
+  const pay = isRecord(r.payment) ? r.payment : {};
   const methodRaw = String(
-    raw?.payment?.method ?? raw?.paymentMethod ?? "cod",
+    pay.method ?? r.paymentMethod ?? "cod",
   ).toLowerCase();
   const method: "COD" | "VNPAY" = methodRaw === "vnpay" ? "VNPAY" : "COD";
   const psRaw = String(
-    raw?.payment?.paymentStatus ?? raw?.paymentStatus ?? "pending",
+    pay.paymentStatus ?? r.paymentStatus ?? "pending",
   ).toLowerCase();
   const paymentStatus: "pending" | "paid" | "failed" =
     psRaw === "paid" ? "paid" : psRaw === "failed" ? "failed" : "pending";
 
+  const paidAtVal = pay.paidAt ?? r.paidAt;
   const payment = {
     method,
     paymentStatus,
-    transactionId: raw?.payment?.transactionId ?? raw?.paymentTransactionId,
-    paidAt: raw?.payment?.paidAt ?? raw?.paidAt,
+    transactionId:
+      pay.transactionId != null
+        ? String(pay.transactionId)
+        : r.paymentTransactionId != null
+          ? String(r.paymentTransactionId)
+          : undefined,
+    paidAt:
+      paidAtVal instanceof Date
+        ? paidAtVal.toISOString()
+        : paidAtVal != null
+          ? String(paidAtVal)
+          : undefined,
   };
 
-  const rawUser = raw?.user;
-  const user = rawUser
-    ? {
-        _id: String(rawUser.id ?? rawUser._id ?? ""),
-        name: String(rawUser.name ?? ""),
-        email: String(rawUser.email ?? ""),
-        avatar: rawUser.avatar,
-      }
-    : { _id: "", name: "", email: "" };
+  const rawUser = r.user;
+  let user: Order["user"];
+  if (isRecord(rawUser)) {
+    const av = rawUser.avatar;
+    let avatar: Order["user"]["avatar"];
+    if (isRecord(av)) {
+      avatar = {
+        url: String(av.url ?? ""),
+        public_id: String(av.public_id ?? av.publicId ?? ""),
+      };
+    } else if (rawUser.avatarUrl != null) {
+      avatar = {
+        url: String(rawUser.avatarUrl),
+        public_id: String(rawUser.avatarPublicId ?? ""),
+      };
+    }
+    user = {
+      _id: String(rawUser.id ?? rawUser._id ?? ""),
+      name: String(rawUser.name ?? ""),
+      email: String(rawUser.email ?? ""),
+      ...(avatar ? { avatar } : {}),
+    };
+  } else {
+    user = { _id: "", name: "", email: "" };
+  }
 
-  const couponDetail =
-    raw?.couponDetail ??
-    (raw?.couponCode
+  const couponDetail: Order["couponDetail"] | undefined = isRecord(
+    r.couponDetail,
+  )
+    ? {
+        code: String(r.couponDetail.code ?? ""),
+        type:
+          r.couponDetail.type === "fixed"
+            ? ("fixed" as const)
+            : ("percent" as const),
+        value: Number(r.couponDetail.value ?? 0),
+        maxDiscount:
+          r.couponDetail.maxDiscount != null
+            ? Number(r.couponDetail.maxDiscount)
+            : undefined,
+      }
+    : r.couponCode != null
       ? {
-          code: String(raw.couponCode),
+          code: String(r.couponCode),
           type:
-            raw.couponType === "fixed"
+            r.couponType === "fixed"
               ? ("fixed" as const)
               : ("percent" as const),
-          value: Number(raw.couponValue ?? 0),
+          value: Number(r.couponValue ?? 0),
           maxDiscount:
-            raw.couponMaxDiscount != null
-              ? Number(raw.couponMaxDiscount)
+            r.couponMaxDiscount != null
+              ? Number(r.couponMaxDiscount)
               : undefined,
         }
-      : undefined);
+      : undefined;
 
-  const statusHistory = Array.isArray(raw?.statusHistory)
-    ? raw.statusHistory.map((h: any) => ({
-        status: String(h.status),
-        updatedAt: String(h.updatedAt),
-        updatedBy: h.updatedById ?? h.updatedBy,
-        note: h.note,
+  const statusHistory: Order["statusHistory"] = Array.isArray(r.statusHistory)
+    ? r.statusHistory.filter(isRecord).map((h) => ({
+        status: String(h.status ?? ""),
+        updatedAt: String(h.updatedAt ?? ""),
+        updatedBy:
+          h.updatedById != null
+            ? String(h.updatedById)
+            : h.updatedBy != null
+              ? String(h.updatedBy)
+              : undefined,
+        note: h.note != null ? String(h.note) : undefined,
       }))
     : [];
 
-  const paymentHistory = Array.isArray(raw?.paymentHistory)
-    ? raw.paymentHistory
+  const paymentHistory: Order["paymentHistory"] = Array.isArray(
+    r.paymentHistory,
+  )
+    ? r.paymentHistory.filter(isRecord).map((entry) => ({
+        status: String(entry.status ?? ""),
+        transactionId:
+          entry.transactionId != null ? String(entry.transactionId) : undefined,
+        amount: entry.amount != null ? Number(entry.amount) : undefined,
+        method: entry.method != null ? String(entry.method) : undefined,
+        updatedAt: String(entry.updatedAt ?? ""),
+        responseData: isRecord(entry.responseData)
+          ? (entry.responseData as Record<string, unknown>)
+          : undefined,
+      }))
     : [];
 
   return {
     _id: id,
-    code: String(raw?.code ?? ""),
+    code: String(r.code ?? ""),
     user,
     orderItems: itemsSrc.map(mapApiOrderItem),
     shippingAddress,
-    note: String(raw?.note ?? ""),
-    subTotal: Number(raw?.subTotal ?? 0),
-    status: raw?.status,
-    inventoryDeducted: Boolean(raw?.inventoryDeducted),
+    note: String(r.note ?? ""),
+    subTotal: Number(r.subTotal ?? 0),
+    status: parseOrderStatus(r.status),
+    inventoryDeducted: Boolean(r.inventoryDeducted),
     statusHistory,
     payment,
     paymentHistory,
-    coupon: raw?.coupon,
+    coupon: parseCouponField(r.coupon),
     couponDetail,
-    shippingFee: Number(raw?.shippingFee ?? 0),
-    discount: Number(raw?.discount ?? 0),
-    totalAfterDiscountAndShipping: Number(
-      raw?.totalAfterDiscountAndShipping ?? 0,
-    ),
-    cancelRequestId: raw?.cancelRequestId,
-    hasCancelRequest: Boolean(raw?.hasCancelRequest),
-    cancelReason: String(raw?.cancelReason ?? ""),
-    cancelledAt: raw?.cancelledAt,
-    deliveredAt: raw?.deliveredAt,
-    confirmedAt: raw?.confirmedAt,
-    shippingAt: raw?.shippingAt,
-    createdAt: String(raw?.createdAt ?? ""),
-    updatedAt: String(raw?.updatedAt ?? ""),
+    shippingFee: Number(r.shippingFee ?? 0),
+    discount: Number(r.discount ?? 0),
+    totalAfterDiscountAndShipping: Number(r.totalAfterDiscountAndShipping ?? 0),
+    cancelRequestId:
+      r.cancelRequestId != null ? String(r.cancelRequestId) : undefined,
+    hasCancelRequest: Boolean(r.hasCancelRequest),
+    cancelReason: String(r.cancelReason ?? ""),
+    cancelledAt:
+      r.cancelledAt != null
+        ? r.cancelledAt instanceof Date
+          ? r.cancelledAt.toISOString()
+          : String(r.cancelledAt)
+        : undefined,
+    deliveredAt:
+      r.deliveredAt != null
+        ? r.deliveredAt instanceof Date
+          ? r.deliveredAt.toISOString()
+          : String(r.deliveredAt)
+        : undefined,
+    confirmedAt:
+      r.confirmedAt != null
+        ? r.confirmedAt instanceof Date
+          ? r.confirmedAt.toISOString()
+          : String(r.confirmedAt)
+        : undefined,
+    shippingAt:
+      r.shippingAt != null
+        ? r.shippingAt instanceof Date
+          ? r.shippingAt.toISOString()
+          : String(r.shippingAt)
+        : undefined,
+    createdAt: String(r.createdAt ?? ""),
+    updatedAt: String(r.updatedAt ?? ""),
   };
 }
 
-/** Thống kê tab từ trang hiện tại (backend chưa gửi `stats` trong paginated list). */
 export function computeOrderStatsFromPage(
   orders: Order[],
   pagination?: { total: number },
@@ -455,7 +589,6 @@ export function computeOrderStatsFromPage(
   };
 }
 
-/** Lấy mảng đơn từ body GET /orders (hỗ trợ cả mock `orders` và API `data`). */
 export function extractOrdersListFromResponseBody(body: unknown): unknown[] {
   if (!body || typeof body !== "object") return [];
   const b = body as Record<string, unknown>;
@@ -474,31 +607,77 @@ export function extractPaginationFromOrdersListBody(
     : undefined;
 }
 
-// User Order Service - các chức năng cho người dùng thường
+export function normalizeCancelRequestFromApi(raw: unknown): CancelRequest {
+  const r = raw as Record<string, unknown>;
+  const id = String(r?.id ?? r?._id ?? "");
+  const orderRaw = (r?.order ?? {}) as Record<string, unknown>;
+  const orderUser = (orderRaw?.user ?? {}) as Record<string, unknown>;
+  const methodRaw = String(
+    orderRaw?.paymentMethod ??
+      (orderRaw?.payment as Record<string, unknown>)?.method ??
+      "cod",
+  ).toLowerCase();
+  const method: "COD" | "VNPAY" = methodRaw === "vnpay" ? "VNPAY" : "COD";
+  const psRaw = String(
+    orderRaw?.paymentStatus ??
+      (orderRaw?.payment as Record<string, unknown>)?.paymentStatus ??
+      "pending",
+  ).toLowerCase();
+  const paymentStatus: "pending" | "paid" | "failed" =
+    psRaw === "paid" ? "paid" : psRaw === "failed" ? "failed" : "pending";
+  const userRaw = (r?.user ?? {}) as Record<string, unknown>;
+  const avatarUrl = userRaw?.avatarUrl as string | undefined;
+  return {
+    _id: id,
+    order: {
+      _id: String(orderRaw?.id ?? orderRaw?._id ?? ""),
+      code: String(orderRaw?.code ?? ""),
+      status: orderRaw?.status as CancelRequest["order"]["status"],
+      totalAfterDiscountAndShipping: Number(
+        orderRaw?.totalAfterDiscountAndShipping ?? 0,
+      ),
+      user: {
+        name: String(orderUser?.name ?? ""),
+        email: String(orderUser?.email ?? ""),
+      },
+      payment: { method, paymentStatus },
+      createdAt: String(orderRaw?.createdAt ?? ""),
+    },
+    user: {
+      name: String(userRaw?.name ?? ""),
+      email: String(userRaw?.email ?? ""),
+      phone: String(userRaw?.phone ?? ""),
+      ...(avatarUrl ? { avatar: { url: avatarUrl } } : {}),
+    },
+    reason: String(r?.reason ?? ""),
+    status: r?.status as CancelRequest["status"],
+    adminResponse:
+      r?.adminResponse != null ? String(r.adminResponse) : undefined,
+    createdAt: String(r?.createdAt ?? ""),
+    updatedAt: String(r?.updatedAt ?? ""),
+    resolvedAt: r?.resolvedAt != null ? String(r.resolvedAt) : undefined,
+  };
+}
+
 export const userOrderService = {
-  // Lấy danh sách đơn hàng của người dùng với phân trang và filter
   getOrders: (
     params: OrderQuery = {},
   ): Promise<{ data: OrdersListApiBody | OrdersResponse }> =>
     axiosInstanceAuth.get("/api/v1/orders", { params }),
 
-  // Tạo đơn hàng mới
   createOrder: (
     data: CreateOrderData,
   ): Promise<{ data: CreateOrderResponse }> =>
     axiosInstanceAuth.post("/api/v1/orders", data),
 
-  // Lấy chi tiết đơn hàng
   getOrderById: (orderId: string): Promise<{ data: OrderDetailResponse }> =>
     axiosInstanceAuth.get(`/api/v1/orders/${orderId}`),
-  // Gửi yêu cầu hủy đơn hàng
   cancelOrder: (
     orderId: string,
     data: CancelOrderData,
   ): Promise<{ data: CancelOrderResponse }> =>
     axiosInstanceAuth.post(`/api/v1/orders/${orderId}/cancel`, data),
 
-  // Lấy danh sách yêu cầu hủy đơn hàng của user
   getUserCancelRequests: (params?: {
     page?: number;
     limit?: number;
@@ -506,136 +685,137 @@ export const userOrderService = {
   }): Promise<{ data: CancelRequestsResponse }> =>
     axiosInstanceAuth.get("/api/v1/orders/user-cancel-requests", { params }),
 
-  // Thanh toán lại đơn hàng
   repayOrder: (orderId: string): Promise<{ data: CreateOrderResponse }> =>
     axiosInstanceAuth.post(`/api/v1/orders/${orderId}/repay`),
 };
 
-// Admin Order Service - các chức năng quản lý đơn hàng cho admin
 export const adminOrderService = {
-  getAllOrders: (params: OrderQuery = {}): Promise<{ data: OrdersResponse }> =>
-    mockResponse({
-      success: true,
-      message: "Mock orders",
-      orders: mockAdminData.orders as any,
-      pagination: {
-        page: params.page || 1,
-        limit: params.limit || 10,
-        total: mockAdminData.orders.length,
-        totalPages: 1,
-        hasNext: false,
-        hasPrev: false,
+  getAllOrders: async (
+    params: OrderQuery = {},
+  ): Promise<{ data: OrdersResponse }> => {
+    const { data: body } = await axiosInstanceAuth.get("/api/v1/orders", {
+      params: {
+        page: params.page,
+        limit: params.limit,
+        status: params.status,
+        search: params.search,
+        paymentStatus: params.paymentStatus,
+        sort: params.sort,
       },
-      stats: {
-        pending: mockAdminData.orders.filter(
-          (item) => item.status === "pending",
-        ).length,
-        confirmed: mockAdminData.orders.filter(
-          (item) => item.status === "confirmed",
-        ).length,
-        shipping: mockAdminData.orders.filter(
-          (item) => item.status === "shipping",
-        ).length,
-        delivered: mockAdminData.orders.filter(
-          (item) => item.status === "delivered",
-        ).length,
-        cancelled: mockAdminData.orders.filter(
-          (item) => item.status === "cancelled",
-        ).length,
-        total: mockAdminData.orders.length,
+    });
+    const rawList = extractOrdersListFromResponseBody(body);
+    const orders = rawList.map(normalizeOrderFromApi);
+    const pagination = extractPaginationFromOrdersListBody(body) ?? {
+      page: params.page || 1,
+      limit: params.limit || 10,
+      total: orders.length,
+      totalPages: 1,
+      hasNext: false,
+      hasPrev: false,
+    };
+    const stats = computeOrderStatsFromPage(orders, {
+      total: pagination.total,
+    });
+    const b = body as Record<string, unknown>;
+    return {
+      data: {
+        success: Boolean(b.success),
+        message: String(b.message ?? ""),
+        orders,
+        pagination,
+        stats,
       },
-    }),
-  getOrderDetail: (orderId: string): Promise<{ data: OrderDetailResponse }> =>
-    mockResponse({
-      success: true,
-      message: "Mock order detail",
-      data: (mockAdminData.orders.find((item) => item._id === orderId) ||
-        null) as any,
-    }),
+    };
+  },
+
+  getOrderDetail: async (
+    orderId: string,
+  ): Promise<{ data: OrderDetailResponse }> => {
+    const { data: body } = await axiosInstanceAuth.get(
+      `/api/v1/orders/${orderId}`,
+    );
+    const b = body as OrderDetailResponse & { success?: boolean };
+    return {
+      data: {
+        success: Boolean(b.success),
+        message: String(b.message ?? ""),
+        data: normalizeOrderFromApi(b.data),
+      },
+    };
+  },
+
   updateOrderStatus: (
     orderId: string,
     data: {
       status: "confirmed" | "shipping" | "delivered";
       note?: string;
     },
-  ): Promise<{ data: { success: boolean; message: string; order: Order } }> => {
-    const order = mockAdminData.orders.find((item) => item._id === orderId);
-    if (order) {
-      order.status = data.status;
-      order.updatedAt = new Date().toISOString();
-    }
-    return mockResponse({
-      success: true,
-      message: "Mock update success",
-      order: order as any,
-    });
-  },
-  getCancelRequests: (params?: {
+  ): Promise<{ data: { success: boolean; message: string; data: unknown } }> =>
+    axiosInstanceAuth.patch(`/api/v1/orders/${orderId}/status`, data),
+
+  getCancelRequests: async (params?: {
     page?: number;
     limit?: number;
     status?: "pending" | "approved" | "rejected";
-  }): Promise<{ data: CancelRequestsResponse }> =>
-    mockResponse({
-      success: true,
-      message: "Mock cancel requests",
-      cancelRequests: mockAdminData.cancelRequests.filter((item) =>
-        params?.status ? item.status === params.status : true,
-      ) as any,
+  }): Promise<{ data: CancelRequestsResponse }> => {
+    const { data: body } = await axiosInstanceAuth.get(
+      "/api/v1/orders/cancel-requests",
+      { params },
+    );
+    const b = body as {
+      success?: boolean;
+      message?: string;
+      data?: unknown[];
+      pagination?: CancelRequestsResponse["data"]["pagination"];
+    };
+    const rawList = Array.isArray(b.data) ? b.data : [];
+    const cancelRequests = rawList.map(normalizeCancelRequestFromApi);
+    return {
       data: {
-        cancelRequests: mockAdminData.cancelRequests as any,
-        pagination: {
-          page: params?.page || 1,
-          limit: params?.limit || 10,
-          total: mockAdminData.cancelRequests.length,
-          totalPages: 1,
-          hasNext: false,
-          hasPrev: false,
+        success: Boolean(b.success),
+        message: String(b.message ?? ""),
+        data: {
+          cancelRequests,
+          pagination: b.pagination ?? {
+            page: params?.page || 1,
+            limit: params?.limit || 10,
+            total: cancelRequests.length,
+            totalPages: 1,
+            hasNext: false,
+            hasPrev: false,
+          },
         },
       },
-    }),
+    };
+  },
+
   processCancelRequest: (
     requestId: string,
     data: {
       status: "approved" | "rejected";
       adminResponse?: string;
     },
-  ): Promise<{ data: ProcessCancelRequestResponse }> => {
-    const request = mockAdminData.cancelRequests.find(
-      (item) => item._id === requestId,
-    );
-    if (request) {
-      request.status = data.status;
-      request.adminResponse = data.adminResponse || "";
-      request.updatedAt = new Date().toISOString();
-    }
-    return mockResponse({
-      success: true,
-      message: "Mock process cancel request",
-      data: { cancelRequest: request as any },
-    });
-  },
+  ): Promise<{ data: { success: boolean; message: string; data: unknown } }> =>
+    axiosInstanceAuth.post(
+      `/api/v1/orders/cancel-requests/${requestId}/process`,
+      data,
+    ),
 };
 
-// Payment Service - xử lý thanh toán VNPAY
 export const paymentService = {
-  // Xử lý callback từ VNPAY
   vnpayCallback: (
     params: VnpayCallbackParams,
   ): Promise<{ data: VnpayResponse }> =>
     axiosInstance.get("/api/v1/orders/vnpay/callback", { params }),
 
-  // Xử lý IPN từ VNPAY
   vnpayIpn: (data: VnpayCallbackParams): Promise<{ data: VnpayResponse }> =>
     axiosInstance.post("/api/v1/orders/vnpay/ipn", data),
 
-  // Test callback từ VNPAY
   testVnpayCallback: (): Promise<{ data: VnpayResponse }> =>
     axiosInstance.get("/api/v1/orders/vnpay/test-callback"),
 };
 
-// Giữ lại cho tương thích ngược với code cũ
 export const orderApi = {
-  // User API
   getOrders: userOrderService.getOrders,
   createOrder: userOrderService.createOrder,
   getOrderById: userOrderService.getOrderById,
@@ -643,14 +823,12 @@ export const orderApi = {
   getUserCancelRequests: userOrderService.getUserCancelRequests,
   repayOrder: userOrderService.repayOrder,
 
-  // Admin API
   adminGetOrders: adminOrderService.getAllOrders,
   adminGetOrderById: adminOrderService.getOrderDetail,
   adminUpdateOrderStatus: adminOrderService.updateOrderStatus,
   adminGetCancelRequests: adminOrderService.getCancelRequests,
   adminProcessCancelRequest: adminOrderService.processCancelRequest,
 
-  // Payment API
   vnpayCallback: paymentService.vnpayCallback,
   vnpayIpn: paymentService.vnpayIpn,
   testVnpayCallback: paymentService.testVnpayCallback,

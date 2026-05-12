@@ -1,5 +1,8 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useCallback, useMemo } from "react";
+import { debounce } from "lodash";
+import { HiOutlineSearch } from "react-icons/hi";
 import { adminOrderService } from "../../../services/OrderServiceV2";
+import type { OrderQuery } from "../../../services/OrderServiceV2";
 import CancelRequestList from "./CancelRequestList";
 import AdminRowActionMenu from "../../../components/Admin/AdminRowActionMenu";
 
@@ -16,122 +19,144 @@ interface Order {
   orderStatusRaw?: string;
 }
 
+const STATUS_LABEL_TO_API: Record<string, OrderQuery["status"] | undefined> = {
+  "": undefined,
+  "Chờ xác nhận": "pending",
+  "Đã xác nhận": "confirmed",
+  "Đang giao hàng": "shipping",
+  "Giao hàng thành công": "delivered",
+  "Đã hủy": "cancelled",
+};
+
+const PAGE_SIZE = 15;
+
+const PAYMENT_LABEL_TO_API: Record<
+  string,
+  OrderQuery["paymentStatus"] | undefined
+> = {
+  "": undefined,
+  "Đã thanh toán": "paid",
+  /** Gần đúng: chủ yếu COD chưa hoàn tất; giao dịch thất bại vẫn có thể hiện ở trang khác. */
+  "Chưa thanh toán": "pending",
+};
+
+function mapApiOrderToRow(o: Record<string, unknown>): Order {
+  const id = String(o._id ?? o.id ?? "");
+  const user = (o.user ?? {}) as Record<string, unknown>;
+  const ship = (o.shippingAddress ?? {}) as Record<string, unknown>;
+  const payment = (o.payment ?? {}) as Record<string, unknown>;
+  const total = o.totalAfterDiscountAndShipping as number | undefined;
+  const status = String(o.status ?? "");
+
+  return {
+    _id: id,
+    orderCode: String(o.code ?? o.orderCode ?? id),
+    customerName: String(user?.name ?? ship?.name ?? ""),
+    address: [ship?.detail, ship?.ward, ship?.district, ship?.province]
+      .filter(Boolean)
+      .join(", "),
+    phone: String(ship?.phone ?? user?.phone ?? ""),
+    price: total != null ? `${Number(total).toLocaleString("vi-VN")} ₫` : "—",
+    paymentStatus:
+      payment?.paymentStatus === "paid" ? "Đã thanh toán" : "Chưa thanh toán",
+    paymentMethod:
+      payment?.method === "VNPAY"
+        ? "VNPAY"
+        : payment?.method === "COD"
+          ? "Thanh toán khi nhận hàng"
+          : String(payment?.method ?? ""),
+    orderStatus:
+      status === "pending"
+        ? "Chờ xác nhận"
+        : status === "confirmed"
+          ? "Đã xác nhận"
+          : status === "shipping"
+            ? "Đang giao hàng"
+            : status === "delivered"
+              ? "Giao hàng thành công"
+              : status === "cancelled"
+                ? "Đã hủy"
+                : status,
+    orderStatusRaw: status,
+  };
+}
 
 const ListOrderPage: React.FC = () => {
-  const [searchQuery, setSearchQuery] = useState<string>("");
-  const [paymentFilter, setPaymentFilter] = useState<string>("");
-  const [statusFilter, setStatusFilter] = useState<string>("");
+  const [searchInput, setSearchInput] = useState("");
+  const [debouncedSearch, setDebouncedSearch] = useState("");
+  const [paymentFilter, setPaymentFilter] = useState("");
+  const [statusFilter, setStatusFilter] = useState("");
   const [orders, setOrders] = useState<Order[]>([]);
   const [selectedOrder, setSelectedOrder] = useState<Order | null>(null);
   const [loading, setLoading] = useState(false);
   const [tab, setTab] = useState<"orders" | "cancel">("orders");
+  const [page, setPage] = useState(1);
+  const [pagination, setPagination] = useState({
+    total: 0,
+    totalPages: 1,
+    hasNext: false,
+    hasPrev: false,
+  });
 
-  // Lấy danh sách đơn hàng từ API
-  const fetchOrders = async () => {
+  const debouncedSetSearch = useMemo(
+    () =>
+      debounce((value: string) => {
+        setDebouncedSearch(value);
+        setPage(1);
+      }, 350),
+    [],
+  );
+
+  useEffect(() => {
+    debouncedSetSearch(searchInput);
+    return () => debouncedSetSearch.cancel();
+  }, [searchInput, debouncedSetSearch]);
+
+  const fetchOrders = useCallback(async () => {
     setLoading(true);
     try {
-      const res = await adminOrderService.getAllOrders();
+      const statusApi = STATUS_LABEL_TO_API[statusFilter];
+      const paymentApi = PAYMENT_LABEL_TO_API[paymentFilter];
+      const res = await adminOrderService.getAllOrders({
+        page,
+        limit: PAGE_SIZE,
+        search: debouncedSearch.trim() || undefined,
+        status: statusApi,
+        paymentStatus: paymentApi,
+      });
+      const list = res.data.orders || [];
       setOrders(
-        (res.data.orders || []).map((o: any) => ({
-          _id: o._id,
-          orderCode: o.code || o.orderCode || o._id,
-          customerName: o.user?.name || o.shippingAddress?.name || "",
-          address: [
-            o.shippingAddress?.detail,
-            o.shippingAddress?.ward,
-            o.shippingAddress?.district,
-            o.shippingAddress?.province,
-          ]
-            .filter(Boolean)
-            .join(", "),
-          phone: o.shippingAddress?.phone || o.user?.phone || "",
-          price: o.totalAfterDiscountAndShipping
-            ? o.totalAfterDiscountAndShipping.toLocaleString("vi-VN") + " (VND)"
-            : "",
-          paymentStatus:
-            o.payment?.paymentStatus === "paid"
-              ? "Đã thanh toán"
-              : "Chưa thanh toán",
-          paymentMethod:
-            o.payment?.method === "VNPAY"
-              ? "VNPAY"
-              : o.payment?.method === "COD"
-              ? "Thanh toán khi nhận hàng"
-              : o.payment?.method || "",
-          orderStatus:
-            o.status === "pending"
-              ? "Chờ xác nhận"
-              : o.status === "confirmed"
-              ? "Đã xác nhận"
-              : o.status === "shipping"
-              ? "Đang giao hàng"
-              : o.status === "delivered"
-              ? "Giao hàng thành công"
-              : o.status === "cancelled"
-              ? "Đã hủy"
-              : o.status || "",
-          orderStatusRaw: o.status,
-        }))
+        list.map((o) =>
+          mapApiOrderToRow(o as unknown as Record<string, unknown>),
+        ),
       );
+      const p = res.data.pagination;
+      setPagination({
+        total: p.total,
+        totalPages: p.totalPages,
+        hasNext: p.hasNext,
+        hasPrev: p.hasPrev,
+      });
     } catch {
       setOrders([]);
     } finally {
       setLoading(false);
     }
-  };
+  }, [page, debouncedSearch, statusFilter, paymentFilter]);
 
   useEffect(() => {
-    if (tab === "orders") fetchOrders();
-  }, [tab]);
+    if (tab === "orders") void fetchOrders();
+  }, [tab, fetchOrders]);
 
   const handleSearchChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    setSearchQuery(e.target.value);
+    setSearchInput(e.target.value);
   };
 
   const handleViewDetails = async (order: Order) => {
     try {
       const res = await adminOrderService.getOrderDetail(order._id);
-      const o = res.data.data; // Remove fallback to res.data.order since it doesn't exist
-      setSelectedOrder({
-        _id: o._id,
-        orderCode: o.code || o._id, // Remove o.orderCode since it doesn't exist in interface
-        customerName: o.user?.name || o.shippingAddress?.name || "",
-        address: [
-          o.shippingAddress?.detail,
-          o.shippingAddress?.ward,
-          o.shippingAddress?.district,
-          o.shippingAddress?.province,
-        ]
-          .filter(Boolean)
-          .join(", "),
-        phone: o.shippingAddress?.phone || "", // Remove o.user?.phone since user interface doesn't have phone
-        price: o.totalAfterDiscountAndShipping
-          ? o.totalAfterDiscountAndShipping.toLocaleString("vi-VN") + " (VND)"
-          : "",
-        paymentStatus:
-          o.payment?.paymentStatus === "paid"
-            ? "Đã thanh toán"
-            : "Chưa thanh toán",
-        paymentMethod:
-          o.payment?.method === "VNPAY"
-            ? "VNPAY"
-            : o.payment?.method === "COD"
-            ? "Thanh toán khi nhận hàng"
-            : o.payment?.method || "",
-        orderStatus:
-          o.status === "pending"
-            ? "Chờ xác nhận"
-            : o.status === "confirmed"
-            ? "Đã xác nhận"
-            : o.status === "shipping"
-            ? "Đang giao hàng"
-            : o.status === "delivered"
-            ? "Giao hàng thành công"
-            : o.status === "cancelled"
-            ? "Đã hủy"
-            : o.status || "",
-        orderStatusRaw: o.status,
-      });
+      const o = res.data.data as unknown as Record<string, unknown>;
+      setSelectedOrder(mapApiOrderToRow(o));
     } catch {
       setSelectedOrder(order);
     }
@@ -143,264 +168,398 @@ const ListOrderPage: React.FC = () => {
 
   const handlePaymentFilter = (status: string) => {
     setPaymentFilter(status);
+    setPage(1);
   };
 
   const handleStatusFilter = (status: string) => {
     setStatusFilter(status);
+    setPage(1);
   };
 
-  const filteredOrders = orders.filter((order) => {
-    return (
-      (order.customerName.toLowerCase().includes(searchQuery.toLowerCase()) ||
-        order.orderCode.toLowerCase().includes(searchQuery.toLowerCase())) &&
-      (paymentFilter ? order.paymentStatus === paymentFilter : true) &&
-      (statusFilter ? order.orderStatus === statusFilter : true)
-    );
-  });
-
-  // Xử lý cập nhật trạng thái đơn hàng
   const handleUpdateOrderStatus = async (orderId: string, status: string) => {
-    // Type assertion to match the expected union type
     const validStatus = status as "confirmed" | "shipping" | "delivered";
-    await adminOrderService.updateOrderStatus(orderId, { status: validStatus });
-    fetchOrders();
+    try {
+      await adminOrderService.updateOrderStatus(orderId, {
+        status: validStatus,
+      });
+      await fetchOrders();
+    } catch {
+      /* toast từ axios interceptor */
+    }
+  };
+
+  const statusBadgeClass = (raw?: string) => {
+    switch (raw) {
+      case "pending":
+        return "bg-amber-50 text-amber-800 ring-1 ring-amber-200";
+      case "confirmed":
+        return "bg-sky-50 text-sky-800 ring-1 ring-sky-200";
+      case "shipping":
+        return "bg-violet-50 text-violet-800 ring-1 ring-violet-200";
+      case "delivered":
+        return "bg-emerald-50 text-emerald-800 ring-1 ring-emerald-200";
+      case "cancelled":
+        return "bg-slate-100 text-slate-600 ring-1 ring-slate-200";
+      default:
+        return "bg-slate-50 text-slate-700 ring-1 ring-slate-200";
+    }
   };
 
   return (
-    <div className="p-6 w-full font-sans">
-      <h2 className="text-3xl font-bold text-gray-800 tracking-tight leading-snug mb-4">
-        Quản Lý Đơn Hàng
-      </h2>
+    <div className="min-h-screen w-full bg-slate-50/80 p-4 font-sans text-slate-900 md:p-8">
+      <div className="mx-auto max-w-7xl space-y-6">
+        <header className="space-y-1">
+          <h1 className="text-2xl font-semibold tracking-tight text-slate-900 md:text-3xl">
+            Quản lý đơn hàng
+          </h1>
+          <p className="text-sm text-slate-600 md:text-base">
+            Theo dõi đơn, cập nhật trạng thái giao hàng và xử lý yêu cầu hủy.
+          </p>
+        </header>
 
-      {/* Tab chuyển đổi */}
-      <div className="flex border-b mb-4">
-        <button
-          onClick={() => setTab("orders")}
-          className={`px-4 py-2 font-medium transition border-b-2 -mb-px ${
-            tab === "orders"
-              ? "text-blue-600 border-blue-600"
-              : "text-gray-500 border-transparent hover:text-blue-600"
-          }`}
-        >
-          Danh sách đơn hàng
-        </button>
-        <button
-          onClick={() => setTab("cancel")}
-          className={`px-4 py-2 font-medium transition border-b-2 -mb-px ${
-            tab === "cancel"
-              ? "text-blue-600 border-blue-600"
-              : "text-gray-500 border-transparent hover:text-blue-600"
-          }`}
-        >
-          Yêu cầu hủy đơn
-        </button>
+        <div className="flex flex-wrap gap-2 border-b border-slate-200 pb-1">
+          <button
+            type="button"
+            onClick={() => setTab("orders")}
+            className={`cursor-pointer rounded-t-lg px-4 py-2.5 text-sm font-medium transition-colors duration-200 ${
+              tab === "orders"
+                ? "border-b-2 border-slate-900 text-slate-900"
+                : "text-slate-500 hover:text-slate-800"
+            }`}
+          >
+            Danh sách đơn hàng
+          </button>
+          <button
+            type="button"
+            onClick={() => setTab("cancel")}
+            className={`cursor-pointer rounded-t-lg px-4 py-2.5 text-sm font-medium transition-colors duration-200 ${
+              tab === "cancel"
+                ? "border-b-2 border-slate-900 text-slate-900"
+                : "text-slate-500 hover:text-slate-800"
+            }`}
+          >
+            Yêu cầu hủy đơn
+          </button>
+        </div>
+
+        {tab === "orders" && (
+          <>
+            <div className="flex flex-col gap-4 rounded-xl border border-slate-200 bg-white p-4 shadow-sm md:flex-row md:items-end md:justify-between">
+              <div className="relative max-w-md flex-1">
+                <HiOutlineSearch
+                  className="pointer-events-none absolute left-3 top-1/2 h-5 w-5 -translate-y-1/2 text-slate-400"
+                  aria-hidden
+                />
+                <input
+                  type="search"
+                  value={searchInput}
+                  onChange={handleSearchChange}
+                  placeholder="Mã đơn, tên, email hoặc SĐT khách…"
+                  className="w-full cursor-text rounded-lg border border-slate-200 bg-white py-2.5 pl-10 pr-4 text-sm text-slate-900 outline-none transition-shadow duration-200 placeholder:text-slate-400 focus:border-slate-400 focus:ring-2 focus:ring-slate-200"
+                  aria-label="Tìm kiếm đơn hàng"
+                />
+              </div>
+              <p className="text-sm text-slate-600">
+                Tổng{" "}
+                <span className="font-semibold text-slate-900">
+                  {pagination.total}
+                </span>{" "}
+                đơn
+              </p>
+            </div>
+
+            <div className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
+              <div className="overflow-x-auto">
+                <table className="min-w-full divide-y divide-slate-200 text-left text-sm">
+                  <thead className="bg-slate-50 text-xs font-semibold uppercase tracking-wide text-slate-600">
+                    <tr>
+                      <th className="whitespace-nowrap px-4 py-3">Mã đơn</th>
+                      <th className="whitespace-nowrap px-4 py-3">
+                        Khách hàng
+                      </th>
+                      <th className="min-w-[180px] px-4 py-3">Địa chỉ</th>
+                      <th className="whitespace-nowrap px-4 py-3">SĐT</th>
+                      <th className="whitespace-nowrap px-4 py-3">Tổng</th>
+                      <th className="whitespace-nowrap px-4 py-3">
+                        <span className="mb-1 block">Thanh toán</span>
+                        <select
+                          className="mt-1 w-full cursor-pointer rounded-md border border-slate-200 bg-white px-2 py-1 text-xs font-normal normal-case text-slate-800 outline-none transition-colors duration-200 hover:border-slate-300"
+                          onChange={(e) => handlePaymentFilter(e.target.value)}
+                          value={paymentFilter}
+                          aria-label="Lọc trạng thái thanh toán"
+                        >
+                          <option value="">Tất cả</option>
+                          <option value="Đã thanh toán">Đã thanh toán</option>
+                          <option value="Chưa thanh toán">
+                            Chưa thanh toán
+                          </option>
+                        </select>
+                      </th>
+                      <th className="whitespace-nowrap px-4 py-3">PTTT</th>
+                      <th className="whitespace-nowrap px-4 py-3">
+                        <span className="mb-1 block">Trạng thái</span>
+                        <select
+                          className="mt-1 w-full min-w-[9rem] cursor-pointer rounded-md border border-slate-200 bg-white px-2 py-1 text-xs font-normal normal-case text-slate-800 outline-none transition-colors duration-200 hover:border-slate-300"
+                          onChange={(e) => handleStatusFilter(e.target.value)}
+                          value={statusFilter}
+                          aria-label="Lọc trạng thái đơn"
+                        >
+                          <option value="">Tất cả</option>
+                          <option value="Chờ xác nhận">Chờ xác nhận</option>
+                          <option value="Đã xác nhận">Đã xác nhận</option>
+                          <option value="Đang giao hàng">Đang giao hàng</option>
+                          <option value="Giao hàng thành công">
+                            Giao hàng thành công
+                          </option>
+                          <option value="Đã hủy">Đã hủy</option>
+                        </select>
+                      </th>
+                      <th className="px-4 py-3 text-center">Thao tác</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-slate-100">
+                    {loading ? (
+                      <tr>
+                        <td colSpan={9} className="px-4 py-10">
+                          <div className="mx-auto max-w-md space-y-2 motion-reduce:animate-none">
+                            <div className="h-3 animate-pulse rounded bg-slate-100 motion-reduce:animate-none" />
+                            <div className="h-3 w-4/5 animate-pulse rounded bg-slate-100 motion-reduce:animate-none" />
+                            <div className="h-3 w-3/5 animate-pulse rounded bg-slate-100 motion-reduce:animate-none" />
+                          </div>
+                        </td>
+                      </tr>
+                    ) : orders.length === 0 ? (
+                      <tr>
+                        <td
+                          colSpan={9}
+                          className="px-4 py-12 text-center text-slate-500"
+                        >
+                          Không có đơn hàng phù hợp.
+                        </td>
+                      </tr>
+                    ) : (
+                      orders.map((order) => (
+                        <tr
+                          key={order._id}
+                          className="transition-colors duration-150 hover:bg-slate-50/80"
+                        >
+                          <td className="whitespace-nowrap px-4 py-3 font-mono text-xs text-slate-800">
+                            {order.orderCode}
+                          </td>
+                          <td className="max-w-[140px] truncate px-4 py-3 text-slate-800">
+                            {order.customerName || "—"}
+                          </td>
+                          <td className="max-w-xs px-4 py-3 text-xs leading-relaxed text-slate-600">
+                            {order.address || "—"}
+                          </td>
+                          <td className="whitespace-nowrap px-4 py-3 text-slate-800">
+                            {order.phone || "—"}
+                          </td>
+                          <td className="whitespace-nowrap px-4 py-3 font-medium text-slate-900">
+                            {order.price}
+                          </td>
+                          <td className="whitespace-nowrap px-4 py-3 text-slate-700">
+                            {order.paymentStatus}
+                          </td>
+                          <td className="whitespace-nowrap px-4 py-3 text-slate-600">
+                            {order.paymentMethod}
+                          </td>
+                          <td className="px-4 py-3">
+                            <span
+                              className={`inline-flex rounded-full px-2.5 py-0.5 text-xs font-medium ${statusBadgeClass(order.orderStatusRaw)}`}
+                            >
+                              {order.orderStatus}
+                            </span>
+                          </td>
+                          <td
+                            className="px-4 py-3 text-center"
+                            onClick={(e) => e.stopPropagation()}
+                          >
+                            <div className="flex justify-center">
+                              <AdminRowActionMenu
+                                items={[
+                                  {
+                                    label: "Xem chi tiết",
+                                    onClick: () =>
+                                      void handleViewDetails(order),
+                                  },
+                                  ...(order.orderStatusRaw === "pending"
+                                    ? [
+                                        {
+                                          label: "Đã xác nhận",
+                                          onClick: () =>
+                                            void handleUpdateOrderStatus(
+                                              order._id,
+                                              "confirmed",
+                                            ),
+                                        },
+                                      ]
+                                    : []),
+                                  ...(order.orderStatusRaw === "confirmed"
+                                    ? [
+                                        {
+                                          label: "Đang giao hàng",
+                                          onClick: () =>
+                                            void handleUpdateOrderStatus(
+                                              order._id,
+                                              "shipping",
+                                            ),
+                                        },
+                                      ]
+                                    : []),
+                                  ...(order.orderStatusRaw === "shipping"
+                                    ? [
+                                        {
+                                          label: "Giao hàng thành công",
+                                          onClick: () =>
+                                            void handleUpdateOrderStatus(
+                                              order._id,
+                                              "delivered",
+                                            ),
+                                        },
+                                      ]
+                                    : []),
+                                ]}
+                              />
+                            </div>
+                          </td>
+                        </tr>
+                      ))
+                    )}
+                  </tbody>
+                </table>
+              </div>
+
+              {pagination.totalPages > 1 && (
+                <div className="flex flex-wrap items-center justify-between gap-3 border-t border-slate-200 bg-slate-50/50 px-4 py-3">
+                  <p className="text-xs text-slate-600">
+                    Trang {page} / {pagination.totalPages}
+                  </p>
+                  <div className="flex gap-2">
+                    <button
+                      type="button"
+                      disabled={!pagination.hasPrev || loading}
+                      onClick={() => setPage((p) => Math.max(1, p - 1))}
+                      className="cursor-pointer rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-sm font-medium text-slate-700 transition-colors duration-200 hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-50"
+                    >
+                      Trước
+                    </button>
+                    <button
+                      type="button"
+                      disabled={!pagination.hasNext || loading}
+                      onClick={() =>
+                        setPage((p) => (pagination.hasNext ? p + 1 : p))
+                      }
+                      className="cursor-pointer rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-sm font-medium text-slate-700 transition-colors duration-200 hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-50"
+                    >
+                      Sau
+                    </button>
+                  </div>
+                </div>
+              )}
+            </div>
+          </>
+        )}
+
+        {tab === "cancel" && (
+          <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm md:p-6">
+            <CancelRequestList />
+          </div>
+        )}
       </div>
 
-      {/* Danh sách đơn hàng */}
-      {tab === "orders" && (
-        <>
-          <div className="mb-4 flex items-center gap-4">
-            <input
-              type="text"
-              value={searchQuery}
-              onChange={handleSearchChange}
-              placeholder="Tìm mã đơn hàng hoặc tên khách hàng"
-              className="px-4 py-2 w-1/3 border border-gray-300 rounded-3xl focus:outline-none focus:ring-2 focus:ring-blue-400"
-            />
-          </div>
-          <div className="overflow-x-auto overflow-y-visible shadow rounded-lg">
-            <table className="min-w-full bg-white rounded-md overflow-hidden border text-[13px]">
-              <thead className="bg-gray-50 text-gray-700 text-xs font-semibold uppercase">
-                <tr>
-                  <th className="py-2.5 px-3 text-left border-b">Mã đơn hàng</th>
-                  <th className="py-2.5 px-3 text-left border-b">Khách hàng</th>
-                  <th className="py-2.5 px-3 text-left border-b">Địa chỉ</th>
-                  <th className="py-2.5 px-3 text-left border-b">
-                    Số điện thoại
-                  </th>
-                  <th className="py-2.5 px-3 text-left border-b">Giá</th>
-                  <th className="py-2.5 px-3 text-left border-b">
-                    Thanh toán
-                    <select
-                      className=" py-1 px-1 border rounded-md"
-                      onChange={(e) => handlePaymentFilter(e.target.value)}
-                      value={paymentFilter}
-                    >
-                      <option value="">Tất cả</option>
-                      <option value="Đã thanh toán">Đã thanh toán</option>
-                      <option value="Chưa thanh toán">Chưa thanh toán</option>
-                    </select>
-                  </th>
-                  <th className="py-2.5 px-3 text-left border-b">
-                    Phương thức thanh toán
-                  </th>
-                  <th className="py-2.5 px-3 text-left border-b">
-                    Trạng thái
-                    <select
-                      className=" py-1 px-1 border rounded-md"
-                      onChange={(e) => handleStatusFilter(e.target.value)}
-                      value={statusFilter}
-                    >
-                      <option value="">Tất cả</option>
-                      <option value="Đang giao hàng">Đang giao hàng</option>
-                      <option value="Giao hàng thành công">
-                        Giao hàng thành công
-                      </option>
-                      <option value="Đã hủy">Đã hủy</option>
-                      <option value="Chờ xác nhận">Chờ xác nhận</option>
-                    </select>
-                  </th>
-                  <th className="py-2.5 px-3 text-center border-b">Thao tác</th>
-                </tr>
-              </thead>
-              <tbody>
-                {loading ? (
-                  <tr>
-                    <td colSpan={9} className="text-center py-4">
-                      Đang tải...
-                    </td>
-                  </tr>
-                ) : filteredOrders.length === 0 ? (
-                  <tr>
-                    <td colSpan={9} className="text-center py-4">
-                      Không có đơn hàng
-                    </td>
-                  </tr>
-                ) : (
-                  filteredOrders.map((order) => {
-                    return (
-                    <tr key={order._id} className="hover:bg-gray-50 border-t">
-                      <td className="py-2 px-3 border-b text-xs">
-                        {order.orderCode}
-                      </td>
-                      <td className="py-2 px-3 border-b text-xs">
-                        {order.customerName}
-                      </td>
-                      <td className="py-2 px-3 border-b text-xs">
-                        {order.address}
-                      </td>
-                      <td className="py-2 px-3 border-b text-xs">
-                        {order.phone}
-                      </td>
-                      <td className="py-2 px-3 border-b text-xs">
-                        {order.price}
-                      </td>
-                      <td className="py-2 px-3 border-b text-xs">
-                        {order.paymentStatus}
-                      </td>
-                      <td className="py-2 px-3 border-b text-xs">
-                        {order.paymentMethod}
-                      </td>
-                      <td className="py-2 px-3 border-b text-xs">
-                        {order.orderStatus}
-                      </td>
-                      <td className="py-2 px-3 border-b text-center text-xs" onClick={(e) => e.stopPropagation()}>
-                        <div className="flex justify-center">
-                          <AdminRowActionMenu
-                            items={[
-                              { label: "Xem chi tiết", onClick: () => handleViewDetails(order) },
-                              ...(order.orderStatusRaw === "pending"
-                                ? [{ label: "Đã xác nhận", onClick: () => handleUpdateOrderStatus(order._id, "confirmed") }]
-                                : []),
-                              ...(order.orderStatusRaw === "confirmed"
-                                ? [{ label: "Đang giao hàng", onClick: () => handleUpdateOrderStatus(order._id, "shipping") }]
-                                : []),
-                              ...(order.orderStatusRaw === "shipping"
-                                ? [{ label: "Giao hàng thành công", onClick: () => handleUpdateOrderStatus(order._id, "delivered") }]
-                                : []),
-                            ]}
-                          />
-                        </div>
-                      </td>
-                    </tr>
-                    );
-                  })
-                )}
-              </tbody>
-            </table>
-          </div>
-        </>
-      )}
-
-      {/* Danh sách yêu cầu hủy đơn */}
-      {tab === "cancel" && (
-        <div className="mt-6">
-          <CancelRequestList />
-        </div>
-      )}
-
-      {/* Modal for Order Details */}
       {selectedOrder && (
-        <div className="fixed inset-0 bg-gray-500 bg-opacity-50 flex justify-center items-center z-50">
-          <div className="bg-white p-8 shadow-2xl rounded-2xl w-full max-w-lg relative">
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/40 p-4 backdrop-blur-[2px]"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="order-detail-title"
+        >
+          <div className="relative max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-2xl border border-slate-200 bg-white p-6 shadow-xl md:p-8">
             <button
+              type="button"
               onClick={handleCloseModal}
-              className="absolute top-3 right-4 text-2xl text-gray-400 hover:text-gray-700"
+              className="absolute right-4 top-4 cursor-pointer rounded-lg p-1 text-2xl leading-none text-slate-400 transition-colors duration-200 hover:bg-slate-100 hover:text-slate-700"
               title="Đóng"
+              aria-label="Đóng"
             >
-              &times;
+              ×
             </button>
-            <h3 className="text-2xl font-bold mb-6 text-blue-700 text-center">
+            <h2
+              id="order-detail-title"
+              className="mb-6 border-b border-slate-100 pb-4 text-center text-xl font-semibold text-slate-900"
+            >
               Chi tiết đơn hàng
-            </h3>
-            <div className="grid grid-cols-1 gap-y-3">
-              <div className="flex justify-between">
-                <span className="font-semibold text-gray-600">
-                  Mã đơn hàng:
-                </span>
-                <span className="text-gray-900">{selectedOrder.orderCode}</span>
+            </h2>
+            <dl className="space-y-3 text-sm">
+              <div className="flex justify-between gap-4">
+                <dt className="shrink-0 font-medium text-slate-500">
+                  Mã đơn hàng
+                </dt>
+                <dd className="text-right font-mono text-slate-900">
+                  {selectedOrder.orderCode}
+                </dd>
               </div>
-              <div className="flex justify-between">
-                <span className="font-semibold text-gray-600">Khách hàng:</span>
-                <span className="text-gray-900">
+              <div className="flex justify-between gap-4">
+                <dt className="shrink-0 font-medium text-slate-500">
+                  Khách hàng
+                </dt>
+                <dd className="text-right text-slate-900">
                   {selectedOrder.customerName}
-                </span>
+                </dd>
               </div>
-              <div className="flex justify-between items-start gap-4">
-                <span className="font-semibold text-gray-600 min-w-max">
-                  Địa chỉ:
-                </span>
-                <span className="text-gray-900 text-right break-words max-w-[60%]">
+              <div className="flex justify-between gap-4">
+                <dt className="shrink-0 font-medium text-slate-500">Địa chỉ</dt>
+                <dd className="max-w-[60%] text-right text-slate-900 break-words">
                   {selectedOrder.address}
-                </span>
+                </dd>
               </div>
-              <div className="flex justify-between">
-                <span className="font-semibold text-gray-600">
-                  Số điện thoại:
-                </span>
-                <span className="text-gray-900">{selectedOrder.phone}</span>
+              <div className="flex justify-between gap-4">
+                <dt className="shrink-0 font-medium text-slate-500">
+                  Số điện thoại
+                </dt>
+                <dd className="text-right text-slate-900">
+                  {selectedOrder.phone}
+                </dd>
               </div>
-              <div className="flex justify-between">
-                <span className="font-semibold text-gray-600">Giá:</span>
-                <span className="text-blue-600 font-bold">
+              <div className="flex justify-between gap-4">
+                <dt className="shrink-0 font-medium text-slate-500">Tổng</dt>
+                <dd className="text-right font-semibold text-slate-900">
                   {selectedOrder.price}
-                </span>
+                </dd>
               </div>
-              <div className="flex justify-between">
-                <span className="font-semibold text-gray-600">Thanh toán:</span>
-                <span className="text-gray-900">
+              <div className="flex justify-between gap-4">
+                <dt className="shrink-0 font-medium text-slate-500">
+                  Thanh toán
+                </dt>
+                <dd className="text-right text-slate-900">
                   {selectedOrder.paymentStatus}
-                </span>
+                </dd>
               </div>
-              <div className="flex justify-between">
-                <span className="font-semibold text-gray-600">
-                  Phương thức thanh toán:
-                </span>
-                <span className="text-gray-900">
+              <div className="flex justify-between gap-4">
+                <dt className="shrink-0 font-medium text-slate-500">PTTT</dt>
+                <dd className="text-right text-slate-900">
                   {selectedOrder.paymentMethod}
-                </span>
+                </dd>
               </div>
-              <div className="flex justify-between">
-                <span className="font-semibold text-gray-600">Trạng thái:</span>
-                <span className="text-gray-900">
-                  {selectedOrder.orderStatus}
-                </span>
+              <div className="flex justify-between gap-4">
+                <dt className="shrink-0 font-medium text-slate-500">
+                  Trạng thái
+                </dt>
+                <dd className="text-right">
+                  <span
+                    className={`inline-flex rounded-full px-2.5 py-0.5 text-xs font-medium ${statusBadgeClass(selectedOrder.orderStatusRaw)}`}
+                  >
+                    {selectedOrder.orderStatus}
+                  </span>
+                </dd>
               </div>
-            </div>
+            </dl>
             <div className="mt-8 flex justify-end">
               <button
+                type="button"
                 onClick={handleCloseModal}
-                className="bg-blue-500 hover:bg-blue-600 text-white px-6 py-2 rounded-lg font-medium shadow"
+                className="cursor-pointer rounded-lg bg-slate-900 px-6 py-2.5 text-sm font-medium text-white shadow transition-colors duration-200 hover:bg-slate-800"
               >
                 Đóng
               </button>
