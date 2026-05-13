@@ -5,8 +5,8 @@ import { FaHeart, FaTrash } from "react-icons/fa";
 import wishlistService from "../../../services/WishlistService";
 import { convertToProductCardProduct } from "../../../services/ProductServiceV2";
 import { useAuth } from "../../../hooks/useAuth";
-import ProductCard from "../components/ProductCard";
-import Sidebar from "../UserPage/components/Sidebar";
+import ProductCard from "../product/ProductCard";
+import Sidebar from "../user/components/Sidebar";
 
 const LikePage: React.FC = () => {
   const [wishlist, setWishlist] = useState<any[]>([]);

@@ -1,38 +1,38 @@
 import { Route, Routes } from "react-router-dom";
-import OrderConfirmationPage from "../pages/OrderConfirmationPage/OrderConfirmationPage";
-import ProductDetailPage from "../pages/ProductDetailPage/ProductDetailPage";
+import OrderConfirmationPage from "../pages/main/order/OrderConfirmationPage";
+import ProductDetailPage from "../pages/main/product/ProductDetailPage";
 import ProductListPage from "../pages/main/ProductListPage";
 import LoginPage from "../pages/auth/LoginPage";
 import RegisterPage from "../pages/auth/RegisterPage";
 import OTPVerificationPage from "../pages/auth/OTPVerificationPage";
 import ForgotPasswordPage from "../pages/auth/ForgotPasswordPage";
 import AdminLayout from "./layout/AdminLayout";
-import FashionLandingPage from "../pages/main/LandingPage/FashionLandingPage";
+import FashionLandingPage from "../pages/main/home/FashionLandingPage";
 import MainLayout from "./layout/MainLayout";
 import Dashboard from "../pages/admin/DashboardPage/Dashboard";
 import ListCustomerPage from "../pages/admin/UserPage/CustomerPage";
 import ListCategoriesPage from "../pages/admin/CategoryPage/CategoriesPage";
 import ListOrderPage from "../pages/admin/OrderPage/OrderPage";
-import CartPage from "../pages/main/CartPage/CartPage";
-import UserInformationPage from "../pages/main/UserPage/UserInformationPage";
-import UserManageOrderPage from "../pages/main/UserPage/UserManageOrderPage";
-import UserOrderDetailPage from "../pages/main/UserPage/UserOrderDetailPage";
-import UserCancelRequestsPage from "../pages/main/UserPage/UserCancelRequestsPage";
-import UserReviewPage from "../pages/main/UserPage/UserReviewPage";
-import LikePage from "../pages/main/LikePage/LikePage";
+import CartPage from "../pages/main/cart/CartPage";
+import UserInformationPage from "../pages/main/user/UserInformationPage";
+import UserManageOrderPage from "../pages/main/user/UserManageOrderPage";
+import UserOrderDetailPage from "../pages/main/user/UserOrderDetailPage";
+import UserCancelRequestsPage from "../pages/main/user/UserCancelRequestsPage";
+import UserReviewPage from "../pages/main/user/UserReviewPage";
+import LikePage from "../pages/main/wishlist/wishlist";
 import ProductPage from "../pages/admin/ProductPage/ProductPage";
 import DiscountPage from "../pages/admin/DiscountPage/DiscountPage";
 import BrandPage from "../pages/admin/BrandPage/BrandPage";
 import ColorPage from "../pages/admin/ColorPage/ColorPage";
 import SizePage from "../pages/admin/SizePage/SizePage";
-import PaymentStatusPage from "../pages/OrderConfirmationPage/PaymentStatusPage";
+import PaymentStatusPage from "../pages/main/order/PaymentStatusPage";
 import AdminProductDetailPage from "../pages/admin/ProductPage/AdminProductDetailPage";
 import AuthGuard from "../components/auth/AuthGuard";
-import CouponsPage from "../pages/main/Coupons/Coupons";
+import CouponsPage from "../pages/main/coupons/Coupons";
 import ResetPasswordPage from "../pages/auth/ResetPasswordPage";
-import UserChangePasswordPage from "../pages/main/UserPage/UserChangePasswordPage";
-import UserSessionsPage from "../pages/main/UserPage/UserSessionsPage";
-import LinkedInfoPage from "../pages/main/LinkedInfoPage";
+import UserChangePasswordPage from "../pages/main/user/UserChangePasswordPage";
+import UserSessionsPage from "../pages/main/user/UserSessionsPage";
+import LinkedInfoPage from "../pages/main/product/LinkedInfoPage";
 
 const AppRouter = () => {
   return (
@@ -56,7 +56,10 @@ const AppRouter = () => {
         <Route path="" element={<Dashboard />} />
         <Route path="dashboard" element={<Dashboard />} />
         <Route path="products" element={<ProductPage />} />
-        <Route path="products/:productId" element={<AdminProductDetailPage />} />
+        <Route
+          path="products/:productId"
+          element={<AdminProductDetailPage />}
+        />
         <Route path="products/discount" element={<DiscountPage />} />
         <Route path="users" element={<ListCustomerPage />} />
         <Route path="categories" element={<ListCategoriesPage />} />
@@ -74,7 +77,10 @@ const AppRouter = () => {
         <Route path="coupons" element={<CouponsPage />} />
         <Route path="contact" element={<LinkedInfoPage pageKey="contact" />} />
         <Route path="returns" element={<LinkedInfoPage pageKey="returns" />} />
-        <Route path="shipping" element={<LinkedInfoPage pageKey="shipping" />} />
+        <Route
+          path="shipping"
+          element={<LinkedInfoPage pageKey="shipping" />}
+        />
         <Route path="faq" element={<LinkedInfoPage pageKey="faq" />} />
         <Route
           path="size-guide"

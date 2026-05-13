@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useState } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
-import ProductCard from "./components/ProductCard";
+import ProductCard from "./product/ProductCard";
 import {
   Product,
   convertToProductCardProduct,

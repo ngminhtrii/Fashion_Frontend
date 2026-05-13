@@ -1,9 +1,9 @@
 import React, { useEffect, useState } from "react";
 import { useParams, useLocation } from "react-router-dom";
 import { toast } from "react-hot-toast";
-import ProductDetail from "./components/ProductDetail";
-import { Product as ServiceProduct } from "../../services/ProductServiceV2";
-import { productPublicService } from "../../services/ProductServiceV2";
+import ProductDetail from "./ProductDetail";
+import { Product as ServiceProduct } from "../../../services/ProductServiceV2";
+import { productPublicService } from "../../../services/ProductServiceV2";
 
 interface Product {
   id: string;

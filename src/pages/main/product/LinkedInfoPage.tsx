@@ -1,6 +1,6 @@
 import React from "react";
 import { Link } from "react-router-dom";
-import { fashionLinkedPagesMockData } from "../../mocks/fashionLinkedPagesMockData";
+import { fashionLinkedPagesMockData } from "../../../mocks/fashionLinkedPagesMockData";
 
 interface LinkedInfoPageProps {
   pageKey: keyof typeof fashionLinkedPagesMockData;
