@@ -1,20 +1,24 @@
 import React, { useEffect, useState } from "react";
 import { variantApi } from "../../../services/VariantService";
-import type { Variant } from "../../../model/VariantAdminApi";
+import type { VariantAdmin } from "../../../model/variant.model";
 import VariantForm from "./VariantForm";
 import VariantImagesManager from "./VariantImagesManager";
 
 const VariantPage: React.FC = () => {
-  const [variants, setVariants] = useState<Variant[]>([]);
-  const [deletedVariants, setDeletedVariants] = useState<Variant[]>([]);
+  const [variants, setVariants] = useState<VariantAdmin[]>([]);
+  const [deletedVariants, setDeletedVariants] = useState<VariantAdmin[]>([]);
   const [loading, setLoading] = useState(true);
-  const [editingVariant, setEditingVariant] = useState<Variant | null>(null);
+  const [editingVariant, setEditingVariant] = useState<VariantAdmin | null>(
+    null,
+  );
   const [isFormOpen, setIsFormOpen] = useState(false);
   const [showDeleted, setShowDeleted] = useState(false);
 
   // State cho quản lý ảnh
   const [showImageManager, setShowImageManager] = useState<string | null>(null);
-  const [variantImages, setVariantImages] = useState<Variant["images"]>([]);
+  const [variantImages, setVariantImages] = useState<VariantAdmin["images"]>(
+    [],
+  );
 
   // Lấy danh sách biến thể
   const fetchVariants = async () => {
@@ -65,7 +69,7 @@ const VariantPage: React.FC = () => {
     fetchVariants();
   };
   // Bắt đầu cập nhật
-  const handleEdit = (variant: Variant) => {
+  const handleEdit = (variant: VariantAdmin) => {
     setEditingVariant(variant);
     setIsFormOpen(true);
   };
@@ -90,14 +94,16 @@ const VariantPage: React.FC = () => {
   };
 
   // Mở modal quản lý ảnh
-  const handleOpenImageManager = async (variant: Variant) => {
+  const handleOpenImageManager = async (variant: VariantAdmin) => {
     setShowImageManager(variant.variant_id);
     // Lấy lại ảnh biến thể từ API
     if (variant.images) {
       setVariantImages(variant.images);
     } else {
       const res = await variantApi.getAllVariants();
-      setVariantImages(((res.data as any).variant?.images || []) as Variant["images"]);
+      setVariantImages(
+        ((res.data as any).variant?.images || []) as VariantAdmin["images"],
+      );
     }
   };
 
@@ -227,13 +233,13 @@ const VariantPage: React.FC = () => {
                                         (
                                           c: string,
                                           i: number,
-                                          arr: string[]
+                                          arr: string[],
                                         ) => {
                                           const percent = Math.round(
-                                            (100 / arr.length) * (i + 1)
+                                            (100 / arr.length) * (i + 1),
                                           );
                                           return `${c} ${percent}%`;
-                                        }
+                                        },
                                       )
                                       .join(", ")})`,
                                   }}
@@ -251,7 +257,9 @@ const VariantPage: React.FC = () => {
                   <td className="px-4 py-3 text-sm">
                     {v.sizes?.map((s) => (
                       <span
-                        key={typeof s.size === "object" ? s.size.size_id : s.size}
+                        key={
+                          typeof s.size === "object" ? s.size.size_id : s.size
+                        }
                         className="inline-block mr-2"
                       >
                         {typeof s.size === "object" ? s.size.value : s.size}:{" "}
@@ -290,7 +298,10 @@ const VariantPage: React.FC = () => {
                               : "bg-gray-400 text-white"
                           }`}
                           onClick={async () => {
-                            await variantApi.updateStatus(v.variant_id, !v.is_active);
+                            await variantApi.updateStatus(
+                              v.variant_id,
+                              !v.is_active,
+                            );
                             fetchVariants();
                           }}
                         >
@@ -342,7 +353,10 @@ const VariantPage: React.FC = () => {
               reloadImages={async () => {
                 // Gọi lại API lấy variant theo id
                 const res = await variantApi.getVariantById(showImageManager);
-                setVariantImages(((res.data as any).variant?.images || []) as Variant["images"]);
+                setVariantImages(
+                  ((res.data as any).variant?.images ||
+                    []) as VariantAdmin["images"],
+                );
               }}
             />
           </div>
