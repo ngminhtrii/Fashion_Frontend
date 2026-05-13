@@ -7,7 +7,7 @@ import {
   Product,
   convertToProductCardProduct,
 } from "../../../repositories/product.repository";
-import { Coupon } from "../../../model/coupon.model";
+import { Coupon } from "../../../models/coupon.model";
 import { toast } from "react-hot-toast";
 import {
   FiChevronRight,

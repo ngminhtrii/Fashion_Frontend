@@ -5,7 +5,7 @@ import { IoIosSearch } from "react-icons/io";
 import { productApi } from "../../../repositories/product.repository";
 import { brandApi } from "../../../repositories/brand.repository";
 import { categoryApi } from "../../../repositories/category.repository";
-import { Product } from "../../../model/product.model";
+import { Product } from "../../../models/product.model";
 import AddProduct from "./AddProduct";
 import EditProduct from "./EditProduct";
 import AdminRowActionMenu from "../../../components/admin/AdminRowActionMenu";

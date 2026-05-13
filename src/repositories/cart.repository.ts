@@ -1,5 +1,5 @@
 import { axiosInstanceAuth } from "../utils/axiosIntance";
-import type { Cart, CartItem } from "../model/cart.model";
+import type { Cart, CartItem } from "../models/cart.model";
 
 export type { Cart, CartItem };
 

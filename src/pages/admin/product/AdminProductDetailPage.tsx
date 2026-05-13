@@ -12,7 +12,7 @@ import {
 import VariantForm from "../variant/VariantForm";
 import VariantImagesManager from "../variant/VariantImagesManager";
 import ProductImagesManager from "./ProductImagesManager";
-import type { VariantAdmin } from "../../../model/variant.model";
+import type { VariantAdmin } from "../../../models/variant.model";
 
 interface ProductDetail {
   _id: string;

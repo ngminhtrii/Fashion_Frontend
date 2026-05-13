@@ -18,8 +18,9 @@ import {
   LogoutOutlined,
   ReloadOutlined,
 } from "@ant-design/icons";
-import authService, { SessionInfo } from "../../../../repositories/auth.repository";
+import authService from "../../../../repositories/auth.repository";
 import { useAuth } from "../../../../hooks/useAuth";
+import type { SessionInfo } from "../../../../models/response/session-info-response.model";
 
 const { Text } = Typography;
 

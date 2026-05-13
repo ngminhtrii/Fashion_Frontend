@@ -3,7 +3,7 @@ import { useParams, useNavigate } from "react-router-dom";
 import { productApi } from "../../../repositories/product.repository";
 import { variantApi } from "../../../repositories/variant.repository";
 import { CATEGORY_TYPE_LABELS, UNIT_BY_CATEGORY_TYPE, type CategoryType } from "../../../repositories/mock-admin-data.repository";
-import type { VariantAdmin } from "../../../model/variant.model";
+import type { VariantAdmin } from "../../../models/variant.model";
 import VariantForm from "./VariantForm";
 import VariantImagesManager from "./VariantImagesManager";
 

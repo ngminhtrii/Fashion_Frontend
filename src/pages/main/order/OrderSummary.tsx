@@ -7,7 +7,7 @@ import {
 } from "../../../repositories/order.repository";
 import { inforApi, type AddressResponse } from "../../../repositories/infor.repository";
 import { cartApi } from "../../../repositories/cart.repository";
-import type { CartItem } from "../../../model/cart.model";
+import type { CartItem } from "../../../models/cart.model";
 import {
   FaPlus,
   FaMapMarkerAlt,

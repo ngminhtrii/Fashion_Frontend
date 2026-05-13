@@ -21,7 +21,7 @@ import {
   FiArrowLeft,
 } from "react-icons/fi";
 import { debounce } from "lodash";
-import type { Cart, CartItem } from "../../../model/cart.model";
+import type { Cart, CartItem } from "../../../models/cart.model";
 
 const Cart: React.FC = () => {
   const [cart, setCart] = useState<Cart | null>(null);

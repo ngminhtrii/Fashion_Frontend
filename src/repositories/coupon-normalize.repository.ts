@@ -1,4 +1,4 @@
-import type { Coupon } from "../model/coupon.model";
+import type { Coupon } from "../models/coupon.model";
 
 export function toNumeric(v: unknown): number {
   if (v === null || v === undefined) return 0;

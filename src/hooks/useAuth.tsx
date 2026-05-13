@@ -7,13 +7,12 @@ import React, {
   useCallback,
 } from "react";
 import { toast } from "react-hot-toast";
-import authService, {
-  AuthResponse,
-  SessionInfo,
-} from "../repositories/auth.repository";
+import authService from "../repositories/auth.repository";
 import { jwtDecode } from "jwt-decode";
 import { useTranslation } from "react-i18next";
 import type { TFunction } from "i18next";
+import type { AuthResponse } from "../models/response/auth-response.model";
+import type { SessionInfo } from "../models/response/session-info-response.model";
 
 interface User {
   id: string;

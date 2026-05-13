@@ -4,7 +4,7 @@ import {
   publicCouponService,
   userCouponService,
 } from "../../../repositories/coupon.repository";
-import type { Coupon } from "../../../model/coupon.model";
+import type { Coupon } from "../../../models/coupon.model";
 import { useAuth } from "../../../hooks/useAuth";
 
 const CouponsPage: React.FC = () => {

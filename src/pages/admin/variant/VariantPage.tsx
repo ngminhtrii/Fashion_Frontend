@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from "react";
 import { variantApi } from "../../../repositories/variant.repository";
-import type { VariantAdmin } from "../../../model/variant.model";
+import type { VariantAdmin } from "../../../models/variant.model";
 import type { VariantFormEditingValue } from "./VariantForm";
 import VariantForm from "./VariantForm";
 import VariantImagesManager from "./VariantImagesManager";

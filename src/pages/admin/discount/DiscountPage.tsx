@@ -10,7 +10,7 @@ import {
   toNumeric,
   type ServerCouponRecord,
 } from "../../../repositories/coupon-normalize.repository";
-import type { Discount } from "../../../model/discount.model";
+import type { Discount } from "../../../models/discount.model";
 
 const DiscountPage = () => {
   const [discounts, setDiscounts] = useState<Discount[]>([]);
