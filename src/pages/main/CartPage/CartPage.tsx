@@ -1,5 +1,5 @@
 import React from "react";
-import Cart from "../../../components/cart/Cart";
+import Cart from "./Cart";
 
 const CartPage: React.FC = () => {
   return (

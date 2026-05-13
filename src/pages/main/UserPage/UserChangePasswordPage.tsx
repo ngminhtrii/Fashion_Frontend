@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import Sidebar from "../../../components/user/Sidebar";
+import Sidebar from "./components/Sidebar";
 import { useAuth } from "../../../hooks/useAuth";
 import toast from "react-hot-toast";
 import { FaEye, FaEyeSlash, FaKey } from "react-icons/fa";

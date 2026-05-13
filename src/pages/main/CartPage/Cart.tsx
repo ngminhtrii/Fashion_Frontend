@@ -6,9 +6,9 @@ import React, {
   useMemo,
 } from "react";
 import { useNavigate } from "react-router-dom";
-import { cartService } from "../../services/CartServiceV2";
+import { cartService } from "../../../services/CartServiceV2";
 import { toast } from "react-hot-toast";
-import { useAuth } from "../../hooks/useAuth";
+import { useAuth } from "../../../hooks/useAuth";
 import {
   FiMinus,
   FiPlus,
@@ -21,7 +21,7 @@ import {
   FiArrowLeft,
 } from "react-icons/fi";
 import { debounce } from "lodash";
-import type { Cart, CartItem } from "../../model/cart.model";
+import type { Cart, CartItem } from "../../../model/cart.model";
 
 const Cart: React.FC = () => {
   const [cart, setCart] = useState<Cart | null>(null);

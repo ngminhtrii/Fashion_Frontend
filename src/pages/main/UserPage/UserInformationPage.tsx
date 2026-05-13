@@ -1,6 +1,6 @@
 import React from "react";
-import Sidebar from "../../../components/user/Sidebar";
-import UserForm from "../../../components/user/UserForm";
+import Sidebar from "./components/Sidebar";
+import UserForm from "./components/UserForm";
 // import banner from "../../../assets/banner.jpg";
 
 const UserInformation: React.FC = () => {

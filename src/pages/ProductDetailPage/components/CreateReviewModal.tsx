@@ -2,7 +2,7 @@ import React, { useState } from "react";
 import Modal from "react-modal";
 import { FaStar, FaRegStar } from "react-icons/fa";
 import { toast } from "react-hot-toast";
-import { reviewApi } from "../../services/ReviewService";
+import { reviewApi } from "../../../services/ReviewService";
 
 // Đảm bảo modal có thể truy cập được cho screen readers
 Modal.setAppElement("#root");

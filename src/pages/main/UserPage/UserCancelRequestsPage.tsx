@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from "react";
-import Sidebar from "../../../components/user/Sidebar";
+import Sidebar from "./components/Sidebar";
 import {
   userOrderService,
   CancelRequest,

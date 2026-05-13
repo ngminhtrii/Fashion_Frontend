@@ -1,5 +1,5 @@
 import React from "react";
-import OrderSummary from "../../components/order/OrderSummary";
+import OrderSummary from "./OrderSummary";
 
 const OrderConfirmationPage: React.FC = () => {
   return <OrderSummary />;

@@ -18,8 +18,8 @@ import {
   LogoutOutlined,
   ReloadOutlined,
 } from "@ant-design/icons";
-import authService, { SessionInfo } from "../../services/AuthService";
-import { useAuth } from "../../hooks/useAuth";
+import authService, { SessionInfo } from "../../../../services/AuthService";
+import { useAuth } from "../../../../hooks/useAuth";
 
 const { Text } = Typography;
 
