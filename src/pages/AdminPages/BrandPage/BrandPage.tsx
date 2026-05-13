@@ -5,7 +5,7 @@ import { brandApi } from "../../../services/BrandService";
 import AddBrand from "./AddBrand";
 import EditBrand from "./EditBrand";
 import BrandLogoManager from "./BrandLogoManager";
-import AdminRowActionMenu from "../../../components/Admin/AdminRowActionMenu";
+import AdminRowActionMenu from "../../../components/admin/AdminRowActionMenu";
 
 interface Brand {
   id: string;

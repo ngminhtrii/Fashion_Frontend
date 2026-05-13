@@ -27,7 +27,7 @@ import ColorPage from "../pages/AdminPages/ColorPage/ColorPage";
 import SizePage from "../pages/AdminPages/SizePage/SizePage";
 import PaymentStatusPage from "../pages/OrderConfirmationPage/PaymentStatusPage";
 import AdminProductDetailPage from "../pages/AdminPages/ProductPage/AdminProductDetailPage";
-import AuthGuard from "../components/Auth/AuthGuard";
+import AuthGuard from "../components/auth/AuthGuard";
 import CouponsPage from "../pages/MainPages/Coupons/Coupons";
 import ResetPasswordPage from "../pages/AuthPages/ResetPasswordPage";
 import UserChangePasswordPage from "../pages/MainPages/UserPage/UserChangePasswordPage";

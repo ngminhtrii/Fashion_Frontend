@@ -5,8 +5,8 @@ import {
   SecurityScanOutlined,
   InfoCircleOutlined,
 } from "@ant-design/icons";
-import UserSessions from "../../../components/User/UserSessions";
-import Sidebar from "../../../components/User/Sidebar";
+import UserSessions from "../../../components/user/UserSessions";
+import Sidebar from "../../../components/user/Sidebar";
 
 const { Title, Text } = Typography;
 

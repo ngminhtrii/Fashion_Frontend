@@ -1,5 +1,5 @@
 import { Outlet } from "react-router-dom"
-import MainNavbar from "../../components/Navbar/MainNavbar"
+import MainNavbar from "../../components/navbar/MainNavbar"
 
 
 const MainLayout = () => {

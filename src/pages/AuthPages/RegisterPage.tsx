@@ -1,4 +1,4 @@
-import RegisterForm from "../../components/Auth/RegisterForm"; 
+import RegisterForm from "../../components/auth/RegisterForm";
 
 const RegisterPage: React.FC = () => {
   return (

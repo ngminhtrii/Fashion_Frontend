@@ -4,7 +4,7 @@ import { IoIosSearch } from "react-icons/io";
 import { discountApi } from "../../../services/DiscountService";
 import AddDiscount from "./AddDiscount";
 import EditDiscount from "./EditDiscount";
-import AdminRowActionMenu from "../../../components/Admin/AdminRowActionMenu";
+import AdminRowActionMenu from "../../../components/admin/AdminRowActionMenu";
 import {
   formatDateYmdForInput,
   toNumeric,

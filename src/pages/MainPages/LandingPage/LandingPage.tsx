@@ -2,7 +2,7 @@ import React, { useState, useEffect } from "react";
 import { useNavigate, Link } from "react-router-dom";
 import "slick-carousel/slick/slick.css";
 import "slick-carousel/slick/slick-theme.css";
-import ProductCard from "../../../components/ProductCard/ProductCard";
+import ProductCard from "../../../components/product/ProductCard";
 import {
   Product,
   convertToProductCardProduct,

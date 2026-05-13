@@ -14,7 +14,7 @@ import {
 } from "react-icons/fi";
 import ProductInfo from "./ProductInfo";
 import ProductComments from "./ProductComments";
-import ProductCard from "../ProductCard/ProductCard";
+import ProductCard from "./ProductCard";
 import toast from "react-hot-toast";
 import { FaStar, FaRegStar } from "react-icons/fa";
 

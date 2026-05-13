@@ -7,7 +7,7 @@ import {
   type CategoryType,
 } from "../../../services/mockAdminData";
 import AddCategoryPage from "./AddCategories";
-import AdminRowActionMenu from "../../../components/Admin/AdminRowActionMenu";
+import AdminRowActionMenu from "../../../components/admin/AdminRowActionMenu";
 
 interface Category {
   id: string;

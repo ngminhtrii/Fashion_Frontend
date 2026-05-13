@@ -1,7 +1,7 @@
 
 import { Outlet } from 'react-router-dom'
-import AdminSidebar from '../../components/Sidebar/AdminSidebar'
-import AdminNavbar from '../../components/Navbar/AdminNavbar'
+import AdminSidebar from '../../components/sidebar/AdminSidebar'
+import AdminNavbar from '../../components/navbar/AdminNavbar'
 
 const AdminLayout = () => {
     return (

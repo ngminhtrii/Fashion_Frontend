@@ -7,7 +7,7 @@ import {
   type CategoryType,
 } from "../../../services/mockAdminData";
 import AddSize from "./AddSixe";
-import AdminRowActionMenu from "../../../components/Admin/AdminRowActionMenu";
+import AdminRowActionMenu from "../../../components/admin/AdminRowActionMenu";
 
 interface Size {
   id: string;

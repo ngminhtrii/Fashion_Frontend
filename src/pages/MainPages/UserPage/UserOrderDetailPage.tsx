@@ -1,9 +1,9 @@
 import React, { useEffect, useState } from "react";
 import { useParams, useNavigate } from "react-router-dom";
-import Sidebar from "../../../components/User/Sidebar";
-import OrderCard from "../../../components/User/OrderCard";
-import CancelOrderModal from "../../../components/Modal/CancelOrderModal";
-import RepayOrderModal from "../../../components/Modal/RepayOrderModal";
+import Sidebar from "../../../components/user/Sidebar";
+import OrderCard from "../../../components/user/OrderCard";
+import CancelOrderModal from "../../../components/modal/CancelOrderModal";
+import RepayOrderModal from "../../../components/modal/RepayOrderModal";
 import {
   userOrderService,
   Order,

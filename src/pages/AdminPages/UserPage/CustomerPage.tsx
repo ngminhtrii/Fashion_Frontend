@@ -2,7 +2,7 @@ import React, { useMemo, useState, useEffect } from "react";
 import { HiOutlineInbox } from "react-icons/hi2";
 import { IoIosSearch } from "react-icons/io";
 import { sessionUserApi } from "../../../services/SessionUserService";
-import AdminRowActionMenu from "../../../components/Admin/AdminRowActionMenu";
+import AdminRowActionMenu from "../../../components/admin/AdminRowActionMenu";
 
 interface Customer {
   customer_id: string;

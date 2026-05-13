@@ -8,7 +8,7 @@ import { categoryApi } from "../../../services/CategoryService";
 import { Product } from "../../../model/product.model";
 import AddProduct from "./AddProduct";
 import EditProduct from "./EditProduct";
-import AdminRowActionMenu from "../../../components/Admin/AdminRowActionMenu";
+import AdminRowActionMenu from "../../../components/admin/AdminRowActionMenu";
 
 const ProductPage = () => {
   const getProductId = (product: Product) => product.id;

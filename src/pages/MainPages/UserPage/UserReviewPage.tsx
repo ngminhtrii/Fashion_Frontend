@@ -34,7 +34,7 @@ import {
 } from "../../../services/ReviewServiceV2";
 import { format } from "date-fns";
 import { vi } from "date-fns/locale";
-import Sidebar from "../../../components/User/Sidebar";
+import Sidebar from "../../../components/user/Sidebar";
 
 const { TextArea } = Input;
 const { confirm } = Modal;

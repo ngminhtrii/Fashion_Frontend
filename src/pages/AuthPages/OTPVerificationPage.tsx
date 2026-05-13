@@ -1,4 +1,4 @@
-import OTPVerificationForm from "../../components/Auth/OTPVerificationForm";
+import OTPVerificationForm from "../../components/auth/OTPVerificationForm";
 
 const OTPVerificationPage = () => {
   return (

@@ -3,7 +3,7 @@ import { HiOutlineInbox } from "react-icons/hi2";
 import { IoIosSearch } from "react-icons/io";
 import { colorApi } from "../../../services/ColorService";
 import AddColor from "./AddColor";
-import AdminRowActionMenu from "../../../components/Admin/AdminRowActionMenu";
+import AdminRowActionMenu from "../../../components/admin/AdminRowActionMenu";
 
 interface Color {
   id: string;

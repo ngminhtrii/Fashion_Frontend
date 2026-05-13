@@ -4,7 +4,7 @@ import { HiOutlineSearch, HiOutlineX } from "react-icons/hi";
 import { adminOrderService } from "../../../services/OrderServiceV2";
 import type { OrderQuery } from "../../../services/OrderServiceV2";
 import CancelRequestList from "./CancelRequestList";
-import AdminRowActionMenu from "../../../components/Admin/AdminRowActionMenu";
+import AdminRowActionMenu from "../../../components/admin/AdminRowActionMenu";
 
 interface Order {
   _id: string;

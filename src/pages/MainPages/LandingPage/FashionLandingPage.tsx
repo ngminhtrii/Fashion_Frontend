@@ -10,7 +10,7 @@ import {
   FiPhoneCall,
   FiStar,
 } from "react-icons/fi";
-import ProductCard from "../../../components/ProductCard/ProductCard";
+import ProductCard from "../../../components/product/ProductCard";
 import {
   convertToProductCardProduct,
   Product,

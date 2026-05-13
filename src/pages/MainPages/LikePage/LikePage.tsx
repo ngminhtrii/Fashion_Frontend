@@ -3,10 +3,10 @@ import { useNavigate } from "react-router-dom";
 import { toast } from "react-hot-toast";
 import { FaHeart, FaTrash } from "react-icons/fa";
 import wishlistService from "../../../services/WishlistService";
-import ProductCard from "../../../components/ProductCard/ProductCard";
+import ProductCard from "../../../components/product/ProductCard";
 import { convertToProductCardProduct } from "../../../services/ProductServiceV2";
 import { useAuth } from "../../../hooks/useAuth";
-import Sidebar from "../../../components/User/Sidebar";
+import Sidebar from "../../../components/user/Sidebar";
 
 const LikePage: React.FC = () => {
   const [wishlist, setWishlist] = useState<any[]>([]);
