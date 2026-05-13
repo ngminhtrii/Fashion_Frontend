@@ -43,7 +43,7 @@ const EditProduct: React.FC<EditProductProps> = ({ handleClose, product }) => {
   useEffect(() => {
     const fetchBrands = async () => {
       try {
-        const res = await brandApi.getAll();
+        const res = await brandApi.getBrands();
         setBrands((res.data.data as Brand[]) || []);
       } catch {
         setBrands([]);

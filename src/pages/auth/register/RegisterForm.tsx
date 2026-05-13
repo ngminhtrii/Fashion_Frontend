@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { toast } from "react-hot-toast";
-import { register as registerUser } from "../../../repositories/authentication.repository";
+import { registerUser } from "../../../repositories/auth.repository";
 
 const RegisterForm: React.FC = () => {
   const navigate = useNavigate();
@@ -16,7 +16,7 @@ const RegisterForm: React.FC = () => {
       const response = await registerUser(
         registerName,
         registerEmail,
-        registerPassword
+        registerPassword,
       );
 
       console.log("Phản hồi từ API:", response);

@@ -72,7 +72,7 @@ const ListBrandsPage: React.FC = () => {
 
   const fetchBrands = async () => {
     try {
-      const res = await brandApi.getAll();
+      const res = await brandApi.getBrands();
       setBrands(
         Array.isArray(res.data.data) ? res.data.data.map(normalizeBrand) : [],
       );

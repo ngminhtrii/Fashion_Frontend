@@ -33,7 +33,7 @@ const AddProduct: React.FC<AddProductProps> = ({ handleClose }) => {
     // Lấy danh sách brand
     const fetchBrands = async () => {
       try {
-        const res = await brandApi.getAll();
+        const res = await brandApi.getBrands();
         setBrands((res.data.data as Brand[]) || []);
       } catch {
         setBrands([]);

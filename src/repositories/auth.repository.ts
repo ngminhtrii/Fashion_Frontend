@@ -26,105 +26,187 @@ export type { SessionInfo } from "../models/response/session-info-response.model
 export type { User } from "../models/response/user-response.model";
 
 const authService = {
-  // Đăng nhập - Cập nhật signature để phù hợp với useAuth
+  /**
+   * Đăng nhập
+   * @param email - Email của người dùng
+   * @param password - Mật khẩu của người dùng
+   * @returns AuthResponse
+   */
   login: async (email: string, password: string) => {
     const payload: LoginRequest = { email, password };
     const response = await axiosInstance.post<AuthResponse<LoginPayload>>(
       "/api/v1/auth/login",
-      payload
+      payload,
     );
     return response.data;
   },
 
-  // Đăng ký
+  /**
+   * Đăng ký
+   * @param data - Dữ liệu đăng ký
+   * @returns AuthResponse
+   */
   register: async (data: RegisterRequest) => {
     const response = await axiosInstance.post<AuthResponse>(
       "/api/v1/auth/register",
-      data
+      data,
     );
     return response;
   },
 
-  // Đăng xuất
+  /**
+   * Đăng xuất
+   * @returns AuthResponse
+   */
   logout: async () => {
     return axiosInstanceAuth.delete("/api/v1/auth/logout");
   },
 
-  // Xác thực OTP
+  /**
+   * Xác thực OTP
+   * @param data - Dữ liệu xác thực OTP
+   * @returns AuthResponse
+   */
   verifyOtp: async (data: OtpVerificationRequest) => {
     return axiosInstance.post<AuthResponse>("/api/v1/auth/verify-otp", data);
   },
 
-  // Quên mật khẩu
+  /**
+   * Quên mật khẩu
+   * @param data - Dữ liệu quên mật khẩu
+   * @returns AuthResponse
+   */
   forgotPassword: async (data: ForgotPasswordRequest) => {
     return axiosInstance.post<AuthResponse>(
       "/api/v1/auth/forgot-password",
-      data
+      data,
     );
   },
 
-  // Reset mật khẩu - cập nhật signature phù hợp với useAuth
+  /**
+   * Reset mật khẩu
+   * @param resetToken - Token reset mật khẩu
+   * @param password - Mật khẩu mới
+   * @param confirmPassword - Xác nhận mật khẩu mới
+   * @returns AuthResponse
+   */
   resetPassword: async (
     resetToken: string,
     password: string,
-    confirmPassword: string
+    confirmPassword: string,
   ) => {
     const payload: ResetPasswordRequest = {
       resetToken,
       password,
       confirmPassword,
     };
-    return axiosInstance.post<AuthResponse>("/api/v1/auth/reset-password", payload);
+    return axiosInstance.post<AuthResponse>(
+      "/api/v1/auth/reset-password",
+      payload,
+    );
   },
 
-  // Thêm mới: đổi mật khẩu (cho người dùng đã đăng nhập)
+  /**
+   * Đổi mật khẩu (cho người dùng đã đăng nhập)
+   * @param data - Dữ liệu đổi mật khẩu
+   * @returns AuthResponse
+   */
   changePassword: async (data: ChangePasswordRequest) => {
     return axiosInstanceAuth.post<AuthResponse>(
       "/api/v1/auth/change-password",
-      data
+      data,
     );
   },
 
-  // Refresh token (backend lấy từ cookie)
-  refreshToken: async () => {
-    const response = await axiosInstance.post<AuthResponse<{ accessToken: string }>>(
-      "/api/v1/auth/refresh-token"
-    );
+  /**
+   * Lấy token mới
+   * @param refreshToken - Token refresh
+   * @returns AuthResponse
+   */
+  refreshToken: async (refreshToken?: string) => {
+    const body =
+      refreshToken !== undefined && refreshToken !== "" ? { refreshToken } : {};
+    const response = await axiosInstance.post<
+      AuthResponse<{ accessToken: string }>
+    >("/api/v1/auth/refresh-token", body);
     return response;
   },
 
-  // Lấy thông tin user hiện tại
+  /**
+   * Lấy thông tin user
+   * @returns AuthResponse
+   */
   getMe: async () => {
     return axiosInstanceAuth.get<AuthResponse<User>>("/api/v1/auth/me");
   },
 
+  /**
+   * Cập nhật thông tin user
+   * @param data - Dữ liệu cập nhật thông tin user
+   * @returns AuthResponse
+   */
   updateMe: async (data: UpdateProfileRequest) => {
     return axiosInstanceAuth.patch<AuthResponse<User>>("/api/v1/auth/me", data);
   },
 
+  /**
+   * Xóa user
+   * @returns AuthResponse
+   */
   deleteMe: async () => {
     return axiosInstanceAuth.delete<AuthResponse>("/api/v1/auth/me");
   },
 
-  // Lấy danh sách session
+  /**
+   * Lấy danh sách sessions
+   * @returns AuthResponse
+   */
   getSessions: async () => {
     return axiosInstanceAuth.get<AuthResponse<SessionInfo[]>>(
-      "/api/v1/auth/sessions"
+      "/api/v1/auth/sessions",
     );
   },
 
-  // Đăng xuất session cụ thể
+  /**
+   * Đăng xuất session
+   * @param sessionId - ID của session
+   * @returns AuthResponse
+   */
   logoutSession: async (sessionId: string) => {
     return axiosInstanceAuth.delete(`/api/v1/auth/sessions/${sessionId}`);
   },
 
+  /**
+   * Đăng xuất tất cả sessions ngoại trừ session hiện tại
+   * @returns AuthResponse
+   */
   logoutAllOtherSessions: async () => {
     return axiosInstanceAuth.delete("/api/v1/auth/sessions");
   },
 
+  /**
+   * Đăng xuất tất cả sessions
+   * @returns AuthResponse
+   */
   logoutAll: async () => {
     return axiosInstanceAuth.delete("/api/v1/auth/logout-all");
   },
 };
 
 export default authService;
+
+/**
+ * Đăng ký user
+ * @param name - Tên của người dùng
+ * @param email - Email của người dùng
+ * @param password - Mật khẩu của người dùng
+ * @returns AuthResponse
+ */
+export const registerUser = async (
+  name: string,
+  email: string,
+  password: string,
+) => {
+  const response = await authService.register({ name, email, password });
+  return response.data;
+};

@@ -62,7 +62,7 @@ const ProductPage = () => {
   }, []);
 
   useEffect(() => {
-    brandApi.getAll().then((res: unknown) => {
+    brandApi.getBrands().then((res: unknown) => {
       const payload = (
         res as { data?: { data?: { id: string; name: string }[] } }
       )?.data?.data;

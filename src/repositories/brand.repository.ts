@@ -1,60 +1,33 @@
+import type {
+  BrandStatusUpdatePayload,
+  CreateBrandBody,
+  UpdateBrandBody,
+} from "../models/brand.model";
 import { axiosInstanceAuth } from "../utils/axiosIntance";
 
-const normalize = (entity: any): any => {
-  if (!entity || typeof entity !== "object") return entity;
-  if (Array.isArray(entity)) return entity.map(normalize);
-
-  const result: Record<string, any> = {};
-  Object.entries(entity).forEach(([key, value]) => {
-    result[key] = normalize(value);
-  });
-
-  return result;
-};
-
-const normalizeResponse = (payload: any) => ({
-  ...payload,
-  data: Array.isArray(payload?.data) ? payload.data.map(normalize) : normalize(payload?.data),
-});
-
 export const brandApi = {
-  getAll: async () => {
-    const res = await axiosInstanceAuth.get("/api/v1/brands");
-    return { ...res, data: normalizeResponse(res.data) };
+  getBrands: async () => {
+    return axiosInstanceAuth.get("/api/v1/brands");
+  },
+  getBrandById: async (id: string) => {
+    return axiosInstanceAuth.get(`/api/v1/brands/${id}`);
   },
   getDeleted: async () => {
-    const res = await axiosInstanceAuth.get("/api/v1/brands/deleted");
-    return { ...res, data: normalizeResponse(res.data) };
+    return axiosInstanceAuth.get("/api/v1/brands/deleted");
   },
-  getById: async (id: string) => {
-    const res = await axiosInstanceAuth.get(`/api/v1/brands/${id}`);
-    const normalized = normalizeResponse(res.data);
-    return {
-      ...res,
-      data: {
-        ...normalized,
-        brand: normalized.data || null,
-      },
-    };
+  create: async (data: CreateBrandBody) => {
+    return axiosInstanceAuth.post("/api/v1/brands", data);
   },
-  create: async (data: any) => {
-    const res = await axiosInstanceAuth.post("/api/v1/brands", data);
-    return { ...res, data: normalizeResponse(res.data) };
-  },
-  update: async (id: string, data: any) => {
-    const res = await axiosInstanceAuth.put(`/api/v1/brands/${id}`, data);
-    return { ...res, data: normalizeResponse(res.data) };
+  update: async (id: string, data: UpdateBrandBody) => {
+    return axiosInstanceAuth.put(`/api/v1/brands/${id}`, data);
   },
   delete: async (id: string) => {
-    const res = await axiosInstanceAuth.delete(`/api/v1/brands/${id}`);
-    return { ...res, data: normalizeResponse(res.data) };
+    return axiosInstanceAuth.delete(`/api/v1/brands/${id}`);
   },
   restore: async (id: string) => {
-    const res = await axiosInstanceAuth.post(`/api/v1/brands/${id}/restore`);
-    return { ...res, data: normalizeResponse(res.data) };
+    return axiosInstanceAuth.post(`/api/v1/brands/${id}/restore`);
   },
-  updateStatus: async (id: string, data: { isActive: boolean; cascade?: boolean }) => {
-    const res = await axiosInstanceAuth.patch(`/api/v1/brands/${id}/status`, data);
-    return { ...res, data: normalizeResponse(res.data) };
+  updateStatus: async (id: string, data: BrandStatusUpdatePayload) => {
+    return axiosInstanceAuth.patch(`/api/v1/brands/${id}/status`, data);
   },
 };

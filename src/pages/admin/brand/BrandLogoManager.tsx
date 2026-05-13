@@ -23,7 +23,7 @@ const BrandLogoManager = ({
   const [logo, setLogo] = useState<BrandLogo | null>(initialLogo ?? null);
 
   const fetchBrandLogo = async () => {
-    const res = await brandApi.getById(brandId);
+    const res = await brandApi.getBrandById(brandId);
     const brand = res?.data?.brand;
     const logoUrl = brand?.logo?.url || brand?.logoUrl || null;
 

@@ -11,3 +11,15 @@ export interface Brand {
   createdAt?: string;
   updatedAt?: string;
 }
+
+export type CreateBrandBody = {
+  name: string;
+  description?: string;
+};
+
+export type BrandStatusUpdatePayload = {
+  isActive: boolean;
+  cascade?: boolean;
+};
+
+export type UpdateBrandBody = Partial<CreateBrandBody>;
