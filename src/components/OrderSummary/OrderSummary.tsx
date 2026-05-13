@@ -7,6 +7,7 @@ import {
 } from "../../services/OrderServiceV2";
 import { inforApi, type AddressResponse } from "../../services/InforService";
 import { cartApi } from "../../services/CartService";
+import type { CartItem } from "../../model/cart.model";
 import {
   FaPlus,
   FaMapMarkerAlt,
@@ -29,33 +30,6 @@ interface Address {
   ward: string;
   addressDetail: string;
   isDefault: boolean;
-}
-
-interface CartItem {
-  _id: string;
-  variant: {
-    _id: string;
-    color: {
-      name: string;
-      code: string;
-    };
-    price: number;
-    priceFinal: number;
-    product?: {
-      _id: string;
-      name?: string;
-    };
-  };
-  size: {
-    _id: string;
-    value: string | number;
-  };
-  quantity: number;
-  price: number;
-  productName: string;
-  image: string;
-  isSelected: boolean;
-  isAvailable: boolean;
 }
 
 interface PreviewData {
@@ -331,7 +305,7 @@ const OrderSummary: React.FC = () => {
                 <div className="max-h-[min(18rem,50vh)] space-y-3 overflow-y-auto pr-1">
                   {selectedItems.map((item) => (
                     <div
-                      key={item._id}
+                      key={item.id}
                       className="flex items-center gap-3 rounded-lg border border-slate-100 bg-slate-50/50 p-3 transition-colors duration-200 hover:border-slate-200 hover:bg-white"
                     >
                       <img

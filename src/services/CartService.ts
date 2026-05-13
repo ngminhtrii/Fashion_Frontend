@@ -1,40 +1,7 @@
 import { axiosInstanceAuth } from "../utils/axiosIntance";
+import type { Cart, CartItem } from "../model/cart.model";
 
-export interface CartItem {
-  _id: string;
-  variant: {
-    _id: string;
-    color: {
-      name: string;
-      code: string;
-    };
-    price: number;
-    priceFinal: number;
-    product?: {
-      _id: string;
-      name?: string;
-    };
-  };
-  size: {
-    _id: string;
-    value: string | number;
-  };
-  quantity: number;
-  price: number;
-  productName: string;
-  image: string;
-  isSelected: boolean;
-  isAvailable: boolean;
-  unavailableReason?: string;
-}
-
-export interface Cart {
-  _id: string;
-  user: string;
-  cartItems: CartItem[];
-  totalQuantity: number;
-  totalPrice: number;
-}
+export type { Cart, CartItem };
 
 export interface PreviewOrderData {
   couponCode?: string;
@@ -86,29 +53,51 @@ const normalizeCart = (raw: any): Cart | null => {
         : [];
 
   const cartItems: CartItem[] = rawItems.map((item: any) => ({
-    _id: item?._id || item?.id || item?.cart_item_id || "",
+    id: item?._id || item?.id || item?.cartItemId || item?.cart_item_id || "",
     variant: {
-      _id: item?.variant?._id || item?.variant?.id || item?.variant_id || "",
+      id:
+        item?.variant?._id ||
+        item?.variant?.id ||
+        item?.variantId ||
+        item?.variant_id ||
+        "",
       color: {
         name: item?.variant?.color?.name || "",
         code: item?.variant?.color?.code || "",
       },
       price: toNumber(item?.variant?.price),
-      priceFinal: toNumber(item?.variant?.priceFinal ?? item?.variant?.price_final),
+      priceFinal: toNumber(
+        item?.variant?.priceFinal ?? item?.variant?.price_final,
+      ),
+      percentDiscount:
+        item?.variant?.percentDiscount != null ||
+        item?.variant?.percent_discount != null
+          ? toNumber(
+              item?.variant?.percentDiscount ?? item?.variant?.percent_discount,
+            )
+          : undefined,
       product: item?.variant?.product
         ? {
-            _id:
+            id:
               item?.variant?.product?._id ||
               item?.variant?.product?.id ||
+              item?.variant?.product?.productId ||
               item?.variant?.product?.product_id ||
               "",
+            slug: item?.variant?.product?.slug,
             name: item?.variant?.product?.name,
           }
         : undefined,
     },
     size: {
-      _id: item?.size?._id || item?.size?.id || item?.size_id || "",
+      id:
+        item?.size?._id ||
+        item?.size?.id ||
+        item?.sizeId ||
+        item?.size_id ||
+        "",
       value: item?.size?.value ?? "",
+      description: item?.size?.description,
     },
     quantity: toNumber(item?.quantity, 1),
     price: toNumber(item?.price),
@@ -120,8 +109,8 @@ const normalizeCart = (raw: any): Cart | null => {
   }));
 
   return {
-    _id: raw._id || raw.id || raw.cart_id || "",
-    user: raw.user || raw.userId || raw.user_id || "",
+    id: raw._id || raw.id || raw.cartId || raw.cart_id || "",
+    userId: raw.userId || raw.user_id || raw.user || "",
     cartItems,
     totalQuantity:
       raw.totalQuantity ??
@@ -220,7 +209,7 @@ export const cartApi = {
   // Cập nhật số lượng sản phẩm
   updateCartItem: (
     itemId: string,
-    data: { quantity: number }
+    data: { quantity: number },
   ): Promise<{ data: any }> =>
     axiosInstanceAuth.put(`/api/v1/cart/items/${itemId}`, data),
 
@@ -229,7 +218,9 @@ export const cartApi = {
     itemId: string,
     isSelected: boolean,
   ): Promise<{ data: any }> =>
-    axiosInstanceAuth.patch(`/api/v1/cart/items/${itemId}/select`, { isSelected }),
+    axiosInstanceAuth.patch(`/api/v1/cart/items/${itemId}/select`, {
+      isSelected,
+    }),
 
   // Xóa sản phẩm đã chọn
   removeSelectedItems: (): Promise<{ data: any }> =>
@@ -241,7 +232,7 @@ export const cartApi = {
 
   // Xem trước đơn hàng trước khi tạo
   previewBeforeOrder: (
-    data: PreviewOrderData = {}
+    data: PreviewOrderData = {},
   ): Promise<{ data: PreviewOrderResponse }> =>
     axiosInstanceAuth.post("/api/v1/cart/preview", data).then((response) => {
       const payload = response.data || {};

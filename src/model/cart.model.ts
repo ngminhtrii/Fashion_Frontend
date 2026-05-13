@@ -1,45 +1,51 @@
-export interface CartVariant {
-  variant_id: string;
-  color: {
-    color_id: string;
-    name: string;
-    code: string;
-    type: string;
-  };
-  price: number;
-  price_final?: number;
-  percent_discount?: number;
-  product?: {
-    product_id: string;
-    name?: string;
-  };
+export interface CartVariantColor {
+  name: string;
+  code: string;
 }
 
-export interface CartSize {
-  size_id: string;
+export interface CartProductSummary {
+  id: string;
+  slug?: string;
+  name?: string;
+}
+
+export interface CartVariantSummary {
+  id: string;
+  color: CartVariantColor;
+  price: number;
+  priceFinal: number;
+  percentDiscount?: number;
+  product?: CartProductSummary;
+}
+
+export interface CartSizeSummary {
+  id: string;
   value: string | number;
   description?: string;
 }
 
 export interface CartItem {
-  cart_item_id: string;
-  product_name?: string;
-  image: string;
-  variant: CartVariant;
-  size: CartSize;
+  id: string;
+  variant: CartVariantSummary;
+  size: CartSizeSummary;
   quantity: number;
   price: number;
-  is_selected?: boolean;
-  is_available?: boolean;
-  unavailable_reason?: string;
+  productName: string;
+  image: string;
+  isSelected: boolean;
+  isAvailable: boolean;
+  unavailableReason?: string;
 }
 
-export interface CartData {
-  cart_id: string;
-  user_id: string;
-  cart_items: CartItem[];
-  total_quantity?: number;
-  sub_total?: number;
-  created_at: string;
-  updated_at: string;
+export interface Cart {
+  id: string;
+  userId: string;
+  cartItems: CartItem[];
+  totalQuantity: number;
+  totalPrice: number;
+  subTotal?: number;
+  createdAt?: string;
+  updatedAt?: string;
 }
+
+export type CartData = Cart;

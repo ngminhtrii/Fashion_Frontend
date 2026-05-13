@@ -21,44 +21,7 @@ import {
   FiArrowLeft,
 } from "react-icons/fi";
 import { debounce } from "lodash";
-
-interface CartItem {
-  _id: string;
-  variant: {
-    _id: string;
-    color: {
-      name: string;
-      code: string;
-    };
-    price: number;
-    priceFinal: number;
-    percentDiscount?: number;
-    product?: {
-      _id: string;
-      slug?: string;
-      name?: string;
-    };
-  };
-  size: {
-    _id: string;
-    value: string | number;
-  };
-  quantity: number;
-  price: number;
-  productName: string;
-  image: string;
-  isSelected: boolean;
-  isAvailable: boolean;
-  unavailableReason?: string;
-}
-
-interface Cart {
-  _id: string;
-  user: string;
-  cartItems: CartItem[];
-  totalQuantity: number;
-  totalPrice: number;
-}
+import type { Cart, CartItem } from "../../model/cart.model";
 
 const Cart: React.FC = () => {
   const [cart, setCart] = useState<Cart | null>(null);
@@ -73,7 +36,7 @@ const Cart: React.FC = () => {
     Map<string, number>
   >(new Map());
   const updateTimeouts = useRef<Map<string, ReturnType<typeof setTimeout>>>(
-    new Map()
+    new Map(),
   );
   const lastUpdateTime = useRef<Map<string, number>>(new Map());
 
@@ -89,7 +52,7 @@ const Cart: React.FC = () => {
         return item.isSelected && item.isAvailable;
       })
       .map((item: CartItem) => {
-        const optimisticQty = optimisticQuantities.get(item._id);
+        const optimisticQty = optimisticQuantities.get(item.id);
         return {
           ...item,
           quantity: optimisticQty ?? item.quantity,
@@ -99,7 +62,7 @@ const Cart: React.FC = () => {
 
   const availableItems = useMemo(
     () => cart?.cartItems?.filter((item: CartItem) => item.isAvailable) || [],
-    [cart?.cartItems]
+    [cart?.cartItems],
   );
 
   // Tính tổng tiền real-time từ optimistic quantities
@@ -110,7 +73,7 @@ const Cart: React.FC = () => {
     let totalQuantity = 0;
 
     selectedItems.forEach((item: CartItem) => {
-      const qty = optimisticQuantities.get(item._id) ?? item.quantity;
+      const qty = optimisticQuantities.get(item.id) ?? item.quantity;
       subTotal += item.price * qty;
       totalQuantity += qty;
     });
@@ -120,7 +83,7 @@ const Cart: React.FC = () => {
 
   const optimisticTotals = useMemo(
     () => calculateOptimisticTotal(),
-    [calculateOptimisticTotal]
+    [calculateOptimisticTotal],
   );
 
   // Fetch cart data
@@ -155,7 +118,7 @@ const Cart: React.FC = () => {
     async (couponCode?: string) => {
       try {
         const response = await cartService.previewBeforeOrder(
-          couponCode ? { couponCode } : {}
+          couponCode ? { couponCode } : {},
         );
 
         if (response.data.success) {
@@ -183,13 +146,13 @@ const Cart: React.FC = () => {
       } catch (error: any) {
         if (couponCode) {
           toast.error(
-            error.response?.data?.message || "Mã giảm giá không hợp lệ"
+            error.response?.data?.message || "Mã giảm giá không hợp lệ",
           );
           setAppliedCoupon(null);
         }
       }
     },
-    [optimisticQuantities, calculateOptimisticTotal]
+    [optimisticQuantities, calculateOptimisticTotal],
   );
 
   useEffect(() => {
@@ -245,7 +208,7 @@ const Cart: React.FC = () => {
           error.response?.status !== 401
         ) {
           toast.error(
-            error.response?.data?.message || "Không thể cập nhật số lượng"
+            error.response?.data?.message || "Không thể cập nhật số lượng",
           );
 
           // Revert optimistic update
@@ -257,7 +220,7 @@ const Cart: React.FC = () => {
         }
       }
     }, 400),
-    []
+    [],
   );
 
   // Optimized quantity update - vẫn gọi setUpdating cho logic nhưng không hiển thị trên UI
@@ -265,7 +228,7 @@ const Cart: React.FC = () => {
     (itemId: string, newQuantity: number, isImmediate = false) => {
       if (newQuantity < 1 || newQuantity > 99) return;
 
-      const currentItem = cart?.cartItems.find((item) => item._id === itemId);
+      const currentItem = cart?.cartItems.find((item) => item.id === itemId);
       if (!currentItem) return;
 
       // Cancel timeout cũ nếu có
@@ -288,12 +251,12 @@ const Cart: React.FC = () => {
         debouncedUpdateQuantity(itemId, newQuantity);
       }
     },
-    [cart?.cartItems, debouncedUpdateQuantity]
+    [cart?.cartItems, debouncedUpdateQuantity],
   );
 
   // Cải tiến: Thêm một state để theo dõi input hiện tại
   const [inputValues, setInputValues] = useState<Map<string, string>>(
-    new Map()
+    new Map(),
   );
 
   // Handle input change
@@ -314,20 +277,20 @@ const Cart: React.FC = () => {
         updateQuantity(itemId, numValue, false);
       }
     },
-    [updateQuantity]
+    [updateQuantity],
   );
 
   // Cải tiến: Làm rõ hơn xử lý giá trị hiển thị
   const getDisplayQuantity = useCallback(
     (item: CartItem) => {
       // Nếu đang có giá trị nhập vào, ưu tiên hiển thị giá trị đó
-      const inputValue = inputValues.get(item._id);
+      const inputValue = inputValues.get(item.id);
       if (inputValue !== undefined) {
         return inputValue;
       }
 
       // Nếu đang có optimistic quantity, hiển thị giá trị đó
-      const optimisticQty = optimisticQuantities.get(item._id);
+      const optimisticQty = optimisticQuantities.get(item.id);
       if (optimisticQty !== undefined) {
         return optimisticQty.toString();
       }
@@ -335,13 +298,13 @@ const Cart: React.FC = () => {
       // Mặc định là giá trị từ server
       return item.quantity.toString();
     },
-    [optimisticQuantities, inputValues]
+    [optimisticQuantities, inputValues],
   );
 
   // Thêm hàm xử lý nút tăng/giảm số lượng - không hiển thị loading
   const handleQuantityButtonClick = useCallback(
     (itemId: string, change: number) => {
-      const currentItem = cart?.cartItems.find((item) => item._id === itemId);
+      const currentItem = cart?.cartItems.find((item) => item.id === itemId);
       if (!currentItem) return;
 
       const currentQty =
@@ -352,23 +315,23 @@ const Cart: React.FC = () => {
         updateQuantity(itemId, newQuantity, true);
       }
     },
-    [cart?.cartItems, optimisticQuantities, updateQuantity]
+    [cart?.cartItems, optimisticQuantities, updateQuantity],
   );
 
   // Thêm hàm tính tổng giá trị cho mỗi sản phẩm
   const getItemTotalPrice = useCallback(
     (item: CartItem) => {
-      const quantity = optimisticQuantities.get(item._id) ?? item.quantity;
+      const quantity = optimisticQuantities.get(item.id) ?? item.quantity;
       return item.price * quantity;
     },
-    [optimisticQuantities]
+    [optimisticQuantities],
   );
 
   // Cải tiến: Xử lý focus và blur cho input
   const handleInputFocus = useCallback(
     (itemId: string) => {
       // Khi focus vào input, lưu giá trị hiện tại
-      const currentItem = cart?.cartItems.find((item) => item._id === itemId);
+      const currentItem = cart?.cartItems.find((item) => item.id === itemId);
       if (currentItem) {
         const qty = optimisticQuantities.get(itemId) ?? currentItem.quantity;
         setInputValues((prev) => {
@@ -378,7 +341,7 @@ const Cart: React.FC = () => {
         });
       }
     },
-    [cart?.cartItems, optimisticQuantities]
+    [cart?.cartItems, optimisticQuantities],
   );
 
   const handleInputBlur = useCallback(
@@ -407,13 +370,13 @@ const Cart: React.FC = () => {
         }
       }
     },
-    [inputValues, updateQuantity]
+    [inputValues, updateQuantity],
   );
 
   // Toggle item selection
   const toggleItemSelection = useCallback(
     async (itemId: string) => {
-      const currentItem = cart?.cartItems.find((item) => item._id === itemId);
+      const currentItem = cart?.cartItems.find((item) => item.id === itemId);
       if (!currentItem) return;
 
       // Optimistic update
@@ -422,9 +385,9 @@ const Cart: React.FC = () => {
         return {
           ...prevCart,
           cartItems: prevCart.cartItems.map((item) =>
-            item._id === itemId
+            item.id === itemId
               ? { ...item, isSelected: !item.isSelected }
-              : item
+              : item,
           ),
         };
       });
@@ -432,7 +395,7 @@ const Cart: React.FC = () => {
       try {
         const response = await cartService.toggleCartItem(
           itemId,
-          !currentItem.isSelected
+          !currentItem.isSelected,
         );
         if (response.data.success) {
           const updatedCart = response.data.cart;
@@ -447,7 +410,7 @@ const Cart: React.FC = () => {
         await fetchCart(); // Revert on error
       }
     },
-    [cart?.cartItems, fetchCart]
+    [cart?.cartItems, fetchCart],
   );
 
   // Remove selected items
@@ -459,7 +422,9 @@ const Cart: React.FC = () => {
 
     try {
       await Promise.all(
-        selectedItems.map((item: CartItem) => cartService.removeCartItem(item._id))
+        selectedItems.map((item: CartItem) =>
+          cartService.removeCartItem(item.id),
+        ),
       );
       await fetchCart();
       toast.success(`Đã xóa ${selectedItems.length} sản phẩm`);
@@ -517,7 +482,7 @@ const Cart: React.FC = () => {
     if (!availableItems.length) return;
 
     const allSelected = availableItems.every(
-      (item: CartItem) => item.isSelected
+      (item: CartItem) => item.isSelected,
     );
 
     // Optimistic update
@@ -526,7 +491,7 @@ const Cart: React.FC = () => {
       return {
         ...prevCart,
         cartItems: prevCart.cartItems.map((item) =>
-          item.isAvailable ? { ...item, isSelected: !allSelected } : item
+          item.isAvailable ? { ...item, isSelected: !allSelected } : item,
         ),
       };
     });
@@ -534,7 +499,7 @@ const Cart: React.FC = () => {
     try {
       for (const item of availableItems) {
         if (item.isSelected === allSelected) {
-            await cartService.toggleCartItem(item._id, !allSelected);
+          await cartService.toggleCartItem(item.id, !allSelected);
         }
       }
       await fetchCart();
@@ -623,7 +588,7 @@ const Cart: React.FC = () => {
                         checked={
                           availableItems.length > 0 &&
                           availableItems.every(
-                            (item: CartItem) => item.isSelected
+                            (item: CartItem) => item.isSelected,
                           )
                         }
                         onChange={selectAllItems}
@@ -648,13 +613,13 @@ const Cart: React.FC = () => {
                 {/* Cart Items List */}
                 <div className="divide-y divide-gray-200">
                   {cart.cartItems.map((item: CartItem) => (
-                    <div key={item._id} className="p-6">
+                    <div key={item.id} className="p-6">
                       <div className="flex items-start space-x-4">
                         {/* Checkbox */}
                         <input
                           type="checkbox"
                           checked={item.isSelected || false}
-                          onChange={() => toggleItemSelection(item._id)}
+                          onChange={() => toggleItemSelection(item.id)}
                           disabled={!item.isAvailable}
                           className="w-5 h-5 text-blue-600 rounded focus:ring-blue-500 mt-2"
                         />
@@ -666,9 +631,9 @@ const Cart: React.FC = () => {
                             navigate(
                               `/product/${
                                 item.variant.product?.slug ||
-                                item.variant.product?._id ||
-                                item.variant._id
-                              }`
+                                item.variant.product?.id ||
+                                item.variant.id
+                              }`,
                             )
                           }
                         >
@@ -693,9 +658,9 @@ const Cart: React.FC = () => {
                                   navigate(
                                     `/product/${
                                       item.variant.product?.slug ||
-                                      item.variant.product?._id ||
-                                      item.variant._id
-                                    }`
+                                      item.variant.product?.id ||
+                                      item.variant.id
+                                    }`,
                                   )
                                 }
                               >
@@ -733,7 +698,7 @@ const Cart: React.FC = () => {
                             <div className="flex items-center space-x-3">
                               <button
                                 onClick={() =>
-                                  handleQuantityButtonClick(item._id, -1)
+                                  handleQuantityButtonClick(item.id, -1)
                                 }
                                 disabled={
                                   parseInt(getDisplayQuantity(item)) <= 1 ||
@@ -750,12 +715,12 @@ const Cart: React.FC = () => {
                                   value={getDisplayQuantity(item)}
                                   onChange={(e) =>
                                     handleQuantityInputChange(
-                                      item._id,
-                                      e.target.value
+                                      item.id,
+                                      e.target.value,
                                     )
                                   }
-                                  onFocus={() => handleInputFocus(item._id)}
-                                  onBlur={() => handleInputBlur(item._id)}
+                                  onFocus={() => handleInputFocus(item.id)}
+                                  onBlur={() => handleInputBlur(item.id)}
                                   disabled={!item.isAvailable}
                                   className="px-2 py-1 border border-gray-300 rounded-lg w-[60px] text-center disabled:bg-gray-100 disabled:text-gray-500 focus:ring-2 focus:ring-blue-500 focus:border-transparent"
                                   min="1"
@@ -766,7 +731,7 @@ const Cart: React.FC = () => {
 
                               <button
                                 onClick={() =>
-                                  handleQuantityButtonClick(item._id, 1)
+                                  handleQuantityButtonClick(item.id, 1)
                                 }
                                 disabled={
                                   parseInt(getDisplayQuantity(item)) >= 99 ||
