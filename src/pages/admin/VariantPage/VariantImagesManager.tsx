@@ -4,7 +4,7 @@ import {
   removeVariantImages,
   setVariantMainImage,
   reorderVariantImages,
-} from "../../../repositories/ImageService";
+} from "../../../repositories/image.repository";
 
 interface VariantImageItem {
   _id?: string;

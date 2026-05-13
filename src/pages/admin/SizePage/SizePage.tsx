@@ -1,11 +1,11 @@
 import React, { useState, useEffect, useMemo } from "react";
 import { HiOutlineInbox } from "react-icons/hi2";
 import { IoIosSearch } from "react-icons/io";
-import { sizeApi } from "../../../repositories/Size";
+import { sizeApi } from "../../../repositories/size.repository";
 import {
   CATEGORY_TYPE_LABELS,
   type CategoryType,
-} from "../../../repositories/mockAdminData";
+} from "../../../repositories/mock-admin-data.repository";
 import AddSize from "./AddSixe";
 import AdminRowActionMenu from "../../../components/admin/AdminRowActionMenu";
 

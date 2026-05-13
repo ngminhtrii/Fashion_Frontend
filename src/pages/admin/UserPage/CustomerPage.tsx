@@ -1,7 +1,7 @@
 import React, { useMemo, useState, useEffect } from "react";
 import { HiOutlineInbox } from "react-icons/hi2";
 import { IoIosSearch } from "react-icons/io";
-import { sessionUserApi } from "../../../repositories/SessionUserService";
+import { sessionUserApi } from "../../../repositories/session-user.repository";
 import AdminRowActionMenu from "../../../components/admin/AdminRowActionMenu";
 
 interface Customer {

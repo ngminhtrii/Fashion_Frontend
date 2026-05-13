@@ -1,7 +1,7 @@
 import React, { useEffect, useState, useCallback } from "react";
 import { HiOutlineSearch } from "react-icons/hi";
-import { adminOrderService } from "../../../repositories/OrderServiceV2";
-import type { CancelRequest } from "../../../repositories/OrderServiceV2";
+import { adminOrderService } from "../../../repositories/order.repository";
+import type { CancelRequest } from "../../../repositories/order.repository";
 
 const CancelRequestList: React.FC = () => {
   const [requests, setRequests] = useState<CancelRequest[]>([]);

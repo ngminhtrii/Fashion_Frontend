@@ -5,7 +5,7 @@ import {
   Product,
   convertToProductCardProduct,
   productPublicService,
-} from "../../repositories/ProductServiceV2";
+} from "../../repositories/product.repository";
 
 const SECTION_CONFIG: Record<
   string,

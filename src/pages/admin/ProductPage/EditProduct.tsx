@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from "react";
-import { productApi } from "../../../repositories/ProductService";
-import { brandApi } from "../../../repositories/BrandService";
-import { categoryApi } from "../../../repositories/CategoryService";
+import { productApi } from "../../../repositories/product.repository";
+import { brandApi } from "../../../repositories/brand.repository";
+import { categoryApi } from "../../../repositories/category.repository";
 import type { Product } from "../../../model/product.model";
 
 interface EditProductProps {

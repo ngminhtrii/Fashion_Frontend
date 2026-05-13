@@ -1,7 +1,7 @@
 import React, { useEffect, useId, useRef, useState } from "react";
 import { HiOutlineTag } from "react-icons/hi2";
 import { IoClose } from "react-icons/io5";
-import { brandApi } from "../../../repositories/BrandService";
+import { brandApi } from "../../../repositories/brand.repository";
 
 interface AddBrandProps {
   handleClose: () => void;

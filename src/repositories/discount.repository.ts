@@ -1,5 +1,5 @@
 import { axiosInstanceAuth } from "../utils/axiosIntance";
-import { expandYmdToApiRange } from "./couponNormalize";
+import { expandYmdToApiRange } from "./coupon-normalize.repository";
 
 const BASE = "/api/v1/coupons";
 

@@ -26,7 +26,6 @@ export const brandApi = {
     const res = await axiosInstanceAuth.get("/api/v1/brands/deleted");
     return { ...res, data: normalizeResponse(res.data) };
   },
-  // BrandLogoManager dùng res.data.brand.logo
   getById: async (id: string) => {
     const res = await axiosInstanceAuth.get(`/api/v1/brands/${id}`);
     const normalized = normalizeResponse(res.data);

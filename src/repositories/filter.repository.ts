@@ -1,6 +1,5 @@
 import { axiosInstance } from "../utils/axiosIntance";
 
-// Filter Interfaces
 export interface ColorFilter {
   id: string;
   name: string;

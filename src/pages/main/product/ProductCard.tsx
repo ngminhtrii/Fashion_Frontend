@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from "react";
-import { ProductCardProduct } from "../../../repositories/ProductServiceV2";
+import { ProductCardProduct } from "../../../repositories/product.repository";
 import { FaStar, FaRegStar } from "react-icons/fa";
 
 interface ProductCardProps {

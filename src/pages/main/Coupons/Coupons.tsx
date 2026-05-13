@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
-import { publicCouponService } from "../../../repositories/CouponServiceV2";
+import { publicCouponService } from "../../../repositories/coupon.repository";
 import { Coupon } from "../../../model/coupon.model";
 import { toast } from "react-hot-toast";
 import {

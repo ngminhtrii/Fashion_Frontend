@@ -7,7 +7,7 @@ import {
 } from "react-icons/ai";
 import { FiChevronDown } from "react-icons/fi";
 import { Link, useNavigate } from "react-router-dom";
-import { filterService, SearchSuggestion } from "../../repositories/FilterService";
+import { filterService, SearchSuggestion } from "../../repositories/filter.repository";
 import { useAuth } from "../../hooks/useAuth";
 import { fashionHomeMockData } from "../../mocks/fashionHomeMockData";
 // @ts-expect-error - Ignore type error

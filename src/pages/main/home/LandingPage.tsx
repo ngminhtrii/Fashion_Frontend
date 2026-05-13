@@ -6,7 +6,7 @@ import ProductCard from "../product/ProductCard";
 import {
   Product,
   convertToProductCardProduct,
-} from "../../../repositories/ProductServiceV2";
+} from "../../../repositories/product.repository";
 import { Coupon } from "../../../model/coupon.model";
 import { toast } from "react-hot-toast";
 import {

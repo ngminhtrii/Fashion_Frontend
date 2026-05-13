@@ -31,7 +31,7 @@ import {
   Review,
   ReviewableProduct,
   UpdateReviewData,
-} from "../../../repositories/ReviewServiceV2";
+} from "../../../repositories/review.repository";
 import { format } from "date-fns";
 import { vi } from "date-fns/locale";
 import Sidebar from "./components/Sidebar";

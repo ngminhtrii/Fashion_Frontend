@@ -2,8 +2,8 @@ import { useState, useEffect } from "react";
 import {
   uploadBrandLogo,
   removeBrandLogo,
-} from "../../../repositories/ImageService";
-import { brandApi } from "../../../repositories/BrandService";
+} from "../../../repositories/image.repository";
+import { brandApi } from "../../../repositories/brand.repository";
 
 type BrandLogo = {
   url: string;

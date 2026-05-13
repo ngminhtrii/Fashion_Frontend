@@ -15,9 +15,9 @@ import {
   convertToProductCardProduct,
   Product,
   productPublicService,
-} from "../../../repositories/ProductServiceV2";
+} from "../../../repositories/product.repository";
 import { fashionHomeMockData } from "../../../mocks/fashionHomeMockData";
-import { publicCouponService } from "../../../repositories/CouponServiceV2";
+import { publicCouponService } from "../../../repositories/coupon.repository";
 import type { Coupon } from "../../../model/coupon.model";
 
 const FashionLandingPage: React.FC = () => {

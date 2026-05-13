@@ -1,8 +1,8 @@
 import React, { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { productApi } from "../../../repositories/ProductService";
-import { variantApi } from "../../../repositories/VariantService";
-import { CATEGORY_TYPE_LABELS, type CategoryType } from "../../../repositories/mockAdminData";
+import { productApi } from "../../../repositories/product.repository";
+import { variantApi } from "../../../repositories/variant.repository";
+import { CATEGORY_TYPE_LABELS, type CategoryType } from "../../../repositories/mock-admin-data.repository";
 
 interface ProductItem {
   _id: string;

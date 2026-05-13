@@ -12,7 +12,7 @@ import {
   computeOrderStatsFromPage,
   extractOrdersListFromResponseBody,
   extractPaginationFromOrdersListBody,
-} from "../../../repositories/OrderServiceV2";
+} from "../../../repositories/order.repository";
 // Thay đổi từ react-toastify sang react-hot-toast
 import toast from "react-hot-toast";
 

@@ -1,4 +1,4 @@
-import type { CategoryType } from "../repositories/mockAdminData";
+import type { CategoryType } from "../repositories/mock-admin-data.repository";
 
 export interface VariantImageDto {
   id: string;

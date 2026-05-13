@@ -11,7 +11,7 @@ import {
   TopSellingProduct,
   DailyRevenueItem,
   MonthlyRevenueItem,
-} from "../../../repositories/DashboardService";
+} from "../../../repositories/dashboard.repository";
 import toast from "react-hot-toast";
 import { Line, Bar, Doughnut } from "react-chartjs-2";
 import {

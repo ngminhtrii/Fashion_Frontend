@@ -1,6 +1,5 @@
-import { mockResponse } from "./mockAdminData";
+import { mockResponse } from "./mock-admin-data.repository";
 
-// Dashboard Data Interfaces
 export interface DashboardData {
   totalProducts: number;
   totalUsers: number;
@@ -85,7 +84,6 @@ export interface ApiResponse<T = unknown> {
   period?: string;
 }
 
-// Dashboard Service
 export const dashboardService = {
   getDashboardData: (): Promise<{ data: ApiResponse<DashboardData> }> =>
     mockResponse({
@@ -173,7 +171,7 @@ export const dashboardService = {
       data: [
         {
           productId: "product-1",
-          productName: "Áo Thun Nam Cổ Tròn Basic Aristino",
+          productName: "Ao Thun Nam Co Tron Basic Aristino",
           totalQuantity: 15,
           totalRevenue: 299100,
           totalCost: 150000,
