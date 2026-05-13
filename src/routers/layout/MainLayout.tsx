@@ -1,14 +1,13 @@
-import { Outlet } from "react-router-dom"
-import MainNavbar from "../../components/navbar/MainNavbar"
-
+import { Outlet } from "react-router-dom";
+import MainNavbar from "../../components/navbar/MainNavbar";
 
 const MainLayout = () => {
   return (
     <div className="bg-gray-100">
-    <MainNavbar/>
-    <Outlet />
-</div>
-  )
-}
+      <MainNavbar />
+      <Outlet />
+    </div>
+  );
+};
 
 export default MainLayout;

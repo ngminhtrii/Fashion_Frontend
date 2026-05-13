@@ -1,199 +1,132 @@
-import React, { useState } from "react";
-import {
-  Formik,
-  Form,
-  Field,
-  ErrorMessage,
-  FormikErrors,
-  FormikTouched,
-} from "formik";
-import * as Yup from "yup";
-import { Link, useNavigate, useLocation } from "react-router-dom";
-import { toast } from "react-hot-toast";
+import { useNavigate } from "react-router-dom";
+import { useState } from "react";
 import { useAuth } from "../../../hooks/useAuth";
-
-const LoginSchema = Yup.object().shape({
-  email: Yup.string().email("Email không hợp lệ").required("Email là bắt buộc"),
-  password: Yup.string().required("Mật khẩu là bắt buộc"),
-});
-
-interface LoginFormValues {
-  email: string;
-  password: string;
-  rememberMe: boolean;
-}
+import { toast } from "react-hot-toast";
 
 const LoginForm: React.FC = () => {
-  const { login } = useAuth();
-  const [isSubmitting, setIsSubmitting] = useState(false);
   const navigate = useNavigate();
-  const location = useLocation();
+  const { login } = useAuth();
+  const [loginEmail, setLoginEmail] = useState("");
+  const [loginPassword, setLoginPassword] = useState("");
+  const [loading, setLoading] = useState(false);
 
-  const params = new URLSearchParams(location.search);
-  const returnUrl = params.get("returnUrl") || "/";
-
-  const handleLogin = async (values: { email: string; password: string }) => {
-    if (isSubmitting) return;
-
-    setIsSubmitting(true);
+  const handleLogin = async () => {
     try {
-      console.log("Login attempt with:", values.email);
-      await login(values.email, values.password);
-      toast.success("Đăng nhập thành công!");
-      navigate(returnUrl);
-    } catch (error: any) {
-      console.error("🚨 Đăng nhập thất bại:", error);
+      setLoading(true);
 
-      const errorMessage = error.message || "Đăng nhập thất bại";
+      if (!loginEmail.trim() || !loginPassword.trim()) {
+        toast.error("Vui lòng nhập đầy đủ email và mật khẩu!");
+        return;
+      }
+
+      await login(loginEmail.trim(), loginPassword);
+
+      toast.success("Đăng nhập thành công!");
+
+      const urlParams = new URLSearchParams(window.location.search);
+      const redirectParam =
+        urlParams.get("redirect") || urlParams.get("returnUrl");
+      const defaultPath = "/";
+
+      const finalPath =
+        redirectParam && redirectParam.startsWith("/") && !redirectParam.startsWith("//")
+          ? redirectParam
+          : defaultPath;
+
+      navigate(finalPath);
+    } catch (error: unknown) {
+      console.error("🚨 Đăng nhập thất bại:", error);
+      const axiosError = error as {
+        response?: { data?: { errors?: Array<{ msg: string }>; message?: string } };
+        message?: string;
+        code?: string;
+      };
+
+      let errorMessage = "Đăng nhập thất bại!";
 
       if (
-        errorMessage.includes("Tài khoản không tồn tại") ||
-        errorMessage.includes("Email không tồn tại")
+        axiosError.response?.data?.errors &&
+        axiosError.response.data.errors.length > 0
       ) {
-        toast.error("Email không tồn tại trong hệ thống");
-      } else if (errorMessage.includes("Mật khẩu không chính xác")) {
-        toast.error("Mật khẩu không chính xác");
-      } else if (
-        errorMessage.includes("không được kích hoạt") ||
-        errorMessage.includes("chưa kích hoạt")
-      ) {
-        toast.error("Tài khoản chưa được kích hoạt, vui lòng kiểm tra email");
-      } else {
-        toast.error(errorMessage);
+        errorMessage = axiosError.response.data.errors[0].msg;
       }
+      else if (axiosError.response?.data?.message) {
+        errorMessage = axiosError.response.data.message;
+      }
+      else if (axiosError.message) {
+        if (
+          axiosError.message.includes("Network Error") ||
+          axiosError.code === "ERR_NETWORK"
+        ) {
+          errorMessage =
+            "Không thể kết nối đến server. Vui lòng kiểm tra kết nối mạng!";
+        } else if (axiosError.message.includes("404")) {
+          errorMessage = "API đăng nhập không tồn tại. Vui lòng liên hệ admin!";
+        } else {
+          errorMessage = axiosError.message;
+        }
+      }
+
+      toast.error(errorMessage);
     } finally {
-      setIsSubmitting(false);
+      setLoading(false);
     }
   };
 
   return (
-    <div className="bg-white p-8 rounded-lg shadow-md w-full max-w-md mx-auto">
-      <h2 className="text-2xl font-bold text-center mb-6 text-gray-800">
-        Đăng nhập
-      </h2>
-      <Formik
-        initialValues={{ email: "", password: "" }}
-        validationSchema={LoginSchema}
-        onSubmit={handleLogin}
-      >
-        {({
-          errors,
-          touched,
-        }: {
-          errors: FormikErrors<LoginFormValues>;
-          touched: FormikTouched<LoginFormValues>;
-        }) => (
-          <Form className="space-y-4">
-            <div>
-              <label
-                htmlFor="email"
-                className="block text-gray-700 mb-2 font-medium"
-              >
-                Email
-              </label>
-              <Field
-                id="email"
-                name="email"
-                type="email"
-                placeholder="example@gmail.com"
-                className={`w-full p-3 border ${
-                  errors.email && touched.email
-                    ? "border-red-500"
-                    : "border-gray-300"
-                } rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500`}
-              />
-              <ErrorMessage
-                name="email"
-                component="div"
-                className="text-red-500 text-sm mt-1"
-              />
-            </div>
+    <div className="w-full px-4">
+      <div className="w-full max-w-xl mx-auto">
+        <div className="w-full flex flex-col items-center justify-center">
+          <h2 className="text-2xl mb-4 w-full text-center">ĐĂNG NHẬP</h2>
 
-            <div>
-              <div className="flex justify-between items-center mb-2">
-                <label
-                  htmlFor="password"
-                  className="block text-gray-700 font-medium"
-                >
-                  Mật khẩu
-                </label>
-                <Link
-                  to="/forgot-password"
-                  className="text-sm text-blue-600 hover:text-blue-800"
-                >
-                  Quên mật khẩu?
-                </Link>
-              </div>
-              <Field
-                id="password"
-                name="password"
-                type="password"
-                placeholder="••••••••"
-                className={`w-full p-3 border ${
-                  errors.password && touched.password
-                    ? "border-red-500"
-                    : "border-gray-300"
-                } rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500`}
-              />
-              <ErrorMessage
-                name="password"
-                component="div"
-                className="text-red-500 text-sm mt-1"
-              />
-            </div>
+          <div className="w-full sm:w-3/4 mb-4">
+            <label className="block text-left mb-1 text-base text-gray-500 font-light pl-2">
+              Email
+            </label>
+            <input
+              type="email"
+              className="border border-black rounded-md p-2 w-full"
+              value={loginEmail}
+              onChange={(e) => setLoginEmail(e.target.value)}
+            />
+          </div>
 
+          <div className="w-full sm:w-3/4 mb-4">
+            <label className="block text-left mb-1 text-base text-gray-500 font-light pl-2">
+              Mật khẩu
+            </label>
+            <input
+              type="password"
+              className="border border-black rounded-md p-2 w-full"
+              value={loginPassword}
+              onChange={(e) => setLoginPassword(e.target.value)}
+            />
+          </div>
+
+          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between w-full sm:w-3/4 mb-1 gap-3">
             <button
-              type="submit"
-              disabled={isSubmitting}
-              className={`w-full bg-blue-600 text-white py-3 rounded-lg font-medium ${
-                isSubmitting
-                  ? "opacity-70 cursor-not-allowed"
-                  : "hover:bg-blue-700"
-              } transition-colors duration-300`}
+              className="bg-black text-white px-4 py-2 rounded-md w-full sm:w-[40%]"
+              onClick={handleLogin}
+              disabled={loading}
             >
-              {isSubmitting ? (
-                <div className="flex items-center justify-center">
-                  <div className="w-5 h-5 border-t-2 border-r-2 border-white rounded-full animate-spin mr-2"></div>
-                  Đang xử lý...
-                </div>
-              ) : (
-                "Đăng nhập"
-              )}
+              {loading ? "Đang đăng nhập..." : "Đăng nhập"}
             </button>
-          </Form>
-        )}
-      </Formik>
-
-      <div className="mt-6 text-center">
-        <p className="text-gray-600">
-          Chưa có tài khoản?{" "}
-          <Link to="/register" className="text-blue-600 hover:text-blue-800">
-            Đăng ký ngay
-          </Link>
-        </p>
-      </div>
-
-      <div className="flex items-center my-6">
-        <div className="flex-1 border-t border-gray-300"></div>
-        <span className="px-3 text-gray-500 text-sm">Hoặc đăng nhập với</span>
-        <div className="flex-1 border-t border-gray-300"></div>
-      </div>
-
-      <div className="flex gap-4">
-        <button
-          className="flex-1 flex justify-center items-center gap-2 border border-gray-300 p-2 rounded-lg hover:bg-gray-50"
-          onClick={() => toast.success("Đang xử lý đăng nhập bằng Google...")}
-        >
-          <img src="/google-icon.svg" alt="Google" className="w-5 h-5" />
-          <span>Google</span>
-        </button>
-        <button
-          className="flex-1 flex justify-center items-center gap-2 border border-gray-300 p-2 rounded-lg hover:bg-gray-50"
-          onClick={() => toast.success("Đang xử lý đăng nhập bằng Facebook...")}
-        >
-          <img src="/facebook-icon.svg" alt="Facebook" className="w-5 h-5" />
-          <span>Facebook</span>
-        </button>
+            <button
+              className="text-black text-base sm:ml-2 text-left sm:text-right"
+              onClick={() => navigate("/forgotpassword")}
+            >
+              Quên mật khẩu ?
+            </button>
+          </div>
+          <div className="w-full sm:w-3/4 mt-4 text-center">
+            <button
+              className="text-sm text-black underline"
+              onClick={() => navigate("/register")}
+            >
+              Chưa có tài khoản? Đăng ký ngay
+            </button>
+          </div>
+        </div>
       </div>
     </div>
   );

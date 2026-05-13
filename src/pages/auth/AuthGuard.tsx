@@ -1,14 +1,13 @@
-// src/components/Auth/AuthGuard.tsx
 import React from "react";
 import { Navigate, useLocation } from "react-router-dom";
-import { useAuth } from "../../../hooks/useAuth";
+import { useAuth } from "../../hooks/useAuth";
 
 interface AuthGuardProps {
   children: React.ReactNode;
   requireAuth?: boolean;
   requireRole?: string[];
   redirectTo?: string;
-  adminOnly?: boolean; // Thêm thuộc tính adminOnly
+  adminOnly?: boolean;
 }
 
 const AuthGuard: React.FC<AuthGuardProps> = ({
@@ -16,12 +15,11 @@ const AuthGuard: React.FC<AuthGuardProps> = ({
   requireAuth = true,
   requireRole = [],
   redirectTo = "/login",
-  adminOnly = false, // Giá trị mặc định là false
+  adminOnly = false,
 }) => {
   const { isAuthenticated, user, isLoading } = useAuth();
   const location = useLocation();
 
-  // Hiển thị loading trong khi kiểm tra authentication
   if (isLoading) {
     return (
       <div className="min-h-screen flex items-center justify-center">
@@ -30,23 +28,19 @@ const AuthGuard: React.FC<AuthGuardProps> = ({
     );
   }
 
-  // Nếu yêu cầu authentication nhưng user chưa đăng nhập
   if (requireAuth && !isAuthenticated) {
     return <Navigate to={redirectTo} state={{ from: location }} replace />;
   }
 
-  // Nếu không yêu cầu authentication nhưng user đã đăng nhập (ví dụ: trang login)
   if (!requireAuth && isAuthenticated) {
     const from = location.state?.from?.pathname || "/";
     return <Navigate to={from} replace />;
   }
 
-  // Kiểm tra role nếu được yêu cầu
   if (requireRole.length > 0 && user && !requireRole.includes(user.role)) {
     return <Navigate to="/unauthorized" replace />;
   }
 
-  // Kiểm tra quyền admin nếu cần
   if (adminOnly && user?.role !== "admin") {
     return <Navigate to="/unauthorized" replace />;
   }
