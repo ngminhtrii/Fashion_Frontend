@@ -3,23 +3,9 @@ import { useParams, useNavigate } from "react-router-dom";
 import { productApi } from "../../../services/ProductService";
 import { variantApi } from "../../../services/VariantService";
 import { CATEGORY_TYPE_LABELS, UNIT_BY_CATEGORY_TYPE, type CategoryType } from "../../../services/mockAdminData";
+import type { VariantAdmin } from "../../../model/variant.model";
 import VariantForm from "./VariantForm";
 import VariantImagesManager from "./VariantImagesManager";
-
-interface VariantItem {
-  _id: string;
-  product: { _id: string; name: string } | string;
-  color: { id: string; name: string; code?: string; type: "solid" | "half"; colors?: string[] } | string;
-  price: number;
-  costPrice?: number;
-  percentDiscount?: number;
-  priceFinal?: number;
-  profit?: number;
-  sizes: Array<{ _id?: string; size: { _id: string; value: number; description?: string } | string; quantity: number }>;
-  isActive: boolean;
-  deletedAt?: string | null;
-  imagesvariant?: Array<{ _id: string; url: string; isMain: boolean; displayOrder: number }>;
-}
 
 interface ProductInfo {
   _id: string;
@@ -31,7 +17,7 @@ interface ProductInfo {
   isActive: boolean;
 }
 
-const ColorSwatch: React.FC<{ color: VariantItem["color"] }> = ({ color }) => {
+const ColorSwatch: React.FC<{ color: VariantAdmin["color"] }> = ({ color }) => {
   if (typeof color === "string") return <span className="text-xs text-gray-500">{color}</span>;
   const bg =
     color.type === "solid"
@@ -54,16 +40,16 @@ const ProductVariantManager: React.FC = () => {
   const navigate = useNavigate();
 
   const [product, setProduct] = useState<ProductInfo | null>(null);
-  const [variants, setVariants] = useState<VariantItem[]>([]);
-  const [deletedVariants, setDeletedVariants] = useState<VariantItem[]>([]);
+  const [variants, setVariants] = useState<VariantAdmin[]>([]);
+  const [deletedVariants, setDeletedVariants] = useState<VariantAdmin[]>([]);
   const [loadingProduct, setLoadingProduct] = useState(true);
   const [loadingVariants, setLoadingVariants] = useState(true);
   const [showDeleted, setShowDeleted] = useState(false);
 
   const [showForm, setShowForm] = useState(false);
-  const [editingVariant, setEditingVariant] = useState<VariantItem | null>(null);
+  const [editingVariant, setEditingVariant] = useState<VariantAdmin | null>(null);
   const [showImageManager, setShowImageManager] = useState<string | null>(null);
-  const [variantImages, setVariantImages] = useState<VariantItem["imagesvariant"]>([]);
+  const [variantImages, setVariantImages] = useState<VariantAdmin["images"]>([]);
 
   if (!productId) return null;
 
@@ -81,7 +67,7 @@ const ProductVariantManager: React.FC = () => {
     setLoadingVariants(true);
     try {
       const res = await variantApi.getByProductId(productId, false);
-      setVariants(((res.data as any).variants || []) as VariantItem[]);
+      setVariants(((res.data as { variants?: VariantAdmin[] }).variants || []) as VariantAdmin[]);
     } finally {
       setLoadingVariants(false);
     }
@@ -91,7 +77,7 @@ const ProductVariantManager: React.FC = () => {
     setLoadingVariants(true);
     try {
       const res = await variantApi.getByProductId(productId, true);
-      const all: VariantItem[] = (res.data as any).variants || [];
+      const all: VariantAdmin[] = (res.data as { variants?: VariantAdmin[] }).variants || [];
       setDeletedVariants(all.filter((v) => !!v.deletedAt));
     } finally {
       setLoadingVariants(false);
@@ -109,7 +95,7 @@ const ProductVariantManager: React.FC = () => {
     fetchVariants();
   };
 
-  const handleEdit = (v: VariantItem) => {
+  const handleEdit = (v: VariantAdmin) => {
     setEditingVariant(v);
     setShowForm(true);
   };
@@ -125,14 +111,14 @@ const ProductVariantManager: React.FC = () => {
     fetchVariants();
   };
 
-  const handleToggleStatus = async (v: VariantItem) => {
-    await variantApi.updateStatus(v._id, !v.isActive);
+  const handleToggleStatus = async (v: VariantAdmin) => {
+    await variantApi.updateStatus(v.id, !v.isActive);
     fetchVariants();
   };
 
-  const handleOpenImages = async (v: VariantItem) => {
-    setShowImageManager(v._id);
-    setVariantImages(v.imagesvariant || []);
+  const handleOpenImages = async (v: VariantAdmin) => {
+    setShowImageManager(v.id);
+    setVariantImages(v.images || []);
   };
 
   const displayed = showDeleted ? deletedVariants : variants;
@@ -232,11 +218,11 @@ const ProductVariantManager: React.FC = () => {
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
           {displayed.map((v) => {
             const totalQty = v.sizes.reduce((acc, s) => acc + s.quantity, 0);
-            const mainImg = v.imagesvariant?.find((i) => i.isMain) || v.imagesvariant?.[0];
+            const mainImg = v.images?.find((i) => i.isMain) || v.images?.[0];
 
             return (
               <div
-                key={v._id}
+                key={v.id}
                 className={`bg-white border rounded-xl p-4 shadow-sm flex flex-col gap-3 ${v.deletedAt ? "opacity-60 border-red-200" : "border-gray-200"}`}
               >
                 {/* Top row: image + color + status */}
@@ -298,7 +284,7 @@ const ProductVariantManager: React.FC = () => {
                       const label = sObj?.description || (sObj?.value ?? s.size);
                       return (
                         <span
-                          key={s._id || i}
+                          key={s.id || i}
                           className="text-xs bg-gray-100 border border-gray-200 px-2 py-1 rounded-md font-medium"
                         >
                           {String(label)}: {s.quantity} {unit}
@@ -332,10 +318,10 @@ const ProductVariantManager: React.FC = () => {
                         onClick={() => handleOpenImages(v)}
                         className="px-3 py-1 text-xs bg-purple-50 hover:bg-purple-100 text-purple-700 rounded-md font-medium transition"
                       >
-                        Ảnh ({v.imagesvariant?.length || 0})
+                        Ảnh ({v.images?.length || 0})
                       </button>
                       <button
-                        onClick={() => handleDelete(v._id)}
+                        onClick={() => handleDelete(v.id)}
                         className="px-3 py-1 text-xs bg-red-50 hover:bg-red-100 text-red-700 rounded-md font-medium transition ml-auto"
                       >
                         Xóa
@@ -343,7 +329,7 @@ const ProductVariantManager: React.FC = () => {
                     </>
                   ) : (
                     <button
-                      onClick={() => handleRestore(v._id)}
+                      onClick={() => handleRestore(v.id)}
                       className="px-3 py-1 text-xs bg-green-50 hover:bg-green-100 text-green-700 rounded-md font-medium transition"
                     >
                       Khôi phục
@@ -401,7 +387,8 @@ const ProductVariantManager: React.FC = () => {
               images={variantImages}
               reloadImages={async () => {
                 const res = await variantApi.getVariantById(showImageManager);
-                const updatedImages = (res.data as any).variant?.imagesvariant || [];
+                const updatedImages =
+                  (res.data as { variant?: VariantAdmin }).variant?.images || [];
                 setVariantImages(updatedImages);
                 fetchVariants();
               }}

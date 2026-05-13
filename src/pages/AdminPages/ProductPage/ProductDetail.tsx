@@ -158,7 +158,7 @@ const ProductDetail = ({ product, handleClose }: ProductDetailProps) => {
             <div className="space-y-4 mt-2">
               {detail.variants?.map((variant: any) => (
                 <div
-                  key={variant._id}
+                  key={variant.id}
                   className="border rounded-lg p-4 bg-gray-50 shadow-sm space-y-2"
                 >
                   <div className="flex flex-wrap gap-4 text-sm">
@@ -243,9 +243,9 @@ const ProductDetail = ({ product, handleClose }: ProductDetailProps) => {
                   <div>
                     <span className="font-medium">Ảnh biến thể:</span>
                     <div className="flex gap-2 mt-1 flex-wrap">
-                      {variant.imagesvariant?.map((img: any) => (
+                      {variant.images?.map((img: { id: string; url: string }) => (
                         <img
-                          key={img._id}
+                          key={img.id}
                           src={img.url}
                           alt="variant"
                           className="h-14 w-14 object-cover rounded border"
@@ -261,7 +261,7 @@ const ProductDetail = ({ product, handleClose }: ProductDetailProps) => {
                         const unit = catType ? UNIT_BY_CATEGORY_TYPE[catType] : "cái";
                         return (
                           <span
-                            key={sz._id || sz.size?._id}
+                            key={sz.id || sz.size?.id}
                             className="inline-block bg-gray-100 px-2 py-1 rounded text-xs border"
                           >
                             {sz.size?.description || sz.size?.value}:{" "}

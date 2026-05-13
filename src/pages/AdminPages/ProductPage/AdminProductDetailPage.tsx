@@ -12,6 +12,7 @@ import {
 import VariantForm from "../VariantPage/VariantForm";
 import VariantImagesManager from "../VariantPage/VariantImagesManager";
 import ProductImagesManager from "./ProductImagesManager";
+import type { VariantAdmin } from "../../../model/variant.model";
 
 interface ProductDetail {
   _id: string;
@@ -41,52 +42,19 @@ interface ProductDetail {
   updatedAt: string;
 }
 
-interface VariantItem {
-  _id: string;
-  color:
-    | {
-        _id: string;
-        name: string;
-        code?: string;
-        type: "solid" | "half";
-        colors?: string[];
-      }
-    | string;
-  price: number;
-  costPrice?: number;
-  percentDiscount?: number;
-  priceFinal?: number;
-  profit?: number;
-  sizes: Array<{
-    _id?: string;
-    size: { _id: string; value: number; description?: string } | string;
-    quantity: number;
-  }>;
-  isActive: boolean;
-  deletedAt?: string | null;
-  imagesvariant?: {
-    _id: string;
-    url: string;
-    isMain: boolean;
-    displayOrder: number;
-  }[];
-}
-
 type ProductDetailResponse = {
   product?: ProductDetail | null;
 };
 
 type VariantsResponse = {
-  variants?: VariantItem[];
+  variants?: VariantAdmin[];
 };
 
 type VariantDetailResponse = {
-  variant?: {
-    imagesvariant?: VariantItem["imagesvariant"];
-  };
+  variant?: VariantAdmin;
 };
 
-const ColorSwatch: React.FC<{ color: VariantItem["color"] }> = ({ color }) => {
+const ColorSwatch: React.FC<{ color: VariantAdmin["color"] }> = ({ color }) => {
   if (typeof color === "string")
     return <span className="text-xs text-gray-500">{color}</span>;
   const bg =
@@ -131,18 +99,18 @@ const AdminProductDetailPage: React.FC = () => {
   const [product, setProduct] = useState<ProductDetail | null>(null);
   const [loadingProduct, setLoadingProduct] = useState(true);
 
-  const [variants, setVariants] = useState<VariantItem[]>([]);
-  const [deletedVariants, setDeletedVariants] = useState<VariantItem[]>([]);
+  const [variants, setVariants] = useState<VariantAdmin[]>([]);
+  const [deletedVariants, setDeletedVariants] = useState<VariantAdmin[]>([]);
   const [loadingVariants, setLoadingVariants] = useState(false);
   const [showDeletedVariants, setShowDeletedVariants] = useState(false);
   const [showVariantForm, setShowVariantForm] = useState(false);
-  const [editingVariant, setEditingVariant] = useState<VariantItem | null>(
+  const [editingVariant, setEditingVariant] = useState<VariantAdmin | null>(
     null,
   );
   const [showImageManager, setShowImageManager] = useState<string | null>(null);
-  const [variantImages, setVariantImages] = useState<
-    VariantItem["imagesvariant"]
-  >([]);
+  const [variantImages, setVariantImages] = useState<VariantAdmin["images"]>(
+    [],
+  );
 
   const [showEditForm, setShowEditForm] = useState(false);
   const [editForm, setEditForm] = useState({
@@ -262,14 +230,14 @@ const AdminProductDetailPage: React.FC = () => {
     fetchVariants();
   };
 
-  const handleToggleVariantStatus = async (v: VariantItem) => {
-    await variantApi.updateStatus(v._id, !v.isActive);
+  const handleToggleVariantStatus = async (v: VariantAdmin) => {
+    await variantApi.updateStatus(v.id, !v.isActive);
     fetchVariants();
   };
 
-  const handleOpenImages = (v: VariantItem) => {
-    setShowImageManager(v._id);
-    setVariantImages(v.imagesvariant || []);
+  const handleOpenImages = (v: VariantAdmin) => {
+    setShowImageManager(v.id);
+    setVariantImages(v.images || []);
   };
 
   const catType = product?.category?.type;
@@ -583,11 +551,11 @@ const AdminProductDetailPage: React.FC = () => {
                       0,
                     );
                     const mainImg =
-                      v.imagesvariant?.find((i) => i.isMain) ||
-                      v.imagesvariant?.[0];
+                      v.images?.find((i) => i.isMain) ||
+                      v.images?.[0];
                     return (
                       <div
-                        key={v._id}
+                        key={v.id}
                         className={`bg-white border rounded-xl p-4 shadow-sm flex flex-col gap-3 ${
                           v.deletedAt
                             ? "opacity-60 border-red-200"
@@ -676,7 +644,7 @@ const AdminProductDetailPage: React.FC = () => {
                                 sObj?.value ?? sObj?.description ?? s.size;
                               return (
                                 <span
-                                  key={s._id || i}
+                                  key={s.id || i}
                                   className="text-xs bg-gray-100 border border-gray-200 px-2 py-1 rounded-md font-medium"
                                 >
                                   {String(label)}: {s.quantity} {unit}
@@ -712,10 +680,10 @@ const AdminProductDetailPage: React.FC = () => {
                                 onClick={() => handleOpenImages(v)}
                                 className="px-3 py-1 text-xs bg-purple-50 hover:bg-purple-100 text-purple-700 rounded-md font-medium transition"
                               >
-                                Ảnh ({v.imagesvariant?.length || 0})
+                                Ảnh ({v.images?.length || 0})
                               </button>
                               <button
-                                onClick={() => handleDeleteVariant(v._id)}
+                                onClick={() => handleDeleteVariant(v.id)}
                                 className="px-3 py-1 text-xs bg-red-50 hover:bg-red-100 text-red-700 rounded-md font-medium transition ml-auto"
                               >
                                 Xóa
@@ -723,7 +691,7 @@ const AdminProductDetailPage: React.FC = () => {
                             </>
                           ) : (
                             <button
-                              onClick={() => handleRestoreVariant(v._id)}
+                              onClick={() => handleRestoreVariant(v.id)}
                               className="px-3 py-1 text-xs bg-green-50 hover:bg-green-100 text-green-700 rounded-md font-medium transition"
                             >
                               Khôi phục
@@ -908,7 +876,7 @@ const AdminProductDetailPage: React.FC = () => {
               reloadImages={async () => {
                 const res = await variantApi.getVariantById(showImageManager);
                 const payload = res.data as unknown as VariantDetailResponse;
-                const updated = payload.variant?.imagesvariant || [];
+                const updated = payload.variant?.images || [];
                 setVariantImages(updated);
                 fetchVariants();
               }}

@@ -10,18 +10,16 @@ import {
 } from "../../../services/mockAdminData";
 
 export interface VariantFormEditingValue {
-  _id?: string;
-  variant_id?: string;
-  product_id?: string;
-  product?: { _id?: string; product_id?: string } | string;
+  id?: string;
+  productId?: string;
+  product?: { id?: string; _id?: string } | string;
   color?:
     | string
     | {
         id?: string;
-        color_id?: string;
         _id?: string;
         name?: string;
-        code?: string;
+        code?: string | null;
         type?: "solid" | "half";
         colors?: string[];
       };
@@ -32,8 +30,8 @@ export interface VariantFormEditingValue {
     size?:
       | string
       | {
+          id?: string;
           _id?: string;
-          size_id?: string;
           value?: string | number;
           description?: string;
           type?: CategoryType;
@@ -170,16 +168,13 @@ const VariantForm: React.FC<VariantFormProps> = ({
       const productId =
         typeof editingVariant.product === "string"
           ? editingVariant.product
-          : editingVariant.product?._id ||
-            editingVariant.product?.product_id ||
-            editingVariant.product_id;
+          : editingVariant.product?.id ||
+            editingVariant.product?._id ||
+            editingVariant.productId;
       const colorId =
         typeof editingVariant.color === "string"
           ? editingVariant.color
-          : editingVariant.color?.id ||
-            editingVariant.color?.color_id ||
-            editingVariant.color?._id ||
-            "";
+          : editingVariant.color?.id || editingVariant.color?._id || "";
       const matchedProduct = products.find((p) => p._id === productId);
       if (matchedProduct) {
         const catType = matchedProduct.category.type;
@@ -196,7 +191,7 @@ const VariantForm: React.FC<VariantFormProps> = ({
           size:
             typeof s.size === "string"
               ? s.size
-              : (s.size?._id ?? s.size?.size_id ?? ""),
+              : (s.size?.id ?? s.size?._id ?? ""),
           quantity: s.quantity,
         })) || [{ size: "", quantity: "" }],
       });
@@ -289,8 +284,7 @@ const VariantForm: React.FC<VariantFormProps> = ({
       }
 
       if (editingVariant) {
-        const variantKey =
-          editingVariant._id ?? editingVariant.variant_id ?? "";
+        const variantKey = editingVariant.id ?? "";
         if (!variantKey) {
           setError("Không xác định được biến thể để cập nhật.");
           return;

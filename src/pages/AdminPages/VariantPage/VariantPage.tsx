@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from "react";
 import { variantApi } from "../../../services/VariantService";
 import type { VariantAdmin } from "../../../model/variant.model";
+import type { VariantFormEditingValue } from "./VariantForm";
 import VariantForm from "./VariantForm";
 import VariantImagesManager from "./VariantImagesManager";
 
@@ -25,7 +26,9 @@ const VariantPage: React.FC = () => {
     setLoading(true);
     try {
       const res = await variantApi.getAllVariants();
-      setVariants(res.data.variants || res.data.data || []);
+      setVariants(
+        (res.data.variants || res.data.data || []) as VariantAdmin[],
+      );
     } catch {
       setVariants([]);
     } finally {
@@ -38,7 +41,9 @@ const VariantPage: React.FC = () => {
     setLoading(true);
     try {
       const res = await variantApi.getDeletedVariants();
-      setDeletedVariants(res.data.variants || res.data.data || []);
+      setDeletedVariants(
+        (res.data.variants || res.data.data || []) as VariantAdmin[],
+      );
     } catch {
       setDeletedVariants([]);
     } finally {
@@ -95,15 +100,13 @@ const VariantPage: React.FC = () => {
 
   // Mở modal quản lý ảnh
   const handleOpenImageManager = async (variant: VariantAdmin) => {
-    setShowImageManager(variant.variant_id);
-    // Lấy lại ảnh biến thể từ API
-    if (variant.images) {
+    setShowImageManager(variant.id);
+    if (variant.images?.length) {
       setVariantImages(variant.images);
     } else {
       const res = await variantApi.getAllVariants();
-      setVariantImages(
-        ((res.data as any).variant?.images || []) as VariantAdmin["images"],
-      );
+      const payload = res.data as { variant?: VariantAdmin };
+      setVariantImages(payload.variant?.images ?? []);
     }
   };
 
@@ -156,7 +159,7 @@ const VariantPage: React.FC = () => {
             </button>
             <VariantForm
               onSuccess={handleSuccess}
-              editingVariant={editingVariant}
+              editingVariant={editingVariant as VariantFormEditingValue | null}
             />
           </div>
         </div>
@@ -180,8 +183,8 @@ const VariantPage: React.FC = () => {
             </thead>
             <tbody>
               {(showDeleted ? deletedVariants : variants).map((v) => (
-                <tr key={v.variant_id} className="hover:bg-gray-50 border-t">
-                  <td className="px-4 py-3 text-sm">{v.variant_id}</td>{" "}
+                <tr key={v.id} className="hover:bg-gray-50 border-t">
+                  <td className="px-4 py-3 text-sm">{v.id}</td>{" "}
                   <td className="px-4 py-3 text-sm">
                     {typeof v.product === "object" ? v.product.name : v.product}
                   </td>{" "}
@@ -258,7 +261,7 @@ const VariantPage: React.FC = () => {
                     {v.sizes?.map((s) => (
                       <span
                         key={
-                          typeof s.size === "object" ? s.size.size_id : s.size
+                          typeof s.size === "object" ? s.size.id : s.sizeId
                         }
                         className="inline-block mr-2"
                       >
@@ -268,11 +271,11 @@ const VariantPage: React.FC = () => {
                     ))}
                   </td>
                   <td className="px-4 py-3 text-center">
-                    {v.deleted_at ? (
+                    {v.deletedAt ? (
                       <span className="bg-red-100 text-red-700 px-2 py-1 rounded-full text-xs font-semibold">
                         Đã xóa
                       </span>
-                    ) : v.is_active ? (
+                    ) : v.isActive ? (
                       <span className="bg-green-100 text-green-700 px-2 py-1 rounded-full text-xs font-semibold">
                         Hoạt động
                       </span>
@@ -293,24 +296,21 @@ const VariantPage: React.FC = () => {
                         </button>
                         <button
                           className={`px-2 py-1 rounded text-xs ${
-                            v.is_active
+                            v.isActive
                               ? "bg-yellow-500 text-white"
                               : "bg-gray-400 text-white"
                           }`}
                           onClick={async () => {
-                            await variantApi.updateStatus(
-                              v.variant_id,
-                              !v.is_active,
-                            );
+                            await variantApi.updateStatus(v.id, !v.isActive);
                             fetchVariants();
                           }}
                         >
-                          {v.is_active ? "Tắt hoạt động" : "Kích hoạt"}
+                          {v.isActive ? "Tắt hoạt động" : "Kích hoạt"}
                         </button>
-                        {!v.deleted_at ? (
+                        {!v.deletedAt ? (
                           <button
                             className="bg-red-500 hover:bg-red-600 text-white px-2 py-1 rounded text-xs"
-                            onClick={() => handleDelete(v.variant_id)}
+                            onClick={() => handleDelete(v.id)}
                           >
                             Xóa
                           </button>
@@ -325,7 +325,7 @@ const VariantPage: React.FC = () => {
                     ) : (
                       <button
                         className="bg-green-500 hover:bg-green-600 text-white px-2 py-1 rounded text-xs"
-                        onClick={() => handleRestore(v.variant_id)}
+                        onClick={() => handleRestore(v.id)}
                       >
                         Khôi phục
                       </button>
@@ -349,13 +349,13 @@ const VariantPage: React.FC = () => {
             </button>
             <VariantImagesManager
               variantId={showImageManager}
-              images={variantImages}
+              images={variantImages ?? []}
               reloadImages={async () => {
                 // Gọi lại API lấy variant theo id
                 const res = await variantApi.getVariantById(showImageManager);
                 setVariantImages(
-                  ((res.data as any).variant?.images ||
-                    []) as VariantAdmin["images"],
+                  (res.data as { variant?: VariantAdmin }).variant?.images ??
+                    [],
                 );
               }}
             />

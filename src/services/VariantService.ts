@@ -1,30 +1,60 @@
 import { axiosInstanceAuth } from "../utils/axiosIntance";
 
-const normalize = (entity: unknown): unknown => {
-  if (!entity || typeof entity !== "object") return entity;
-  if (Array.isArray(entity)) return entity.map(normalize);
+const asObj = (v: unknown): Record<string, unknown> | null =>
+  v && typeof v === "object" && !Array.isArray(v)
+    ? (v as Record<string, unknown>)
+    : null;
 
-  const result: Record<string, unknown> = {};
-  Object.entries(entity).forEach(([key, value]) => {
-    let nextKey = key;
-    if (key === "id") nextKey = "_id";
-    if (key === "publicId") nextKey = "public_id";
-    if (key === "images") nextKey = "imagesvariant";
-    result[nextKey] = normalize(value);
-  });
-  return result;
+const coerceNum = (v: unknown): unknown => {
+  if (typeof v === "string" && v.trim() !== "" && !Number.isNaN(Number(v)))
+    return Number(v);
+  return v;
+};
+
+const coerceSizeRow = (raw: unknown): unknown => {
+  const row = asObj(raw);
+  if (!row) return raw;
+  const next = { ...row, quantity: coerceNum(row.quantity) };
+  const size = asObj(row.size);
+  if (size)
+    next.size = { ...size, value: coerceNum(size.value) };
+  return next;
+};
+
+const coerceImage = (raw: unknown): unknown => {
+  const im = asObj(raw);
+  if (!im) return raw;
+  return { ...im, displayOrder: coerceNum(im.displayOrder) };
+};
+
+const coerceVariant = (raw: unknown): unknown => {
+  if (!raw || typeof raw !== "object") return raw;
+  if (Array.isArray(raw)) return raw.map(coerceVariant);
+  const v = { ...(raw as Record<string, unknown>) };
+  v.price = coerceNum(v.price);
+  v.costPrice = coerceNum(v.costPrice);
+  v.percentDiscount = coerceNum(v.percentDiscount);
+  if (Array.isArray(v.sizes)) v.sizes = v.sizes.map(coerceSizeRow);
+  if (Array.isArray(v.images)) v.images = v.images.map(coerceImage);
+  return v;
 };
 
 const normalizeResponse = (payload: unknown) => {
-  const source =
-    payload && typeof payload === "object" ? (payload as Record<string, unknown>) : {};
-  const data = normalize(source.data);
-  return {
-    ...source,
-    data,
-    variant: data,
-    variants: Array.isArray(data) ? data : [],
-  };
+  const source = asObj(payload) ?? {};
+  const rawData = source.data;
+  let data: unknown;
+  let variants: unknown[] = [];
+  if (Array.isArray(rawData)) {
+    data = rawData.map(coerceVariant);
+    variants = data as unknown[];
+  } else if (rawData && typeof rawData === "object") {
+    data = coerceVariant(rawData);
+    variants = [data];
+  } else {
+    data = rawData;
+  }
+  const variant = Array.isArray(data) ? (data[0] ?? null) : data ?? null;
+  return { ...source, data, variant, variants };
 };
 
 const toCreatePayload = (data: Record<string, unknown>) => ({
@@ -76,20 +106,28 @@ export const variantApi = {
       const res = await axiosInstanceAuth.get("/api/v1/variants/deleted");
       const normalized = normalizeResponse(res.data);
       const rows = (normalized.variants || []).filter((v) => {
-        const pid = typeof (v as any).product === "string" ? (v as any).product : (v as any).product?._id;
-        return pid === productId;
+        const o = asObj(v);
+        return o && String(o.productId) === productId;
       });
       return { ...res, data: { ...normalized, variants: rows, data: rows } };
     }
-    const res = await axiosInstanceAuth.get(`/api/v1/variants/product/${productId}`);
+    const res = await axiosInstanceAuth.get(
+      `/api/v1/variants/product/${productId}`,
+    );
     return { ...res, data: normalizeResponse(res.data) };
   },
   createVariant: async (data: Record<string, unknown>) => {
-    const res = await axiosInstanceAuth.post("/api/v1/variants", toCreatePayload(data));
+    const res = await axiosInstanceAuth.post(
+      "/api/v1/variants",
+      toCreatePayload(data),
+    );
     return { ...res, data: normalizeResponse(res.data) };
   },
   updateVariant: async (variantId: string, data: Record<string, unknown>) => {
-    const res = await axiosInstanceAuth.put(`/api/v1/variants/${variantId}`, toUpdatePayload(data));
+    const res = await axiosInstanceAuth.put(
+      `/api/v1/variants/${variantId}`,
+      toUpdatePayload(data),
+    );
     return { ...res, data: normalizeResponse(res.data) };
   },
   deleteVariant: async (variantId: string) => {
@@ -97,11 +135,16 @@ export const variantApi = {
     return { ...res, data: normalizeResponse(res.data) };
   },
   restoreVariant: async (variantId: string) => {
-    const res = await axiosInstanceAuth.post(`/api/v1/variants/${variantId}/restore`);
+    const res = await axiosInstanceAuth.post(
+      `/api/v1/variants/${variantId}/restore`,
+    );
     return { ...res, data: normalizeResponse(res.data) };
   },
   updateStatus: async (variantId: string, isActive: boolean) => {
-    const res = await axiosInstanceAuth.patch(`/api/v1/variants/${variantId}/status`, { isActive });
+    const res = await axiosInstanceAuth.patch(
+      `/api/v1/variants/${variantId}/status`,
+      { isActive },
+    );
     return { ...res, data: normalizeResponse(res.data) };
   },
 };

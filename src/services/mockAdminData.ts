@@ -207,8 +207,10 @@ const SIZES = [
 const VARIANTS = [
   // Áo thun đen – Aristino (clothing)
   {
-    _id: "variant-1",
-    product: { _id: "product-1", name: "Áo Thun Nam Cổ Tròn Basic Aristino" },
+    id: "variant-1",
+    productId: "product-1",
+    product: { id: "product-1", name: "Áo Thun Nam Cổ Tròn Basic Aristino" },
+    colorId: "color-1",
     color: { id: "color-1", name: "Đen", code: "#1C1C1C", type: "solid" as "solid" | "half", colors: ["#1C1C1C"] },
     price: 299000,
     costPrice: 150000,
@@ -216,23 +218,25 @@ const VARIANTS = [
     priceFinal: 269100,
     profit: 119100,
     sizes: [
-      { _id: "vs-1", size: { _id: "size-c-2", value: 38, description: "M – Ngực 92-96cm, Eo 74-78cm" }, quantity: 20 },
-      { _id: "vs-2", size: { _id: "size-c-3", value: 40, description: "L – Ngực 96-100cm, Eo 78-82cm" }, quantity: 15 },
-      { _id: "vs-3", size: { _id: "size-c-4", value: 42, description: "XL – Ngực 100-104cm, Eo 82-86cm" }, quantity: 8 },
+      { id: "vs-1", variantId: "variant-1", sizeId: "size-c-2", quantity: 20, isSizeAvailable: true, size: { id: "size-c-2", value: 38, description: "M – Ngực 92-96cm, Eo 74-78cm", type: "clothing" as CategoryType } },
+      { id: "vs-2", variantId: "variant-1", sizeId: "size-c-3", quantity: 15, isSizeAvailable: true, size: { id: "size-c-3", value: 40, description: "L – Ngực 96-100cm, Eo 78-82cm", type: "clothing" as CategoryType } },
+      { id: "vs-3", variantId: "variant-1", sizeId: "size-c-4", quantity: 8, isSizeAvailable: true, size: { id: "size-c-4", value: 42, description: "XL – Ngực 100-104cm, Eo 82-86cm", type: "clothing" as CategoryType } },
     ],
-    imagesvariant: [
-      { _id: "img-v1", url: "https://images.unsplash.com/photo-1521572163474-6864f9cf17ab?w=400", public_id: "variant-img-1", isMain: true, displayOrder: 0 },
+    images: [
+      { id: "img-v1", variantId: "variant-1", url: "https://images.unsplash.com/photo-1521572163474-6864f9cf17ab?w=400", publicId: "variant-img-1", isMain: true, displayOrder: 0 },
     ],
     isActive: true,
     deletedAt: null as string | null,
-    deletedBy: null as string | null,
+    deletedById: null as string | null,
     createdAt: sixMonthsAgo,
     updatedAt: nowIso,
   },
   // Giày sneaker đen (footwear)
   {
-    _id: "variant-2",
-    product: { _id: "product-2", name: "Giày Sneaker Nam Aristino Runner" },
+    id: "variant-2",
+    productId: "product-2",
+    product: { id: "product-2", name: "Giày Sneaker Nam Aristino Runner" },
+    colorId: "color-1",
     color: { id: "color-1", name: "Đen", code: "#1C1C1C", type: "solid" as "solid" | "half", colors: ["#1C1C1C"] },
     price: 899000,
     costPrice: 450000,
@@ -240,16 +244,16 @@ const VARIANTS = [
     priceFinal: 899000,
     profit: 449000,
     sizes: [
-      { _id: "vs-4", size: { _id: "size-f-2", value: 40, description: "EU 40 – Dài bàn chân ~25.5cm" }, quantity: 10 },
-      { _id: "vs-5", size: { _id: "size-f-3", value: 41, description: "EU 41 – Dài bàn chân ~26cm" }, quantity: 12 },
-      { _id: "vs-6", size: { _id: "size-f-4", value: 42, description: "EU 42 – Dài bàn chân ~26.5cm" }, quantity: 8 },
+      { id: "vs-4", variantId: "variant-2", sizeId: "size-f-2", quantity: 10, isSizeAvailable: true, size: { id: "size-f-2", value: 40, description: "EU 40 – Dài bàn chân ~25.5cm", type: "footwear" as CategoryType } },
+      { id: "vs-5", variantId: "variant-2", sizeId: "size-f-3", quantity: 12, isSizeAvailable: true, size: { id: "size-f-3", value: 41, description: "EU 41 – Dài bàn chân ~26cm", type: "footwear" as CategoryType } },
+      { id: "vs-6", variantId: "variant-2", sizeId: "size-f-4", quantity: 8, isSizeAvailable: true, size: { id: "size-f-4", value: 42, description: "EU 42 – Dài bàn chân ~26.5cm", type: "footwear" as CategoryType } },
     ],
-    imagesvariant: [
-      { _id: "img-v2", url: "https://images.unsplash.com/photo-1542291026-7eec264c27ff?w=400", public_id: "variant-img-2", isMain: true, displayOrder: 0 },
+    images: [
+      { id: "img-v2", variantId: "variant-2", url: "https://images.unsplash.com/photo-1542291026-7eec264c27ff?w=400", publicId: "variant-img-2", isMain: true, displayOrder: 0 },
     ],
     isActive: true,
     deletedAt: null as string | null,
-    deletedBy: null as string | null,
+    deletedById: null as string | null,
     createdAt: sixMonthsAgo,
     updatedAt: nowIso,
   },
