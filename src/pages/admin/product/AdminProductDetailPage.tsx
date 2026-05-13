@@ -9,8 +9,8 @@ import {
   UNIT_BY_CATEGORY_TYPE,
   type CategoryType,
 } from "../../../repositories/mock-admin-data.repository";
-import VariantForm from "../VariantPage/VariantForm";
-import VariantImagesManager from "../VariantPage/VariantImagesManager";
+import VariantForm from "../variant/VariantForm";
+import VariantImagesManager from "../variant/VariantImagesManager";
 import ProductImagesManager from "./ProductImagesManager";
 import type { VariantAdmin } from "../../../model/variant.model";
 
