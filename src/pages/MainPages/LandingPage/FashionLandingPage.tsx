@@ -334,7 +334,7 @@ const FashionLandingPage: React.FC = () => {
           ) : (
             featuredCoupons.map((coupon) => (
               <div
-                key={coupon.coupon_id}
+                key={coupon.id}
                 className="bg-white border border-stone-200 rounded-xl p-5 transition-colors duration-200 hover:border-amber-500"
               >
                 <div className="inline-flex items-center gap-2 rounded-full border border-amber-300 bg-amber-50 px-3 py-1 text-xs font-medium text-amber-800">
@@ -345,9 +345,9 @@ const FashionLandingPage: React.FC = () => {
                   {coupon.description}
                 </p>
                 <p className="text-xs text-stone-500 mt-2">
-                  Hết hạn: {formatCouponEnd(coupon.end_date)}
-                  {coupon.min_order_value > 0
-                    ? ` · Đơn tối thiểu ${coupon.min_order_value.toLocaleString("vi-VN")}₫`
+                  Hết hạn: {formatCouponEnd(coupon.endDate)}
+                  {coupon.minOrderValue > 0
+                    ? ` · Đơn tối thiểu ${coupon.minOrderValue.toLocaleString("vi-VN")}₫`
                     : ""}
                 </p>
                 <div className="mt-3 flex items-center justify-between gap-3">

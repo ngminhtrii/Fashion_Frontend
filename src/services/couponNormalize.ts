@@ -7,7 +7,6 @@ export function toNumeric(v: unknown): number {
   return Number.isFinite(n) ? n : 0;
 }
 
-/** Coupon row as returned by Prisma / Express JSON (camelCase). */
 export type ServerCouponRecord = {
   id: string;
   code: string;
@@ -29,22 +28,22 @@ export type ServerCouponRecord = {
 export function serverCouponToPublicCoupon(c: ServerCouponRecord): Coupon {
   const md = c.maxDiscount;
   return {
-    coupon_id: c.id,
+    id: c.id,
     code: c.code,
     description: c.description,
     type: c.type,
     value: toNumeric(c.value),
-    max_discount:
+    maxDiscount:
       md === null || md === undefined ? undefined : toNumeric(md),
-    min_order_value: toNumeric(c.minOrderValue),
-    start_date: c.startDate,
-    end_date: c.endDate,
-    max_uses: c.maxUses ?? undefined,
-    current_uses: c.currentUses,
+    minOrderValue: toNumeric(c.minOrderValue),
+    startDate: c.startDate,
+    endDate: c.endDate,
+    maxUses: c.maxUses ?? undefined,
+    currentUses: c.currentUses,
     status: c.status as Coupon["status"],
-    is_public: c.isPublic,
-    created_at: c.createdAt,
-    updated_at: c.updatedAt,
+    isPublic: c.isPublic,
+    createdAt: c.createdAt,
+    updatedAt: c.updatedAt,
   };
 }
 
@@ -53,7 +52,6 @@ export function formatDateYmdForInput(iso: string): string {
   return iso.slice(0, 10);
 }
 
-/** Admin form uses YYYY-MM-DD; API expects parseable ISO strings. */
 export function expandYmdToApiRange(startYmd: string, endYmd: string) {
   const start = startYmd.includes("T")
     ? startYmd

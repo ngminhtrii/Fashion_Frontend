@@ -4,7 +4,7 @@ import {
   publicCouponService,
   userCouponService,
 } from "../../../services/CouponServiceV2";
-import type { Coupon } from "../../../services/CouponServiceV2";
+import type { Coupon } from "../../../model/coupon.model";
 import { useAuth } from "../../../hooks/useAuth";
 
 const CouponsPage: React.FC = () => {
@@ -101,7 +101,7 @@ const CouponsPage: React.FC = () => {
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
             {coupons.map((coupon) => (
               <div
-                key={coupon.coupon_id}
+                key={coupon.id}
                 className="bg-white rounded-lg shadow-md overflow-hidden hover:shadow-lg transition-shadow duration-300"
               >
                 <div className="p-6">
@@ -124,18 +124,18 @@ const CouponsPage: React.FC = () => {
                   <div className="space-y-2 mb-4">
                     <div className="text-sm text-gray-600">
                       <span className="font-medium">Đơn tối thiểu:</span>{" "}
-                      {coupon.min_order_value.toLocaleString("vi-VN")}₫
+                      {coupon.minOrderValue.toLocaleString("vi-VN")}₫
                     </div>
-                    {coupon.max_discount && (
+                    {coupon.maxDiscount && (
                       <div className="text-sm text-gray-600">
                         <span className="font-medium">Giảm tối đa:</span>{" "}
-                        {coupon.max_discount.toLocaleString("vi-VN")}₫
+                        {coupon.maxDiscount.toLocaleString("vi-VN")}₫
                       </div>
                     )}
                     <div className="text-sm text-gray-600">
                       <span className="font-medium">Có hiệu lực:</span>{" "}
-                      {formatDate(coupon.start_date)} -{" "}
-                      {formatDate(coupon.end_date)}
+                      {formatDate(coupon.startDate)} -{" "}
+                      {formatDate(coupon.endDate)}
                     </div>
                   </div>
 
