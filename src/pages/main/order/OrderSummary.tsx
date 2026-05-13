@@ -4,9 +4,9 @@ import { toast } from "react-hot-toast";
 import {
   userOrderService,
   type CreateOrderData,
-} from "../../../services/OrderServiceV2";
-import { inforApi, type AddressResponse } from "../../../services/InforService";
-import { cartApi } from "../../../services/CartService";
+} from "../../../repositories/OrderServiceV2";
+import { inforApi, type AddressResponse } from "../../../repositories/InforService";
+import { cartApi } from "../../../repositories/CartService";
 import type { CartItem } from "../../../model/cart.model";
 import {
   FaPlus,

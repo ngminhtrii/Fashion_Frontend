@@ -1,7 +1,7 @@
 import { useState, useEffect, useMemo } from "react";
 import { HiOutlineInbox } from "react-icons/hi2";
 import { IoIosSearch } from "react-icons/io";
-import { discountApi } from "../../../services/DiscountService";
+import { discountApi } from "../../../repositories/DiscountService";
 import AddDiscount from "./AddDiscount";
 import EditDiscount from "./EditDiscount";
 import AdminRowActionMenu from "../../../components/admin/AdminRowActionMenu";
@@ -9,7 +9,7 @@ import {
   formatDateYmdForInput,
   toNumeric,
   type ServerCouponRecord,
-} from "../../../services/couponNormalize";
+} from "../../../repositories/couponNormalize";
 import type { Discount } from "../../../model/discount.model";
 
 const DiscountPage = () => {

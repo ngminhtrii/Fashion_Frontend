@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from "react";
-import { productApi } from "../../../services/ProductService";
-import { brandApi } from "../../../services/BrandService";
-import { categoryApi } from "../../../services/CategoryService";
+import { productApi } from "../../../repositories/ProductService";
+import { brandApi } from "../../../repositories/BrandService";
+import { categoryApi } from "../../../repositories/CategoryService";
 
 interface AddProductProps {
   handleClose: () => void;

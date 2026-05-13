@@ -10,7 +10,7 @@ import {
   FaLaptopCode,
 } from "react-icons/fa";
 import { useNavigate, useLocation } from "react-router-dom";
-import { authenticateApi } from "../../../../services/AuthenticationService";
+import { authenticateApi } from "../../../../repositories/AuthenticationService";
 import Cookie from "js-cookie";
 import toast from "react-hot-toast";
 

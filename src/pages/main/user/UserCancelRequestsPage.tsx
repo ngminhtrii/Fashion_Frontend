@@ -3,7 +3,7 @@ import Sidebar from "./components/Sidebar";
 import {
   userOrderService,
   CancelRequest,
-} from "../../../services/OrderServiceV2";
+} from "../../../repositories/OrderServiceV2";
 import { toast } from "react-toastify";
 import { FaCalendarAlt, FaClipboardList, FaInfoCircle } from "react-icons/fa";
 

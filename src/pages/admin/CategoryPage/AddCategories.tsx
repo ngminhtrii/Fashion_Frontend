@@ -1,6 +1,6 @@
 import React, { useState } from "react";
-import { categoryApi } from "../../../services/CategoryService";
-import { CATEGORY_TYPE_LABELS, type CategoryType } from "../../../services/mockAdminData";
+import { categoryApi } from "../../../repositories/CategoryService";
+import { CATEGORY_TYPE_LABELS, type CategoryType } from "../../../repositories/mockAdminData";
 
 interface AddCategoryProps {
   handleClose: () => void;

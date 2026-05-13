@@ -1,13 +1,13 @@
 import React, { useEffect, useState } from "react";
-import { variantApi } from "../../../services/VariantService";
-import { productApi } from "../../../services/ProductService";
-import { colorApi } from "../../../services/ColorService";
-import { sizeApi } from "../../../services/Size";
+import { variantApi } from "../../../repositories/VariantService";
+import { productApi } from "../../../repositories/ProductService";
+import { colorApi } from "../../../repositories/ColorService";
+import { sizeApi } from "../../../repositories/Size";
 import {
   CATEGORY_TYPE_LABELS,
   UNIT_BY_CATEGORY_TYPE,
   type CategoryType,
-} from "../../../services/mockAdminData";
+} from "../../../repositories/mockAdminData";
 
 export interface VariantFormEditingValue {
   id?: string;

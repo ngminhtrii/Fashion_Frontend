@@ -8,7 +8,7 @@ import {
   userOrderService,
   Order,
   normalizeOrderFromApi,
-} from "../../../services/OrderServiceV2";
+} from "../../../repositories/OrderServiceV2";
 // Thay đổi từ react-toastify sang react-hot-toast
 import toast from "react-hot-toast";
 import {

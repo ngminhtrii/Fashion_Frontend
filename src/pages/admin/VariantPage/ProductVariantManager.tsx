@@ -1,8 +1,8 @@
 import React, { useEffect, useState } from "react";
 import { useParams, useNavigate } from "react-router-dom";
-import { productApi } from "../../../services/ProductService";
-import { variantApi } from "../../../services/VariantService";
-import { CATEGORY_TYPE_LABELS, UNIT_BY_CATEGORY_TYPE, type CategoryType } from "../../../services/mockAdminData";
+import { productApi } from "../../../repositories/ProductService";
+import { variantApi } from "../../../repositories/VariantService";
+import { CATEGORY_TYPE_LABELS, UNIT_BY_CATEGORY_TYPE, type CategoryType } from "../../../repositories/mockAdminData";
 import type { VariantAdmin } from "../../../model/variant.model";
 import VariantForm from "./VariantForm";
 import VariantImagesManager from "./VariantImagesManager";

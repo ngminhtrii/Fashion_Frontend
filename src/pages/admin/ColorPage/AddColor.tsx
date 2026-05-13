@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { colorApi } from "../../../services/ColorService";
+import { colorApi } from "../../../repositories/ColorService";
 
 interface AddColorProps {
   handleClose: () => void;

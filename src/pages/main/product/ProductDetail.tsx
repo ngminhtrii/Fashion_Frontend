@@ -1,9 +1,9 @@
 import React, { useState, useEffect, useCallback, useMemo } from "react";
 import { useAuth } from "../../../hooks/useAuth";
 import { useNavigate } from "react-router-dom";
-import cartService from "../../../services/CartServiceV2";
-import wishlistService from "../../../services/WishlistService";
-import { ProductCardProduct } from "../../../services/ProductServiceV2";
+import cartService from "../../../repositories/CartServiceV2";
+import wishlistService from "../../../repositories/WishlistService";
+import { ProductCardProduct } from "../../../repositories/ProductServiceV2";
 import { AiOutlineHeart, AiFillHeart } from "react-icons/ai";
 import {
   FiMinus,

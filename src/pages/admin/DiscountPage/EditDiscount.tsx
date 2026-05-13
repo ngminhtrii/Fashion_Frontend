@@ -3,7 +3,7 @@ import { HiOutlineXMark } from "react-icons/hi2";
 import {
   discountApi,
   type AdminCouponMutationBody,
-} from "../../../services/DiscountService";
+} from "../../../repositories/DiscountService";
 import type { Discount } from "../../../model/discount.model";
 
 interface EditDiscountProps {

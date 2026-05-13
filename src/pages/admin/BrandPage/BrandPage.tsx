@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useMemo } from "react";
 import { HiOutlineInbox, HiOutlinePhoto } from "react-icons/hi2";
 import { IoIosSearch } from "react-icons/io";
-import { brandApi } from "../../../services/BrandService";
+import { brandApi } from "../../../repositories/BrandService";
 import AddBrand from "./AddBrand";
 import EditBrand from "./EditBrand";
 import BrandLogoManager from "./BrandLogoManager";

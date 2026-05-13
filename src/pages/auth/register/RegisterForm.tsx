@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { toast } from "react-hot-toast";
-import { register as registerUser } from "../../../services/AuthenticationService";
+import { register as registerUser } from "../../../repositories/AuthenticationService";
 
 const RegisterForm: React.FC = () => {
   const navigate = useNavigate();

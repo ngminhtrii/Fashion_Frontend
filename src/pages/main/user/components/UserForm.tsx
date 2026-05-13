@@ -4,7 +4,7 @@ import {
   AddressResponse,
   inforApi,
   ProfileResponse,
-} from "../../../../services/InforService";
+} from "../../../../repositories/InforService";
 import Cookie from "js-cookie";
 
 interface Address {

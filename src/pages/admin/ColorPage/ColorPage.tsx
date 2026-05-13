@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useMemo } from "react";
 import { HiOutlineInbox } from "react-icons/hi2";
 import { IoIosSearch } from "react-icons/io";
-import { colorApi } from "../../../services/ColorService";
+import { colorApi } from "../../../repositories/ColorService";
 import AddColor from "./AddColor";
 import AdminRowActionMenu from "../../../components/admin/AdminRowActionMenu";
 

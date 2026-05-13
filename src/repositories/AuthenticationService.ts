@@ -81,7 +81,7 @@ export const authenticateApi = {
 export const register = async (
   name: string,
   email: string,
-  password: string
+  password: string,
 ) => {
   try {
     const response = await axiosInstance.post("/api/v1/auth/register", {

@@ -4,7 +4,7 @@ import {
   removeProductImages,
   setProductMainImage,
   reorderProductImages,
-} from "../../../services/ImageService";
+} from "../../../repositories/ImageService";
 
 interface ProductImageItem {
   _id?: string;

@@ -1,10 +1,10 @@
-import type { Product } from "../services/ProductServiceV2";
+import type { Product } from "../repositories/ProductServiceV2";
 import type {
   BrandFilter,
   CategoryFilter,
   ColorFilter,
   SizeFilter,
-} from "../services/FilterService";
+} from "../repositories/FilterService";
 import type { Coupon } from "../model/coupon.model";
 
 const now = new Date().toISOString();

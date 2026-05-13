@@ -3,7 +3,7 @@ import { toast } from "react-hot-toast";
 import {
   publicCouponService,
   userCouponService,
-} from "../../../services/CouponServiceV2";
+} from "../../../repositories/CouponServiceV2";
 import type { Coupon } from "../../../model/coupon.model";
 import { useAuth } from "../../../hooks/useAuth";
 

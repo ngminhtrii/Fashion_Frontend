@@ -11,7 +11,7 @@ import {
 import {
   paymentService,
   VnpayCallbackParams,
-} from "../../../services/OrderServiceV2";
+} from "../../../repositories/OrderServiceV2";
 
 interface PaymentStatus {
   status: "loading" | "success" | "failed" | "error";

@@ -3,7 +3,7 @@ import { FaTrash } from "react-icons/fa";
 import { useNavigate } from "react-router-dom";
 import wishlistService, {
   WishlistProduct,
-} from "../../../../services/WishlistService";
+} from "../../../../repositories/WishlistService";
 import { toast } from "react-hot-toast";
 
 const LikeProduct = () => {

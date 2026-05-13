@@ -1,6 +1,6 @@
 import React, { useState } from "react";
-import { sizeApi } from "../../../services/Size";
-import { CATEGORY_TYPE_LABELS, type CategoryType } from "../../../services/mockAdminData";
+import { sizeApi } from "../../../repositories/Size";
+import { CATEGORY_TYPE_LABELS, type CategoryType } from "../../../repositories/mockAdminData";
 
 interface AddSizeProps {
   handleClose: () => void;

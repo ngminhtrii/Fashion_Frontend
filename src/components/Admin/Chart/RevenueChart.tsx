@@ -12,7 +12,7 @@ import {
 import {
   dashboardService,
   MonthlyRevenueItem,
-} from "../../../services/DashboardService";
+} from "../../../repositories/DashboardService";
 
 // Đăng ký các thành phần chart.js
 ChartJS.register(

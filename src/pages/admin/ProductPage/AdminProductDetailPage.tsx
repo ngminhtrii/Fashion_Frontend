@@ -1,14 +1,14 @@
 import React, { useCallback, useEffect, useState } from "react";
 import { useParams, useNavigate } from "react-router-dom";
-import { productApi } from "../../../services/ProductService";
-import { variantApi } from "../../../services/VariantService";
-import { brandApi } from "../../../services/BrandService";
-import { categoryApi } from "../../../services/CategoryService";
+import { productApi } from "../../../repositories/ProductService";
+import { variantApi } from "../../../repositories/VariantService";
+import { brandApi } from "../../../repositories/BrandService";
+import { categoryApi } from "../../../repositories/CategoryService";
 import {
   CATEGORY_TYPE_LABELS,
   UNIT_BY_CATEGORY_TYPE,
   type CategoryType,
-} from "../../../services/mockAdminData";
+} from "../../../repositories/mockAdminData";
 import VariantForm from "../VariantPage/VariantForm";
 import VariantImagesManager from "../VariantPage/VariantImagesManager";
 import ProductImagesManager from "./ProductImagesManager";

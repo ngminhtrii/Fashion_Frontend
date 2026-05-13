@@ -10,7 +10,7 @@ import { toast } from "react-hot-toast";
 import authService, {
   AuthResponse,
   SessionInfo,
-} from "../services/AuthService";
+} from "../repositories/AuthService";
 import { jwtDecode } from "jwt-decode";
 import { useTranslation } from "react-i18next";
 import type { TFunction } from "i18next";
