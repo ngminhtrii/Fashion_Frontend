@@ -3,69 +3,23 @@ import { HiOutlineInbox } from "react-icons/hi2";
 import { IoIosSearch } from "react-icons/io";
 import { discountApi } from "../../../services/DiscountService";
 import AddDiscount from "./AddDiscount";
+import EditDiscount from "./EditDiscount";
 import AdminRowActionMenu from "../../../components/Admin/AdminRowActionMenu";
 import {
   formatDateYmdForInput,
   toNumeric,
   type ServerCouponRecord,
 } from "../../../services/couponNormalize";
-
-interface Discount {
-  id: string;
-  code: string;
-  description: string;
-  type: string;
-  value: number;
-  maxDiscount?: number;
-  minOrderValue: number;
-  startDate: string;
-  endDate: string;
-  maxUses: number;
-  currentUses: number;
-  status: string;
-  isPublic: boolean;
-}
-
-interface AdminCouponUpdatePayload {
-  code: string;
-  description: string;
-  type: string;
-  value: number;
-  minOrderValue: number;
-  startDate: string;
-  endDate: string;
-  maxUses: number;
-  isPublic: boolean;
-  maxDiscount?: number;
-}
-
-const initialForm: Omit<Discount, "id" | "currentUses" | "status"> = {
-  code: "",
-  description: "",
-  type: "percent",
-  value: 0,
-  maxDiscount: 0,
-  minOrderValue: 0,
-  startDate: "",
-  endDate: "",
-  maxUses: 1,
-  isPublic: true,
-};
-
-const fieldClass =
-  "mt-2 block w-full rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm text-slate-900 shadow-sm transition-colors duration-200 focus:border-slate-300 focus:outline-none focus:ring-2 focus:ring-slate-900/10";
+import type { Discount } from "../../../model/Discount";
 
 const DiscountPage = () => {
   const [discounts, setDiscounts] = useState<Discount[]>([]);
   const [showAdd, setShowAdd] = useState(false);
   const [showEdit, setShowEdit] = useState(false);
   const [editDiscount, setEditDiscount] = useState<Discount | null>(null);
-  const [form, setForm] = useState(initialForm);
   const [isSearchVisible, setIsSearchVisible] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
   const [actionError, setActionError] = useState<string | null>(null);
-  const [editLoading, setEditLoading] = useState(false);
-  const [editFormError, setEditFormError] = useState<string | null>(null);
 
   useEffect(() => {
     fetchDiscounts();
@@ -137,52 +91,8 @@ const DiscountPage = () => {
     searchQuery.trim();
 
   const handleEditDiscount = (discount: Discount) => {
-    setEditFormError(null);
     setEditDiscount(discount);
-    setForm({
-      code: discount.code,
-      description: discount.description,
-      type: discount.type,
-      value: discount.value,
-      maxDiscount: discount.maxDiscount || 0,
-      minOrderValue: discount.minOrderValue,
-      startDate: discount.startDate,
-      endDate: discount.endDate,
-      maxUses: discount.maxUses,
-      isPublic: discount.isPublic,
-    });
     setShowEdit(true);
-  };
-
-  const handleUpdateDiscount = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!editDiscount) return;
-    setEditLoading(true);
-    setEditFormError(null);
-    const data: AdminCouponUpdatePayload = {
-      code: form.code,
-      description: form.description,
-      type: form.type,
-      value: form.value,
-      minOrderValue: form.minOrderValue,
-      startDate: form.startDate,
-      endDate: form.endDate,
-      maxUses: form.maxUses,
-      isPublic: form.isPublic,
-      ...(form.type === "percent" ? { maxDiscount: form.maxDiscount } : {}),
-    };
-    try {
-      await discountApi.updateAdminCoupon(editDiscount.id, data);
-      setShowEdit(false);
-      setEditDiscount(null);
-      setForm(initialForm);
-      setActionError(null);
-      fetchDiscounts();
-    } catch {
-      setEditFormError("Cập nhật coupon thất bại!");
-    } finally {
-      setEditLoading(false);
-    }
   };
 
   const handleDeleteDiscount = async (discount: Discount) => {
@@ -204,42 +114,6 @@ const DiscountPage = () => {
     } catch {
       setActionError("Cập nhật trạng thái thất bại.");
     }
-  };
-
-  const handleChange = (
-    e: React.ChangeEvent<
-      HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement
-    >,
-  ) => {
-    const { name, value, type } = e.target;
-    if (type === "checkbox") {
-      setForm((prev) => ({
-        ...prev,
-        [name]: (e.target as HTMLInputElement).checked,
-      }));
-    } else if (
-      name === "value" ||
-      name === "maxDiscount" ||
-      name === "minOrderValue" ||
-      name === "maxUses"
-    ) {
-      setForm((prev) => ({
-        ...prev,
-        [name]: Number(value),
-      }));
-    } else {
-      setForm((prev) => ({
-        ...prev,
-        [name]: value,
-      }));
-    }
-  };
-
-  const closeEditModal = () => {
-    setShowEdit(false);
-    setEditDiscount(null);
-    setEditFormError(null);
-    setForm(initialForm);
   };
 
   return (
@@ -283,10 +157,7 @@ const DiscountPage = () => {
             )}
             <button
               type="button"
-              onClick={() => {
-                setShowAdd(true);
-                setForm(initialForm);
-              }}
+              onClick={() => setShowAdd(true)}
               className="inline-flex shrink-0 cursor-pointer items-center justify-center rounded-xl border border-slate-800/80 bg-slate-900 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition-colors duration-200 hover:border-slate-700 hover:bg-slate-800 focus:outline-none focus-visible:ring-2 focus-visible:ring-slate-900 focus-visible:ring-offset-2 active:bg-slate-950 sm:ml-0"
             >
               Thêm coupon
@@ -469,10 +340,7 @@ const DiscountPage = () => {
                           </p>
                           <button
                             type="button"
-                            onClick={() => {
-                              setShowAdd(true);
-                              setForm(initialForm);
-                            }}
+                            onClick={() => setShowAdd(true)}
                             className="mt-4 cursor-pointer rounded-xl bg-slate-900 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition-colors duration-200 hover:bg-slate-800 focus:outline-none focus-visible:ring-2 focus-visible:ring-slate-900 focus-visible:ring-offset-2"
                           >
                             Thêm coupon
@@ -497,225 +365,15 @@ const DiscountPage = () => {
         />
       )}
 
-      {showEdit && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4 backdrop-blur-[1px]">
-          <div className="relative max-h-[90vh] w-full max-w-md overflow-y-auto rounded-2xl border border-slate-200 bg-white p-6 shadow-xl sm:p-8">
-            <button
-              type="button"
-              onClick={closeEditModal}
-              className="absolute right-3 top-3 cursor-pointer rounded-lg p-1.5 text-slate-500 transition-colors duration-200 hover:bg-slate-100 hover:text-slate-800 focus:outline-none focus-visible:ring-2 focus-visible:ring-slate-400"
-              aria-label="Đóng"
-            >
-              ×
-            </button>
-            <h2 className="mb-6 text-center text-xl font-bold tracking-tight text-slate-900">
-              Sửa coupon
-            </h2>
-            <form className="space-y-4" onSubmit={handleUpdateDiscount}>
-              <div>
-                <label
-                  htmlFor="edit-coupon-code"
-                  className="block text-sm font-medium text-slate-700"
-                >
-                  Mã coupon
-                </label>
-                <input
-                  id="edit-coupon-code"
-                  className={fieldClass}
-                  name="code"
-                  placeholder="Mã coupon"
-                  value={form.code}
-                  onChange={handleChange}
-                  required
-                />
-              </div>
-              <div>
-                <label
-                  htmlFor="edit-coupon-desc"
-                  className="block text-sm font-medium text-slate-700"
-                >
-                  Mô tả
-                </label>
-                <textarea
-                  id="edit-coupon-desc"
-                  className={`${fieldClass} resize-y`}
-                  name="description"
-                  placeholder="Mô tả"
-                  value={form.description}
-                  onChange={handleChange}
-                  required
-                  rows={3}
-                />
-              </div>
-              <div>
-                <label
-                  htmlFor="edit-coupon-type"
-                  className="block text-sm font-medium text-slate-700"
-                >
-                  Loại giảm giá
-                </label>
-                <select
-                  id="edit-coupon-type"
-                  className={fieldClass}
-                  name="type"
-                  value={form.type}
-                  onChange={handleChange}
-                >
-                  <option value="percent">Phần trăm (%)</option>
-                  <option value="fixed">Số tiền cố định</option>
-                </select>
-              </div>
-              <div>
-                <label
-                  htmlFor="edit-coupon-value"
-                  className="block text-sm font-medium text-slate-700"
-                >
-                  Giá trị
-                </label>
-                <input
-                  id="edit-coupon-value"
-                  className={fieldClass}
-                  name="value"
-                  type="number"
-                  placeholder={
-                    form.type === "percent" ? "Giá trị (%)" : "Số tiền giảm"
-                  }
-                  value={form.value}
-                  onChange={handleChange}
-                  required
-                  min={1}
-                />
-              </div>
-              {form.type === "percent" && (
-                <div>
-                  <label
-                    htmlFor="edit-coupon-max"
-                    className="block text-sm font-medium text-slate-700"
-                  >
-                    Giảm tối đa (VND)
-                  </label>
-                  <input
-                    id="edit-coupon-max"
-                    className={fieldClass}
-                    name="maxDiscount"
-                    type="number"
-                    placeholder="Giảm tối đa"
-                    value={form.maxDiscount}
-                    onChange={handleChange}
-                    min={0}
-                  />
-                </div>
-              )}
-              <div>
-                <label
-                  htmlFor="edit-coupon-min"
-                  className="block text-sm font-medium text-slate-700"
-                >
-                  Đơn tối thiểu (VND)
-                </label>
-                <input
-                  id="edit-coupon-min"
-                  className={fieldClass}
-                  name="minOrderValue"
-                  type="number"
-                  placeholder="Đơn tối thiểu"
-                  value={form.minOrderValue}
-                  onChange={handleChange}
-                  min={0}
-                />
-              </div>
-              <div>
-                <label
-                  htmlFor="edit-coupon-start"
-                  className="block text-sm font-medium text-slate-700"
-                >
-                  Ngày bắt đầu
-                </label>
-                <input
-                  id="edit-coupon-start"
-                  className={fieldClass}
-                  name="startDate"
-                  type="date"
-                  value={form.startDate}
-                  onChange={handleChange}
-                  required
-                />
-              </div>
-              <div>
-                <label
-                  htmlFor="edit-coupon-end"
-                  className="block text-sm font-medium text-slate-700"
-                >
-                  Ngày kết thúc
-                </label>
-                <input
-                  id="edit-coupon-end"
-                  className={fieldClass}
-                  name="endDate"
-                  type="date"
-                  value={form.endDate}
-                  onChange={handleChange}
-                  required
-                />
-              </div>
-              <div>
-                <label
-                  htmlFor="edit-coupon-maxuses"
-                  className="block text-sm font-medium text-slate-700"
-                >
-                  Số lượt sử dụng tối đa
-                </label>
-                <input
-                  id="edit-coupon-maxuses"
-                  className={fieldClass}
-                  name="maxUses"
-                  type="number"
-                  placeholder="Số lượt sử dụng tối đa"
-                  value={form.maxUses}
-                  onChange={handleChange}
-                  min={1}
-                />
-              </div>
-              <div className="flex items-center gap-2">
-                <input
-                  id="edit-coupon-public"
-                  type="checkbox"
-                  name="isPublic"
-                  checked={form.isPublic}
-                  onChange={handleChange}
-                  className="h-4 w-4 cursor-pointer rounded border-slate-300 text-slate-900 focus:ring-slate-900/20"
-                />
-                <label
-                  htmlFor="edit-coupon-public"
-                  className="cursor-pointer text-sm font-medium text-slate-700"
-                >
-                  Công khai
-                </label>
-              </div>
-              {editFormError && (
-                <div className="text-sm text-red-600" role="alert">
-                  {editFormError}
-                </div>
-              )}
-              <div className="flex flex-wrap justify-end gap-3 pt-2">
-                <button
-                  type="button"
-                  onClick={closeEditModal}
-                  className="cursor-pointer rounded-xl border border-slate-200 bg-white px-5 py-2.5 text-sm font-medium text-slate-700 transition-colors duration-200 hover:bg-slate-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-slate-400"
-                >
-                  Hủy
-                </button>
-                <button
-                  type="submit"
-                  disabled={editLoading}
-                  className="cursor-pointer rounded-xl border border-slate-800/80 bg-slate-900 px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition-colors duration-200 hover:bg-slate-800 focus:outline-none focus-visible:ring-2 focus-visible:ring-slate-900 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60"
-                >
-                  {editLoading ? "Đang lưu..." : "Lưu"}
-                </button>
-              </div>
-            </form>
-          </div>
-        </div>
+      {showEdit && editDiscount && (
+        <EditDiscount
+          discount={editDiscount}
+          handleClose={() => {
+            setShowEdit(false);
+            setEditDiscount(null);
+            fetchDiscounts();
+          }}
+        />
       )}
     </div>
   );

@@ -5,7 +5,7 @@ import type {
   ColorFilter,
   SizeFilter,
 } from "../services/FilterService";
-import type { Coupon } from "../types/coupon";
+import type { Coupon } from "../model/Coupon";
 
 const now = new Date().toISOString();
 

@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from "react";
 import { variantApi } from "../../../services/VariantService";
-import { Variant } from "../../../types/product";
+import type { Variant } from "../../../model/VariantAdminApi";
 import VariantForm from "./VariantForm";
 import VariantImagesManager from "./VariantImagesManager";
 
