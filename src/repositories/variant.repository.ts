@@ -14,7 +14,10 @@ const coerceNum = (v: unknown): unknown => {
 const coerceSizeRow = (raw: unknown): unknown => {
   const row = asObj(raw);
   if (!row) return raw;
-  const next = { ...row, quantity: coerceNum(row.quantity) };
+  const next: Record<string, unknown> = {
+    ...row,
+    quantity: coerceNum(row.quantity),
+  };
   const size = asObj(row.size);
   if (size)
     next.size = { ...size, value: coerceNum(size.value) };
@@ -65,7 +68,11 @@ const toCreatePayload = (data: Record<string, unknown>) => ({
   percentDiscount: Number(data.percentDiscount || 0),
   sizes: Array.isArray(data.sizes)
     ? data.sizes.map((s) => ({
-        sizeId: (s as { size?: string }).size,
+        sizeId:
+          typeof (s as { size?: unknown }).size === "string"
+            ? (s as { size?: string }).size
+            : (s as { size?: { id?: string; _id?: string } }).size?.id ||
+              (s as { size?: { id?: string; _id?: string } }).size?._id,
         quantity: Number((s as { quantity?: number | string }).quantity || 0),
       }))
     : [],
@@ -81,7 +88,11 @@ const toUpdatePayload = (data: Record<string, unknown>) => ({
   ...(Array.isArray(data.sizes)
     ? {
         sizes: data.sizes.map((s) => ({
-          sizeId: (s as { size?: string }).size,
+          sizeId:
+            typeof (s as { size?: unknown }).size === "string"
+              ? (s as { size?: string }).size
+              : (s as { size?: { id?: string; _id?: string } }).size?.id ||
+                (s as { size?: { id?: string; _id?: string } }).size?._id,
           quantity: Number((s as { quantity?: number | string }).quantity || 0),
         })),
       }

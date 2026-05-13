@@ -3,6 +3,7 @@ import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import ProductCard from "./product/ProductCard";
 import {
   Product,
+  ProductListApiResponse,
   convertToProductCardProduct,
   productPublicService,
 } from "../../repositories/product.repository";
@@ -151,7 +152,7 @@ const ProductListPage: React.FC = () => {
           limit: 200,
           isActive: true,
         });
-        const payload = response.data;
+        const payload = response.data as ProductListApiResponse;
         const productList = Array.isArray(payload.products)
           ? payload.products
           : Array.isArray(payload.data)

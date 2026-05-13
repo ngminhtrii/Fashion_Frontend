@@ -101,6 +101,14 @@ export interface ProductCardProduct {
   mainImage?: string;
 }
 
+export interface ProductListApiResponse {
+  success?: boolean;
+  message?: string;
+  data?: Product[];
+  products?: Product[];
+  product?: Product;
+}
+
 const normalizeEntity = (entity: unknown): unknown => {
   if (entity === null || entity === undefined) return entity;
   if (typeof entity !== "object") return entity;
@@ -235,11 +243,11 @@ export const productApi = {
     const res = await axiosInstanceAuth.get("/api/v1/admin/products", {
       params: { ...params, includeInactive: true },
     });
-    return { ...res, data: normalizeApiResponse(res.data) };
+    return { ...res, data: normalizeApiResponse(res.data) as ProductListApiResponse };
   },
   getDeleted: async () => {
     const res = await axiosInstanceAuth.get("/api/v1/admin/products/deleted");
-    return { ...res, data: normalizeApiResponse(res.data) };
+    return { ...res, data: normalizeApiResponse(res.data) as ProductListApiResponse };
   },
   getDetailById: async (id: string) => {
     const res = await axiosInstanceAuth.get(`/api/v1/admin/products/${id}`);
@@ -265,24 +273,27 @@ export const productApi = {
       "/api/v1/admin/products",
       toAdminPayload(data),
     );
-    return { ...res, data: normalizeApiResponse(res.data) };
+    return { ...res, data: normalizeApiResponse(res.data) as ProductListApiResponse };
   },
   update: async (id: string, data: unknown) => {
     const res = await axiosInstanceAuth.put(
       `/api/v1/admin/products/${id}`,
       toAdminPayload(data),
     );
-    return { ...res, data: normalizeApiResponse(res.data) };
+    return { ...res, data: normalizeApiResponse(res.data) as ProductListApiResponse };
   },
   delete: async (id: string) => {
     const res = await axiosInstanceAuth.delete(`/api/v1/admin/products/${id}`);
-    return { ...res, data: normalizeApiResponse(res.data) };
+    return { ...res, data: normalizeApiResponse(res.data) as ProductListApiResponse };
   },
   restore: async (id: string) => {
     const res = await axiosInstanceAuth.post(
       `/api/v1/admin/products/${id}/restore`,
     );
-    return { ...res, data: normalizeApiResponse(res.data) };
+    return {
+      ...res,
+      data: normalizeApiResponse(res.data) as ProductListApiResponse,
+    };
   },
   updateStatus: async (
     id: string,
@@ -292,37 +303,75 @@ export const productApi = {
       `/api/v1/admin/products/${id}/status`,
       data,
     );
-    return { ...res, data: normalizeApiResponse(res.data) };
+    return {
+      ...res,
+      data: normalizeApiResponse(res.data) as ProductListApiResponse,
+    };
   },
   updateStockStatus: async (id: string) => {
     const res = await axiosInstanceAuth.post(
       `/api/v1/admin/products/${id}/update-stock-status`,
     );
-    return { ...res, data: normalizeApiResponse(res.data) };
+    return {
+      ...res,
+      data: normalizeApiResponse(res.data) as ProductListApiResponse,
+    };
   },
-  getAllProductUser: async (params?: ProductListQueryParams) => {
-    const res = await axiosInstance.get("/api/v1/products", { params });
-    return { ...res, data: normalizeApiResponse(res.data) };
-  },
-  getAllProductNew: async (params?: ProductListQueryParams) => {
-    const res = await axiosInstance.get("/api/v1/products/new-arrivals", {
+  getAllProductUser: async (
+    params?: ProductListQueryParams,
+  ): Promise<{ data: ProductListApiResponse }> => {
+    const res = await axiosInstance.get<ProductListApiResponse>("/api/v1/products", {
       params,
     });
-    return { ...res, data: normalizeApiResponse(res.data) };
+    return {
+      ...res,
+      data: normalizeApiResponse(res.data) as ProductListApiResponse,
+    };
   },
-  getProductById: async (id: string) => {
-    const res = await axiosInstance.get(`/api/v1/products/${id}`);
-    return { ...res, data: normalizeApiResponse(res.data) };
+  getAllProductNew: async (
+    params?: ProductListQueryParams,
+  ): Promise<{ data: ProductListApiResponse }> => {
+    const res = await axiosInstance.get<ProductListApiResponse>(
+      "/api/v1/products/new-arrivals",
+      {
+        params,
+      },
+    );
+    return {
+      ...res,
+      data: normalizeApiResponse(res.data) as ProductListApiResponse,
+    };
+  },
+  getProductById: async (id: string): Promise<{ data: ProductListApiResponse }> => {
+    const res = await axiosInstance.get<ProductListApiResponse>(`/api/v1/products/${id}`);
+    return {
+      ...res,
+      data: normalizeApiResponse(res.data) as ProductListApiResponse,
+    };
+  },
+  getProductBySlug: async (
+    slug: string,
+  ): Promise<{ data: ProductListApiResponse }> => {
+    const res = await axiosInstance.get<ProductListApiResponse>(
+      `/api/v1/products/slug/${slug}`,
+    );
+    return {
+      ...res,
+      data: normalizeApiResponse(res.data) as ProductListApiResponse,
+    };
   },
   getRelatedProducts: async (
     productId: string,
     params?: ProductListQueryParams,
-  ) => {
-    const res = await axiosInstance.get(
+  ): Promise<{ data: ProductListApiResponse }> => {
+    const res = await axiosInstance.get<ProductListApiResponse>(
       `/api/v1/products/related/${productId}`,
       { params },
     );
-    return { ...res, data: normalizeApiResponse(res.data) };
+    return {
+      ...res,
+      data: normalizeApiResponse(res.data) as ProductListApiResponse,
+    };
   },
 };
 
@@ -422,5 +471,6 @@ export const productPublicService = {
   getProducts: productApi.getAllProductUser,
   getNewArrivals: productApi.getAllProductNew,
   getProductById: productApi.getProductById,
+  getProductBySlug: productApi.getProductBySlug,
   getRelatedProducts: productApi.getRelatedProducts,
 };

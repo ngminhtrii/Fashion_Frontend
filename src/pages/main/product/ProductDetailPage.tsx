@@ -2,7 +2,10 @@ import React, { useEffect, useState } from "react";
 import { useParams, useLocation } from "react-router-dom";
 import { toast } from "react-hot-toast";
 import ProductDetail from "./ProductDetail";
-import { Product as ServiceProduct } from "../../../repositories/product.repository";
+import {
+  Product as ServiceProduct,
+  ProductListApiResponse,
+} from "../../../repositories/product.repository";
 import { productPublicService } from "../../../repositories/product.repository";
 
 interface Product {
@@ -152,8 +155,10 @@ const ProductDetailPage: React.FC = () => {
 
       try {
         const productRes = await productPublicService.getProductBySlug(slug);
+        const productPayload = productRes.data as ProductListApiResponse;
         const fetchedProduct: ServiceProductWithIdFields | undefined =
-          productRes?.data?.data || productRes?.data?.product;
+          (productPayload.data as ServiceProductWithIdFields | undefined) ||
+          (productPayload.product as ServiceProductWithIdFields | undefined);
 
         if (!fetchedProduct) {
           throw new Error("Không tìm thấy dữ liệu sản phẩm");
@@ -172,10 +177,11 @@ const ProductDetailPage: React.FC = () => {
               limit: 8,
               sort: "newest",
             });
-            const relatedRaw = Array.isArray(relatedRes?.data?.products)
-              ? relatedRes.data.products
-              : Array.isArray(relatedRes?.data?.data)
-                ? relatedRes.data.data
+            const relatedPayload = relatedRes.data as ProductListApiResponse;
+            const relatedRaw = Array.isArray(relatedPayload.products)
+              ? relatedPayload.products
+              : Array.isArray(relatedPayload.data)
+                ? relatedPayload.data
                 : [];
             const relatedProducts = relatedRaw
               .map((item: ServiceProduct) => convertServiceProductToLocal(item))

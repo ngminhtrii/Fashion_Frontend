@@ -9,7 +9,9 @@ import {
   UNIT_BY_CATEGORY_TYPE,
   type CategoryType,
 } from "../../../repositories/mock-admin-data.repository";
-import VariantForm from "../variant/VariantForm";
+import VariantForm, {
+  type VariantFormEditingValue,
+} from "../variant/VariantForm";
 import VariantImagesManager from "../variant/VariantImagesManager";
 import ProductImagesManager from "./ProductImagesManager";
 import type { VariantAdmin } from "../../../models/variant.model";
@@ -111,6 +113,31 @@ const AdminProductDetailPage: React.FC = () => {
   const [variantImages, setVariantImages] = useState<VariantAdmin["images"]>(
     [],
   );
+  const toFormEditingValue = (
+    variant: VariantAdmin | null,
+  ): VariantFormEditingValue | null => {
+    if (!variant) return null;
+    return {
+      ...variant,
+      sizes: (variant.sizes || []).map((sizeRow) => ({
+        ...sizeRow,
+        size:
+          typeof sizeRow.size === "string"
+            ? sizeRow.size
+            : {
+                ...sizeRow.size,
+                type:
+                  sizeRow.size?.type === "clothing" ||
+                  sizeRow.size?.type === "footwear" ||
+                  sizeRow.size?.type === "headwear" ||
+                  sizeRow.size?.type === "bag" ||
+                  sizeRow.size?.type === "belt"
+                    ? sizeRow.size.type
+                    : undefined,
+              },
+      })),
+    };
+  };
 
   const [showEditForm, setShowEditForm] = useState(false);
   const [editForm, setEditForm] = useState({
@@ -851,7 +878,7 @@ const AdminProductDetailPage: React.FC = () => {
               </div>
             )}
             <VariantForm
-              editingVariant={editingVariant}
+              editingVariant={toFormEditingValue(editingVariant)}
               onSuccess={handleVariantFormSuccess}
               fixedProductId={productId}
               fixedCategoryType={product?.category?.type ?? null}

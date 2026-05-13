@@ -2,6 +2,7 @@ import { axiosInstanceAuth } from "../utils/axiosIntance";
 
 export interface WishlistProduct {
   id?: string;
+  _id?: string;
   product: {
     _id: string;
     id?: string;
@@ -64,6 +65,7 @@ const normalizeWishlistItem = (item: WishlistApiItem): WishlistProduct => {
 
   return {
     id: wishlistId,
+    _id: wishlistId,
     product: {
       _id: productId,
       id: productId,

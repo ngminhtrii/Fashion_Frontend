@@ -185,7 +185,7 @@ const normalizePreview = (raw: any): PreviewOrderResponse["preview"] => {
 
 export const cartApi = {
   // Lấy giỏ hàng hiện tại
-  getCart: (): Promise<{ data: { success: boolean; cart: Cart } }> =>
+  getCart: (): Promise<{ data: { success: boolean; message?: string; cart: Cart } }> =>
     axiosInstanceAuth.get("/api/v1/cart").then((response) => {
       const rawCart = response.data?.cart ?? response.data?.data;
       const cart = normalizeCart(rawCart);
@@ -225,6 +225,10 @@ export const cartApi = {
   // Xóa sản phẩm đã chọn
   removeSelectedItems: (): Promise<{ data: any }> =>
     axiosInstanceAuth.delete("/api/v1/cart/items"),
+
+  // Xóa một sản phẩm trong giỏ
+  removeCartItem: (itemId: string): Promise<{ data: any }> =>
+    axiosInstanceAuth.delete(`/api/v1/cart/items/${itemId}`),
 
   // Xóa toàn bộ giỏ hàng
   clearCart: (): Promise<{ data: any }> =>
@@ -272,6 +276,7 @@ export const cartService = {
     cartApi.updateCartItem(itemId, data),
   toggleCartItem: (itemId: string, isSelected: boolean) =>
     cartApi.toggleSelectCartItem(itemId, isSelected),
+  removeCartItem: (itemId: string) => cartApi.removeCartItem(itemId),
   removeSelectedItems: cartApi.removeSelectedItems,
   clearCart: cartApi.clearCart,
   previewBeforeOrder: (data: PreviewOrderData = {}) =>

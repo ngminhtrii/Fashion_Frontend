@@ -4,7 +4,7 @@ import { productApi } from "../../../repositories/product.repository";
 import { variantApi } from "../../../repositories/variant.repository";
 import { CATEGORY_TYPE_LABELS, UNIT_BY_CATEGORY_TYPE, type CategoryType } from "../../../repositories/mock-admin-data.repository";
 import type { VariantAdmin } from "../../../models/variant.model";
-import VariantForm from "./VariantForm";
+import VariantForm, { type VariantFormEditingValue } from "./VariantForm";
 import VariantImagesManager from "./VariantImagesManager";
 
 interface ProductInfo {
@@ -49,7 +49,35 @@ const ProductVariantManager: React.FC = () => {
   const [showForm, setShowForm] = useState(false);
   const [editingVariant, setEditingVariant] = useState<VariantAdmin | null>(null);
   const [showImageManager, setShowImageManager] = useState<string | null>(null);
-  const [variantImages, setVariantImages] = useState<VariantAdmin["images"]>([]);
+  const [variantImages, setVariantImages] = useState<
+    NonNullable<VariantAdmin["images"]>
+  >([]);
+
+  const toFormEditingValue = (
+    variant: VariantAdmin | null,
+  ): VariantFormEditingValue | null => {
+    if (!variant) return null;
+    return {
+      ...variant,
+      sizes: (variant.sizes || []).map((sizeRow) => ({
+        ...sizeRow,
+        size:
+          typeof sizeRow.size === "string"
+            ? sizeRow.size
+            : {
+                ...sizeRow.size,
+                type:
+                  sizeRow.size?.type === "clothing" ||
+                  sizeRow.size?.type === "footwear" ||
+                  sizeRow.size?.type === "headwear" ||
+                  sizeRow.size?.type === "bag" ||
+                  sizeRow.size?.type === "belt"
+                    ? sizeRow.size.type
+                    : undefined,
+              },
+      })),
+    };
+  };
 
   if (!productId) return null;
 
@@ -118,7 +146,7 @@ const ProductVariantManager: React.FC = () => {
 
   const handleOpenImages = async (v: VariantAdmin) => {
     setShowImageManager(v.id);
-    setVariantImages(v.images || []);
+    setVariantImages((v.images || []) as NonNullable<VariantAdmin["images"]>);
   };
 
   const displayed = showDeleted ? deletedVariants : variants;
@@ -364,7 +392,7 @@ const ProductVariantManager: React.FC = () => {
               </div>
             )}
             <VariantForm
-              editingVariant={editingVariant}
+              editingVariant={toFormEditingValue(editingVariant)}
               onSuccess={handleFormSuccess}
               fixedProductId={productId}
             />
@@ -388,8 +416,10 @@ const ProductVariantManager: React.FC = () => {
               reloadImages={async () => {
                 const res = await variantApi.getVariantById(showImageManager);
                 const updatedImages =
-                  (res.data as { variant?: VariantAdmin }).variant?.images || [];
-                setVariantImages(updatedImages);
+                  (res.data as { variant?: VariantAdmin }).variant?.images ?? [];
+                setVariantImages(
+                  updatedImages as NonNullable<VariantAdmin["images"]>,
+                );
                 fetchVariants();
               }}
             />

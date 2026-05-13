@@ -14,6 +14,7 @@ import ProductCard from "../product/ProductCard";
 import {
   convertToProductCardProduct,
   Product,
+  ProductListApiResponse,
   productPublicService,
 } from "../../../repositories/product.repository";
 import { fashionHomeMockData } from "../../../mocks/fashionHomeMockData";
@@ -74,20 +75,23 @@ const FashionLandingPage: React.FC = () => {
             })),
         ]);
 
-        const newProducts = Array.isArray(newRes.data.products)
-          ? newRes.data.products
-          : Array.isArray(newRes.data.data)
-            ? newRes.data.data
+        const newData = newRes.data as ProductListApiResponse;
+        const bestData = bestRes.data as ProductListApiResponse;
+        const featuredData = featuredRes.data as ProductListApiResponse;
+        const newProducts = Array.isArray(newData.products)
+          ? newData.products
+          : Array.isArray(newData.data)
+            ? newData.data
             : [];
-        const bestProducts = Array.isArray(bestRes.data.products)
-          ? bestRes.data.products
-          : Array.isArray(bestRes.data.data)
-            ? bestRes.data.data
+        const bestProducts = Array.isArray(bestData.products)
+          ? bestData.products
+          : Array.isArray(bestData.data)
+            ? bestData.data
             : [];
-        const featured = Array.isArray(featuredRes.data.products)
-          ? featuredRes.data.products
-          : Array.isArray(featuredRes.data.data)
-            ? featuredRes.data.data
+        const featured = Array.isArray(featuredData.products)
+          ? featuredData.products
+          : Array.isArray(featuredData.data)
+            ? featuredData.data
             : [];
 
         setNewArrivals(newProducts);

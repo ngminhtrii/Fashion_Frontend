@@ -22,6 +22,9 @@ interface ProductItem {
     discount?: { hasDiscount: boolean; maxPercent: number };
   };
 }
+interface ProductListPayload {
+  data?: ProductItem[];
+}
 
 const TYPE_OPTIONS: { value: CategoryType; label: string }[] = Object.entries(
   CATEGORY_TYPE_LABELS
@@ -66,14 +69,17 @@ const ProductVariantsPage: React.FC = () => {
     productApi
       .getAll()
       .then(async (res) => {
-        const prods: ProductItem[] = (res.data.data as ProductItem[]) || [];
+        const payload = res.data as ProductListPayload;
+        const prods: ProductItem[] = payload.data || [];
         setProducts(prods);
         // Đếm số variant active thực tế cho mỗi product
         const counts: Record<string, number> = {};
         await Promise.all(
           prods.map(async (p) => {
             const vRes = await variantApi.getByProductId(p._id);
-            counts[p._id] = ((vRes.data as any).variants || []).length;
+            counts[p._id] = (
+              (vRes.data as { variants?: unknown[] }).variants || []
+            ).length;
           })
         );
         setVariantCounts(counts);

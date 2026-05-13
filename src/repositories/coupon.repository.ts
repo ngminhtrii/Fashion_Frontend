@@ -2,7 +2,7 @@ import { axiosInstanceAuth, axiosInstance } from "../utils/axiosIntance";
 import {
   serverCouponToPublicCoupon,
   type ServerCouponRecord,
-} from "./couponNormalize";
+} from "./coupon-normalize.repository";
 
 export type { Coupon } from "../models/coupon.model";
 import type { Coupon } from "../models/coupon.model";

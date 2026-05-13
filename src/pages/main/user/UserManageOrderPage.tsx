@@ -54,12 +54,15 @@ const UserManageOrder: React.FC = () => {
       }
 
       const res = await userOrderService.getOrders(query);
-      const body = res.data as Record<string, unknown>;
+      const body = res.data as unknown;
       const rawList = extractOrdersListFromResponseBody(body);
       const pagination = extractPaginationFromOrdersListBody(body);
       const normalized = rawList.map((row) => normalizeOrderFromApi(row));
       setOrders(normalized);
-      const statsFromApi = body.stats as Record<string, unknown> | undefined;
+      const statsFromApi =
+        typeof body === "object" && body !== null && "stats" in body
+          ? (body as { stats?: Record<string, unknown> }).stats
+          : undefined;
       setStats(
         statsFromApi && typeof statsFromApi === "object"
           ? {

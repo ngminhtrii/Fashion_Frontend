@@ -11,6 +11,7 @@ const LikeProduct = () => {
   const [loading, setLoading] = useState(true);
   const [removingItems, setRemovingItems] = useState<Set<string>>(new Set());
   const navigate = useNavigate();
+  const getWishlistItemId = (item: WishlistProduct) => item._id || item.id || "";
 
   // Lấy danh sách sản phẩm yêu thích từ API
   useEffect(() => {
@@ -87,8 +88,11 @@ const LikeProduct = () => {
         </div>
       ) : (
         wishlist.map((item) => (
+          (() => {
+            const wishlistItemId = getWishlistItemId(item);
+            return (
           <div
-            key={item._id}
+            key={wishlistItemId}
             className="flex items-center bg-white shadow-md rounded-lg p-4 w-[400px] hover:shadow-lg transition-shadow duration-200"
           >
             {/* Ảnh sản phẩm */}
@@ -135,18 +139,20 @@ const LikeProduct = () => {
 
             {/* Icon thùng rác */}
             <button
-              onClick={() => removeProduct(item._id)}
+              onClick={() => removeProduct(wishlistItemId)}
               className="text-red-500 hover:text-red-700 p-2 rounded-full hover:bg-gray-100 transition-colors"
               title="Xóa khỏi yêu thích"
-              disabled={removingItems.has(item._id)}
+              disabled={removingItems.has(wishlistItemId)}
             >
-              {removingItems.has(item._id) ? (
+              {removingItems.has(wishlistItemId) ? (
                 <div className="h-5 w-5 border-2 border-red-500 border-t-transparent rounded-full animate-spin"></div>
               ) : (
                 <FaTrash size={18} />
               )}
             </button>
           </div>
+            );
+          })()
         ))
       )}
     </div>
