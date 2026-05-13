@@ -4,7 +4,7 @@ import {
   discountApi,
   type AdminCouponMutationBody,
 } from "../../../services/DiscountService";
-import type { Discount } from "../../../model/Discount";
+import type { Discount } from "../../../model/discount.model";
 
 interface EditDiscountProps {
   discount: Discount;

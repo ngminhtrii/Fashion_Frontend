@@ -2,7 +2,7 @@ import React, { useEffect, useState } from "react";
 import { productApi } from "../../../services/ProductService";
 import { brandApi } from "../../../services/BrandService";
 import { categoryApi } from "../../../services/CategoryService";
-import type { Product } from "../../../model/Product";
+import type { Product } from "../../../model/product.model";
 
 interface EditProductProps {
   handleClose: () => void;

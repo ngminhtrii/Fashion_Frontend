@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { publicCouponService } from "../../../services/CouponServiceV2";
-import { Coupon } from "../../../model/Coupon";
+import { Coupon } from "../../../model/coupon.model";
 import { toast } from "react-hot-toast";
 import {
   FiPercent,

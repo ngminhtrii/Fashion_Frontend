@@ -4,8 +4,8 @@ import {
   type ServerCouponRecord,
 } from "./couponNormalize";
 
-export type { Coupon } from "../model/Coupon";
-import type { Coupon } from "../model/Coupon";
+export type { Coupon } from "../model/coupon.model";
+import type { Coupon } from "../model/coupon.model";
 
 const COUPONS_BASE = "/api/v1/coupons";
 

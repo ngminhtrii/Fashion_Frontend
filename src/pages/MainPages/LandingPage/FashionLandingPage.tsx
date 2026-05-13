@@ -18,7 +18,7 @@ import {
 } from "../../../services/ProductServiceV2";
 import { fashionHomeMockData } from "../../../mocks/fashionHomeMockData";
 import { publicCouponService } from "../../../services/CouponServiceV2";
-import type { Coupon } from "../../../model/Coupon";
+import type { Coupon } from "../../../model/coupon.model";
 
 const FashionLandingPage: React.FC = () => {
   const navigate = useNavigate();

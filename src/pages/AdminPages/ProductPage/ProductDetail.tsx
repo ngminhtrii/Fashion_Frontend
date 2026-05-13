@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { productApi } from "../../../services/ProductService";
-import { Product } from "../../../model/Product";
+import { Product } from "../../../model/product.model";
 import ProductImagesManager from "./ProductImagesManager";
 import { CATEGORY_TYPE_LABELS, UNIT_BY_CATEGORY_TYPE, type CategoryType } from "../../../services/mockAdminData";
 
