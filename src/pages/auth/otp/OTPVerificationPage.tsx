@@ -1,6 +1,6 @@
-import ForgotPasswordForm from "../../components/auth/ForgotPasswordForm";
+import OTPVerificationForm from "./OTPVerificationForm";
 
-const ForgotPasswordPage = () => {
+const OTPVerificationPage = () => {
   return (
     <div className="min-h-screen flex flex-col items-center justify-center bg-white">
       {/* Header */}
@@ -18,10 +18,10 @@ const ForgotPasswordPage = () => {
         </h1>*/}
       </header>
 
-      {/* Form Quên Mật Khẩu */}
-      <ForgotPasswordForm />
+      {/* Form nhập OTP */}
+      <OTPVerificationForm />
     </div>
   );
 };
 
-export default ForgotPasswordPage;
+export default OTPVerificationPage;

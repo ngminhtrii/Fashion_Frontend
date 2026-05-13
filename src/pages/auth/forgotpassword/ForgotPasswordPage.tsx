@@ -1,6 +1,6 @@
-import LoginForm from "../../components/auth/LoginForm";
+import ForgotPasswordForm from "./ForgotPasswordForm";
 
-const LoginPage: React.FC = () => {
+const ForgotPasswordPage = () => {
   return (
     <div className="min-h-screen flex flex-col items-center justify-center bg-white">
       {/* Header */}
@@ -18,10 +18,10 @@ const LoginPage: React.FC = () => {
         </h1>*/}
       </header>
 
-      {/* Nội dung chính */}
-      <LoginForm />
+      {/* Form Quên Mật Khẩu */}
+      <ForgotPasswordForm />
     </div>
   );
 };
 
-export default LoginPage;
+export default ForgotPasswordPage;

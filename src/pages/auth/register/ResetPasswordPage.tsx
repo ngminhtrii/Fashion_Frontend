@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from "react";
 import { useParams, useNavigate, Link } from "react-router-dom";
 import { toast } from "react-hot-toast";
-import { useAuth } from "../../hooks/useAuth";
+import { useAuth } from "../../../hooks/useAuth";
 import { FiEye, FiEyeOff, FiLock, FiArrowLeft } from "react-icons/fi";
 
 const ResetPasswordPage: React.FC = () => {

@@ -1,6 +1,6 @@
-import OTPVerificationForm from "../../components/auth/OTPVerificationForm";
+import LoginForm from "./LoginForm";
 
-const OTPVerificationPage = () => {
+const LoginPage: React.FC = () => {
   return (
     <div className="min-h-screen flex flex-col items-center justify-center bg-white">
       {/* Header */}
@@ -18,10 +18,10 @@ const OTPVerificationPage = () => {
         </h1>*/}
       </header>
 
-      {/* Form nhập OTP */}
-      <OTPVerificationForm />
+      {/* Nội dung chính */}
+      <LoginForm />
     </div>
   );
 };
 
-export default OTPVerificationPage;
+export default LoginPage;
