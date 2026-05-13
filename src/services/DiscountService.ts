@@ -1,31 +1,58 @@
-import { buildEntity, mockAdminData, mockResponse, updateBasic } from "./mockAdminData";
+import { axiosInstanceAuth } from "../utils/axiosIntance";
+import { expandYmdToApiRange } from "./couponNormalize";
+
+const BASE = "/api/v1/coupons";
+
+export type AdminCouponMutationBody = {
+  code: string;
+  description: string;
+  type: string;
+  value: number;
+  maxDiscount?: number;
+  minOrderValue: number;
+  startDate: string;
+  endDate: string;
+  maxUses?: number;
+  isPublic: boolean;
+};
+
+function buildCouponBody(data: AdminCouponMutationBody) {
+  const { startDate, endDate } = expandYmdToApiRange(
+    data.startDate,
+    data.endDate,
+  );
+  const body: Record<string, unknown> = {
+    code: data.code,
+    description: data.description,
+    type: data.type,
+    value: data.value,
+    minOrderValue: data.minOrderValue,
+    startDate,
+    endDate,
+    maxUses: data.maxUses,
+    isPublic: data.isPublic,
+  };
+  if (data.type === "percent" && data.maxDiscount !== undefined) {
+    body.maxDiscount = data.maxDiscount;
+  }
+  return body;
+}
 
 export const discountApi = {
-  getAllAdminCoupons: () => mockResponse({ coupons: mockAdminData.coupons }),
-  getAdminCouponById: (couponId: string) =>
-    mockResponse({ data: mockAdminData.coupons.find((item) => item._id === couponId) }),
-  createAdminCoupon: (data: any) => {
-    const entity = buildEntity(
-      mockAdminData.coupons,
-      {
-        ...data,
-        status: "active",
-        currentUses: 0,
-      } as any,
-      "coupon"
-    );
-    return mockResponse({ success: true, data: entity });
-  },
-  updateAdminCoupon: (couponId: string, data: any) =>
-    mockResponse({ success: true, data: updateBasic(mockAdminData.coupons as any, couponId, data) }),
-  deleteAdminCoupon: (couponId: string) => {
-    const index = mockAdminData.coupons.findIndex((item) => item._id === couponId);
-    if (index >= 0) mockAdminData.coupons.splice(index, 1);
-    return mockResponse({ success: true });
-  },
-  updateAdminCouponStatus: (couponId: string, status: string) =>
-    mockResponse({
-      success: true,
-      data: updateBasic(mockAdminData.coupons as any, couponId, { status } as any),
+  getAllAdminCoupons: (params?: { page?: number; limit?: number }) =>
+    axiosInstanceAuth.get(BASE, {
+      params: { page: 1, limit: 100, ...params },
     }),
+
+  createAdminCoupon: (data: AdminCouponMutationBody) =>
+    axiosInstanceAuth.post(BASE, buildCouponBody(data)),
+
+  updateAdminCoupon: (couponId: string, data: AdminCouponMutationBody) =>
+    axiosInstanceAuth.put(`${BASE}/${couponId}`, buildCouponBody(data)),
+
+  deleteAdminCoupon: (couponId: string) =>
+    axiosInstanceAuth.delete(`${BASE}/${couponId}`),
+
+  updateAdminCouponStatus: (couponId: string, status: string) =>
+    axiosInstanceAuth.put(`${BASE}/${couponId}`, { status }),
 };

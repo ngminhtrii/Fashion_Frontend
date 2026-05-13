@@ -16,10 +16,9 @@ import {
   Product,
   productPublicService,
 } from "../../../services/ProductServiceV2";
-import {
-  fashionHomeMockData,
-  fashionMockCoupons,
-} from "../../../mocks/fashionHomeMockData";
+import { fashionHomeMockData } from "../../../mocks/fashionHomeMockData";
+import { publicCouponService } from "../../../services/CouponServiceV2";
+import type { Coupon } from "../../../types/coupon";
 
 const FashionLandingPage: React.FC = () => {
   const navigate = useNavigate();
@@ -28,6 +27,8 @@ const FashionLandingPage: React.FC = () => {
   const [featuredProducts, setFeaturedProducts] = useState<Product[]>([]);
   const [isLoadingProducts, setIsLoadingProducts] = useState<boolean>(true);
   const [productsError, setProductsError] = useState<string | null>(null);
+  const [featuredCoupons, setFeaturedCoupons] = useState<Coupon[]>([]);
+  const [isLoadingCoupons, setIsLoadingCoupons] = useState<boolean>(true);
 
   const policyIcons = [FiTruck, FiRefreshCw, FiCreditCard, FiPhoneCall];
   const heroImage = fashionHomeMockData.bannerImages[0];
@@ -39,16 +40,38 @@ const FashionLandingPage: React.FC = () => {
     return new Date(date).toLocaleDateString("vi-VN");
   };
 
+  const formatCouponDiscount = (coupon: Coupon) => {
+    if (coupon.type === "percent") {
+      return `${coupon.value}%`;
+    }
+    return `${coupon.value.toLocaleString("vi-VN")}₫`;
+  };
+
+  const formatCouponEnd = (iso: string) => {
+    if (!iso) return "";
+    return new Date(iso).toLocaleDateString("vi-VN");
+  };
+
   useEffect(() => {
     const fetchHomeProducts = async () => {
       try {
         setIsLoadingProducts(true);
+        setIsLoadingCoupons(true);
         setProductsError(null);
 
-        const [newRes, bestRes, featuredRes] = await Promise.all([
+        const [newRes, bestRes, featuredRes, couponsRes] = await Promise.all([
           productPublicService.getProducts({ limit: 10, sort: "newest" }),
           productPublicService.getProducts({ limit: 10, sort: "rating" }),
           productPublicService.getProducts({ limit: 6, sort: "newest" }),
+          publicCouponService
+            .getPublicCoupons({ page: 1, limit: 6 })
+            .catch(() => ({
+              data: {
+                success: false as const,
+                message: "",
+                coupons: [] as Coupon[],
+              },
+            })),
         ]);
 
         const newProducts = Array.isArray(newRes.data.products)
@@ -70,14 +93,22 @@ const FashionLandingPage: React.FC = () => {
         setNewArrivals(newProducts);
         setBestSellers(bestProducts);
         setFeaturedProducts(featured);
+
+        if (couponsRes.data.success && Array.isArray(couponsRes.data.coupons)) {
+          setFeaturedCoupons(couponsRes.data.coupons);
+        } else {
+          setFeaturedCoupons([]);
+        }
       } catch (error) {
         console.error("Failed to fetch home products:", error);
         setProductsError("Không thể tải sản phẩm trang chủ");
         setNewArrivals([]);
         setBestSellers([]);
         setFeaturedProducts([]);
+        setFeaturedCoupons([]);
       } finally {
         setIsLoadingProducts(false);
+        setIsLoadingCoupons(false);
       }
     };
 
@@ -283,36 +314,60 @@ const FashionLandingPage: React.FC = () => {
           </Link>
         </div>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-          {fashionMockCoupons.map((coupon) => (
-            <div
-              key={coupon.coupon_id}
-              className="bg-white border border-stone-200 rounded-xl p-5 transition-colors duration-200 hover:border-amber-500"
-            >
-              <div className="inline-flex items-center gap-2 rounded-full border border-amber-300 bg-amber-50 px-3 py-1 text-xs font-medium text-amber-800">
-                <FiClock />
-                Ưu đãi giới hạn
-              </div>
-              <p className="text-sm text-stone-600 mt-3">
-                {coupon.description}
-              </p>
-              <div className="mt-3 flex items-center justify-between">
-                <span className="font-mono font-semibold text-stone-900">
-                  {coupon.code}
-                </span>
-                <span className="text-sm text-amber-700 font-semibold">
-                  {coupon.type === "percent"
-                    ? `${coupon.value}%`
-                    : `${coupon.value.toLocaleString()}đ`}
-                </span>
-              </div>
-              <button
-                type="button"
-                className="mt-4 inline-flex items-center gap-1.5 text-sm font-semibold text-stone-800 hover:text-stone-950 cursor-pointer transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-stone-900 rounded-full px-2 py-1"
-              >
-                Dùng mã ngay <FiArrowRight />
-              </button>
+          {isLoadingCoupons ? (
+            <div className="col-span-full text-center py-8 text-stone-500">
+              Đang tải ưu đãi...
             </div>
-          ))}
+          ) : featuredCoupons.length === 0 ? (
+            <div className="col-span-full rounded-xl border border-dashed border-stone-300 bg-stone-50/80 px-6 py-10 text-center">
+              <p className="text-stone-600 text-sm">
+                Hiện chưa có mã giảm giá công khai. Xem trang mã để cập nhật
+                sau.
+              </p>
+              <Link
+                to="/coupons"
+                className="mt-4 inline-flex items-center gap-1.5 text-sm font-semibold text-stone-800 hover:text-stone-950"
+              >
+                Đến trang mã giảm giá <FiArrowRight />
+              </Link>
+            </div>
+          ) : (
+            featuredCoupons.map((coupon) => (
+              <div
+                key={coupon.coupon_id}
+                className="bg-white border border-stone-200 rounded-xl p-5 transition-colors duration-200 hover:border-amber-500"
+              >
+                <div className="inline-flex items-center gap-2 rounded-full border border-amber-300 bg-amber-50 px-3 py-1 text-xs font-medium text-amber-800">
+                  <FiClock />
+                  Ưu đãi giới hạn
+                </div>
+                <p className="text-sm text-stone-600 mt-3 line-clamp-3">
+                  {coupon.description}
+                </p>
+                <p className="text-xs text-stone-500 mt-2">
+                  Hết hạn: {formatCouponEnd(coupon.end_date)}
+                  {coupon.min_order_value > 0
+                    ? ` · Đơn tối thiểu ${coupon.min_order_value.toLocaleString("vi-VN")}₫`
+                    : ""}
+                </p>
+                <div className="mt-3 flex items-center justify-between gap-3">
+                  <span className="font-mono font-semibold text-stone-900 truncate">
+                    {coupon.code}
+                  </span>
+                  <span className="text-sm text-amber-700 font-semibold shrink-0">
+                    {formatCouponDiscount(coupon)}
+                  </span>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => navigate("/coupons")}
+                  className="mt-4 inline-flex items-center gap-1.5 text-sm font-semibold text-stone-800 hover:text-stone-950 cursor-pointer transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-stone-900 rounded-full px-2 py-1"
+                >
+                  Dùng mã ngay <FiArrowRight />
+                </button>
+              </div>
+            ))
+          )}
         </div>
       </section>
 

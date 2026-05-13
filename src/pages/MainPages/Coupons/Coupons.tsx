@@ -12,11 +12,11 @@ import {
   FiSearch,
   FiFilter,
   FiLoader,
-  FiShoppingCart, // Added missing import
+  FiShoppingCart,
 } from "react-icons/fi";
 
 const CouponsPage: React.FC = () => {
-  const navigate = useNavigate(); // We'll use this for returning to home page
+  const navigate = useNavigate();
   const [coupons, setCoupons] = useState<Coupon[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -24,9 +24,9 @@ const CouponsPage: React.FC = () => {
   const [currentPage, setCurrentPage] = useState(1);
   const [totalPages, setTotalPages] = useState(1);
   const [filterType, setFilterType] = useState<"all" | "percent" | "fixed">(
-    "all"
+    "all",
   );
-  const limit = 12; // Số lượng coupon mỗi trang
+  const limit = 12;
 
   useEffect(() => {
     fetchCoupons();
@@ -41,7 +41,6 @@ const CouponsPage: React.FC = () => {
       const params = {
         page: currentPage,
         limit,
-        status: "active" as "active", // Fixed type by explicitly casting to the expected enum value
         ...(filterType !== "all" && { type: filterType }),
       };
 
@@ -50,9 +49,10 @@ const CouponsPage: React.FC = () => {
       if (response.data.success) {
         setCoupons(response.data.coupons || []);
 
-        // Cập nhật thông tin phân trang
         if (response.data.pagination) {
           setTotalPages(response.data.pagination.totalPages);
+        } else {
+          setTotalPages(1);
         }
       } else {
         setError("Không thể tải danh sách mã giảm giá");
@@ -97,7 +97,7 @@ const CouponsPage: React.FC = () => {
   const filteredCoupons = coupons.filter(
     (coupon) =>
       coupon.code.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      coupon.description.toLowerCase().includes(searchTerm.toLowerCase())
+      coupon.description.toLowerCase().includes(searchTerm.toLowerCase()),
   );
 
   // Component hiển thị mã giảm giá
@@ -295,7 +295,7 @@ const CouponsPage: React.FC = () => {
                       >
                         {page}
                       </button>
-                    )
+                    ),
                   )}
 
                   <button

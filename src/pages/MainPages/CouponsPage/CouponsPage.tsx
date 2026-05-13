@@ -11,7 +11,7 @@ const CouponsPage: React.FC = () => {
   const [coupons, setCoupons] = useState<Coupon[]>([]);
   const [loading, setLoading] = useState(true);
   const [collectingCouponId, setCollectingCouponId] = useState<string | null>(
-    null
+    null,
   );
   const { isAuthenticated } = useAuth();
 
@@ -41,15 +41,15 @@ const CouponsPage: React.FC = () => {
     }
   };
 
-  const handleCollectCoupon = async (couponId: string) => {
+  const handleCollectCoupon = async (code: string) => {
     if (!isAuthenticated) {
       toast.error("Vui lòng đăng nhập để thu thập mã giảm giá");
       return;
     }
 
     try {
-      setCollectingCouponId(couponId);
-      const response = await userCouponService.collectCoupon(couponId);
+      setCollectingCouponId(code);
+      const response = await userCouponService.collectCoupon(code);
 
       if (response.data.success) {
         toast.success("Thu thập mã giảm giá thành công!");
@@ -141,23 +141,23 @@ const CouponsPage: React.FC = () => {
 
                   {/* Collect Button */}
                   <button
-                    onClick={() => handleCollectCoupon(coupon.coupon_id)}
+                    onClick={() => handleCollectCoupon(coupon.code)}
                     disabled={
-                      collectingCouponId === coupon.coupon_id || !isAuthenticated
+                      collectingCouponId === coupon.code || !isAuthenticated
                     }
                     className={`w-full py-2 px-4 rounded-lg font-medium transition-colors duration-200 ${
-                      collectingCouponId === coupon.coupon_id
+                      collectingCouponId === coupon.code
                         ? "bg-gray-400 text-white cursor-not-allowed"
                         : isAuthenticated
-                        ? "bg-blue-600 text-white hover:bg-blue-700"
-                        : "bg-gray-300 text-gray-500 cursor-not-allowed"
+                          ? "bg-blue-600 text-white hover:bg-blue-700"
+                          : "bg-gray-300 text-gray-500 cursor-not-allowed"
                     }`}
                   >
-                    {collectingCouponId === coupon.coupon_id
+                    {collectingCouponId === coupon.code
                       ? "Đang thu thập..."
                       : isAuthenticated
-                      ? "Thu thập ngay"
-                      : "Đăng nhập để thu thập"}
+                        ? "Thu thập ngay"
+                        : "Đăng nhập để thu thập"}
                   </button>
                 </div>
               </div>
