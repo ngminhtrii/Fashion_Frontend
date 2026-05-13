@@ -6,7 +6,7 @@ import React, {
   useMemo,
 } from "react";
 import { useNavigate } from "react-router-dom";
-import { cartService } from "../../../repositories/cart.repository";
+import { cartApi } from "../../../repositories/cart.repository";
 import { toast } from "react-hot-toast";
 import { useAuth } from "../../../hooks/useAuth";
 import {
@@ -21,17 +21,21 @@ import {
   FiArrowLeft,
 } from "react-icons/fi";
 import { debounce } from "lodash";
+import type { AxiosError } from "axios";
 import type { Cart, CartItem } from "../../../models/cart.model";
+import type { CartOrderPreviewResponse } from "../../../models/response/cart-order-preview-response.model";
 
 const Cart: React.FC = () => {
   const [cart, setCart] = useState<Cart | null>(null);
   const [loading, setLoading] = useState(true);
   const [couponCode, setCouponCode] = useState("");
-  const [appliedCoupon, setAppliedCoupon] = useState<any>(null);
+  const [appliedCoupon, setAppliedCoupon] = useState<NonNullable<
+    CartOrderPreviewResponse["couponDetail"]
+  > | null>(null);
   const [couponLoading, setCouponLoading] = useState(false);
-  const [previewData, setPreviewData] = useState<any>(null);
+  const [previewData, setPreviewData] =
+    useState<CartOrderPreviewResponse | null>(null);
 
-  // Thay đổi: Sử dụng Map để track quantity chính xác hơn
   const [optimisticQuantities, setOptimisticQuantities] = useState<
     Map<string, number>
   >(new Map());
@@ -43,7 +47,6 @@ const Cart: React.FC = () => {
   const navigate = useNavigate();
   const { isAuthenticated } = useAuth();
 
-  // Memoize selected items với optimistic quantities
   const selectedItems = useMemo(() => {
     if (!cart?.cartItems) return [];
 
@@ -65,7 +68,6 @@ const Cart: React.FC = () => {
     [cart?.cartItems],
   );
 
-  // Tính tổng tiền real-time từ optimistic quantities
   const calculateOptimisticTotal = useCallback(() => {
     if (!selectedItems.length) return { subTotal: 0, totalQuantity: 0 };
 
@@ -86,45 +88,40 @@ const Cart: React.FC = () => {
     [calculateOptimisticTotal],
   );
 
-  // Fetch cart data
   const fetchCart = useCallback(async () => {
     try {
       setLoading(true);
-      const response = await cartService.getCart();
+      const response = await cartApi.getCart();
 
       if (response.data.success) {
         const cartData = response.data.cart || null;
         setCart(cartData);
 
-        // Reset optimistic quantities khi fetch mới
         setOptimisticQuantities(new Map());
       } else {
         toast.error(response.data.message || "Không thể tải giỏ hàng");
       }
-    } catch (error: any) {
-      if (error.response?.status === 401) {
+    } catch (error: unknown) {
+      const err = error as AxiosError<{ message?: string }>;
+      if (err.response?.status === 401) {
         return;
       }
-      const errorMessage =
-        error.response?.data?.message || "Không thể tải giỏ hàng";
-      toast.error(errorMessage);
+      toast.error(err.response?.data?.message ?? "Không thể tải giỏ hàng");
     } finally {
       setLoading(false);
     }
   }, []);
 
-  // Preview order với optimistic data
   const previewOrder = useCallback(
     async (couponCode?: string) => {
       try {
-        const response = await cartService.previewBeforeOrder(
+        const response = await cartApi.previewBeforeOrder(
           couponCode ? { couponCode } : {},
         );
 
         if (response.data.success) {
           let preview = response.data.preview;
 
-          // Áp dụng optimistic quantities vào preview
           if (optimisticQuantities.size > 0) {
             const optimisticTotals = calculateOptimisticTotal();
             preview = {
@@ -143,10 +140,11 @@ const Cart: React.FC = () => {
             setAppliedCoupon(preview.couponDetail);
           }
         }
-      } catch (error: any) {
+      } catch (error: unknown) {
         if (couponCode) {
+          const err = error as AxiosError<{ message?: string }>;
           toast.error(
-            error.response?.data?.message || "Mã giảm giá không hợp lệ",
+            err.response?.data?.message ?? "Mã giảm giá không hợp lệ",
           );
           setAppliedCoupon(null);
         }
@@ -163,67 +161,65 @@ const Cart: React.FC = () => {
     fetchCart();
   }, [isAuthenticated, navigate, fetchCart]);
 
-  // Preview khi cart thay đổi
   useEffect(() => {
     if (cart) {
       previewOrder(appliedCoupon?.code);
     }
   }, [cart, appliedCoupon?.code, previewOrder]);
 
-  // Cải thiện debounced update với cancel cũ
-  const debouncedUpdateQuantity = useCallback(
-    debounce(async (itemId: string, newQuantity: number) => {
-      if (newQuantity < 1 || newQuantity > 99) return;
+  const debouncedUpdateQuantity = useMemo(
+    () =>
+      debounce(async (itemId: string, newQuantity: number) => {
+        if (newQuantity < 1 || newQuantity > 99) return;
 
-      const now = Date.now();
-      lastUpdateTime.current.set(itemId, now);
+        const now = Date.now();
+        lastUpdateTime.current.set(itemId, now);
 
-      try {
-        const response = await cartService.updateCartItemQuantity(itemId, {
-          quantity: newQuantity,
-        }); // Chỉ update nếu đây là request mới nhất
-        if (lastUpdateTime.current.get(itemId) === now) {
-          if (response.data.success) {
-            const updatedCart = response.data.cart;
-            if (updatedCart) {
-              setCart(updatedCart);
+        try {
+          const response = await cartApi.updateCartItem(itemId, {
+            quantity: newQuantity,
+          });
+          if (lastUpdateTime.current.get(itemId) === now) {
+            if (response.data.success) {
+              const updatedCart = response.data.cart;
+              if (updatedCart) {
+                setCart(updatedCart);
 
-              // Clear optimistic quantity sau khi server confirm
-              setOptimisticQuantities((prev) => {
-                const newMap = new Map(prev);
-                newMap.delete(itemId);
-                return newMap;
-              });
-            }
+                setOptimisticQuantities((prev) => {
+                  const newMap = new Map(prev);
+                  newMap.delete(itemId);
+                  return newMap;
+                });
+              }
 
-            if (response.data.productInfo?.exceededInventory) {
-              toast.error(response.data.message || "Số lượng vượt quá tồn kho");
+              if (response.data.productInfo?.exceededInventory) {
+                toast.error(
+                  response.data.message || "Số lượng vượt quá tồn kho",
+                );
+              }
             }
           }
-        }
-      } catch (error: any) {
-        // Chỉ xử lý error nếu đây là request mới nhất
-        if (
-          lastUpdateTime.current.get(itemId) === now &&
-          error.response?.status !== 401
-        ) {
-          toast.error(
-            error.response?.data?.message || "Không thể cập nhật số lượng",
-          );
+        } catch (error: unknown) {
+          const err = error as AxiosError<{ message?: string }>;
+          if (
+            lastUpdateTime.current.get(itemId) === now &&
+            err.response?.status !== 401
+          ) {
+            toast.error(
+              err.response?.data?.message ?? "Không thể cập nhật số lượng",
+            );
 
-          // Revert optimistic update
-          setOptimisticQuantities((prev) => {
-            const newMap = new Map(prev);
-            newMap.delete(itemId);
-            return newMap;
-          });
+            setOptimisticQuantities((prev) => {
+              const newMap = new Map(prev);
+              newMap.delete(itemId);
+              return newMap;
+            });
+          }
         }
-      }
-    }, 400),
+      }, 400),
     [],
   );
 
-  // Optimized quantity update - vẫn gọi setUpdating cho logic nhưng không hiển thị trên UI
   const updateQuantity = useCallback(
     (itemId: string, newQuantity: number, isImmediate = false) => {
       if (newQuantity < 1 || newQuantity > 99) return;
@@ -231,11 +227,10 @@ const Cart: React.FC = () => {
       const currentItem = cart?.cartItems.find((item) => item.id === itemId);
       if (!currentItem) return;
 
-      // Cancel timeout cũ nếu có
       const existingTimeout = updateTimeouts.current.get(itemId);
       if (existingTimeout) {
         clearTimeout(existingTimeout);
-      } // Optimistic update ngay lập tức
+      }
       setOptimisticQuantities((prev) => {
         const newMap = new Map(prev);
         newMap.set(itemId, newQuantity);
@@ -243,35 +238,28 @@ const Cart: React.FC = () => {
       });
 
       if (isImmediate) {
-        // Cancel debounce và gọi trực tiếp cho button click
         debouncedUpdateQuantity.cancel();
         debouncedUpdateQuantity(itemId, newQuantity);
       } else {
-        // Debounce cho input change
         debouncedUpdateQuantity(itemId, newQuantity);
       }
     },
     [cart?.cartItems, debouncedUpdateQuantity],
   );
 
-  // Cải tiến: Thêm một state để theo dõi input hiện tại
   const [inputValues, setInputValues] = useState<Map<string, string>>(
     new Map(),
   );
 
-  // Handle input change
   const handleQuantityInputChange = useCallback(
     (itemId: string, value: string) => {
-      // Lưu giá trị hiện tại của input để hiển thị ngay lập tức
       setInputValues((prev) => {
         const newMap = new Map(prev);
-        // Chỉ giữ các ký tự số
         const sanitizedValue = value.replace(/[^0-9]/g, "");
         newMap.set(itemId, sanitizedValue);
         return newMap;
       });
 
-      // Xử lý cập nhật số lượng nếu là giá trị hợp lệ
       const numValue = parseInt(value);
       if (!isNaN(numValue) && numValue >= 1 && numValue <= 99) {
         updateQuantity(itemId, numValue, false);
@@ -280,28 +268,23 @@ const Cart: React.FC = () => {
     [updateQuantity],
   );
 
-  // Cải tiến: Làm rõ hơn xử lý giá trị hiển thị
   const getDisplayQuantity = useCallback(
     (item: CartItem) => {
-      // Nếu đang có giá trị nhập vào, ưu tiên hiển thị giá trị đó
       const inputValue = inputValues.get(item.id);
       if (inputValue !== undefined) {
         return inputValue;
       }
 
-      // Nếu đang có optimistic quantity, hiển thị giá trị đó
       const optimisticQty = optimisticQuantities.get(item.id);
       if (optimisticQty !== undefined) {
         return optimisticQty.toString();
       }
 
-      // Mặc định là giá trị từ server
       return item.quantity.toString();
     },
     [optimisticQuantities, inputValues],
   );
 
-  // Thêm hàm xử lý nút tăng/giảm số lượng - không hiển thị loading
   const handleQuantityButtonClick = useCallback(
     (itemId: string, change: number) => {
       const currentItem = cart?.cartItems.find((item) => item.id === itemId);
@@ -318,7 +301,6 @@ const Cart: React.FC = () => {
     [cart?.cartItems, optimisticQuantities, updateQuantity],
   );
 
-  // Thêm hàm tính tổng giá trị cho mỗi sản phẩm
   const getItemTotalPrice = useCallback(
     (item: CartItem) => {
       const quantity = optimisticQuantities.get(item.id) ?? item.quantity;
@@ -327,10 +309,8 @@ const Cart: React.FC = () => {
     [optimisticQuantities],
   );
 
-  // Cải tiến: Xử lý focus và blur cho input
   const handleInputFocus = useCallback(
     (itemId: string) => {
-      // Khi focus vào input, lưu giá trị hiện tại
       const currentItem = cart?.cartItems.find((item) => item.id === itemId);
       if (currentItem) {
         const qty = optimisticQuantities.get(itemId) ?? currentItem.quantity;
@@ -346,13 +326,11 @@ const Cart: React.FC = () => {
 
   const handleInputBlur = useCallback(
     (itemId: string) => {
-      // Khi blur khỏi input, xử lý giá trị cuối cùng
       const inputValue = inputValues.get(itemId);
       if (inputValue !== undefined) {
         const numValue = parseInt(inputValue);
 
         if (isNaN(numValue) || numValue < 1) {
-          // Nếu giá trị không hợp lệ, đặt về 1
           updateQuantity(itemId, 1, true);
           setInputValues((prev) => {
             const newMap = new Map(prev);
@@ -360,7 +338,6 @@ const Cart: React.FC = () => {
             return newMap;
           });
         } else if (numValue > 99) {
-          // Nếu vượt quá 99, giới hạn là 99
           updateQuantity(itemId, 99, true);
           setInputValues((prev) => {
             const newMap = new Map(prev);
@@ -373,13 +350,11 @@ const Cart: React.FC = () => {
     [inputValues, updateQuantity],
   );
 
-  // Toggle item selection
   const toggleItemSelection = useCallback(
     async (itemId: string) => {
       const currentItem = cart?.cartItems.find((item) => item.id === itemId);
       if (!currentItem) return;
 
-      // Optimistic update
       setCart((prevCart) => {
         if (!prevCart) return prevCart;
         return {
@@ -393,7 +368,7 @@ const Cart: React.FC = () => {
       });
 
       try {
-        const response = await cartService.toggleCartItem(
+        const response = await cartApi.toggleSelectCartItem(
           itemId,
           !currentItem.isSelected,
         );
@@ -403,17 +378,17 @@ const Cart: React.FC = () => {
             setCart(updatedCart);
           }
         }
-      } catch (error: any) {
-        if (error.response?.status !== 401) {
+      } catch (error: unknown) {
+        const err = error as AxiosError<{ message?: string }>;
+        if (err.response?.status !== 401) {
           toast.error("Không thể thay đổi trạng thái sản phẩm");
         }
-        await fetchCart(); // Revert on error
+        await fetchCart();
       }
     },
     [cart?.cartItems, fetchCart],
   );
 
-  // Remove selected items
   const removeSelectedItems = useCallback(async () => {
     if (!selectedItems?.length) {
       toast.error("Vui lòng chọn sản phẩm để xóa");
@@ -422,14 +397,13 @@ const Cart: React.FC = () => {
 
     try {
       await Promise.all(
-        selectedItems.map((item: CartItem) =>
-          cartService.removeCartItem(item.id),
-        ),
+        selectedItems.map((item: CartItem) => cartApi.removeCartItem(item.id)),
       );
       await fetchCart();
       toast.success(`Đã xóa ${selectedItems.length} sản phẩm`);
-    } catch (error: any) {
-      if (error.response?.status === 401) {
+    } catch (error: unknown) {
+      const err = error as AxiosError<{ message?: string }>;
+      if (err.response?.status === 401) {
         toast.error("Phiên đăng nhập đã hết hạn");
         navigate("/login");
         return;
@@ -438,7 +412,6 @@ const Cart: React.FC = () => {
     }
   }, [selectedItems, navigate, fetchCart]);
 
-  // Apply coupon
   const applyCoupon = useCallback(async () => {
     if (!couponCode.trim()) {
       toast.error("Vui lòng nhập mã giảm giá");
@@ -447,7 +420,7 @@ const Cart: React.FC = () => {
 
     setCouponLoading(true);
     try {
-      const response = await cartService.previewBeforeOrder({ couponCode });
+      const response = await cartApi.previewBeforeOrder({ couponCode });
 
       if (response.data.success) {
         if (response.data.preview?.couponApplied) {
@@ -462,22 +435,21 @@ const Cart: React.FC = () => {
         toast.error(response.data.message || "Mã giảm giá không hợp lệ");
         setAppliedCoupon(null);
       }
-    } catch (error: any) {
+    } catch (error: unknown) {
       setAppliedCoupon(null);
-      toast.error(error.response?.data?.message || "Mã giảm giá không hợp lệ");
+      const err = error as AxiosError<{ message?: string }>;
+      toast.error(err.response?.data?.message ?? "Mã giảm giá không hợp lệ");
     } finally {
       setCouponLoading(false);
     }
   }, [couponCode]);
 
-  // Remove coupon
   const removeCoupon = useCallback(async () => {
     setCouponCode("");
     setAppliedCoupon(null);
     toast.success("Đã hủy mã giảm giá");
   }, []);
 
-  // Select all items
   const selectAllItems = useCallback(async () => {
     if (!availableItems.length) return;
 
@@ -485,7 +457,6 @@ const Cart: React.FC = () => {
       (item: CartItem) => item.isSelected,
     );
 
-    // Optimistic update
     setCart((prevCart) => {
       if (!prevCart) return prevCart;
       return {
@@ -499,17 +470,16 @@ const Cart: React.FC = () => {
     try {
       for (const item of availableItems) {
         if (item.isSelected === allSelected) {
-          await cartService.toggleCartItem(item.id, !allSelected);
+          await cartApi.toggleSelectCartItem(item.id, !allSelected);
         }
       }
       await fetchCart();
-    } catch (error) {
+    } catch {
       toast.error("Không thể thay đổi trạng thái sản phẩm");
       fetchCart();
     }
   }, [availableItems, fetchCart]);
 
-  // Proceed to checkout
   const proceedToCheckout = useCallback(() => {
     if (!selectedItems?.length) {
       toast.error("Vui lòng chọn sản phẩm để thanh toán");
@@ -518,11 +488,11 @@ const Cart: React.FC = () => {
     navigate("/order-confirmation");
   }, [selectedItems, navigate]);
 
-  // Cleanup
   useEffect(() => {
+    const timeoutMap = updateTimeouts.current;
     return () => {
       debouncedUpdateQuantity.cancel();
-      updateTimeouts.current.forEach((timeout) => clearTimeout(timeout));
+      timeoutMap.forEach((timeout) => clearTimeout(timeout));
     };
   }, [debouncedUpdateQuantity]);
 
@@ -780,7 +750,8 @@ const Cart: React.FC = () => {
                           </div>
                           <div className="text-sm text-green-600">
                             Giảm{" "}
-                            {appliedCoupon.type === "percentage"
+                            {appliedCoupon.type === "percent" ||
+                            appliedCoupon.type === "percentage"
                               ? `${appliedCoupon.value}%`
                               : `${appliedCoupon.value.toLocaleString()}đ`}
                           </div>
@@ -825,14 +796,15 @@ const Cart: React.FC = () => {
                       <span>{optimisticTotals.subTotal.toLocaleString()}đ</span>
                     </div>
 
-                    {selectedItems.length > 0 && previewData?.discount > 0 && (
-                      <div className="flex justify-between text-green-600">
-                        <span>Giảm giá</span>
-                        <span>
-                          -{(previewData.discount || 0).toLocaleString()}đ
-                        </span>
-                      </div>
-                    )}
+                    {selectedItems.length > 0 &&
+                      (previewData?.discount ?? 0) > 0 && (
+                        <div className="flex justify-between text-green-600">
+                          <span>Giảm giá</span>
+                          <span>
+                            -{(previewData?.discount ?? 0).toLocaleString()}đ
+                          </span>
+                        </div>
+                      )}
 
                     <div className="flex justify-between text-gray-600">
                       <span className="flex items-center space-x-1">

@@ -37,6 +37,16 @@ export interface CartItem {
   unavailableReason?: string;
 }
 
+export interface CartPreviewLineItem {
+  productName: string;
+  color: { name: string; code: string };
+  sizeValue: string | number;
+  price: number;
+  quantity: number;
+  image: string;
+  totalPrice: number;
+}
+
 export interface Cart {
   id: string;
   userId: string;

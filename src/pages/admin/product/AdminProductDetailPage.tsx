@@ -212,7 +212,7 @@ const AdminProductDetailPage: React.FC = () => {
     });
     setEditError(null);
     brandApi
-      .getAll()
+      .getBrands()
       .then((r) =>
         setBrands((r.data.data as { _id: string; name: string }[]) || []),
       );
@@ -578,8 +578,7 @@ const AdminProductDetailPage: React.FC = () => {
                       0,
                     );
                     const mainImg =
-                      v.images?.find((i) => i.isMain) ||
-                      v.images?.[0];
+                      v.images?.find((i) => i.isMain) || v.images?.[0];
                     return (
                       <div
                         key={v.id}
