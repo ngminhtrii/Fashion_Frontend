@@ -187,9 +187,11 @@ export function normalizeOrderListApiRow(raw: unknown): Order {
       method,
       paymentStatus,
       transactionId:
-        r.paymentTransactionId != null
-          ? String(r.paymentTransactionId)
-          : undefined,
+        paymentObj?.transactionId != null
+          ? String(paymentObj.transactionId)
+          : r.paymentTransactionId != null
+            ? String(r.paymentTransactionId)
+            : undefined,
       paidAt: paidAtNested ?? paidAtTop,
     },
     paymentHistory: Array.isArray(r.paymentHistory)
