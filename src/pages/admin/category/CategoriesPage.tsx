@@ -2,6 +2,8 @@ import React, { useState, useEffect, useMemo } from "react";
 import { HiOutlineInbox } from "react-icons/hi2";
 import { IoIosSearch } from "react-icons/io";
 import { categoryApi } from "../../../repositories/category.repository";
+import { uploadBannerFile } from "../../../repositories/homepage-settings.repository";
+import { categoryPublicApi } from "../../../repositories/category-public.repository";
 import {
   CATEGORY_TYPE_LABELS,
   type CategoryType,
@@ -15,6 +17,9 @@ interface Category {
   slug: string;
   type: CategoryType;
   description: string;
+  bannerTitle?: string | null;
+  bannerSubtitle?: string | null;
+  bannerImageUrl?: string | null;
   isActive: boolean;
   deletedAt: string | null;
   deletedById: string | null;
@@ -58,8 +63,12 @@ const EditCategoryModal: React.FC<{
     name: category.name,
     type: category.type,
     description: category.description,
+    bannerTitle: category.bannerTitle ?? "",
+    bannerSubtitle: category.bannerSubtitle ?? "",
+    bannerImageUrl: category.bannerImageUrl ?? "",
   });
   const [loading, setLoading] = useState(false);
+  const [uploadingBanner, setUploadingBanner] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   const handleChange = (
@@ -77,6 +86,7 @@ const EditCategoryModal: React.FC<{
     setError(null);
     try {
       await categoryApi.update(category.id, formData);
+      categoryPublicApi.invalidateListCache();
       onSuccess();
       onClose();
     } catch {
@@ -88,7 +98,7 @@ const EditCategoryModal: React.FC<{
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4 backdrop-blur-[1px]">
-      <div className="relative w-full max-w-md rounded-2xl border border-slate-200 bg-white p-6 shadow-xl sm:p-8">
+      <div className="relative w-full max-w-lg rounded-2xl border border-slate-200 bg-white p-6 shadow-xl sm:p-8">
         <button
           type="button"
           onClick={onClose}
@@ -160,6 +170,85 @@ const EditCategoryModal: React.FC<{
               rows={4}
               className="mt-2 block w-full resize-y rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm text-slate-900 shadow-sm transition-colors duration-200 focus:border-slate-300 focus:outline-none focus:ring-2 focus:ring-slate-900/10"
             />
+          </div>
+          <div className="rounded-xl border border-slate-200 bg-slate-50/80 p-4 space-y-3">
+            <p className="text-sm font-semibold text-slate-800">Banner trang danh mục</p>
+            <div>
+              <label
+                htmlFor="edit-cat-banner-title"
+                className="block text-xs font-medium text-slate-600"
+              >
+                Tiêu đề banner
+              </label>
+              <input
+                id="edit-cat-banner-title"
+                type="text"
+                name="bannerTitle"
+                value={formData.bannerTitle}
+                onChange={handleChange}
+                className="mt-1 block w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm"
+                placeholder="VD: ÁO KHOÁC"
+              />
+            </div>
+            <div>
+              <label
+                htmlFor="edit-cat-banner-sub"
+                className="block text-xs font-medium text-slate-600"
+              >
+                Phụ đề banner
+              </label>
+              <input
+                id="edit-cat-banner-sub"
+                type="text"
+                name="bannerSubtitle"
+                value={formData.bannerSubtitle}
+                onChange={handleChange}
+                className="mt-1 block w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm"
+                placeholder="VD: JACKETS"
+              />
+            </div>
+            <div>
+              <label
+                htmlFor="edit-cat-banner-url"
+                className="block text-xs font-medium text-slate-600"
+              >
+                URL ảnh banner
+              </label>
+              <input
+                id="edit-cat-banner-url"
+                type="url"
+                name="bannerImageUrl"
+                value={formData.bannerImageUrl}
+                onChange={handleChange}
+                className="mt-1 block w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm"
+                placeholder="https://..."
+              />
+              <div className="mt-2 flex flex-wrap items-center gap-2">
+                <input
+                  type="file"
+                  accept="image/*"
+                  className="block w-full text-xs text-slate-600 file:mr-2 file:rounded-lg file:border-0 file:bg-slate-900 file:px-3 file:py-1.5 file:text-xs file:font-medium file:text-white"
+                  onChange={async (e) => {
+                    const file = e.target.files?.[0];
+                    if (!file) return;
+                    setUploadingBanner(true);
+                    setError(null);
+                    try {
+                      const { url } = await uploadBannerFile(file);
+                      setFormData((prev) => ({ ...prev, bannerImageUrl: url }));
+                    } catch {
+                      setError("Tải ảnh banner thất bại.");
+                    } finally {
+                      setUploadingBanner(false);
+                      e.target.value = "";
+                    }
+                  }}
+                />
+                {uploadingBanner && (
+                  <span className="text-xs text-slate-500">Đang tải ảnh...</span>
+                )}
+              </div>
+            </div>
           </div>
           {error && <div className="text-sm text-red-600">{error}</div>}
           <div className="flex flex-wrap justify-end gap-3 pt-2">

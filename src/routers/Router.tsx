@@ -12,6 +12,7 @@ import MainLayout from "./layout/MainLayout";
 import Dashboard from "../pages/admin/dashboard/Dashboard";
 import ListCustomerPage from "../pages/admin/user/CustomerPage";
 import ListCategoriesPage from "../pages/admin/category/CategoriesPage";
+import HomepageSettingsPage from "../pages/admin/site/HomepageSettingsPage";
 import ListOrderPage from "../pages/admin/order/OrderPage";
 import CartPage from "../pages/main/cart/CartPage";
 import UserInformationPage from "../pages/main/user/UserInformationPage";
@@ -63,6 +64,7 @@ const AppRouter = () => {
         <Route path="products/discount" element={<DiscountPage />} />
         <Route path="users" element={<ListCustomerPage />} />
         <Route path="categories" element={<ListCategoriesPage />} />
+        <Route path="homepage" element={<HomepageSettingsPage />} />
         <Route path="brand" element={<BrandPage />} />
         <Route path="color" element={<ColorPage />} />
         <Route path="size" element={<SizePage />} />

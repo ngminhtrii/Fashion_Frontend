@@ -45,6 +45,25 @@ const buildOfflinePayload = (url?: string, method?: string) => {
     };
   }
 
+  if (normalizedUrl.includes("homepage-settings")) {
+    return {
+      success: true,
+      message: "Offline mode: real API is disabled",
+      data: {
+        id: "default",
+        heroTitle: "",
+        heroSubtitle: "",
+        heroImageUrl: "",
+        heroButtonText: "",
+        heroButtonLink: "/products",
+        sideTitle: "",
+        sideSubtitle: "",
+        sideImageUrl: "",
+        updatedAt: new Date().toISOString(),
+      },
+    };
+  }
+
   return basePayload;
 };
 

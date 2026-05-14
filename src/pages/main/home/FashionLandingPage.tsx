@@ -17,6 +17,9 @@ import { productPublicService } from "../../../repositories/product.repository";
 import { fashionHomeMockData } from "../../../mocks/fashionHomeMockData";
 import { publicCouponService } from "../../../repositories/coupon.repository";
 import type { Coupon } from "../../../models/coupon.model";
+import type { HomepageSettings } from "../../../models/homepage-settings.model";
+import { homepageSettingsApi } from "../../../repositories/homepage-settings.repository";
+import OptimizedBannerImg from "../../../components/media/OptimizedBannerImg";
 
 const FashionLandingPage: React.FC = () => {
   const navigate = useNavigate();
@@ -27,10 +30,12 @@ const FashionLandingPage: React.FC = () => {
   const [productsError, setProductsError] = useState<string | null>(null);
   const [featuredCoupons, setFeaturedCoupons] = useState<Coupon[]>([]);
   const [isLoadingCoupons, setIsLoadingCoupons] = useState<boolean>(true);
+  const [homepageSettings, setHomepageSettings] =
+    useState<HomepageSettings | null>(null);
+  const [isLoadingHomepage, setIsLoadingHomepage] = useState<boolean>(true);
+  const [homepageError, setHomepageError] = useState<string | null>(null);
 
   const policyIcons = [FiTruck, FiRefreshCw, FiCreditCard, FiPhoneCall];
-  const heroImage = fashionHomeMockData.bannerImages[0];
-  const sideImage = fashionHomeMockData.bannerImages[1];
   const fashionNews = [...featuredProducts, ...newArrivals].slice(0, 3);
 
   const formatNewsDate = (date?: string) => {
@@ -49,6 +54,42 @@ const FashionLandingPage: React.FC = () => {
     if (!iso) return "";
     return new Date(iso).toLocaleDateString("vi-VN");
   };
+
+  useEffect(() => {
+    let cancelled = false;
+    (async () => {
+      try {
+        setIsLoadingHomepage(true);
+        setHomepageError(null);
+        const data = await homepageSettingsApi.getPublic();
+        if (!cancelled) setHomepageSettings(data);
+      } catch {
+        if (!cancelled) {
+          setHomepageError("Không tải được banner trang chủ");
+          setHomepageSettings(null);
+        }
+      } finally {
+        if (!cancelled) setIsLoadingHomepage(false);
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  useEffect(() => {
+    const hero = homepageSettings?.heroImageUrl?.trim();
+    if (!hero) return undefined;
+    const link = document.createElement("link");
+    link.rel = "preload";
+    link.as = "image";
+    link.href = hero;
+    link.setAttribute("fetchpriority", "high");
+    document.head.appendChild(link);
+    return () => {
+      if (link.parentNode) link.parentNode.removeChild(link);
+    };
+  }, [homepageSettings?.heroImageUrl]);
 
   useEffect(() => {
     const fetchHomeProducts = async () => {
@@ -131,61 +172,84 @@ const FashionLandingPage: React.FC = () => {
   return (
     <div className="min-h-screen bg-stone-50 text-stone-900">
       <section className="container mx-auto px-4 md:px-6 py-6 md:py-8 grid grid-cols-1 lg:grid-cols-3 gap-4 md:gap-5">
-        <div className="lg:col-span-2 relative overflow-hidden rounded-2xl shadow-[0_20px_60px_rgba(0,0,0,0.16)]">
-          <img
-            src={heroImage.imageUrl}
-            alt={heroImage.alt}
-            className="w-full h-[500px] md:h-[560px] object-cover"
-          />
-          <div className="absolute inset-0 bg-gradient-to-r from-black/70 via-black/35 to-black/15" />
-          <div className="absolute top-5 left-5 md:top-7 md:left-7 rounded-full border border-white/35 bg-white/15 px-3 py-1.5 text-white text-xs uppercase tracking-[0.16em] backdrop-blur-sm">
-            New Season 2026
-          </div>
-          <div className="absolute bottom-6 left-6 right-6 md:bottom-8 md:left-8 md:right-8 text-white">
-            <p className="text-xs md:text-sm uppercase tracking-[0.18em] text-white/90">
-              Bộ sưu tập mới
-            </p>
-            <h2 className="mt-2 text-3xl md:text-5xl font-semibold leading-tight tracking-tight">
-              TechUrban Fashion 2026
-            </h2>
-            <p className="mt-3 md:mt-4 text-sm md:text-base text-white/90 max-w-xl">
-              Định hình phong cách đô thị hiện đại với phom dáng tinh gọn, chất
-              liệu cao cấp và các điểm nhấn mang hơi thở runway.
-            </p>
-            <Link
-              to="/products"
-              className="inline-flex items-center mt-6 px-5 py-2.5 bg-white text-stone-900 rounded-full font-semibold transition-colors duration-200 hover:bg-stone-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-stone-900"
-            >
-              Khám phá ngay <FiArrowRight className="ml-2" />
-            </Link>
-            <div className="mt-5 md:mt-6 flex flex-wrap items-center gap-2.5 md:gap-3 text-xs md:text-sm">
-              <div className="rounded-full border border-white/30 bg-black/25 px-3 py-1.5">
-                <span className="font-semibold">+2.000</span> sản phẩm
-              </div>
-              <div className="rounded-full border border-white/30 bg-black/25 px-3 py-1.5">
-                <span className="font-semibold">4.9/5</span> đánh giá khách hàng
-              </div>
+        <div className="lg:col-span-2 relative overflow-hidden rounded-2xl shadow-[0_20px_60px_rgba(0,0,0,0.16)] bg-stone-200">
+          {isLoadingHomepage ? (
+            <div className="h-[500px] md:h-[560px] flex items-center justify-center text-stone-600 text-sm">
+              Đang tải banner...
             </div>
-          </div>
+          ) : homepageError ? (
+            <div className="h-[320px] md:h-[560px] flex items-center justify-center text-red-600 px-6 text-center text-sm">
+              {homepageError}
+            </div>
+          ) : (
+            <>
+              <OptimizedBannerImg
+                src={homepageSettings?.heroImageUrl}
+                alt={homepageSettings?.heroTitle?.trim() || "Banner trang chủ"}
+                className="w-full h-[500px] md:h-[560px] object-cover"
+                loading="eager"
+                fetchPriority="high"
+              />
+              <div className="absolute inset-0 bg-gradient-to-r from-black/70 via-black/35 to-black/15" />
+              <div className="absolute top-5 left-5 md:top-7 md:left-7 rounded-full border border-white/35 bg-white/15 px-3 py-1.5 text-white text-xs uppercase tracking-[0.16em] backdrop-blur-sm">
+                New Season 2026
+              </div>
+              <div className="absolute bottom-6 left-6 right-6 md:bottom-8 md:left-8 md:right-8 text-white">
+                <h2 className="text-3xl md:text-5xl font-semibold leading-tight tracking-tight">
+                  {homepageSettings?.heroTitle?.trim() ||
+                    fashionHomeMockData.brandName}
+                </h2>
+                {homepageSettings?.heroSubtitle?.trim() ? (
+                  <p className="mt-3 md:mt-4 text-sm md:text-base text-white/90 max-w-xl">
+                    {homepageSettings.heroSubtitle}
+                  </p>
+                ) : null}
+                <Link
+                  to={homepageSettings?.heroButtonLink?.trim() || "/products"}
+                  className="inline-flex items-center mt-6 px-5 py-2.5 bg-white text-stone-900 rounded-full font-semibold transition-colors duration-200 hover:bg-stone-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-stone-900"
+                >
+                  {homepageSettings?.heroButtonText?.trim() || "Khám phá ngay"}{" "}
+                  <FiArrowRight className="ml-2" />
+                </Link>
+                <div className="mt-5 md:mt-6 flex flex-wrap items-center gap-2.5 md:gap-3 text-xs md:text-sm">
+                  <div className="rounded-full border border-white/30 bg-black/25 px-3 py-1.5">
+                    <span className="font-semibold">+2.000</span> sản phẩm
+                  </div>
+                  <div className="rounded-full border border-white/30 bg-black/25 px-3 py-1.5">
+                    <span className="font-semibold">4.9/5</span> đánh giá khách
+                    hàng
+                  </div>
+                </div>
+              </div>
+            </>
+          )}
         </div>
-        <div className="relative overflow-hidden rounded-2xl shadow-[0_20px_60px_rgba(0,0,0,0.14)]">
-          <img
-            src={sideImage.imageUrl}
-            alt={sideImage.alt}
-            className="w-full h-[500px] md:h-[560px] object-cover"
-          />
-          <div className="absolute inset-0 bg-gradient-to-t from-black/65 via-black/25 to-transparent" />
-          <div className="absolute bottom-6 left-6 right-6 text-white">
-            <p className="text-xs uppercase tracking-[0.16em] text-white/85">
-              Mix & Match
-            </p>
-            <h3 className="mt-2 text-2xl md:text-3xl font-semibold leading-tight">
-              Style mới mỗi ngày
-            </h3>
-            <p className="mt-2 text-sm text-white/90">
-              Gợi ý outfit theo xu hướng và thời tiết trong tuần.
-            </p>
-          </div>
+        <div className="relative overflow-hidden rounded-2xl shadow-[0_20px_60px_rgba(0,0,0,0.14)] bg-stone-200">
+          {isLoadingHomepage ? (
+            <div className="h-[500px] md:h-[560px]" />
+          ) : homepageError ? null : (
+            <>
+              <OptimizedBannerImg
+                src={homepageSettings?.sideImageUrl}
+                alt={homepageSettings?.sideTitle?.trim() || "Banner phụ"}
+                className="w-full h-[500px] md:h-[560px] object-cover"
+                loading="lazy"
+              />
+              <div className="absolute inset-0 bg-gradient-to-t from-black/65 via-black/25 to-transparent" />
+              <div className="absolute bottom-6 left-6 right-6 text-white">
+                {homepageSettings?.sideTitle?.trim() ? (
+                  <h3 className="text-2xl md:text-3xl font-semibold leading-tight">
+                    {homepageSettings.sideTitle}
+                  </h3>
+                ) : null}
+                {homepageSettings?.sideSubtitle?.trim() ? (
+                  <p className="mt-2 text-sm text-white/90">
+                    {homepageSettings.sideSubtitle}
+                  </p>
+                ) : null}
+              </div>
+            </>
+          )}
         </div>
       </section>
 
@@ -252,7 +316,7 @@ const FashionLandingPage: React.FC = () => {
             </h2>
           </div>
           <Link
-            to="/products?sort=popular"
+            to="/products?sort=rating"
             className="text-sm font-semibold text-stone-700 inline-flex items-center gap-1 transition-colors duration-200 hover:text-stone-950 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-stone-900 rounded-full px-3 py-1.5"
           >
             Xem tất cả <FiChevronRight />
@@ -413,9 +477,7 @@ const FashionLandingPage: React.FC = () => {
                   <article
                     key={item.id}
                     className="bg-stone-50 border border-stone-200 rounded-xl overflow-hidden cursor-pointer transition-colors duration-200 hover:border-stone-400"
-                    onClick={() =>
-                      navigate(`/product/${item.slug || item.id}`)
-                    }
+                    onClick={() => navigate(`/product/${item.slug || item.id}`)}
                   >
                     <img
                       src={thumbnail}

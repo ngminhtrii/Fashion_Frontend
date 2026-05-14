@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef } from "react";
+import React, { useState, useEffect, useRef, useMemo } from "react";
 import { BiSearch } from "react-icons/bi";
 import {
   AiOutlineShoppingCart,
@@ -11,6 +11,12 @@ import type { FilterSearchSuggestion } from "../../models/response/filter-sugges
 import { filterService } from "../../repositories/filter.repository";
 import { useAuth } from "../../hooks/useAuth";
 import { fashionHomeMockData } from "../../mocks/fashionHomeMockData";
+import type { Category } from "../../models/category.model";
+import { categoryPublicApi } from "../../repositories/category-public.repository";
+import {
+  CATEGORY_TYPE_LABELS,
+  type CategoryType,
+} from "../../repositories/mock-admin-data.repository";
 // @ts-expect-error - Ignore type error
 import "@fontsource/lobster";
 
@@ -25,6 +31,35 @@ const MainNavbar = () => {
   const searchRef = useRef<HTMLDivElement>(null);
   const megaMenuRef = useRef<HTMLDivElement>(null);
   const closeMenuTimeoutRef = useRef<number | null>(null);
+  const [categories, setCategories] = useState<Category[]>([]);
+
+  const megaColumns = useMemo(() => {
+    const byType: Partial<Record<CategoryType, Category[]>> = {};
+    for (const c of categories) {
+      const t = (c.type || "clothing") as CategoryType;
+      if (!byType[t]) byType[t] = [];
+      byType[t]!.push(c);
+    }
+    return (Object.keys(byType) as CategoryType[]).map((type) => ({
+      title: CATEGORY_TYPE_LABELS[type] || type,
+      items: byType[type]!,
+    }));
+  }, [categories]);
+
+  useEffect(() => {
+    let cancelled = false;
+    (async () => {
+      try {
+        const list = await categoryPublicApi.listActive();
+        if (!cancelled) setCategories(list.filter((c) => c.slug));
+      } catch {
+        if (!cancelled) setCategories([]);
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
   const clearCloseMenuTimeout = () => {
     if (closeMenuTimeoutRef.current !== null) {
@@ -94,7 +129,7 @@ const MainNavbar = () => {
   const handleSearch = (e: React.FormEvent) => {
     e.preventDefault();
     if (searchQuery.trim()) {
-      navigate(`/products?name=${encodeURIComponent(searchQuery.trim())}`);
+      navigate(`/products?search=${encodeURIComponent(searchQuery.trim())}`);
       setShowSuggestions(false);
       setSearchQuery("");
     }
@@ -107,7 +142,9 @@ const MainNavbar = () => {
     if (suggestion.type === "product") {
       navigate(`/product/${suggestion.slug || suggestion.id}`);
     } else if (suggestion.type === "category") {
-      navigate(`/products?category=${suggestion.id}`);
+      navigate(
+        `/products?categorySlug=${encodeURIComponent(suggestion.slug || suggestion.id)}`,
+      );
     } else if (suggestion.type === "brand") {
       navigate(`/products?brand=${suggestion.id}`);
     }
@@ -165,7 +202,7 @@ const MainNavbar = () => {
           </li>
           <li>
             <Link
-              to="/products?section=new"
+              to="/products?sort=newest"
               className="hover:text-blue-600 transition-colors font-medium"
               onMouseEnter={() => {
                 clearCloseMenuTimeout();
@@ -177,7 +214,7 @@ const MainNavbar = () => {
           </li>
           <li>
             <Link
-              to="/products?section=best"
+              to="/products?sort=rating"
               className="hover:text-blue-600 transition-colors font-medium"
               onMouseEnter={() => {
                 clearCloseMenuTimeout();
@@ -318,8 +355,7 @@ const MainNavbar = () => {
         </ul>
       </div>
 
-      {activeMegaMenu === "products" &&
-        fashionHomeMockData.navbar.megaMenu.panels.products && (
+      {activeMegaMenu === "products" && (
           <div
             className="hidden lg:block absolute left-1/2 -translate-x-1/2 top-full mt-1 w-[90vw] max-w-5xl bg-gray-50 border border-gray-200 shadow-lg rounded-2xl"
             onMouseEnter={() => {
@@ -330,26 +366,30 @@ const MainNavbar = () => {
           >
             <div className="px-5 py-5 grid grid-cols-12 gap-5">
               <div className="col-span-9 grid grid-cols-3 gap-5">
-                {fashionHomeMockData.navbar.megaMenu.panels.products.columns.map(
-                  (col) => (
+                {megaColumns.length === 0 ? (
+                  <div className="col-span-3 text-sm text-gray-500 py-4">
+                    Chưa có danh mục hiển thị.
+                  </div>
+                ) : (
+                  megaColumns.map((col) => (
                     <div key={col.title}>
                       <h4 className="font-semibold text-gray-900 mb-2 text-sm">
                         {col.title}
                       </h4>
                       <div className="space-y-1.5">
-                        {col.links.map((link) => (
+                        {col.items.map((c) => (
                           <Link
-                            key={link.label}
-                            to={link.to}
+                            key={c.id}
+                            to={`/products?categorySlug=${encodeURIComponent(c.slug || "")}`}
                             className="block text-gray-700 hover:text-black text-sm"
                             onClick={() => setActiveMegaMenu(null)}
                           >
-                            {link.label}
+                            {c.name}
                           </Link>
                         ))}
                       </div>
                     </div>
-                  ),
+                  ))
                 )}
               </div>
               <div className="col-span-3 space-y-3">
@@ -363,6 +403,7 @@ const MainNavbar = () => {
                         src={promo.imageUrl}
                         alt={promo.title}
                         className="w-full h-24 object-cover"
+                        loading="lazy"
                       />
                       <div className="absolute inset-0 bg-black/25" />
                       <span className="absolute bottom-2 left-2 text-white text-sm font-medium">

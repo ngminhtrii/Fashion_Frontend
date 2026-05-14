@@ -57,12 +57,12 @@ const AdminSidebar = () => {
     },
     { name: "Products", href: "/admin/products", icon: GrCube },
     { name: "Categories", href: "/admin/categories", icon: GrClipboard },
+    { name: "Homepage", href: "/admin/homepage", icon: GrSettingsOption },
     { name: "Brand", href: "/admin/brand", icon: FaTrademark },
     { name: "Color", href: "/admin/color", icon: FaPalette },
     { name: "Size", href: "/admin/size", icon: FaRulerCombined },
     { name: "Orders", href: "/admin/orders", icon: GrCart },
     { name: "Coupon", href: "/admin/products/discount", icon: FaGift },
-    { name: "Settings", href: "/admin/settings", icon: GrSettingsOption },
   ];
 
   const { pathname } = useLocation();
