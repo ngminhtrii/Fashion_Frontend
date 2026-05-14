@@ -29,15 +29,19 @@ const LoginForm: React.FC = () => {
       const defaultPath = "/";
 
       const finalPath =
-        redirectParam && redirectParam.startsWith("/") && !redirectParam.startsWith("//")
+        redirectParam &&
+        redirectParam.startsWith("/") &&
+        !redirectParam.startsWith("//")
           ? redirectParam
           : defaultPath;
 
       navigate(finalPath);
     } catch (error: unknown) {
-      console.error("🚨 Đăng nhập thất bại:", error);
+      console.error("Đăng nhập thất bại:", error);
       const axiosError = error as {
-        response?: { data?: { errors?: Array<{ msg: string }>; message?: string } };
+        response?: {
+          data?: { errors?: Array<{ msg: string }>; message?: string };
+        };
         message?: string;
         code?: string;
       };
@@ -49,11 +53,9 @@ const LoginForm: React.FC = () => {
         axiosError.response.data.errors.length > 0
       ) {
         errorMessage = axiosError.response.data.errors[0].msg;
-      }
-      else if (axiosError.response?.data?.message) {
+      } else if (axiosError.response?.data?.message) {
         errorMessage = axiosError.response.data.message;
-      }
-      else if (axiosError.message) {
+      } else if (axiosError.message) {
         if (
           axiosError.message.includes("Network Error") ||
           axiosError.code === "ERR_NETWORK"

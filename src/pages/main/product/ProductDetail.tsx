@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useCallback, useMemo } from "react";
 import { useAuth } from "../../../hooks/useAuth";
 import { useNavigate } from "react-router-dom";
-import { cartService } from "../../../repositories/cart.repository";
+import { cartApi } from "../../../repositories/cart.repository";
 import wishlistService from "../../../repositories/wishlist.repository";
 import { ProductCardProduct } from "../../../repositories/product.repository";
 import { AiOutlineHeart, AiFillHeart } from "react-icons/ai";
@@ -571,7 +571,7 @@ const ProductDetail: React.FC<ProductDetailProps> = ({
 
     setLoadingAdd(true);
     try {
-      const response = await cartService.addToCart({
+      const response = await cartApi.addToCart({
         variantId,
         sizeId: selectedSizeId,
         quantity: selectedQuantity,
@@ -626,7 +626,7 @@ const ProductDetail: React.FC<ProductDetailProps> = ({
         return;
       }
 
-      const response = await cartService.addToCart({
+      const response = await cartApi.addToCart({
         variantId,
         sizeId: selectedSizeId,
         quantity: selectedQuantity,

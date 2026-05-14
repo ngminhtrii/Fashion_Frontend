@@ -11,12 +11,14 @@ export type { CartOrderPreviewResponse } from "../models/response/cart-order-pre
 export type { PreviewOrderResponse } from "../models/response/preview-order-response.model";
 export type { CartApiResponse } from "../models/response/cart-api-response.model";
 
+const CART = "/api/v1/cart";
+
 export const cartApi = {
   /**
    * Lấy giỏ hàng hiện tại
    * @returns {Promise<AxiosResponse<Cart>>}
    */
-  getCart: () => axiosInstanceAuth.get("/api/v1/cart"),
+  getCart: () => axiosInstanceAuth.get(CART),
 
   /**
    * Thêm sản phẩm vào giỏ hàng
@@ -24,7 +26,7 @@ export const cartApi = {
    * @returns {Promise<AxiosResponse<Cart>>}
    */
   addToCart: (data: AddToCartRequest) =>
-    axiosInstanceAuth.post("/api/v1/cart/items", data),
+    axiosInstanceAuth.post(`${CART}/items`, data),
 
   /**
    * Cập nhật số lượng sản phẩm
@@ -33,7 +35,7 @@ export const cartApi = {
    * @returns {Promise<AxiosResponse<Cart>>}
    */
   updateCartItem: (itemId: string, data: UpdateCartItemRequest) =>
-    axiosInstanceAuth.put(`/api/v1/cart/items/${itemId}`, data),
+    axiosInstanceAuth.put(`${CART}/items/${itemId}`, data),
 
   /**
    * Toggle chọn sản phẩm
@@ -42,7 +44,7 @@ export const cartApi = {
    * @returns {Promise<AxiosResponse<Cart>>}
    */
   toggleSelectCartItem: (itemId: string, isSelected: boolean) =>
-    axiosInstanceAuth.patch(`/api/v1/cart/items/${itemId}/select`, {
+    axiosInstanceAuth.patch(`${CART}/items/${itemId}/select`, {
       isSelected,
     }),
 
@@ -50,7 +52,7 @@ export const cartApi = {
    * Xóa sản phẩm đã chọn
    * @returns {Promise<AxiosResponse<Cart>>}
    */
-  removeSelectedItems: () => axiosInstanceAuth.delete("/api/v1/cart/items"),
+  removeSelectedItems: () => axiosInstanceAuth.delete(`${CART}/items`),
 
   /**
    * Xóa một sản phẩm trong giỏ
@@ -58,13 +60,13 @@ export const cartApi = {
    * @returns {Promise<AxiosResponse<Cart>>}
    */
   removeCartItem: (itemId: string) =>
-    axiosInstanceAuth.delete(`/api/v1/cart/items/${itemId}`),
+    axiosInstanceAuth.delete(`${CART}/items/${itemId}`),
 
   /**
    * Xóa toàn bộ giỏ hàng
    * @returns {Promise<AxiosResponse<Cart>>}
    */
-  clearCart: () => axiosInstanceAuth.delete("/api/v1/cart"),
+  clearCart: () => axiosInstanceAuth.delete(CART),
 
   /**
    * Xem trước đơn hàng trước khi tạo
@@ -72,5 +74,5 @@ export const cartApi = {
    * @returns {Promise<AxiosResponse<Cart>>}
    */
   previewBeforeOrder: (data: PreviewOrderRequest = {}) =>
-    axiosInstanceAuth.post("/api/v1/cart/preview", data),
+    axiosInstanceAuth.post(`${CART}/preview`, data),
 };

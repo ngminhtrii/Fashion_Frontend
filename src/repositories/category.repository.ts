@@ -1,57 +1,80 @@
 import { axiosInstanceAuth } from "../utils/axiosIntance";
 
-const normalize = (entity: unknown): unknown => {
-  if (!entity || typeof entity !== "object") return entity;
-  if (Array.isArray(entity)) return entity.map(normalize);
-
-  const result: Record<string, any> = {};
-  Object.entries(entity).forEach(([key, value]) => {
-    result[key] = normalize(value);
-  });
-  return result;
-};
-
-const normalizeResponse = (payload: unknown) => {
-  const source =
-    payload && typeof payload === "object" ? (payload as Record<string, unknown>) : {};
-  const data = source.data;
-  return {
-    ...source,
-    data: Array.isArray(data) ? data.map(normalize) : normalize(data),
-  };
-};
+const CATEGORIES = "/api/v1/categories";
 
 export const categoryApi = {
+  /**
+   * Lấy danh sách các danh mục
+   * @returns {Promise<AxiosResponse<Category[]>>}
+   */
   getAll: async () => {
-    const res = await axiosInstanceAuth.get("/api/v1/categories");
-    return { ...res, data: normalizeResponse(res.data) };
+    return axiosInstanceAuth.get(CATEGORIES);
   },
+
+  /**
+   * Lấy danh sách các danh mục đã xóa
+   * @returns {Promise<AxiosResponse<Category[]>>}
+   */
   getDeleted: async () => {
-    const res = await axiosInstanceAuth.get("/api/v1/categories/deleted");
-    return { ...res, data: normalizeResponse(res.data) };
+    return axiosInstanceAuth.get(`${CATEGORIES}/deleted`);
   },
+
+  /**
+   * Lấy thông tin của một danh mục
+   * @param id - ID của danh mục
+   * @returns {Promise<AxiosResponse<Category>>}
+   */
   getById: async (id: string) => {
-    const res = await axiosInstanceAuth.get(`/api/v1/categories/${id}`);
-    return { ...res, data: normalizeResponse(res.data) };
+    return axiosInstanceAuth.get(`${CATEGORIES}/${id}`);
   },
+
+  /**
+   * Tạo mới một danh mục
+   * @param data - Dữ liệu của danh mục
+   * @returns {Promise<AxiosResponse<Category>>}
+   */
   create: async (data: Record<string, unknown>) => {
-    const res = await axiosInstanceAuth.post("/api/v1/categories", data);
-    return { ...res, data: normalizeResponse(res.data) };
+    return axiosInstanceAuth.post(CATEGORIES, data);
   },
+
+  /**
+   * Cập nhật thông tin của một danh mục
+   * @param id - ID của danh mục
+   * @param data - Dữ liệu của danh mục
+   * @returns {Promise<AxiosResponse<Category>>}
+   */
   update: async (id: string, data: Record<string, unknown>) => {
-    const res = await axiosInstanceAuth.put(`/api/v1/categories/${id}`, data);
-    return { ...res, data: normalizeResponse(res.data) };
+    return axiosInstanceAuth.put(`${CATEGORIES}/${id}`, data);
   },
+
+  /**
+   * Xóa một danh mục
+   * @param id - ID của danh mục
+   * @returns {Promise<AxiosResponse<void>>}
+   */
   delete: async (id: string) => {
-    const res = await axiosInstanceAuth.delete(`/api/v1/categories/${id}`);
-    return { ...res, data: normalizeResponse(res.data) };
+    return axiosInstanceAuth.delete(`${CATEGORIES}/${id}`);
   },
+
+  /**
+   * Khôi phục một danh mục đã xóa
+   * @param id - ID của danh mục
+   * @returns {Promise<AxiosResponse<void>>}
+   */
   restore: async (id: string) => {
-    const res = await axiosInstanceAuth.post(`/api/v1/categories/${id}/restore`);
-    return { ...res, data: normalizeResponse(res.data) };
+    return axiosInstanceAuth.post(`${CATEGORIES}/${id}/restore`);
   },
-  updateStatus: async (id: string, data: { is_active: boolean; cascade?: boolean }) => {
-    const res = await axiosInstanceAuth.patch(`/api/v1/categories/${id}/status`, data);
-    return { ...res, data: normalizeResponse(res.data) };
+
+  /**
+   * Cập nhật trạng thái của một danh mục
+   * @param id - ID của danh mục
+   * @param data - Dữ liệu của danh mục
+   * @returns {Promise<AxiosResponse<void>>}
+   */
+  updateStatus: async (
+    id: string,
+    data: { is_active: boolean; cascade?: boolean },
+  ) => {
+    return axiosInstanceAuth.patch(`${CATEGORIES}/${id}/status`, data);
   },
 };

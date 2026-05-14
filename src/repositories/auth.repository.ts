@@ -25,6 +25,8 @@ export type { LoginResponse } from "../models/response/login-response.model";
 export type { SessionInfo } from "../models/response/session-info-response.model";
 export type { User } from "../models/response/user-response.model";
 
+const AUTHENTICATION = "/api/v1/auth";
+
 const authService = {
   /**
    * Đăng nhập
@@ -35,7 +37,7 @@ const authService = {
   login: async (email: string, password: string) => {
     const payload: LoginRequest = { email, password };
     const response = await axiosInstance.post<AuthResponse<LoginPayload>>(
-      "/api/v1/auth/login",
+      `${AUTHENTICATION}/login`,
       payload,
     );
     return response.data;
@@ -48,7 +50,7 @@ const authService = {
    */
   register: async (data: RegisterRequest) => {
     const response = await axiosInstance.post<AuthResponse>(
-      "/api/v1/auth/register",
+      `${AUTHENTICATION}/register`,
       data,
     );
     return response;
@@ -59,7 +61,7 @@ const authService = {
    * @returns AuthResponse
    */
   logout: async () => {
-    return axiosInstanceAuth.delete("/api/v1/auth/logout");
+    return axiosInstanceAuth.delete(`${AUTHENTICATION}/logout`);
   },
 
   /**
@@ -68,7 +70,10 @@ const authService = {
    * @returns AuthResponse
    */
   verifyOtp: async (data: OtpVerificationRequest) => {
-    return axiosInstance.post<AuthResponse>("/api/v1/auth/verify-otp", data);
+    return axiosInstance.post<AuthResponse>(
+      `${AUTHENTICATION}/verify-otp`,
+      data,
+    );
   },
 
   /**
@@ -78,7 +83,7 @@ const authService = {
    */
   forgotPassword: async (data: ForgotPasswordRequest) => {
     return axiosInstance.post<AuthResponse>(
-      "/api/v1/auth/forgot-password",
+      `${AUTHENTICATION}/forgot-password`,
       data,
     );
   },
@@ -101,7 +106,7 @@ const authService = {
       confirmPassword,
     };
     return axiosInstance.post<AuthResponse>(
-      "/api/v1/auth/reset-password",
+      `${AUTHENTICATION}/reset-password`,
       payload,
     );
   },
@@ -113,7 +118,7 @@ const authService = {
    */
   changePassword: async (data: ChangePasswordRequest) => {
     return axiosInstanceAuth.post<AuthResponse>(
-      "/api/v1/auth/change-password",
+      `${AUTHENTICATION}/change-password`,
       data,
     );
   },
@@ -128,7 +133,7 @@ const authService = {
       refreshToken !== undefined && refreshToken !== "" ? { refreshToken } : {};
     const response = await axiosInstance.post<
       AuthResponse<{ accessToken: string }>
-    >("/api/v1/auth/refresh-token", body);
+    >(`${AUTHENTICATION}/refresh-token`, body);
     return response;
   },
 
@@ -137,7 +142,7 @@ const authService = {
    * @returns AuthResponse
    */
   getMe: async () => {
-    return axiosInstanceAuth.get<AuthResponse<User>>("/api/v1/auth/me");
+    return axiosInstanceAuth.get<AuthResponse<User>>(`${AUTHENTICATION}/me`);
   },
 
   /**
@@ -146,7 +151,10 @@ const authService = {
    * @returns AuthResponse
    */
   updateMe: async (data: UpdateProfileRequest) => {
-    return axiosInstanceAuth.patch<AuthResponse<User>>("/api/v1/auth/me", data);
+    return axiosInstanceAuth.patch<AuthResponse<User>>(
+      `${AUTHENTICATION}/me`,
+      data,
+    );
   },
 
   /**
@@ -154,7 +162,7 @@ const authService = {
    * @returns AuthResponse
    */
   deleteMe: async () => {
-    return axiosInstanceAuth.delete<AuthResponse>("/api/v1/auth/me");
+    return axiosInstanceAuth.delete<AuthResponse>(`${AUTHENTICATION}/me`);
   },
 
   /**
@@ -163,7 +171,7 @@ const authService = {
    */
   getSessions: async () => {
     return axiosInstanceAuth.get<AuthResponse<SessionInfo[]>>(
-      "/api/v1/auth/sessions",
+      `${AUTHENTICATION}/sessions`,
     );
   },
 
@@ -173,7 +181,7 @@ const authService = {
    * @returns AuthResponse
    */
   logoutSession: async (sessionId: string) => {
-    return axiosInstanceAuth.delete(`/api/v1/auth/sessions/${sessionId}`);
+    return axiosInstanceAuth.delete(`${AUTHENTICATION}/sessions/${sessionId}`);
   },
 
   /**
@@ -181,7 +189,7 @@ const authService = {
    * @returns AuthResponse
    */
   logoutAllOtherSessions: async () => {
-    return axiosInstanceAuth.delete("/api/v1/auth/sessions");
+    return axiosInstanceAuth.delete(`${AUTHENTICATION}/sessions`);
   },
 
   /**
@@ -189,7 +197,7 @@ const authService = {
    * @returns AuthResponse
    */
   logoutAll: async () => {
-    return axiosInstanceAuth.delete("/api/v1/auth/logout-all");
+    return axiosInstanceAuth.delete(`${AUTHENTICATION}/logout-all`);
   },
 };
 
