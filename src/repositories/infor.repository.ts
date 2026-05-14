@@ -1,88 +1,81 @@
+import type { UpsertAddressRequest } from "../models/request/upsert-address-request.model";
+import type { UpdateProfileRequest } from "../models/request/update-profile-request.model";
+import type { AddressResponse } from "../models/response/address-response.model";
+import type { AuthResponse } from "../models/response/auth-response.model";
+import type { ProfileResponse } from "../models/response/profile-response.model";
 import { axiosInstanceAuth } from "../utils/axiosIntance";
 
-export interface ProfileResponse {
-  id: string;
-  name: string;
-  email: string;
-  phone?: string | null;
-  role: string;
-  isVerified: boolean;
-  isActive: boolean;
-  avatarUrl?: string | null;
-  createdAt?: string;
-  updatedAt?: string;
-}
-
-export interface AddressResponse {
-  id: string;
-  name: string;
-  phone: string;
-  province: string;
-  district: string;
-  ward: string;
-  detail: string;
-  isDefault: boolean;
-  createdAt?: string;
-  updatedAt?: string;
-}
-
-export interface UpdateProfilePayload {
-  name?: string;
-  phone?: string;
-}
-
-export interface UpsertAddressPayload {
-  name: string;
-  phone: string;
-  province: string;
-  district: string;
-  ward: string;
-  detail: string;
-  isDefault?: boolean;
-}
-
-interface ApiEnvelope<T> {
-  success: boolean;
-  message: string;
-  data: T;
-}
+const USERS = "/api/v1/users";
 
 export const inforApi = {
+  /**
+   * Lấy thông tin người dùng
+   * @returns Thông tin người dùng
+   */
   getProfile: () =>
-    axiosInstanceAuth.get<ApiEnvelope<ProfileResponse>>("/api/v1/users/profile"),
+    axiosInstanceAuth.get<AuthResponse<ProfileResponse>>(`${USERS}/profile`),
 
+  /**
+   * Lấy danh sách địa chỉ người dùng
+   * @returns Danh sách địa chỉ người dùng
+   */
   getAddresses: () =>
-    axiosInstanceAuth.get<ApiEnvelope<AddressResponse[]>>("/api/v1/users/addresses"),
-
-  // Cập nhật thông tin người dùng
-  updateProfile: (data: UpdateProfilePayload) =>
-    axiosInstanceAuth.put<ApiEnvelope<ProfileResponse>>("/api/v1/users/profile", data),
-  // Cập nhật avatar (form-data)
-  updateAvatar: (formData: FormData) =>
-    axiosInstanceAuth.post(
-      "/api/v1/images/avatar",
-      formData,
-      {
-        headers: { "Content-Type": "multipart/form-data" },
-      },
+    axiosInstanceAuth.get<AuthResponse<AddressResponse[]>>(
+      `${USERS}/addresses`,
     ),
 
-  // Xóa avatar
-  deleteAvatar: () =>
-    axiosInstanceAuth.delete("/api/v1/images/avatar"),
-
-  // Thêm địa chỉ mới
-  addAddress: (data: UpsertAddressPayload) =>
-    axiosInstanceAuth.post<ApiEnvelope<AddressResponse>>("/api/v1/users/addresses", data),
-
-  // Cập nhật địa chỉ
-  updateAddress: (addressId: string, data: Partial<UpsertAddressPayload>) =>
-    axiosInstanceAuth.put(
-      `/api/v1/users/addresses/${addressId}`,
+  /**
+   * Cập nhật thông tin người dùng
+   * @param data - Dữ liệu cập nhật thông tin người dùng
+   * @returns Thông tin người dùng
+   */
+  updateProfile: (data: UpdateProfileRequest) =>
+    axiosInstanceAuth.put<AuthResponse<ProfileResponse>>(
+      `${USERS}/profile`,
       data,
     ),
 
-  // Xóa địa chỉ
+  /**
+   * Cập nhật avatar người dùng
+   * @param formData - Dữ liệu cập nhật avatar người dùng
+   * @returns Avatar người dùng
+   */
+  updateAvatar: (formData: FormData) =>
+    axiosInstanceAuth.post("/api/v1/images/avatar", formData, {
+      headers: { "Content-Type": "multipart/form-data" },
+    }),
+
+  /**
+   * Xóa avatar người dùng
+   * @returns Avatar người dùng
+   */
+  deleteAvatar: () => axiosInstanceAuth.delete("/api/v1/images/avatar"),
+
+  /**
+   * Thêm địa chỉ người dùng
+   * @param data - Dữ liệu thêm địa chỉ người dùng
+   * @returns Địa chỉ người dùng
+   */
+  addAddress: (data: UpsertAddressRequest) =>
+    axiosInstanceAuth.post<AuthResponse<AddressResponse>>(
+      `${USERS}/addresses`,
+      data,
+    ),
+
+  /**
+   * Cập nhật địa chỉ người dùng
+   * @param addressId - ID địa chỉ người dùng
+   * @param data - Dữ liệu cập nhật địa chỉ người dùng
+   * @returns Địa chỉ người dùng
+   */
+  updateAddress: (addressId: string, data: Partial<UpsertAddressRequest>) =>
+    axiosInstanceAuth.put(`${USERS}/addresses/${addressId}`, data),
+
+  /**
+   * Xóa địa chỉ người dùng
+   * @param addressId - ID địa chỉ người dùng
+   * @returns Địa chỉ người dùng
+   */
   deleteAddress: (addressId: string) =>
-    axiosInstanceAuth.delete(`/api/v1/users/addresses/${addressId}`),
+    axiosInstanceAuth.delete(`${USERS}/addresses/${addressId}`),
 };

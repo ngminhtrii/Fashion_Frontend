@@ -4,15 +4,11 @@ import Sidebar from "./components/Sidebar";
 import OrderCard from "./components/OrderCard";
 import CancelOrderModal from "./components/CancelOrderModal";
 import RepayOrderModal from "./components/RepayOrderModal";
-import {
-  userOrderService,
-  Order,
-  OrderQuery,
-  normalizeOrderFromApi,
-  computeOrderStatsFromPage,
-  extractOrdersListFromResponseBody,
-  extractPaginationFromOrdersListBody,
-} from "../../../repositories/order.repository";
+import type { Order } from "../../../models/order/order.model";
+import type { OrderQuery } from "../../../models/request/order-query-request.model";
+import type { OrdersListApiBody } from "../../../models/response/orders-list-api-body.model";
+import type { OrdersResponse } from "../../../models/response/orders-response.model";
+import { userOrderService } from "../../../repositories/order.repository";
 // Thay đổi từ react-toastify sang react-hot-toast
 import toast from "react-hot-toast";
 
@@ -54,29 +50,42 @@ const UserManageOrder: React.FC = () => {
       }
 
       const res = await userOrderService.getOrders(query);
-      const body = res.data as unknown;
-      const rawList = extractOrdersListFromResponseBody(body);
-      const pagination = extractPaginationFromOrdersListBody(body);
-      const normalized = rawList.map((row) => normalizeOrderFromApi(row));
-      setOrders(normalized);
+      const body = res.data as OrdersResponse | OrdersListApiBody;
+      const rawList =
+        "orders" in body && Array.isArray(body.orders)
+          ? body.orders
+          : "data" in body && Array.isArray(body.data)
+            ? body.data
+            : [];
+      setOrders(rawList as Order[]);
       const statsFromApi =
-        typeof body === "object" && body !== null && "stats" in body
-          ? (body as { stats?: Record<string, unknown> }).stats
+        "stats" in body && body.stats && typeof body.stats === "object"
+          ? body.stats
           : undefined;
       setStats(
-        statsFromApi && typeof statsFromApi === "object"
+        statsFromApi
           ? {
               pending: Number(statsFromApi.pending ?? 0),
               confirmed: Number(statsFromApi.confirmed ?? 0),
               processing: Number(statsFromApi.processing ?? 0),
               shipping: Number(statsFromApi.shipping ?? 0),
               completed: Number(
-                statsFromApi.completed ?? statsFromApi.delivered ?? 0,
+                statsFromApi.completed ??
+                  (statsFromApi as { delivered?: number }).delivered ??
+                  0,
               ),
               cancelled: Number(statsFromApi.cancelled ?? 0),
-              total: Number(statsFromApi.total ?? 0),
+              total: Number(statsFromApi.total ?? rawList.length),
             }
-          : computeOrderStatsFromPage(normalized, pagination),
+          : {
+              pending: 0,
+              confirmed: 0,
+              processing: 0,
+              shipping: 0,
+              completed: 0,
+              cancelled: 0,
+              total: rawList.length,
+            },
       );
     } catch (error) {
       console.error("Lỗi khi tải đơn hàng:", error);
@@ -92,7 +101,7 @@ const UserManageOrder: React.FC = () => {
   }, [activeTab]);
 
   const handleCancelOrder = async (orderId: string) => {
-    const order = orders.find((o) => o._id === orderId);
+    const order = orders.find((o) => (o._id ?? o.id) === orderId);
     if (!order) return;
 
     setSelectedOrderForCancel(order);
@@ -102,10 +111,10 @@ const UserManageOrder: React.FC = () => {
   const handleConfirmCancel = async (reason: string) => {
     if (!selectedOrderForCancel) return;
 
-    setCancelLoading(selectedOrderForCancel._id);
+    setCancelLoading(selectedOrderForCancel._id ?? selectedOrderForCancel.id);
     try {
       const response = await userOrderService.cancelOrder(
-        selectedOrderForCancel._id,
+        selectedOrderForCancel._id ?? selectedOrderForCancel.id,
         {
           reason: reason,
         },
@@ -142,7 +151,7 @@ const UserManageOrder: React.FC = () => {
   };
 
   const handleRepayOrder = async (orderId: string) => {
-    const order = orders.find((o) => o._id === orderId);
+    const order = orders.find((o) => (o._id ?? o.id) === orderId);
     if (!order) return;
 
     setSelectedOrderForRepay(order);
@@ -152,10 +161,10 @@ const UserManageOrder: React.FC = () => {
   const handleConfirmRepay = async () => {
     if (!selectedOrderForRepay) return;
 
-    setRepayLoading(selectedOrderForRepay._id);
+    setRepayLoading(selectedOrderForRepay._id ?? selectedOrderForRepay.id);
     try {
       const response = await userOrderService.repayOrder(
-        selectedOrderForRepay._id,
+        selectedOrderForRepay._id ?? selectedOrderForRepay.id,
       );
       if (response.data.data.paymentUrl) {
         console.log("[VNPAY_FE_REDIRECT]", response.data.data.paymentUrl);
@@ -291,7 +300,7 @@ const UserManageOrder: React.FC = () => {
           ) : (
             orders.map((order) => (
               <div
-                key={order._id}
+                key={order._id ?? order.id}
                 className="bg-white shadow-md p-6 rounded-lg mb-6"
               >
                 {/* Header đơn hàng */}
@@ -312,7 +321,9 @@ const UserManageOrder: React.FC = () => {
                   {/* Nút hành động */}
                   <div className="flex gap-2">
                     <button
-                      onClick={() => handleViewDetail(order._id)}
+                      onClick={() =>
+                        handleViewDetail(order._id ?? order.id)
+                      }
                       className="px-4 py-2 bg-gray-500 text-white rounded hover:bg-gray-600"
                     >
                       Xem chi tiết
@@ -320,11 +331,15 @@ const UserManageOrder: React.FC = () => {
 
                     {canCancelOrder(order) && (
                       <button
-                        onClick={() => handleCancelOrder(order._id)}
-                        disabled={cancelLoading === order._id}
+                        onClick={() =>
+                          handleCancelOrder(order._id ?? order.id)
+                        }
+                        disabled={
+                          cancelLoading === (order._id ?? order.id)
+                        }
                         className="px-4 py-2 bg-red-500 text-white rounded hover:bg-red-600 disabled:opacity-50 disabled:cursor-not-allowed"
                       >
-                        {cancelLoading === order._id
+                        {cancelLoading === (order._id ?? order.id)
                           ? "Đang xử lý..."
                           : "Hủy đơn"}
                       </button>
@@ -332,11 +347,15 @@ const UserManageOrder: React.FC = () => {
 
                     {canRepayOrder(order) && (
                       <button
-                        onClick={() => handleRepayOrder(order._id)}
-                        disabled={repayLoading === order._id}
+                        onClick={() =>
+                          handleRepayOrder(order._id ?? order.id)
+                        }
+                        disabled={
+                          repayLoading === (order._id ?? order.id)
+                        }
                         className="px-4 py-2 bg-blue-500 text-white rounded hover:bg-blue-600 disabled:opacity-50 disabled:cursor-not-allowed"
                       >
-                        {repayLoading === order._id
+                        {repayLoading === (order._id ?? order.id)
                           ? "Đang xử lý..."
                           : "Thanh toán lại"}
                       </button>
@@ -387,7 +406,7 @@ const UserManageOrder: React.FC = () => {
                 {/* Danh sách sản phẩm */}
                 <div className="border-t pt-4">
                   {order.orderItems.map((item, idx) => (
-                    <div key={item._id || idx}>
+                    <div key={item._id ?? item.id ?? idx}>
                       <OrderCard
                         name={item.productName}
                         quantity={item.quantity}

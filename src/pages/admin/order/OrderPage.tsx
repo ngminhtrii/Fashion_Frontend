@@ -2,7 +2,7 @@ import React, { useState, useEffect, useCallback, useMemo } from "react";
 import { debounce } from "lodash";
 import { HiOutlineSearch, HiOutlineX } from "react-icons/hi";
 import { adminOrderService } from "../../../repositories/order.repository";
-import type { OrderQuery } from "../../../repositories/order.repository";
+import type { OrderQuery } from "../../../models/request/order-query-request.model";
 import CancelRequestList from "./CancelRequestList";
 import AdminRowActionMenu from "../../../components/admin/AdminRowActionMenu";
 

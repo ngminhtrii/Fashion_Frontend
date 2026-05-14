@@ -8,9 +8,9 @@ import {
   FaList,
   FaExclamationTriangle,
 } from "react-icons/fa";
+import type { VnpayCallbackParams } from "../../../models/request/vnpay-callback-params.model";
 import {
   paymentService,
-  VnpayCallbackParams,
 } from "../../../repositories/order.repository";
 
 interface PaymentStatus {

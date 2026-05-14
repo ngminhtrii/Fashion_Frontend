@@ -1,10 +1,8 @@
 import React, { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import {
-  AddressResponse,
-  inforApi,
-  ProfileResponse,
-} from "../../../../repositories/infor.repository";
+import type { AddressResponse } from "../../../../models/response/address-response.model";
+import type { ProfileResponse } from "../../../../models/response/profile-response.model";
+import { inforApi } from "../../../../repositories/infor.repository";
 import Cookie from "js-cookie";
 
 interface Address {

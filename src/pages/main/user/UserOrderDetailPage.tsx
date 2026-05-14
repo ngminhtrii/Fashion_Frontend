@@ -4,11 +4,9 @@ import Sidebar from "./components/Sidebar";
 import OrderCard from "./components/OrderCard";
 import CancelOrderModal from "./components/CancelOrderModal";
 import RepayOrderModal from "./components/RepayOrderModal";
-import {
-  userOrderService,
-  Order,
-  normalizeOrderFromApi,
-} from "../../../repositories/order.repository";
+import type { Order } from "../../../models/order/order.model";
+import type { OrderDetailResponse } from "../../../models/response/order-detail-response.model";
+import { userOrderService } from "../../../repositories/order.repository";
 // Thay đổi từ react-toastify sang react-hot-toast
 import toast from "react-hot-toast";
 import {
@@ -37,7 +35,8 @@ const UserOrderDetailPage: React.FC = () => {
     setLoading(true);
     try {
       const res = await userOrderService.getOrderById(orderId);
-      setOrder(normalizeOrderFromApi(res.data.data));
+      const payload = res.data as OrderDetailResponse;
+      setOrder(payload.data as Order);
     } catch (error: any) {
       console.error("Lỗi khi tải chi tiết đơn hàng:", error);
       toast.error("Không thể tải chi tiết đơn hàng");
@@ -61,7 +60,9 @@ const UserOrderDetailPage: React.FC = () => {
 
     setCancelLoading(true);
     try {
-      const response = await userOrderService.cancelOrder(order._id, {
+      const response = await userOrderService.cancelOrder(
+        order._id ?? order.id,
+        {
         reason: reason,
       });
 
@@ -104,7 +105,7 @@ const UserOrderDetailPage: React.FC = () => {
 
     setRepayLoading(true);
     try {
-      const response = await userOrderService.repayOrder(order._id);
+      const response = await userOrderService.repayOrder(order._id ?? order.id);
       if (response.data.data.paymentUrl) {
         console.log("[VNPAY_FE_REDIRECT]", response.data.data.paymentUrl);
         window.location.href = response.data.data.paymentUrl;
@@ -463,7 +464,7 @@ const UserOrderDetailPage: React.FC = () => {
                 <div className="space-y-4">
                   {order.orderItems.map((item, idx) => (
                     <div
-                      key={item._id || idx}
+                      key={item._id ?? item.id ?? idx}
                       className="border border-gray-200 rounded-lg p-4"
                     >
                       <OrderCard

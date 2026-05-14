@@ -1,8 +1,8 @@
 import React, { useEffect, useState } from "react";
 import Sidebar from "./components/Sidebar";
+import type { CancelRequest } from "../../../models/order/cancel-request.model";
 import {
   userOrderService,
-  CancelRequest,
 } from "../../../repositories/order.repository";
 import { toast } from "react-toastify";
 import { FaCalendarAlt, FaClipboardList, FaInfoCircle } from "react-icons/fa";

@@ -1,11 +1,12 @@
 import React, { useState, useEffect } from "react";
 import { useNavigate, Link } from "react-router-dom";
 import { toast } from "react-hot-toast";
+import type { CreateOrderRequest } from "../../../models/request/create-order-request.model";
 import {
   userOrderService,
-  type CreateOrderData,
 } from "../../../repositories/order.repository";
-import { inforApi, type AddressResponse } from "../../../repositories/infor.repository";
+import type { AddressResponse } from "../../../models/response/address-response.model";
+import { inforApi } from "../../../repositories/infor.repository";
 import { cartApi } from "../../../repositories/cart.repository";
 import type { CartItem } from "../../../models/cart.model";
 import {
@@ -200,7 +201,7 @@ const OrderSummary: React.FC = () => {
 
     setLoading(true);
     try {
-      const orderData: CreateOrderData = {
+      const orderData: CreateOrderRequest = {
         addressId,
         paymentMethod: paymentMethod === "VNPAY" ? "vnpay" : "cod",
         note: note.trim(),
