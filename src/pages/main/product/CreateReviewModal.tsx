@@ -3,8 +3,7 @@ import Modal from "react-modal";
 import { FaStar, FaRegStar } from "react-icons/fa";
 import { toast } from "react-hot-toast";
 import { reviewApi } from "../../../repositories/review.repository";
-
-// Đảm bảo modal có thể truy cập được cho screen readers
+import type { CreateReviewRequest } from "../../../models/request/create-review-request.model";
 Modal.setAppElement("#root");
 
 interface CreateReviewModalProps {
@@ -50,16 +49,14 @@ const CreateReviewModal: React.FC<CreateReviewModalProps> = ({
 
     setLoading(true);
     try {
-      const reviewData = {
+      const reviewData: CreateReviewRequest = {
         orderId,
         orderItemId,
         rating,
         content: content.trim(),
       };
 
-      console.log("Đang gửi đánh giá với dữ liệu:", reviewData);
       const response = await reviewApi.createReview(reviewData);
-      console.log("Response từ API:", response);
 
       // Kiểm tra response structure linh hoạt hơn
       const responseData = response.data || response;

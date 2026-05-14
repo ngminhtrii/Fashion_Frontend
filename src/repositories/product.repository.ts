@@ -8,6 +8,9 @@ export type { ProductListApiResponse } from "../models/response/product-list-api
 export type { ProductListQueryParams } from "../models/request/product-list-query-request.model";
 export type { ProductStatusUpdateRequest } from "../models/request/product-status-update-request.model";
 
+const PRODUCT = "/api/v1/admin/products";
+const PRODUCT_USER = "/api/v1/products";
+
 export const productApi = {
   /**
    * Lấy danh sách sản phẩm
@@ -15,7 +18,7 @@ export const productApi = {
    * @returns Danh sách sản phẩm
    */
   getAll: async (params?: ProductListQueryParams) => {
-    const res = await axiosInstanceAuth.get("/api/v1/admin/products", {
+    const res = await axiosInstanceAuth.get(PRODUCT, {
       params: { ...params, includeInactive: true },
     });
     return { ...res, data: res.data as ProductListApiResponse };
@@ -25,7 +28,7 @@ export const productApi = {
    * @returns Danh sách sản phẩm đã xóa
    */
   getDeleted: async () => {
-    const res = await axiosInstanceAuth.get("/api/v1/admin/products/deleted");
+    const res = await axiosInstanceAuth.get(`${PRODUCT}/deleted`);
     return { ...res, data: res.data as ProductListApiResponse };
   },
   /**
@@ -34,7 +37,7 @@ export const productApi = {
    * @returns Chi tiết sản phẩm
    */
   getDetailById: async (id: string) => {
-    const res = await axiosInstanceAuth.get(`/api/v1/admin/products/${id}`);
+    const res = await axiosInstanceAuth.get(`${PRODUCT}/${id}`);
     const raw = res.data;
     const normObj: Record<string, unknown> =
       raw !== null &&
@@ -58,7 +61,7 @@ export const productApi = {
    * @returns Sản phẩm
    */
   create: async (data: unknown) => {
-    const res = await axiosInstanceAuth.post("/api/v1/admin/products", data);
+    const res = await axiosInstanceAuth.post(PRODUCT, data);
     return { ...res, data: res.data as ProductListApiResponse };
   },
   /**
@@ -68,10 +71,7 @@ export const productApi = {
    * @returns Sản phẩm
    */
   update: async (id: string, data: unknown) => {
-    const res = await axiosInstanceAuth.put(
-      `/api/v1/admin/products/${id}`,
-      data,
-    );
+    const res = await axiosInstanceAuth.put(`${PRODUCT}/${id}`, data);
     return { ...res, data: res.data as ProductListApiResponse };
   },
   /**
@@ -80,7 +80,7 @@ export const productApi = {
    * @returns Sản phẩm
    */
   delete: async (id: string) => {
-    const res = await axiosInstanceAuth.delete(`/api/v1/admin/products/${id}`);
+    const res = await axiosInstanceAuth.delete(`${PRODUCT}/${id}`);
     return { ...res, data: res.data as ProductListApiResponse };
   },
   /**
@@ -89,9 +89,7 @@ export const productApi = {
    * @returns Sản phẩm
    */
   restore: async (id: string) => {
-    const res = await axiosInstanceAuth.post(
-      `/api/v1/admin/products/${id}/restore`,
-    );
+    const res = await axiosInstanceAuth.post(`${PRODUCT}/${id}/restore`);
     return {
       ...res,
       data: res.data as ProductListApiResponse,
@@ -104,10 +102,7 @@ export const productApi = {
    * @returns Sản phẩm
    */
   updateStatus: async (id: string, data: ProductStatusUpdateRequest) => {
-    const res = await axiosInstanceAuth.patch(
-      `/api/v1/admin/products/${id}/status`,
-      data,
-    );
+    const res = await axiosInstanceAuth.patch(`${PRODUCT}/${id}/status`, data);
     return {
       ...res,
       data: res.data as ProductListApiResponse,
@@ -120,7 +115,7 @@ export const productApi = {
    */
   updateStockStatus: async (id: string) => {
     const res = await axiosInstanceAuth.post(
-      `/api/v1/admin/products/${id}/update-stock-status`,
+      `${PRODUCT}/${id}/update-stock-status`,
     );
     return {
       ...res,
@@ -135,12 +130,9 @@ export const productApi = {
   getAllProductUser: async (
     params?: ProductListQueryParams,
   ): Promise<{ data: ProductListApiResponse }> => {
-    const res = await axiosInstance.get<ProductListApiResponse>(
-      "/api/v1/products",
-      {
-        params,
-      },
-    );
+    const res = await axiosInstance.get<ProductListApiResponse>(PRODUCT_USER, {
+      params,
+    });
     return {
       ...res,
       data: res.data as ProductListApiResponse,
@@ -155,7 +147,7 @@ export const productApi = {
     params?: ProductListQueryParams,
   ): Promise<{ data: ProductListApiResponse }> => {
     const res = await axiosInstance.get<ProductListApiResponse>(
-      "/api/v1/products/new-arrivals",
+      `${PRODUCT_USER}/new-arrivals`,
       {
         params,
       },
@@ -174,7 +166,7 @@ export const productApi = {
     id: string,
   ): Promise<{ data: ProductListApiResponse }> => {
     const res = await axiosInstance.get<ProductListApiResponse>(
-      `/api/v1/products/${id}`,
+      `${PRODUCT_USER}/${id}`,
     );
     return {
       ...res,
@@ -190,7 +182,7 @@ export const productApi = {
     slug: string,
   ): Promise<{ data: ProductListApiResponse }> => {
     const res = await axiosInstance.get<ProductListApiResponse>(
-      `/api/v1/products/slug/${slug}`,
+      `${PRODUCT_USER}/slug/${slug}`,
     );
     return {
       ...res,
@@ -208,7 +200,7 @@ export const productApi = {
     params?: ProductListQueryParams,
   ): Promise<{ data: ProductListApiResponse }> => {
     const res = await axiosInstance.get<ProductListApiResponse>(
-      `/api/v1/products/related/${productId}`,
+      `${PRODUCT_USER}/related/${productId}`,
       { params },
     );
     return {

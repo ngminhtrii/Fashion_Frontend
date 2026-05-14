@@ -26,12 +26,9 @@ import {
   CheckCircleOutlined,
   InfoCircleOutlined,
 } from "@ant-design/icons";
-import {
-  reviewApi,
-  Review,
-  ReviewableProduct,
-  UpdateReviewData,
-} from "../../../repositories/review.repository";
+import { reviewApi } from "../../../repositories/review.repository";
+import type { Review, ReviewableProduct } from "../../../models/review.model";
+import type { UpdateReviewRequest } from "../../../models/request/update-review-request.model";
 import { format } from "date-fns";
 import { vi } from "date-fns/locale";
 import Sidebar from "./components/Sidebar";
@@ -215,14 +212,14 @@ const UserReviewPage: React.FC = () => {
 
     try {
       setSubmitting(true);
-      const updateData: UpdateReviewData = {
+      const updateData: UpdateReviewRequest = {
         rating,
         content: content.trim(),
       };
 
       const response = await reviewApi.updateReview(
-        selectedReview._id,
-        updateData
+        selectedReview.id,
+        updateData,
       );
       if (response.data.success) {
         message.success("Cập nhật đánh giá thành công!");
@@ -262,7 +259,7 @@ const UserReviewPage: React.FC = () => {
         cancelText: "Hủy",
         onOk: async () => {
           try {
-            const response = await reviewApi.deleteReview(review._id);
+            const response = await reviewApi.deleteReview(review.id);
             if (response.data.success) {
               message.success("Xóa đánh giá thành công!");
               await Promise.all([
@@ -622,7 +619,7 @@ const UserReviewPage: React.FC = () => {
                       <div className="space-y-4">
                         {reviews.map((review) => (
                           <Card
-                            key={review._id}
+                            key={review.id}
                             className="hover:shadow-md transition-shadow border border-gray-100"
                           >
                             <div className="flex flex-col sm:flex-row gap-4">

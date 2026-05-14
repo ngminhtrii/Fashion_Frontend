@@ -1,177 +1,99 @@
 import { axiosInstanceAuth, axiosInstance } from "../utils/axiosIntance";
+import type { Review, ReviewableProduct } from "../models/review.model";
+import type { CreateReviewRequest } from "../models/request/create-review-request.model";
+import type { UpdateReviewRequest } from "../models/request/update-review-request.model";
+import type { ReviewListQueryParams } from "../models/request/review-list-query-request.model";
+import type { ReviewApiResponse } from "../models/response/review-api-response.model";
 
-export interface Review {
-  _id: string;
-  user: {
-    _id: string;
-    name: string;
-    avatar?: {
-      url: string;
-      public_id: string;
-    };
-  };
-  product: {
-    _id: string;
-    name: string;
-    slug: string;
-    images?: Array<{
-      url: string;
-      public_id: string;
-    }>;
-  };
-  orderItem: string;
-  rating: number;
-  content: string;
-  numberOfLikes: number;
-  isActive: boolean;
-  deletedAt: string | null;
-  deletedBy: string | null;
-  createdAt: string;
-  updatedAt: string;
-}
+export type {
+  Review,
+  ReviewableProduct,
+  ReviewUserRef,
+  ReviewProductRef,
+  ReviewAvatar,
+  ReviewableVariant,
+  ReviewableSize,
+  ReviewableVariantColor,
+  ReviewableProductLine,
+} from "../models/review.model";
+export type { CreateReviewRequest } from "../models/request/create-review-request.model";
+export type { UpdateReviewRequest } from "../models/request/update-review-request.model";
+export type { ReviewListQueryParams } from "../models/request/review-list-query-request.model";
+export type { ReviewApiResponse } from "../models/response/review-api-response.model";
 
-export interface CreateReviewData {
-  orderId: string;
-  orderItemId: string;
-  rating: number;
-  content: string;
-}
-
-export interface UpdateReviewData {
-  rating?: number;
-  content?: string;
-}
-
-export interface ReviewQuery {
-  page?: number;
-  limit?: number;
-  rating?: number;
-  sort?: string;
-}
-
-export interface ReviewableProduct {
-  orderItemId: string;
-  orderId: string;
-  orderCode: string;
-  product: {
-    _id: string;
-    name: string;
-    slug: string;
-    images?: Array<{
-      url: string;
-      public_id: string;
-      isMain?: boolean;
-    }>;
-  };
-  variant: {
-    _id: string;
-    color: {
-      _id: string;
-      name: string;
-      code: string;
-    };
-    price: number;
-  };
-  size: {
-    _id: string;
-    value: number;
-    description?: string;
-  };
-  price: number;
-  quantity: number;
-  image?: string;
-  deliveredAt: string;
-  reviewExpiresAt?: string;
-  daysLeftToReview: number;
-}
-
-export interface ApiResponse<T = unknown> {
-  success: boolean;
-  message?: string;
-  data?: T;
-  pagination?: {
-    page: number;
-    limit: number;
-    total: number;
-    totalPages: number;
-    hasNext: boolean;
-    hasPrev: boolean;
-  };
-  product?: {
-    _id: string;
-    name: string;
-    slug: string;
-    price: number;
-    rating: number;
-    numReviews: number;
-    image: string | null;
-  };
-  reviewStats?: {
-    totalReviews: number;
-    avgRating: number;
-    ratingDistribution: {
-      [key: number]: { count: number; percentage: number };
-    };
-  };
-}
+const REVIEW = "/api/v1/users/reviews";
+const PRODUCT = "/api/v1/products";
 
 export const reviewApi = {
-  // Lấy danh sách đánh giá của người dùng hiện tại
+  /**
+   * Lấy danh sách đánh giá của người dùng
+   * @param params - Các tham số query
+   * @returns Danh sách đánh giá của người dùng
+   */
   getMyReviews: (
-    params: ReviewQuery = {},
-  ): Promise<{ data: ApiResponse<Review[]> }> =>
-    axiosInstanceAuth.get("/api/v1/users/reviews/my-reviews", { params }),
+    params: ReviewListQueryParams = {},
+  ): Promise<{ data: ReviewApiResponse<Review[]> }> =>
+    axiosInstanceAuth.get(`${REVIEW}/my-reviews`, { params }),
 
-  // Lấy đánh giá theo productId (public)
+  /**
+   * Lấy danh sách đánh giá của sản phẩm
+   * @param productId - ID sản phẩm
+   * @param params - Các tham số query
+   * @returns Danh sách đánh giá của sản phẩm
+   */
   getReviewsByProduct: (
     productId: string,
-    params: ReviewQuery = {},
-  ): Promise<{ data: ApiResponse<Review[]> }> =>
-    axiosInstance.get(`/api/v1/products/${productId}/reviews`, { params }),
+    params: ReviewListQueryParams = {},
+  ): Promise<{ data: ReviewApiResponse<Review[]> }> =>
+    axiosInstance.get(`${PRODUCT}/${productId}/reviews`, { params }),
 
-  // Lấy chi tiết đánh giá theo ID
-  getReviewDetail: (reviewId: string): Promise<{ data: ApiResponse<Review> }> =>
-    axiosInstance.get(`/api/v1/reviews/${reviewId}`),
-
-  // Tạo mới đánh giá
+  /**
+   * Tạo đánh giá
+   * @param data - Dữ liệu đánh giá
+   * @returns Đánh giá
+   */
   createReview: (
-    data: CreateReviewData,
-  ): Promise<{ data: ApiResponse<Review> }> =>
-    axiosInstanceAuth.post("/api/v1/users/reviews", data).catch((error) => {
-      if (error.response) {
-        console.error("Review submission error:", error.response.data);
-        if (error.response.status === 400) {
-          throw new Error(
-            error.response.data.message ||
-              "Khong the danh gia san pham nay. Vui long thu lai sau.",
-          );
-        }
-      }
-      throw error;
-    }),
+    data: CreateReviewRequest,
+  ): Promise<{ data: ReviewApiResponse<Review> }> =>
+    axiosInstanceAuth.post(REVIEW, data),
 
-  // Cập nhật đánh giá
+  /**
+   * Cập nhật đánh giá
+   * @param reviewId - ID đánh giá
+   * @param data - Dữ liệu đánh giá
+   * @returns Đánh giá
+   */
   updateReview: (
     reviewId: string,
-    data: UpdateReviewData,
-  ): Promise<{ data: ApiResponse<Review> }> =>
-    axiosInstanceAuth.put(`/api/v1/users/reviews/${reviewId}`, data),
+    data: UpdateReviewRequest,
+  ): Promise<{ data: ReviewApiResponse<Review> }> =>
+    axiosInstanceAuth.put(`${REVIEW}/${reviewId}`, data),
 
-  // Xóa đánh giá
-  deleteReview: (reviewId: string): Promise<{ data: ApiResponse }> =>
-    axiosInstanceAuth.delete(`/api/v1/users/reviews/${reviewId}`),
+  /**
+   * Xóa đánh giá
+   * @param reviewId - ID đánh giá
+   * @returns Đánh giá
+   */
+  deleteReview: (reviewId: string): Promise<{ data: ReviewApiResponse }> =>
+    axiosInstanceAuth.delete(`${REVIEW}/${reviewId}`),
 
-  // Thích đánh giá
+  /**
+   * Thích đánh giá
+   * @param reviewId - ID đánh giá
+   * @returns Đánh giá
+   */
   likeReview: (
     reviewId: string,
-  ): Promise<{ data: ApiResponse<{ numberOfLikes: number }> }> =>
-    axiosInstanceAuth.post(`/api/v1/users/reviews/${reviewId}/like`),
+  ): Promise<{ data: ReviewApiResponse<{ numberOfLikes: number }> }> =>
+    axiosInstanceAuth.post(`${REVIEW}/${reviewId}/like`),
 
-  // Lấy danh sách sản phẩm có thể đánh giá
+  /**
+   * Lấy danh sách sản phẩm có thể đánh giá
+   * @returns Danh sách sản phẩm có thể đánh giá
+   */
   getReviewableProducts: (): Promise<{
-    data: ApiResponse<ReviewableProduct[]>;
-  }> =>
-    axiosInstanceAuth.get("/api/v1/users/reviews/reviewable-products"),
+    data: ReviewApiResponse<ReviewableProduct[]>;
+  }> => axiosInstanceAuth.get(`${REVIEW}/reviewable-products`),
 };
 
 export default reviewApi;

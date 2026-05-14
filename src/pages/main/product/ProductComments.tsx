@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from "react";
-import { reviewApi, Review } from "../../../repositories/review.repository";
+import { reviewApi } from "../../../repositories/review.repository";
+import type { Review } from "../../../models/review.model";
 import { FaHeart, FaRegHeart, FaStar, FaRegStar, FaUser } from "react-icons/fa";
 import { useAuth } from "../../../hooks/useAuth";
 import { toast } from "react-hot-toast";
@@ -22,7 +23,6 @@ const ProductComments: React.FC<ProductCommentsProps> = ({ productId }) => {
       setLoading(true);
       try {
         const res = await reviewApi.getReviewsByProduct(productId);
-        console.log("Reviews data:", res.data);
         setReviews(res.data.data || []);
       } catch (error) {
         console.error("Error fetching reviews:", error);
@@ -51,7 +51,7 @@ const ProductComments: React.FC<ProductCommentsProps> = ({ productId }) => {
         // Cập nhật số lượng like trong reviews
         setReviews((prev) =>
           prev.map((review) =>
-            review._id === reviewId
+            review.id === reviewId
               ? {
                   ...review,
                   numberOfLikes:
@@ -139,7 +139,7 @@ const ProductComments: React.FC<ProductCommentsProps> = ({ productId }) => {
       ) : (
         <div className="divide-y divide-gray-100">
           {reviews.map((review) => (
-            <div key={review._id} className="p-6">
+            <div key={review.id} className="p-6">
               <div className="flex items-start">
                 {/* Reviewer Avatar */}
                 <div className="flex-shrink-0 mr-4">
@@ -184,15 +184,15 @@ const ProductComments: React.FC<ProductCommentsProps> = ({ productId }) => {
                   {/* Like Button */}
                   <div className="mt-3 flex items-center">
                     <button
-                      onClick={() => handleLikeReview(review._id)}
-                      disabled={likeLoading[review._id]}
+                      onClick={() => handleLikeReview(review.id)}
+                      disabled={likeLoading[review.id]}
                       className={`flex items-center space-x-1 ${
-                        likedReviews[review._id]
+                        likedReviews[review.id]
                           ? "text-red-500"
                           : "text-gray-500 hover:text-red-500"
                       } transition-colors disabled:opacity-50`}
                     >
-                      {likedReviews[review._id] ? <FaHeart /> : <FaRegHeart />}
+                      {likedReviews[review.id] ? <FaHeart /> : <FaRegHeart />}
                       <span className="text-sm">
                         {review.numberOfLikes || 0} hữu ích
                       </span>
