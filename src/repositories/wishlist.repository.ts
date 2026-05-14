@@ -34,3 +34,5 @@ export const wishlistApi = {
       `${WISHLIST}/${wishlistItemId}`,
     ),
 };
+export default wishlistApi;
+

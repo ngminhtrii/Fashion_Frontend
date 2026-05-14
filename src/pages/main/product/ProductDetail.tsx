@@ -3,7 +3,8 @@ import { useAuth } from "../../../hooks/useAuth";
 import { useNavigate } from "react-router-dom";
 import { cartApi } from "../../../repositories/cart.repository";
 import wishlistService from "../../../repositories/wishlist.repository";
-import { ProductCardProduct } from "../../../repositories/product.repository";
+import type { Product, ProductImage } from "../../../models/product.model";
+import type { WishlistProduct } from "../../../models/wishlist.model";
 import { AiOutlineHeart, AiFillHeart } from "react-icons/ai";
 import {
   FiMinus,
@@ -18,21 +19,6 @@ import ProductCard from "./ProductCard";
 import toast from "react-hot-toast";
 import { FaStar, FaRegStar } from "react-icons/fa";
 
-interface Brand {
-  id: string;
-  name: string;
-  logo?:
-    | {
-        url: string;
-      }
-    | string;
-}
-
-interface Category {
-  id: string;
-  name: string;
-}
-
 interface Color {
   id: string;
   name: string;
@@ -45,14 +31,6 @@ interface Size {
   id: string;
   value: string | number;
   description?: string;
-}
-
-interface ProductImage {
-  url: string;
-  alt?: string;
-  isMain?: boolean;
-  public_id?: string;
-  displayOrder?: number;
 }
 
 interface ApiError {
@@ -78,46 +56,6 @@ interface Variant {
   price?: number;
   priceFinal?: number;
   percentDiscount?: number;
-}
-
-interface Product {
-  id: string;
-  name: string;
-  description: string;
-  category?: Category;
-  brand?: Brand;
-  stockStatus: "in_stock" | "low_stock" | "out_of_stock";
-  totalQuantity?: number;
-  rating?: number;
-  numReviews?: number;
-  images?: ProductImage[];
-  slug?: string;
-  mainImage?: string;
-  price?: number;
-  variants?: string[] | unknown[];
-  isActive?: boolean;
-  createdAt?: string;
-  updatedAt?: string;
-  priceRange?: {
-    min: number | null;
-    max: number | null;
-    isSinglePrice?: boolean;
-  };
-  originalPrice?: number;
-  averageRating?: number;
-  reviewCount?: number;
-  isNew?: boolean;
-  salePercentage?: number;
-  discountPercent?: number;
-  hasDiscount?: boolean;
-  maxDiscountPercent?: number;
-  variantSummary?: {
-    priceRange?: {
-      min: number | null;
-      max: number | null;
-      isSinglePrice?: boolean;
-    };
-  };
 }
 
 interface ProductAttributes {
@@ -205,8 +143,8 @@ const ProductDetail: React.FC<ProductDetailProps> = ({
   images,
   similarProducts,
 }) => {
-  const getId = (value: { id?: string; _id?: string } | null | undefined) =>
-    value?.id || value?._id || "";
+  const getId = (value: { id?: string } | null | undefined) =>
+    value?.id ?? "";
 
   const { isAuthenticated } = useAuth();
   const navigate = useNavigate();
@@ -330,13 +268,18 @@ const ProductDetail: React.FC<ProductDetailProps> = ({
           )
           .map((img) => ({
             url: String(img.url || ""),
+            publicId: String(
+              (img.publicId as string | undefined) ||
+                (img.public_id as string | undefined) ||
+                "",
+            ),
             isMain: Boolean(img.isMain ?? img.is_main),
             displayOrder:
               typeof img.displayOrder === "number"
                 ? img.displayOrder
                 : typeof img.display_order === "number"
                   ? img.display_order
-                  : undefined,
+                  : 0,
           }))
           .filter((img) => Boolean(img.url));
 
@@ -479,12 +422,14 @@ const ProductDetail: React.FC<ProductDetailProps> = ({
         try {
           const wishlistResponse = await wishlistService.getWishlist();
           if (wishlistResponse.data && wishlistResponse.data.success) {
-            const foundItem = wishlistResponse.data.wishlist.find((item) => {
-              const productIdMatches = getId(item.product) === product.id;
-              const variantIdMatches =
-                !!item.variant && getId(item.variant) === variantId;
-              return productIdMatches && variantIdMatches;
-            });
+            const foundItem = wishlistResponse.data.wishlist?.find(
+              (item: WishlistProduct) => {
+                const productIdMatches = getId(item.product) === product.id;
+                const variantIdMatches =
+                  !!item.variant && getId(item.variant) === variantId;
+                return productIdMatches && variantIdMatches;
+              },
+            );
 
             setIsLiked(!!foundItem);
             setWishlistItemId(foundItem ? getId(foundItem) : null);
@@ -538,8 +483,8 @@ const ProductDetail: React.FC<ProductDetailProps> = ({
   const getSizeDetails = (sizeId: string): Size | null => {
     return (
       attributes?.sizes?.find((size) => {
-        const normalizedSize = size as Size & { _id?: string };
-        return normalizedSize.id === sizeId || normalizedSize._id === sizeId;
+        const normalizedSize = size as Size;
+        return normalizedSize.id === sizeId;
       }) || null
     );
   };
@@ -700,7 +645,7 @@ const ProductDetail: React.FC<ProductDetailProps> = ({
             const wishlistItems = wishlistRes.data.wishlist || [];
 
             const newItem = wishlistItems.find(
-              (item) =>
+              (item: WishlistProduct) =>
                 getId(item.product) === product.id &&
                 getId(item.variant) === variantId,
             );
@@ -724,124 +669,6 @@ const ProductDetail: React.FC<ProductDetailProps> = ({
     } finally {
       setLikeLoading(false);
     }
-  };
-
-  const convertToProductCardFormat = (
-    products: Product[],
-  ): ProductCardProduct[] => {
-    return products.map((p) => {
-      const variants = Array.isArray(p.variants) ? p.variants : [];
-      const prices = variants
-        .filter(
-          (v): v is Record<string, unknown> =>
-            typeof v === "object" && v !== null,
-        )
-        .map((v) => {
-          const basePrice = toNumberOrUndefined(v.price);
-          const pct =
-            toNumberOrUndefined(v.percentDiscount) ??
-            toNumberOrUndefined(
-              (v as { percent_discount?: unknown }).percent_discount,
-            );
-          return (
-            toNumberOrUndefined(v.priceFinal) ??
-            toNumberOrUndefined(
-              (v as { price_final?: unknown }).price_final,
-            ) ??
-            computeFinalPrice(basePrice, pct)
-          );
-        })
-        .filter((n): n is number => typeof n === "number");
-
-      let priceRange = {
-        min: 0,
-        max: 0,
-        isSinglePrice: true,
-      };
-
-      if (prices.length > 0) {
-        const min = Math.min(...prices);
-        const max = Math.max(...prices);
-        priceRange = {
-          min,
-          max,
-          isSinglePrice: min === max,
-        };
-      } else {
-        const summaryMin = toNumberOrUndefined(
-          p.variantSummary?.priceRange?.min,
-        );
-        const summaryMax = toNumberOrUndefined(
-          p.variantSummary?.priceRange?.max,
-        );
-        const fallback = toNumberOrUndefined(p.price);
-        const min = summaryMin ?? fallback ?? 0;
-        const max = summaryMax ?? fallback ?? min;
-        const isSinglePrice =
-          p.variantSummary?.priceRange?.isSinglePrice ?? min === max;
-        priceRange = { min, max, isSinglePrice };
-      }
-
-      const images = Array.isArray(p.images) ? p.images : [];
-      let mainImage = "";
-
-      if (images.length > 0) {
-        const main = images.find((img) => img.isMain === true) || images[0];
-        mainImage = main?.url || "";
-      }
-
-      let brandLogo: { url: string; public_id: string } | undefined = undefined;
-      if (p.brand?.logo) {
-        if (typeof p.brand.logo === "string") {
-          brandLogo = { url: p.brand.logo, public_id: "" };
-        } else if (typeof p.brand.logo === "object") {
-          const logoObj = p.brand.logo as { url?: string; public_id?: string };
-          brandLogo = {
-            url: logoObj.url || "",
-            public_id: logoObj.public_id || "",
-          };
-        }
-      }
-
-      return {
-        _id: p.id,
-        name: p.name || "",
-        slug: p.slug || "",
-        images: Array.isArray(p.images)
-          ? p.images.map((img) => ({
-              url: img.url || "",
-              public_id: img.public_id || "",
-              isMain: img.isMain || false,
-              displayOrder: img.displayOrder || 0,
-            }))
-          : [],
-        category: {
-          _id: p.category?.id || "",
-          name: p.category?.name || "Chưa phân loại",
-        },
-        brand: {
-          _id: p.brand?.id || "",
-          name: p.brand?.name || "Chưa có thương hiệu",
-          logo: brandLogo,
-        },
-        priceRange: {
-          min: priceRange.min || 0,
-          max: priceRange.max || 0,
-          isSinglePrice: priceRange.isSinglePrice !== false,
-        },
-        originalPrice: p.originalPrice || priceRange.max || 0,
-        averageRating: p.averageRating || p.rating || 0,
-        reviewCount: p.reviewCount || p.numReviews || 0,
-        isNew: p.isNew || false,
-        salePercentage: p.salePercentage || p.discountPercent || 0,
-        stockStatus: p.stockStatus,
-        totalQuantity: p.totalQuantity,
-        price: p.price || priceRange.min || 0,
-        discountPercent: p.discountPercent || p.maxDiscountPercent || 0,
-        hasDiscount: p.hasDiscount || (p.discountPercent || 0) > 0,
-        mainImage: mainImage,
-      };
-    });
   };
 
   return (
@@ -1292,31 +1119,22 @@ const ProductDetail: React.FC<ProductDetailProps> = ({
             </div>
           ) : (
             <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-4 md:gap-6">
-              {(() => {
-                const sourceProducts =
-                  relatedProducts.length > 0
-                    ? relatedProducts
-                    : similarProducts || [];
-
-                const displayProducts =
-                  convertToProductCardFormat(sourceProducts);
-
-                return displayProducts
-                  .slice(0, 10)
-                  .map((relatedProduct, index) => (
-                    <ProductCard
-                      key={relatedProduct._id || `product-${index}`}
-                      product={relatedProduct}
-                      onClick={() =>
-                        navigate(
-                          `/product/${
-                            relatedProduct.slug || relatedProduct._id
-                          }`,
-                        )
-                      }
-                    />
-                  ));
-              })()}
+              {(relatedProducts.length > 0
+                ? relatedProducts
+                : similarProducts || []
+              )
+                .slice(0, 10)
+                .map((relatedProduct, index) => (
+                  <ProductCard
+                    key={relatedProduct.id || `product-${index}`}
+                    product={relatedProduct}
+                    onClick={() =>
+                      navigate(
+                        `/product/${relatedProduct.slug || relatedProduct.id}`,
+                      )
+                    }
+                  />
+                ))}
             </div>
           )}
         </div>

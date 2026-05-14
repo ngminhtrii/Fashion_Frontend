@@ -2,76 +2,9 @@ import React, { useEffect, useState } from "react";
 import { useParams, useLocation } from "react-router-dom";
 import { toast } from "react-hot-toast";
 import ProductDetail from "./ProductDetail";
-import {
-  Product as ServiceProduct,
-  ProductListApiResponse,
-} from "../../../repositories/product.repository";
+import type { Product } from "../../../models/product.model";
+import type { ProductListApiResponse } from "../../../models/response/product-list-api-response.model";
 import { productPublicService } from "../../../repositories/product.repository";
-
-interface Product {
-  id: string;
-  name: string;
-  description: string;
-  category?: {
-    id: string;
-    name: string;
-  };
-  brand?: {
-    id: string;
-    name: string;
-  };
-  stockStatus: "in_stock" | "low_stock" | "out_of_stock";
-  totalQuantity?: number;
-  rating?: number;
-  numReviews?: number;
-  images?: Array<{
-    url: string;
-    alt?: string;
-    isMain?: boolean;
-    public_id?: string;
-    displayOrder?: number;
-  }>;
-  slug?: string;
-  mainImage?: string;
-  price?: number;
-  variants?: string[] | unknown[];
-  isActive?: boolean;
-  createdAt?: string;
-  updatedAt?: string;
-  priceRange?: {
-    min: number | null;
-    max: number | null;
-    isSinglePrice?: boolean;
-  };
-  originalPrice?: number;
-  averageRating?: number;
-  reviewCount?: number;
-  isNew?: boolean;
-  salePercentage?: number;
-  discountPercent?: number;
-  hasDiscount?: boolean;
-  maxDiscountPercent?: number;
-  variantSummary?: {
-    priceRange?: {
-      min: number | null;
-      max: number | null;
-      isSinglePrice?: boolean;
-    };
-  };
-}
-
-type ServiceProductImage = NonNullable<ServiceProduct["images"]>[number] & {
-  publicId?: string;
-  public_id?: string;
-};
-
-type ServiceProductWithIdFields = ServiceProduct & {
-  id?: string;
-  _id?: string;
-  category?: (ServiceProduct["category"] & { id?: string; _id?: string }) | undefined;
-  brand?: (ServiceProduct["brand"] & { id?: string; _id?: string }) | undefined;
-  images?: ServiceProductImage[];
-};
 
 const ProductDetailPage: React.FC = () => {
   const { slug } = useParams<{ slug: string }>();
@@ -81,67 +14,9 @@ const ProductDetailPage: React.FC = () => {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
-  // Add effect to scroll to top when component mounts or slug changes
   useEffect(() => {
     window.scrollTo(0, 0);
   }, [slug, location.pathname]);
-
-  // Helper function to convert service product to local product
-  const convertServiceProductToLocal = (
-    serviceProduct: ServiceProductWithIdFields,
-  ): Product => {
-    const normalizedId = serviceProduct.id || serviceProduct._id || "";
-    const normalizedCategory = serviceProduct.category
-      ? {
-          id: serviceProduct.category.id || serviceProduct.category._id || "",
-          name: serviceProduct.category?.name || "Chưa phân loại",
-        }
-      : undefined;
-    const normalizedBrand = serviceProduct.brand
-      ? {
-          id: serviceProduct.brand.id || serviceProduct.brand._id || "",
-          name: serviceProduct.brand?.name || "Chưa có thương hiệu",
-        }
-      : undefined;
-
-    return {
-      id: normalizedId,
-      name: serviceProduct.name,
-      description: serviceProduct.description || "",
-      category: normalizedCategory,
-      brand: normalizedBrand,
-      stockStatus: serviceProduct.stockStatus,
-      totalQuantity: serviceProduct.totalQuantity,
-      rating: serviceProduct.rating,
-      numReviews: serviceProduct.numReviews,
-      images: (serviceProduct.images || []).map((image) => {
-        const imageWithOptionalPublicId = image as ServiceProductImage;
-        return {
-          ...imageWithOptionalPublicId,
-          public_id:
-            imageWithOptionalPublicId.public_id ||
-            imageWithOptionalPublicId.publicId,
-        };
-      }),
-      slug: serviceProduct.slug,
-      mainImage: serviceProduct.mainImage,
-      price: serviceProduct.price,
-      variants: serviceProduct.variants,
-      isActive: serviceProduct.isActive,
-      createdAt: serviceProduct.createdAt,
-      updatedAt: serviceProduct.updatedAt,
-      priceRange: serviceProduct.priceRange,
-      originalPrice: serviceProduct.originalPrice,
-      averageRating: serviceProduct.averageRating,
-      reviewCount: serviceProduct.reviewCount,
-      isNew: serviceProduct.isNew,
-      salePercentage: serviceProduct.salePercentage,
-      discountPercent: serviceProduct.discountPercent,
-      hasDiscount: serviceProduct.hasDiscount,
-      maxDiscountPercent: serviceProduct.maxDiscountPercent,
-      variantSummary: serviceProduct.variantSummary,
-    };
-  };
 
   useEffect(() => {
     const fetchProduct = async () => {
@@ -156,20 +31,20 @@ const ProductDetailPage: React.FC = () => {
       try {
         const productRes = await productPublicService.getProductBySlug(slug);
         const productPayload = productRes.data as ProductListApiResponse;
-        const fetchedProduct: ServiceProductWithIdFields | undefined =
-          (productPayload.data as ServiceProductWithIdFields | undefined) ||
-          (productPayload.product as ServiceProductWithIdFields | undefined);
+        const rawData = productPayload.data;
+        const fetchedProduct: Product | undefined =
+          rawData && !Array.isArray(rawData)
+            ? (rawData as Product)
+            : productPayload.product;
 
         if (!fetchedProduct) {
           throw new Error("Không tìm thấy dữ liệu sản phẩm");
         }
 
-        const normalizedProduct = convertServiceProductToLocal(fetchedProduct);
-        setProduct(normalizedProduct);
+        setProduct(fetchedProduct);
         setError(null);
 
-        const categoryId =
-          normalizedProduct.category?.id || fetchedProduct.category?.id;
+        const categoryId = fetchedProduct.category?.id;
         if (categoryId) {
           try {
             const relatedRes = await productPublicService.getProducts({
@@ -184,11 +59,10 @@ const ProductDetailPage: React.FC = () => {
                 ? relatedPayload.data
                 : [];
             const relatedProducts = relatedRaw
-              .map((item: ServiceProduct) => convertServiceProductToLocal(item))
               .filter(
                 (item: Product) =>
-                  item.id !== normalizedProduct.id &&
-                  item.slug !== normalizedProduct.slug,
+                  item.id !== fetchedProduct.id &&
+                  item.slug !== fetchedProduct.slug,
               )
               .slice(0, 8);
 
@@ -218,7 +92,6 @@ const ProductDetailPage: React.FC = () => {
     fetchProduct();
   }, [slug, location.pathname]);
 
-  // Render loading state
   if (loading) {
     return (
       <div className="min-h-screen bg-white">
@@ -232,7 +105,6 @@ const ProductDetailPage: React.FC = () => {
     );
   }
 
-  // Render error state
   if (error) {
     return (
       <div className="min-h-screen bg-white">
@@ -245,7 +117,6 @@ const ProductDetailPage: React.FC = () => {
     );
   }
 
-  // Render not found state
   if (!product) {
     return (
       <div className="min-h-screen bg-white">
@@ -258,7 +129,6 @@ const ProductDetailPage: React.FC = () => {
     );
   }
 
-  // Main render - chỉ khi có product
   return (
     <div>
       <ProductDetail

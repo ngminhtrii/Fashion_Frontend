@@ -1,4 +1,4 @@
-import type { Product } from "../repositories/product.repository";
+import type { Product } from "../models/product.model";
 import type {
   FilterAttributeBrandOption,
   FilterAttributeCategoryOption,
@@ -10,8 +10,8 @@ import type { Coupon } from "../models/coupon.model";
 
 const now = new Date().toISOString();
 
-const baseCategory = { _id: "cat-fashion", name: "Thời trang" };
-const baseBrand = { _id: "brand-fashion", name: "Urban Muse" };
+const baseCategory = { id: "cat-fashion", name: "Thời trang" };
+const baseBrand = { id: "brand-fashion", name: "Urban Muse" };
 
 const buildMockProduct = (
   id: string,
@@ -22,14 +22,14 @@ const buildMockProduct = (
   imageUrl: string,
   salePercentage = 0
 ): Product => ({
-  _id: id,
+  id,
   name,
   slug,
   description: `${name} - thiết kế hiện đại, dễ phối đồ hằng ngày.`,
   images: [
     {
       url: imageUrl,
-      public_id: `${id}-img`,
+      publicId: `${id}-img`,
       isMain: true,
       displayOrder: 1,
     },
@@ -309,7 +309,7 @@ export const getAllFashionMockProducts = (): Product[] => {
     ...fashionMockProducts.newArrivals,
   ];
   return merged.filter(
-    (item, idx, arr) => arr.findIndex((x) => x._id === item._id) === idx
+    (item, idx, arr) => arr.findIndex((x) => x.id === item.id) === idx
   );
 };
 
@@ -356,12 +356,12 @@ export const fashionMockFilters: {
   priceRange: FilterAttributesPriceRange;
 } = {
   categories: [
-    { _id: "cat-fashion", name: "Thời trang nam", slug: "thoi-trang-nam" },
-    { _id: "cat-accessory", name: "Phụ kiện", slug: "phu-kien" },
+    { id: "cat-fashion", name: "Thời trang nam", slug: "thoi-trang-nam" },
+    { id: "cat-accessory", name: "Phụ kiện", slug: "phu-kien" },
   ],
   brands: [
-    { _id: "brand-fashion", name: "Urban Muse", slug: "urban-muse" },
-    { _id: "brand-mono", name: "Mono Atelier", slug: "mono-atelier" },
+    { id: "brand-fashion", name: "Urban Muse", slug: "urban-muse" },
+    { id: "brand-mono", name: "Mono Atelier", slug: "mono-atelier" },
   ],
   colors: [
     { id: "color-black", name: "Đen", type: "solid", code: "#111111" },
@@ -374,10 +374,10 @@ export const fashionMockFilters: {
     },
   ],
   sizes: [
-    { _id: "size-s", id: "size-s", value: "S", description: "Phù hợp 45-52kg" },
-    { _id: "size-m", id: "size-m", value: "M", description: "Phù hợp 52-60kg" },
-    { _id: "size-l", id: "size-l", value: "L", description: "Phù hợp 60-68kg" },
-    { _id: "size-xl", id: "size-xl", value: "XL", description: "Phù hợp 68-75kg" },
+    { id: "size-s", value: "S", description: "Phù hợp 45-52kg" },
+    { id: "size-m", value: "M", description: "Phù hợp 52-60kg" },
+    { id: "size-l", value: "L", description: "Phù hợp 60-68kg" },
+    { id: "size-xl", value: "XL", description: "Phù hợp 68-75kg" },
   ],
   priceRange: { min: 150000, max: 2000000 },
 };

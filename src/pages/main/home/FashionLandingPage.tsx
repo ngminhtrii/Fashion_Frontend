@@ -11,12 +11,9 @@ import {
   FiStar,
 } from "react-icons/fi";
 import ProductCard from "../product/ProductCard";
-import {
-  convertToProductCardProduct,
-  Product,
-  ProductListApiResponse,
-  productPublicService,
-} from "../../../repositories/product.repository";
+import type { Product } from "../../../models/product.model";
+import type { ProductListApiResponse } from "../../../models/response/product-list-api-response.model";
+import { productPublicService } from "../../../repositories/product.repository";
 import { fashionHomeMockData } from "../../../mocks/fashionHomeMockData";
 import { publicCouponService } from "../../../repositories/coupon.repository";
 import type { Coupon } from "../../../models/coupon.model";
@@ -123,9 +120,9 @@ const FashionLandingPage: React.FC = () => {
     <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-4 md:gap-6">
       {products.map((product) => (
         <ProductCard
-          key={product._id}
-          product={convertToProductCardProduct(product)}
-          onClick={() => navigate(`/product/${product.slug || product._id}`)}
+          key={product.id}
+          product={product}
+          onClick={() => navigate(`/product/${product.slug || product.id}`)}
         />
       ))}
     </div>
@@ -414,10 +411,10 @@ const FashionLandingPage: React.FC = () => {
 
                 return (
                   <article
-                    key={item._id}
+                    key={item.id}
                     className="bg-stone-50 border border-stone-200 rounded-xl overflow-hidden cursor-pointer transition-colors duration-200 hover:border-stone-400"
                     onClick={() =>
-                      navigate(`/product/${item.slug || item._id}`)
+                      navigate(`/product/${item.slug || item.id}`)
                     }
                   >
                     <img

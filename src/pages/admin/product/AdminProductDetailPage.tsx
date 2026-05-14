@@ -17,16 +17,16 @@ import ProductImagesManager from "./ProductImagesManager";
 import type { VariantAdmin } from "../../../models/variant.model";
 
 interface ProductDetail {
-  _id: string;
+  id: string;
   name: string;
   slug: string;
   description: string;
-  category: { _id: string; name: string; type: CategoryType };
-  brand: { _id: string; name: string; logo?: { url: string } };
+  category: { id: string; name: string; type: CategoryType };
+  brand: { id: string; name: string; logo?: { url: string } };
   images: {
-    _id?: string;
+    id?: string;
     url: string;
-    public_id: string;
+    publicId: string;
     isMain: boolean;
     displayOrder: number;
   }[];
@@ -148,8 +148,8 @@ const AdminProductDetailPage: React.FC = () => {
   });
   const [editLoading, setEditLoading] = useState(false);
   const [editError, setEditError] = useState<string | null>(null);
-  const [brands, setBrands] = useState<{ _id: string; name: string }[]>([]);
-  const [categories, setCategories] = useState<{ _id: string; name: string }[]>(
+  const [brands, setBrands] = useState<{ id: string; name: string }[]>([]);
+  const [categories, setCategories] = useState<{ id: string; name: string }[]>(
     [],
   );
 
@@ -207,19 +207,19 @@ const AdminProductDetailPage: React.FC = () => {
     setEditForm({
       name: product.name,
       description: product.description,
-      category: product.category?._id || "",
-      brand: product.brand?._id || "",
+      category: product.category?.id || "",
+      brand: product.brand?.id || "",
     });
     setEditError(null);
     brandApi
       .getBrands()
       .then((r) =>
-        setBrands((r.data.data as { _id: string; name: string }[]) || []),
+        setBrands((r.data.data as { id: string; name: string }[]) || []),
       );
     categoryApi
       .getAll()
       .then((r) =>
-        setCategories((r.data.data as { _id: string; name: string }[]) || []),
+        setCategories((r.data.data as { id: string; name: string }[]) || []),
       );
     setShowEditForm(true);
   };
@@ -230,7 +230,7 @@ const AdminProductDetailPage: React.FC = () => {
     setEditLoading(true);
     setEditError(null);
     try {
-      await productApi.update(product._id, editForm);
+      await productApi.update(product.id, editForm);
       setShowEditForm(false);
       fetchProduct();
     } catch {
@@ -805,7 +805,7 @@ const AdminProductDetailPage: React.FC = () => {
                 >
                   <option value="">Chọn danh mục</option>
                   {categories.map((c) => (
-                    <option key={c._id} value={c._id}>
+                    <option key={c.id} value={c.id}>
                       {c.name}
                     </option>
                   ))}
@@ -825,7 +825,7 @@ const AdminProductDetailPage: React.FC = () => {
                 >
                   <option value="">Chọn thương hiệu</option>
                   {brands.map((b) => (
-                    <option key={b._id} value={b._id}>
+                    <option key={b.id} value={b.id}>
                       {b.name}
                     </option>
                   ))}

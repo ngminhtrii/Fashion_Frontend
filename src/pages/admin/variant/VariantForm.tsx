@@ -12,12 +12,11 @@ import {
 export interface VariantFormEditingValue {
   id?: string;
   productId?: string;
-  product?: { id?: string; _id?: string } | string;
+  product?: { id?: string } | string;
   color?:
     | string
     | {
         id?: string;
-        _id?: string;
         name?: string;
         code?: string | null;
         type?: "solid" | "half";
@@ -31,7 +30,6 @@ export interface VariantFormEditingValue {
       | string
       | {
           id?: string;
-          _id?: string;
           value?: string | number;
           description?: string;
           type?: CategoryType;
@@ -48,10 +46,10 @@ interface VariantFormProps {
 }
 
 interface ProductOption {
-  _id: string;
+  id: string;
   productId?: string | null;
   name: string;
-  category: { _id: string; name: string; type: CategoryType };
+  category: { id: string; name: string; type: CategoryType };
 }
 
 interface ColorOption {
@@ -63,7 +61,7 @@ interface ColorOption {
 }
 
 interface SizeOption {
-  _id: string;
+  id: string;
   value: number;
   description: string;
   type: CategoryType;
@@ -145,7 +143,7 @@ const VariantForm: React.FC<VariantFormProps> = ({
     if (!fixedProductId || editingVariant) return;
 
     const matched = products.length
-      ? products.find((p) => p._id === fixedProductId)
+      ? products.find((p) => p.id === fixedProductId)
       : undefined;
     const catType = (fixedCategoryType ?? matched?.category?.type) as
       | CategoryType
@@ -169,13 +167,12 @@ const VariantForm: React.FC<VariantFormProps> = ({
         typeof editingVariant.product === "string"
           ? editingVariant.product
           : editingVariant.product?.id ||
-            editingVariant.product?._id ||
             editingVariant.productId;
       const colorId =
         typeof editingVariant.color === "string"
           ? editingVariant.color
-          : editingVariant.color?.id || editingVariant.color?._id || "";
-      const matchedProduct = products.find((p) => p._id === productId);
+          : editingVariant.color?.id || "";
+      const matchedProduct = products.find((p) => p.id === productId);
       if (matchedProduct) {
         const catType = matchedProduct.category.type;
         setSelectedCategoryType(catType);
@@ -191,7 +188,7 @@ const VariantForm: React.FC<VariantFormProps> = ({
           size:
             typeof s.size === "string"
               ? s.size
-              : (s.size?.id ?? s.size?._id ?? ""),
+              : (s.size?.id ?? ""),
           quantity: s.quantity,
         })) || [{ size: "", quantity: "" }],
       });
@@ -214,7 +211,7 @@ const VariantForm: React.FC<VariantFormProps> = ({
       product: productId,
       sizes: [{ size: "", quantity: "" }],
     }));
-    const matched = products.find((p) => p._id === productId);
+    const matched = products.find((p) => p.id === productId);
     if (matched) {
       const catType = matched.category.type;
       setSelectedCategoryType(catType);
@@ -331,7 +328,7 @@ const VariantForm: React.FC<VariantFormProps> = ({
           >
             <option value="">-- Chọn sản phẩm --</option>
             {products.map((p) => (
-              <option key={p._id} value={p._id}>
+              <option key={p.id} value={p.id}>
                 {p.name} ({CATEGORY_TYPE_LABELS[p.category.type]})
               </option>
             ))}
@@ -487,7 +484,7 @@ const VariantForm: React.FC<VariantFormProps> = ({
               >
                 <option value="">Chọn size</option>
                 {filteredSizes.map((sz) => (
-                  <option key={sz._id} value={sz._id}>
+                  <option key={sz.id} value={sz.id}>
                     {sz.value}
                   </option>
                 ))}

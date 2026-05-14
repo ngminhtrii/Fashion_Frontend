@@ -1,9 +1,9 @@
 import React, { useState, useEffect } from "react";
-import { ProductCardProduct } from "../../../repositories/product.repository";
+import type { Product } from "../../../models/product.model";
 import { FaStar, FaRegStar } from "react-icons/fa";
 
 interface ProductCardProps {
-  product: ProductCardProduct;
+  product: Product;
   onClick?: () => void;
 }
 

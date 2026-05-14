@@ -5,12 +5,12 @@ import { variantApi } from "../../../repositories/variant.repository";
 import { CATEGORY_TYPE_LABELS, type CategoryType } from "../../../repositories/mock-admin-data.repository";
 
 interface ProductItem {
-  _id: string;
+  id: string;
   name: string;
   slug: string;
   images?: { url: string; isMain?: boolean }[];
-  category: { _id: string; name: string; type: CategoryType };
-  brand: { _id: string; name: string };
+  category: { id: string; name: string; type: CategoryType };
+  brand: { id: string; name: string };
   stockStatus: "in_stock" | "low_stock" | "out_of_stock";
   isActive: boolean;
   variantSummary?: {
@@ -76,8 +76,8 @@ const ProductVariantsPage: React.FC = () => {
         const counts: Record<string, number> = {};
         await Promise.all(
           prods.map(async (p) => {
-            const vRes = await variantApi.getByProductId(p._id);
-            counts[p._id] = (
+            const vRes = await variantApi.getByProductId(p.id);
+            counts[p.id] = (
               (vRes.data as { variants?: unknown[] }).variants || []
             ).length;
           })
@@ -160,12 +160,12 @@ const ProductVariantsPage: React.FC = () => {
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
           {filtered.map((product) => {
             const img = getMainImage(product);
-            const varCount = variantCounts[product._id] ?? 0;
+            const varCount = variantCounts[product.id] ?? 0;
             const priceRange = product.variantSummary?.priceRange;
 
             return (
               <div
-                key={product._id}
+                key={product.id}
                 className="bg-white rounded-xl border border-gray-200 shadow-sm hover:shadow-md transition-shadow overflow-hidden flex flex-col"
               >
                 {/* Thumbnail */}
@@ -230,7 +230,7 @@ const ProductVariantsPage: React.FC = () => {
 
                   {/* CTA */}
                   <button
-                    onClick={() => navigate(`/admin/products/variants/${product._id}`)}
+                    onClick={() => navigate(`/admin/products/variants/${product.id}`)}
                     className="mt-auto w-full py-2 bg-gray-800 hover:bg-gray-900 text-white text-sm rounded-lg transition font-medium"
                   >
                     Quản lý biến thể →

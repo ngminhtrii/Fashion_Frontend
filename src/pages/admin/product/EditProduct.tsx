@@ -22,7 +22,7 @@ interface Category {
 const EditProduct: React.FC<EditProductProps> = ({ handleClose, product }) => {
   const [formData, setFormData] = useState({
     name: product.name,
-    description: product.description,
+    description: product.description ?? "",
     categoryId: product.categoryId || product.category?.id || "",
     brandId: product.brandId || product.brand?.id || "",
   });
@@ -34,7 +34,7 @@ const EditProduct: React.FC<EditProductProps> = ({ handleClose, product }) => {
   useEffect(() => {
     setFormData({
       name: product.name,
-      description: product.description,
+      description: product.description ?? "",
       categoryId: product.categoryId || product.category?.id || "",
       brandId: product.brandId || product.brand?.id || "",
     });

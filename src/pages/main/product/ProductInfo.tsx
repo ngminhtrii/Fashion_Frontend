@@ -54,10 +54,10 @@ interface ProductAttributes {
 interface Product {
   id: string;
   name: string;
-  description: string;
+  description?: string;
   category?: Category;
   brand?: Brand;
-  stockStatus: "in_stock" | "low_stock" | "out_of_stock";
+  stockStatus?: "in_stock" | "low_stock" | "out_of_stock";
   totalQuantity?: number;
   rating?: number;
   numReviews?: number;

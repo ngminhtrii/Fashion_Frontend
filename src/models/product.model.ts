@@ -1,34 +1,42 @@
 import type { Brand } from "./brand.model";
 import type { Category } from "./category.model";
 
+export interface ProductImage {
+  url: string;
+  publicId: string;
+  isMain: boolean;
+  displayOrder: number;
+  alt?: string;
+}
+
 export interface Product {
   id: string;
   productCode?: number;
   productCodeDisplay?: string;
   productId?: string;
-  categoryId: string;
-  brandId: string;
+  categoryId?: string;
+  brandId?: string;
   name: string;
-  slug: string;
-  description: string;
-  images?: Array<{
-    url: string;
-    publicId: string;
-    isMain: boolean;
-    displayOrder: number;
-  }>;
+  slug?: string;
+  description?: string;
+  images?: ProductImage[];
   category?: Pick<Category, "id" | "name" | "slug" | "type">;
-  brand?: Pick<Brand, "id" | "name" | "slug" | "logoUrl">;
-  variants: string[];
+  brand?: Pick<Brand, "id" | "name" | "slug" | "logoUrl" | "logoPublicId"> & {
+    logo?: { url: string; publicId: string };
+  };
+  variants?: unknown[];
   totalQuantity?: number;
   stockStatus?: "in_stock" | "low_stock" | "out_of_stock";
   isActive?: boolean;
-  rating: number;
+  rating?: number;
   numReviews?: number;
+  averageRating?: number;
+  reviewCount?: number;
   createdAt?: string;
   updatedAt?: string;
   deletedAt?: string | null;
   deletedById?: string | null;
+  deletedBy?: string | { id: string; name?: string } | null;
 
   price?: number;
   originalPrice?: number;
@@ -37,10 +45,17 @@ export interface Product {
   maxDiscountPercent?: number;
   mainImage?: string;
   totalInventory?: number;
+  isNew?: boolean;
+  salePercentage?: number;
+  priceRange?: {
+    min: number | null;
+    max: number | null;
+    isSinglePrice?: boolean;
+  };
   variantSummary?: {
     total: number;
     active: number;
-    colors: string[];
+    colors: unknown[];
     colorCount: number;
     sizeCount: number;
     priceRange: {

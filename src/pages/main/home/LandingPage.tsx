@@ -3,10 +3,7 @@ import { useNavigate, Link } from "react-router-dom";
 import "slick-carousel/slick/slick.css";
 import "slick-carousel/slick/slick-theme.css";
 import ProductCard from "../product/ProductCard";
-import {
-  Product,
-  convertToProductCardProduct,
-} from "../../../repositories/product.repository";
+import type { Product } from "../../../models/product.model";
 import { Coupon } from "../../../models/coupon.model";
 import { toast } from "react-hot-toast";
 import {
@@ -178,11 +175,11 @@ const LandingPage: React.FC = () => {
       {products && products.length > 0 ? (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
           {products.map((product) => (
-            <div key={product._id} className="px-2">
+            <div key={product.id} className="px-2">
               <ProductCard
-                product={convertToProductCardProduct(product)}
+                product={product}
                 onClick={() => {
-                  navigate(`/product/${product.slug || product._id}`);
+                  navigate(`/product/${product.slug || product.id}`);
                   window.scrollTo(0, 0); // Add this line to scroll to top
                 }}
               />
@@ -391,10 +388,10 @@ const LandingPage: React.FC = () => {
         <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-4 md:gap-6">
           {bestSellers.map((product) => (
             <ProductCard
-              key={product._id}
-              product={convertToProductCardProduct(product)}
+              key={product.id}
+              product={product}
               onClick={() => {
-                navigate(`/product/${product.slug || product._id}`);
+                navigate(`/product/${product.slug || product.id}`);
                 window.scrollTo(0, 0); // Add this line to scroll to top
               }}
             />

@@ -3,7 +3,8 @@ import { useNavigate } from "react-router-dom";
 import { toast } from "react-hot-toast";
 import { FaHeart, FaTrash } from "react-icons/fa";
 import wishlistService from "../../../repositories/wishlist.repository";
-import { convertToProductCardProduct } from "../../../repositories/product.repository";
+import type { Product } from "../../../models/product.model";
+import type { WishlistProduct } from "../../../models/wishlist.model";
 import { useAuth } from "../../../hooks/useAuth";
 import ProductCard from "../product/ProductCard";
 import Sidebar from "../user/components/Sidebar";
@@ -54,7 +55,7 @@ const LikePage: React.FC = () => {
 
       if (response.data && response.data.success) {
         setWishlist((prev) =>
-          prev.filter((item) => item._id !== wishlistItemId)
+          prev.filter((item) => item.id !== wishlistItemId)
         );
         toast.success("Đã xóa sản phẩm khỏi danh sách yêu thích");
       } else {
@@ -72,22 +73,36 @@ const LikePage: React.FC = () => {
     }
   };
 
-  // Chuyển đổi dữ liệu wishlist item thành ProductCardProduct
-  const convertWishlistToProductCard = (wishlistItem: any) => {
-    const baseProduct = wishlistItem.product;
-
-    // Sử dụng hàm convertToProductCardProduct và ghi đè một số giá trị
-    const productCardData = convertToProductCardProduct({
-      ...baseProduct,
-      price: wishlistItem.variant?.priceFinal || baseProduct.price || 0,
-      originalPrice:
-        wishlistItem.variant?.price || baseProduct.originalPrice || 0,
-      hasDiscount: wishlistItem.variant?.percentDiscount > 0,
-      discountPercent: wishlistItem.variant?.percentDiscount || 0,
-      salePercentage: wishlistItem.variant?.percentDiscount || 0,
-    });
-
-    return productCardData;
+  const convertWishlistToProductCard = (
+    wishlistItem: WishlistProduct,
+  ): Product => {
+    const base = wishlistItem.product;
+    const v = wishlistItem.variant;
+    const price = v?.priceFinal ?? base.price ?? 0;
+    const orig = v?.price ?? base.price ?? price;
+    const pct = v?.percentDiscount ?? 0;
+    return {
+      id: base.id,
+      name: base.name,
+      slug: base.slug,
+      images: (base.images || []).map((im, i) => ({
+        url: im.url,
+        publicId: "",
+        isMain: i === 0,
+        displayOrder: i,
+      })),
+      rating: base.rating,
+      numReviews: base.numReviews,
+      price,
+      originalPrice: orig,
+      priceRange: { min: price, max: price, isSinglePrice: true },
+      averageRating: base.rating ?? 0,
+      reviewCount: base.numReviews ?? 0,
+      hasDiscount: pct > 0,
+      discountPercent: pct,
+      salePercentage: pct,
+      stockStatus: "in_stock",
+    };
   };
 
   const renderContent = () => {
@@ -124,12 +139,12 @@ const LikePage: React.FC = () => {
     return (
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
         {wishlist.map((item) => (
-          <div key={item._id} className="relative">
+          <div key={item.id} className="relative">
             {/* ProductCard */}
             <ProductCard
               product={convertWishlistToProductCard(item)}
               onClick={() =>
-                navigate(`/product/${item.product.slug || item.product._id}`)
+                navigate(`/product/${item.product.slug || item.product.id}`)
               }
             />
 
@@ -137,13 +152,13 @@ const LikePage: React.FC = () => {
             <button
               onClick={(e) => {
                 e.stopPropagation();
-                removeProduct(item._id);
+                removeProduct(item.id);
               }}
-              disabled={removingItems.has(item._id)}
+              disabled={removingItems.has(item.id)}
               className="absolute bottom-2 right-2 z-10 bg-white p-3 rounded-full shadow-lg hover:bg-red-100 transition-colors"
               title="Xóa khỏi yêu thích"
             >
-              {removingItems.has(item._id) ? (
+              {removingItems.has(item.id) ? (
                 <div className="h-6 w-6 border-2 border-red-500 border-t-transparent rounded-full animate-spin"></div>
               ) : (
                 <FaTrash className="text-red-500" size={20} />

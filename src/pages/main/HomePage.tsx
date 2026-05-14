@@ -1,12 +1,9 @@
 import React, { useEffect, useMemo, useState } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import ProductCard from "./product/ProductCard";
-import {
-  Product,
-  ProductListApiResponse,
-  convertToProductCardProduct,
-  productPublicService,
-} from "../../repositories/product.repository";
+import type { Product } from "../../models/product.model";
+import type { ProductListApiResponse } from "../../models/response/product-list-api-response.model";
+import { productPublicService } from "../../repositories/product.repository";
 
 const SECTION_CONFIG: Record<
   string,
@@ -285,10 +282,10 @@ const ProductListPage: React.FC = () => {
           <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-5 md:gap-7">
             {visibleProducts.map((product: Product) => (
               <ProductCard
-                key={product._id}
-                product={convertToProductCardProduct(product)}
+                key={product.id}
+                product={product}
                 onClick={() =>
-                  navigate(`/product/${product.slug || product._id}`)
+                  navigate(`/product/${product.slug || product.id}`)
                 }
               />
             ))}
