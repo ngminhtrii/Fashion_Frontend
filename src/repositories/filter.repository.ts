@@ -1,86 +1,15 @@
+import type { FilterAttributesApiResponse } from "../models/response/filter-attributes-response.model";
+import type { FilterSuggestionsQueryParams } from "../models/request/filter-suggestions-query-request.model";
+import type { FilterSuggestionsApiResponse } from "../models/response/filter-suggestions-response.model";
 import { axiosInstance } from "../utils/axiosIntance";
 
-export interface ColorFilter {
-  id: string;
-  name: string;
-  type: "solid" | "half";
-  code?: string;
-  colors?: string[];
-}
-
-export interface SizeFilter {
-  _id: string;
-  id: string;
-  value: number | string;
-  description: string;
-}
-
-export interface CategoryFilter {
-  _id: string;
-  name: string;
-  slug: string;
-}
-
-export interface BrandFilter {
-  _id: string;
-  name: string;
-  slug: string;
-  logo?: {
-    url: string;
-    public_id: string;
-  };
-}
-
-export interface GenderFilter {
-  id: string;
-  name: string;
-}
-
-export interface FiltersResponse {
-  success: boolean;
-  filters: {
-    categories: CategoryFilter[];
-    brands: BrandFilter[];
-    colors: ColorFilter[];
-    sizes: SizeFilter[];
-    priceRange: {
-      min: number;
-      max: number;
-    };
-    genders: GenderFilter[];
-  };
-}
-
-export interface SearchSuggestion {
-  type: "product" | "category" | "brand";
-  id: string;
-  name: string;
-  slug: string;
-  image?: string;
-  logo?: {
-    url: string;
-    public_id: string;
-  };
-}
-
-export interface SuggestionsResponse {
-  success: boolean;
-  suggestions: SearchSuggestion[];
-  keyword: string;
-}
-
-export interface SuggestionsParams {
-  keyword: string;
-  limit?: number;
-}
-
 export const filterService = {
-  getFilterAttributes: (): Promise<{ data: FiltersResponse }> =>
+  getFilterAttributes: (): Promise<{ data: FilterAttributesApiResponse }> =>
     axiosInstance.get("/api/v1/filters/attributes"),
 
   getSuggestions: (
-    params: SuggestionsParams,
-  ): Promise<{ data: SuggestionsResponse }> =>
+    params: FilterSuggestionsQueryParams,
+  ): Promise<{ data: FilterSuggestionsApiResponse }> =>
     axiosInstance.get("/api/v1/filters/suggestions", { params }),
 };
 

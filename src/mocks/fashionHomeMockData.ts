@@ -1,10 +1,11 @@
 import type { Product } from "../repositories/product.repository";
 import type {
-  BrandFilter,
-  CategoryFilter,
-  ColorFilter,
-  SizeFilter,
-} from "../repositories/filter.repository";
+  FilterAttributeBrandOption,
+  FilterAttributeCategoryOption,
+  FilterAttributeColorOption,
+  FilterAttributeSizeOption,
+  FilterAttributesPriceRange,
+} from "../models/response/filter-attributes-response.model";
 import type { Coupon } from "../models/coupon.model";
 
 const now = new Date().toISOString();
@@ -348,11 +349,11 @@ export const fashionMockCoupons: Coupon[] = [
 ];
 
 export const fashionMockFilters: {
-  categories: CategoryFilter[];
-  brands: BrandFilter[];
-  colors: ColorFilter[];
-  sizes: SizeFilter[];
-  priceRange: { min: number; max: number };
+  categories: FilterAttributeCategoryOption[];
+  brands: FilterAttributeBrandOption[];
+  colors: FilterAttributeColorOption[];
+  sizes: FilterAttributeSizeOption[];
+  priceRange: FilterAttributesPriceRange;
 } = {
   categories: [
     { _id: "cat-fashion", name: "Thời trang nam", slug: "thoi-trang-nam" },

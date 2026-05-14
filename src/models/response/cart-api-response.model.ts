@@ -1,10 +1,10 @@
 import type { Cart } from "../cart.model";
-import type { CartOrderPreview } from "./cart-order-preview-response.model";
+import type { CartOrderPreviewResponse } from "./cart-order-preview-response.model";
 
 export interface CartApiResponse<T = unknown> {
   success: boolean;
   message?: string;
   data?: T;
   cart?: Cart;
-  preview?: CartOrderPreview;
+  preview?: CartOrderPreviewResponse;
 }
