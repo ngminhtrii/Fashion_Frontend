@@ -1,112 +1,72 @@
 import { axiosInstanceAuth, axiosInstance } from "../utils/axiosIntance";
-import {
-  serverCouponToPublicCoupon,
-  type ServerCouponRecord,
-} from "./coupon-normalize.repository";
+import type { ServerCouponRecord } from "./coupon-normalize.repository";
+import type {
+  CouponLifecycleStatus,
+  CouponListQueryRequest,
+} from "../models/request/coupon-list-query-request.model";
+import type { CouponApiResponse } from "../models/response/coupon-api-response.model";
+import type { CouponVerifyApiResponseData } from "../models/response/coupon-verify-api-response.model";
 
-export type { Coupon } from "../models/coupon.model";
-import type { Coupon } from "../models/coupon.model";
+export type { Coupon, UserCouponDto } from "../models/coupon.model";
+export type {
+  CouponListQueryRequest,
+  CouponDiscountTypeFilter,
+  CouponLifecycleStatus,
+} from "../models/request/coupon-list-query-request.model";
+export type {
+  CouponApiResponse,
+  CouponApiPagination,
+} from "../models/response/coupon-api-response.model";
+export type { CouponVerifyApiResponseData } from "../models/response/coupon-verify-api-response.model";
 
 const COUPONS_BASE = "/api/v1/coupons";
 
-export interface UserCoupon {
-  _id: string;
-  user: string;
-  coupon: Coupon;
-  collectedAt: string;
-  usedAt?: string;
-  isUsed: boolean;
-}
-
-export interface CouponQuery {
-  page?: number;
-  limit?: number;
-  code?: string;
-  type?: "percent" | "fixed" | "all";
-  status?: "active" | "inactive" | "expired" | "archived";
-  isPublic?: boolean;
-  sort?: string;
-}
-
-export interface ApiResponse<T = unknown> {
-  success: boolean;
-  message: string;
-  data?: T;
-  pagination?: {
-    page: number;
-    limit: number;
-    total: number;
-    totalPages: number;
-    hasNext?: boolean;
-    hasPrev?: boolean;
-  };
-}
-
-export interface PublicCouponsResponse {
-  success: boolean;
-  message: string;
-  coupons: Coupon[];
-  pagination?: {
-    page: number;
-    limit: number;
-    total: number;
-    totalPages: number;
-  };
-}
-
-function mapCouponListPayload(raw: {
-  success?: boolean;
-  message?: string;
-  data?: ServerCouponRecord[];
-  pagination?: PublicCouponsResponse["pagination"];
-}): PublicCouponsResponse {
-  const coupons = Array.isArray(raw.data)
-    ? raw.data.map((row) => serverCouponToPublicCoupon(row))
-    : [];
-  return {
-    success: Boolean(raw.success),
-    message: raw.message || "",
-    coupons,
-    pagination: raw.pagination,
-  };
-}
-
 export const publicCouponService = {
-  getPublicCoupons: async (
-    params: CouponQuery = {},
-  ): Promise<{ data: PublicCouponsResponse }> => {
-    const apiParams: Record<string, string | number> = {};
-    if (params.page != null) apiParams.page = params.page;
-    if (params.limit != null) apiParams.limit = params.limit;
-    if (params.type && params.type !== "all") apiParams.type = params.type;
-
-    const res = await axiosInstance.get(`${COUPONS_BASE}/public`, {
-      params: apiParams,
-    });
-    return {
-      ...res,
-      data: mapCouponListPayload(res.data),
-    };
-  },
+  /**
+   * Lấy danh sách mã giảm giá công khai
+   * @param params - Các tham số truy vấn
+   * @returns Danh sách mã giảm giá công khai
+   */
+  getPublicCoupons: (params: CouponListQueryRequest = {}) =>
+    axiosInstance.get<CouponApiResponse<ServerCouponRecord[]>>(
+      `${COUPONS_BASE}/public`,
+      { params },
+    ),
 };
 
 export const userCouponService = {
+  /**
+   * Lấy danh sách mã giảm giá của người dùng
+   * @param params - Các tham số truy vấn
+   * @returns Danh sách mã giảm giá của người dùng
+   */
   getUserCoupons: (
-    params: CouponQuery = {},
-  ): Promise<{ data: ApiResponse<unknown[]> }> =>
+    params: CouponListQueryRequest = {},
+  ): Promise<{ data: CouponApiResponse<unknown[]> }> =>
     axiosInstanceAuth.get(`${COUPONS_BASE}/my-coupons`, { params }),
 
-  collectCoupon: (code: string): Promise<{ data: ApiResponse<unknown> }> =>
+  /**
+   * Thu thập mã giảm giá
+   * @param code - Mã giảm giá
+   * @returns Mã giảm giá
+   */
+  collectCoupon: (
+    code: string,
+  ): Promise<{ data: CouponApiResponse<unknown> }> =>
     axiosInstanceAuth.post(`${COUPONS_BASE}/collect`, {
       code: code.trim().toUpperCase(),
     }),
 
+  /**
+   * Xác thực mã giảm giá
+   * @param code - Mã giảm giá
+   * @param orderValue - Giá trị đơn hàng
+   * @returns Mã giảm giá
+   */
   verifyCoupon: (
     code: string,
     orderValue: number,
-  ): Promise<{
-    data: ApiResponse<{ coupon: ServerCouponRecord; discount: number }>;
-  }> =>
+  ): Promise<{ data: CouponApiResponse<CouponVerifyApiResponseData> }> =>
     axiosInstanceAuth.post(`${COUPONS_BASE}/validate`, {
       code: code.trim().toUpperCase(),
       orderValue,
@@ -114,79 +74,66 @@ export const userCouponService = {
 };
 
 export const adminCouponService = {
-  getAllCoupons: async (
-    params: CouponQuery = {},
-  ): Promise<{ data: ApiResponse<Coupon[]> }> => {
-    const res = await axiosInstanceAuth.get(COUPONS_BASE, { params });
-    const raw = res.data as {
-      success: boolean;
-      message: string;
-      data?: ServerCouponRecord[];
-      pagination?: ApiResponse["pagination"];
-    };
-    const coupons = Array.isArray(raw.data)
-      ? raw.data.map((row) => serverCouponToPublicCoupon(row))
-      : [];
-    return {
-      ...res,
-      data: {
-        success: raw.success,
-        message: raw.message,
-        data: coupons,
-        pagination: raw.pagination,
-      },
-    };
-  },
+  /**
+   * Lấy danh sách mã giảm giá
+   * @param params - Các tham số truy vấn
+   * @returns Danh sách mã giảm giá
+   */
+  getAllCoupons: (params: CouponListQueryRequest = {}) =>
+    axiosInstanceAuth.get<CouponApiResponse<ServerCouponRecord[]>>(
+      COUPONS_BASE,
+      { params },
+    ),
 
-  getCouponById: async (id: string): Promise<{ data: ApiResponse<Coupon> }> => {
-    const res = await axiosInstanceAuth.get(`${COUPONS_BASE}/${id}`);
-    const raw = res.data as {
-      success: boolean;
-      message: string;
-      data?: ServerCouponRecord;
-    };
-    const coupon = raw.data ? serverCouponToPublicCoupon(raw.data) : undefined;
-    return {
-      ...res,
-      data: {
-        success: raw.success,
-        message: raw.message,
-        data: coupon,
-      },
-    };
-  },
+  /**
+   * Lấy mã giảm giá theo ID
+   * @param id - ID của mã giảm giá
+   * @returns Mã giảm giá
+   */
+  getCouponById: (id: string) =>
+    axiosInstanceAuth.get<CouponApiResponse<ServerCouponRecord>>(
+      `${COUPONS_BASE}/${id}`,
+    ),
 
+  /**
+   * Tạo mã giảm giá
+   * @param body - Dữ liệu của mã giảm giá
+   * @returns Mã giảm giá
+   */
   createCoupon: (
     body: Record<string, unknown>,
-  ): Promise<{ data: ApiResponse<ServerCouponRecord> }> =>
+  ): Promise<{ data: CouponApiResponse<ServerCouponRecord> }> =>
     axiosInstanceAuth.post(COUPONS_BASE, body),
 
+  /**
+   * Cập nhật mã giảm giá
+   * @param id - ID của mã giảm giá
+   * @param body - Dữ liệu của mã giảm giá
+   * @returns Mã giảm giá
+   */
   updateCoupon: (
     id: string,
     body: Record<string, unknown>,
-  ): Promise<{ data: ApiResponse<ServerCouponRecord> }> =>
+  ): Promise<{ data: CouponApiResponse<ServerCouponRecord> }> =>
     axiosInstanceAuth.put(`${COUPONS_BASE}/${id}`, body),
 
-  deleteCoupon: (id: string): Promise<{ data: ApiResponse<null> }> =>
+  /**
+   * Xóa mã giảm giá
+   * @param id - ID của mã giảm giá
+   * @returns Mã giảm giá
+   */
+  deleteCoupon: (id: string): Promise<{ data: CouponApiResponse<null> }> =>
     axiosInstanceAuth.delete(`${COUPONS_BASE}/${id}`),
 
+  /**
+   * Cập nhật trạng thái của mã giảm giá
+   * @param id - ID của mã giảm giá
+   * @param status - Trạng thái của mã giảm giá
+   * @returns Mã giảm giá
+   */
   updateCouponStatus: (
     id: string,
-    status: "active" | "inactive" | "expired" | "archived",
-  ): Promise<{ data: ApiResponse<ServerCouponRecord> }> =>
+    status: CouponLifecycleStatus,
+  ): Promise<{ data: CouponApiResponse<ServerCouponRecord> }> =>
     axiosInstanceAuth.put(`${COUPONS_BASE}/${id}`, { status }),
 };
-
-export const couponApi = {
-  getPublicCoupons: publicCouponService.getPublicCoupons,
-  getUserCoupons: userCouponService.getUserCoupons,
-  collectCoupon: userCouponService.collectCoupon,
-  verifyCoupon: userCouponService.verifyCoupon,
-  adminGetCoupons: adminCouponService.getAllCoupons,
-  adminGetCouponById: adminCouponService.getCouponById,
-  adminCreateCoupon: adminCouponService.createCoupon,
-  adminUpdateCoupon: adminCouponService.updateCoupon,
-  adminDeleteCoupon: adminCouponService.deleteCoupon,
-};
-
-export default userCouponService;

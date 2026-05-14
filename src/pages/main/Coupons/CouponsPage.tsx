@@ -4,6 +4,7 @@ import {
   publicCouponService,
   userCouponService,
 } from "../../../repositories/coupon.repository";
+import { serverCouponToPublicCoupon } from "../../../repositories/coupon-normalize.repository";
 import type { Coupon } from "../../../models/coupon.model";
 import { useAuth } from "../../../hooks/useAuth";
 
@@ -29,7 +30,8 @@ const CouponsPage: React.FC = () => {
       });
 
       if (response.data.success) {
-        setCoupons(response.data.coupons || []);
+        const rows = response.data.data ?? [];
+        setCoupons(rows.map(serverCouponToPublicCoupon));
       } else {
         toast.error("Không thể tải danh sách mã giảm giá");
       }

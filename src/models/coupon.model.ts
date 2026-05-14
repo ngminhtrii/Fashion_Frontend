@@ -15,3 +15,12 @@ export interface Coupon {
   createdAt: string;
   updatedAt: string;
 }
+
+export interface UserCouponDto {
+  id: string;
+  user: string;
+  coupon: Coupon;
+  collectedAt: string;
+  usedAt?: string;
+  isUsed: boolean;
+}

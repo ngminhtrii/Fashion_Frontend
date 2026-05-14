@@ -1,7 +1,8 @@
 import React, { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { publicCouponService } from "../../../repositories/coupon.repository";
-import { Coupon } from "../../../models/coupon.model";
+import { serverCouponToPublicCoupon } from "../../../repositories/coupon-normalize.repository";
+import type { Coupon } from "../../../models/coupon.model";
 import { toast } from "react-hot-toast";
 import {
   FiPercent,
@@ -47,7 +48,8 @@ const CouponsPage: React.FC = () => {
       const response = await publicCouponService.getPublicCoupons(params);
 
       if (response.data.success) {
-        setCoupons(response.data.coupons || []);
+        const rows = response.data.data ?? [];
+        setCoupons(rows.map(serverCouponToPublicCoupon));
 
         if (response.data.pagination) {
           setTotalPages(response.data.pagination.totalPages);
