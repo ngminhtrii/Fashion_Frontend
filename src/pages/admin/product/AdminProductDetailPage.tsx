@@ -48,14 +48,6 @@ type ProductDetailResponse = {
   product?: ProductDetail | null;
 };
 
-type VariantsResponse = {
-  variants?: VariantAdmin[];
-};
-
-type VariantDetailResponse = {
-  variant?: VariantAdmin;
-};
-
 const ColorSwatch: React.FC<{ color: VariantAdmin["color"] }> = ({ color }) => {
   if (typeof color === "string")
     return <span className="text-xs text-gray-500">{color}</span>;
@@ -175,9 +167,12 @@ const AdminProductDetailPage: React.FC = () => {
     if (!productId) return;
     setLoadingVariants(true);
     try {
-      const res = await variantApi.getByProductId(productId, false);
-      const payload = res.data as unknown as VariantsResponse;
-      setVariants(payload.variants || []);
+      const res = await variantApi.getByProductId(productId);
+      const payload = res.data as {
+        variants?: VariantAdmin[];
+        data?: VariantAdmin[];
+      };
+      setVariants(payload.variants ?? payload.data ?? []);
     } finally {
       setLoadingVariants(false);
     }
@@ -187,10 +182,14 @@ const AdminProductDetailPage: React.FC = () => {
     if (!productId) return;
     setLoadingVariants(true);
     try {
-      const res = await variantApi.getByProductId(productId, true);
-      const payload = res.data as unknown as VariantsResponse;
-      const all = payload.variants || [];
-      setDeletedVariants(all.filter((v) => !!v.deletedAt));
+      const res = await variantApi.getDeletedVariants();
+      const payload = res.data as {
+        variants?: VariantAdmin[];
+        data?: VariantAdmin[];
+      };
+      const raw = payload.variants ?? payload.data ?? [];
+      const forProduct = raw.filter((v) => v.productId === productId);
+      setDeletedVariants(forProduct.filter((v) => !!v.deletedAt));
     } finally {
       setLoadingVariants(false);
     }
@@ -901,8 +900,12 @@ const AdminProductDetailPage: React.FC = () => {
               images={variantImages || []}
               reloadImages={async () => {
                 const res = await variantApi.getVariantById(showImageManager);
-                const payload = res.data as unknown as VariantDetailResponse;
-                const updated = payload.variant?.images || [];
+                const payload = res.data as {
+                  variant?: VariantAdmin;
+                  data?: VariantAdmin;
+                };
+                const updated =
+                  (payload.variant ?? payload.data)?.images || [];
                 setVariantImages(updated);
                 fetchVariants();
               }}

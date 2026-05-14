@@ -94,8 +94,12 @@ const ProductVariantManager: React.FC = () => {
   const fetchVariants = async () => {
     setLoadingVariants(true);
     try {
-      const res = await variantApi.getByProductId(productId, false);
-      setVariants(((res.data as { variants?: VariantAdmin[] }).variants || []) as VariantAdmin[]);
+      const res = await variantApi.getByProductId(productId);
+      const body = res.data as {
+        variants?: VariantAdmin[];
+        data?: VariantAdmin[];
+      };
+      setVariants(body.variants ?? body.data ?? []);
     } finally {
       setLoadingVariants(false);
     }
@@ -104,9 +108,14 @@ const ProductVariantManager: React.FC = () => {
   const fetchDeletedVariants = async () => {
     setLoadingVariants(true);
     try {
-      const res = await variantApi.getByProductId(productId, true);
-      const all: VariantAdmin[] = (res.data as { variants?: VariantAdmin[] }).variants || [];
-      setDeletedVariants(all.filter((v) => !!v.deletedAt));
+      const res = await variantApi.getDeletedVariants();
+      const body = res.data as {
+        variants?: VariantAdmin[];
+        data?: VariantAdmin[];
+      };
+      const raw = body.variants ?? body.data ?? [];
+      const forProduct = raw.filter((v) => v.productId === productId);
+      setDeletedVariants(forProduct.filter((v) => !!v.deletedAt));
     } finally {
       setLoadingVariants(false);
     }
@@ -415,8 +424,12 @@ const ProductVariantManager: React.FC = () => {
               images={variantImages}
               reloadImages={async () => {
                 const res = await variantApi.getVariantById(showImageManager);
-                const updatedImages =
-                  (res.data as { variant?: VariantAdmin }).variant?.images ?? [];
+                const body = res.data as {
+                  variant?: VariantAdmin;
+                  data?: VariantAdmin;
+                };
+                const v = body.variant ?? body.data;
+                const updatedImages = v?.images ?? [];
                 setVariantImages(
                   updatedImages as NonNullable<VariantAdmin["images"]>,
                 );

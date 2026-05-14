@@ -77,9 +77,11 @@ const ProductVariantsPage: React.FC = () => {
         await Promise.all(
           prods.map(async (p) => {
             const vRes = await variantApi.getByProductId(p.id);
-            counts[p.id] = (
-              (vRes.data as { variants?: unknown[] }).variants || []
-            ).length;
+            const b = vRes.data as {
+              variants?: unknown[];
+              data?: unknown[];
+            };
+            counts[p.id] = (b.variants ?? b.data ?? []).length;
           })
         );
         setVariantCounts(counts);

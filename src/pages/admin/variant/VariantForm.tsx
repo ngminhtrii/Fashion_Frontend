@@ -90,6 +90,41 @@ const emptyFormState = (product: string): VariantFormState => ({
   sizes: [{ size: "", quantity: "" }],
 });
 
+const mapFormToCreatePayload = (form: VariantFormState) => ({
+  productId: form.product,
+  colorId: form.color,
+  price: Number(form.price || 0),
+  costPrice: Number(form.costPrice || 0),
+  percentDiscount: Number(form.percentDiscount || 0),
+  sizes: (form.sizes || []).map((s) => ({
+    sizeId: typeof s.size === "string" ? s.size : "",
+    quantity: Number(s.quantity || 0),
+  })),
+});
+
+const mapFormToUpdatePayload = (form: VariantFormState) => ({
+  ...(form.color !== undefined && form.color !== ""
+    ? { colorId: form.color }
+    : {}),
+  ...(form.price !== undefined && form.price !== ""
+    ? { price: Number(form.price) }
+    : {}),
+  ...(form.costPrice !== undefined && form.costPrice !== ""
+    ? { costPrice: Number(form.costPrice) }
+    : {}),
+  ...(form.percentDiscount !== undefined && form.percentDiscount !== ""
+    ? { percentDiscount: Number(form.percentDiscount) }
+    : {}),
+  ...(Array.isArray(form.sizes) && form.sizes.length > 0
+    ? {
+        sizes: form.sizes.map((s) => ({
+          sizeId: typeof s.size === "string" ? s.size : "",
+          quantity: Number(s.quantity || 0),
+        })),
+      }
+    : {}),
+});
+
 function readListPayload<T>(payload: unknown): T[] {
   if (payload == null || typeof payload !== "object") return [];
   const o = payload as Record<string, unknown>;
@@ -286,13 +321,9 @@ const VariantForm: React.FC<VariantFormProps> = ({
           setError("Không xác định được biến thể để cập nhật.");
           return;
         }
-        await variantApi.updateVariant(variantKey, {
-          ...form,
-        } as Record<string, unknown>);
+        await variantApi.updateVariant(variantKey, mapFormToUpdatePayload(form));
       } else {
-        await variantApi.createVariant({
-          ...form,
-        } as Record<string, unknown>);
+        await variantApi.createVariant(mapFormToCreatePayload(form));
       }
       onSuccess();
       setForm(emptyFormState(fixedProductId || ""));

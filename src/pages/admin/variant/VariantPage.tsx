@@ -26,9 +26,11 @@ const VariantPage: React.FC = () => {
     setLoading(true);
     try {
       const res = await variantApi.getAllVariants();
-      setVariants(
-        (res.data.variants || res.data.data || []) as VariantAdmin[],
-      );
+      const body = res.data as {
+        variants?: VariantAdmin[];
+        data?: VariantAdmin[];
+      };
+      setVariants(body.variants ?? body.data ?? []);
     } catch {
       setVariants([]);
     } finally {
@@ -41,9 +43,11 @@ const VariantPage: React.FC = () => {
     setLoading(true);
     try {
       const res = await variantApi.getDeletedVariants();
-      setDeletedVariants(
-        (res.data.variants || res.data.data || []) as VariantAdmin[],
-      );
+      const body = res.data as {
+        variants?: VariantAdmin[];
+        data?: VariantAdmin[];
+      };
+      setDeletedVariants(body.variants ?? body.data ?? []);
     } catch {
       setDeletedVariants([]);
     } finally {
@@ -105,8 +109,13 @@ const VariantPage: React.FC = () => {
       setVariantImages(variant.images);
     } else {
       const res = await variantApi.getAllVariants();
-      const payload = res.data as { variant?: VariantAdmin };
-      setVariantImages(payload.variant?.images ?? []);
+      const body = res.data as {
+        variants?: VariantAdmin[];
+        data?: VariantAdmin[];
+      };
+      const list = body.variants ?? body.data ?? [];
+      const match = list.find((x) => x.id === variant.id);
+      setVariantImages(match?.images ?? []);
     }
   };
 
@@ -353,10 +362,12 @@ const VariantPage: React.FC = () => {
               reloadImages={async () => {
                 // Gọi lại API lấy variant theo id
                 const res = await variantApi.getVariantById(showImageManager);
-                setVariantImages(
-                  (res.data as { variant?: VariantAdmin }).variant?.images ??
-                    [],
-                );
+                const body = res.data as {
+                  variant?: VariantAdmin;
+                  data?: VariantAdmin;
+                };
+                const v = body.variant ?? body.data;
+                setVariantImages(v?.images ?? []);
               }}
             />
           </div>
