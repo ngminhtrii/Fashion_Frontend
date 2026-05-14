@@ -7,18 +7,6 @@ import type {
 import type { CouponApiResponse } from "../models/response/coupon-api-response.model";
 import type { CouponVerifyApiResponseData } from "../models/response/coupon-verify-api-response.model";
 
-export type { Coupon, UserCouponDto } from "../models/coupon.model";
-export type {
-  CouponListQueryRequest,
-  CouponDiscountTypeFilter,
-  CouponLifecycleStatus,
-} from "../models/request/coupon-list-query-request.model";
-export type {
-  CouponApiResponse,
-  CouponApiPagination,
-} from "../models/response/coupon-api-response.model";
-export type { CouponVerifyApiResponseData } from "../models/response/coupon-verify-api-response.model";
-
 const COUPONS_BASE = "/api/v1/coupons";
 
 export const publicCouponService = {

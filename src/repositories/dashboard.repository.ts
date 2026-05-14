@@ -1,91 +1,27 @@
+import type {
+  DailyRevenueAggregateSummary,
+  DailyRevenueSeriesPoint,
+  DashboardOverviewMetrics,
+  MonthlyRevenueSeriesPoint,
+  MonthlyRevenueYearlySummary,
+  TopSellingProductRow,
+  TopSellingProductsAggregateSummary,
+  TopSellingProductsReportPeriodType,
+} from "../models/dashboard";
+import type { DashboardApiResponse } from "../models/response/dashboard-api-response.model";
+import type { DailyRevenueQueryRequest } from "../models/request/daily-revenue-query-request.model";
+import type { MonthlyRevenueQueryRequest } from "../models/request/monthly-revenue-query-request.model";
+import type { TopSellingProductsQueryRequest } from "../models/request/top-selling-products-query-request.model";
 import { mockResponse } from "./mock-admin-data.repository";
 
-export interface DashboardData {
-  totalProducts: number;
-  totalUsers: number;
-  totalOrders: number;
-  totalRevenue: number;
-  totalCost: number;
-  totalProfit: number;
-  profitMargin: number;
-}
-
-export interface DailyRevenueItem {
-  date: string;
-  revenue: number;
-  cost: number;
-  profit: number;
-  profitMargin: number;
-  count: number;
-}
-
-export interface DailyRevenueSummary {
-  totalRevenue: number;
-  totalCost: number;
-  totalProfit: number;
-  totalOrders: number;
-  profitMargin: number;
-  period: {
-    startDate: string;
-    endDate: string;
-  };
-}
-
-export interface MonthlyRevenueItem {
-  month: number;
-  revenue: number;
-  cost: number;
-  profit: number;
-  profitMargin: number;
-  count: number;
-}
-
-export interface MonthlyRevenueSummary {
-  totalYearlyRevenue: number;
-  totalYearlyCost: number;
-  totalYearlyProfit: number;
-  totalYearlyOrders: number;
-  yearlyProfitMargin: number;
-}
-
-export interface TopSellingProduct {
-  productId: string;
-  productName: string;
-  totalQuantity: number;
-  totalRevenue: number;
-  totalCost: number;
-  totalProfit: number;
-  image: string;
-  percentage: number;
-  profitMargin: number;
-}
-
-export interface TopSellingProductsSummary {
-  totalQuantity: number;
-  totalRevenue: number;
-  totalCost: number;
-  totalProfit: number;
-  profitMargin: number;
-  period: {
-    startDate: string;
-    endDate: string;
-  };
-}
-
-export interface ApiResponse<T = unknown> {
-  success: boolean;
-  message?: string;
-  data?: T;
-  summary?:
-    | DailyRevenueSummary
-    | MonthlyRevenueSummary
-    | TopSellingProductsSummary;
-  year?: number;
-  period?: string;
-}
-
-export const dashboardService = {
-  getDashboardData: (): Promise<{ data: ApiResponse<DashboardData> }> =>
+export const dashboardRepository = {
+  /**
+   * Lấy KPI tổng quan trang admin dashboard
+   * @returns KPI tổng quan trang admin dashboard
+   */
+  getDashboardOverviewMetrics: (): Promise<{
+    data: DashboardApiResponse<DashboardOverviewMetrics>;
+  }> =>
     mockResponse({
       success: true,
       data: {
@@ -98,22 +34,29 @@ export const dashboardService = {
         profitMargin: 49.8,
       },
     }),
-  getDailyRevenue: (params?: {
-    startDate?: string;
-    endDate?: string;
-  }): Promise<{
-    data: ApiResponse<DailyRevenueItem[]> & { summary: DailyRevenueSummary };
+
+  /**
+   * Lấy dữ liệu doanh thu ngày
+   * @param query - Các tham số truy vấn
+   * @returns Dữ liệu doanh thu ngày
+   */
+  getDailyRevenueSeries: (
+    query?: DailyRevenueQueryRequest,
+  ): Promise<{
+    data: DashboardApiResponse<DailyRevenueSeriesPoint[]> & {
+      summary: DailyRevenueAggregateSummary;
+    };
   }> =>
     mockResponse({
       success: true,
       data: [
         {
-          date: params?.startDate || new Date().toISOString().slice(0, 10),
+          reportDate: query?.startDate || new Date().toISOString().slice(0, 10),
           revenue: 299100,
           cost: 150000,
           profit: 149100,
           profitMargin: 49.8,
-          count: 1,
+          orderCount: 1,
         },
       ],
       summary: {
@@ -122,17 +65,23 @@ export const dashboardService = {
         totalProfit: 149100,
         totalOrders: 1,
         profitMargin: 49.8,
-        period: {
-          startDate: params?.startDate || new Date().toISOString().slice(0, 10),
-          endDate: params?.endDate || new Date().toISOString().slice(0, 10),
+        reportingDateRange: {
+          startDate: query?.startDate || new Date().toISOString().slice(0, 10),
+          endDate: query?.endDate || new Date().toISOString().slice(0, 10),
         },
       },
     }),
-  getMonthlyRevenue: (params?: {
-    year?: number;
-  }): Promise<{
-    data: ApiResponse<MonthlyRevenueItem[]> & {
-      summary: MonthlyRevenueSummary;
+
+  /**
+   * Lấy dữ liệu doanh thu tháng
+   * @param query - Các tham số truy vấn
+   * @returns Dữ liệu doanh thu tháng
+   */
+  getMonthlyRevenueSeries: (
+    query?: MonthlyRevenueQueryRequest,
+  ): Promise<{
+    data: DashboardApiResponse<MonthlyRevenueSeriesPoint[]> & {
+      summary: MonthlyRevenueYearlySummary;
       year: number;
     };
   }> =>
@@ -145,7 +94,7 @@ export const dashboardService = {
           cost: 150000,
           profit: 149100,
           profitMargin: 49.8,
-          count: 1,
+          orderCount: 1,
         },
       ],
       summary: {
@@ -155,15 +104,20 @@ export const dashboardService = {
         totalYearlyOrders: 1,
         yearlyProfitMargin: 49.8,
       },
-      year: params?.year || new Date().getFullYear(),
+      year: query?.year || new Date().getFullYear(),
     }),
-  getTopSellingProducts: (params?: {
-    period?: "week" | "month" | "year";
-    limit?: number;
-  }): Promise<{
-    data: ApiResponse<TopSellingProduct[]> & {
-      summary: TopSellingProductsSummary;
-      period: string;
+
+  /**
+   * Lấy dữ liệu sản phẩm bán chạy
+   * @param query - Các tham số truy vấn
+   * @returns Dữ liệu sản phẩm bán chạy
+   */
+  getTopSellingProducts: (
+    query?: TopSellingProductsQueryRequest,
+  ): Promise<{
+    data: DashboardApiResponse<TopSellingProductRow[]> & {
+      summary: TopSellingProductsAggregateSummary;
+      reportPeriodType: TopSellingProductsReportPeriodType;
     };
   }> =>
     mockResponse({
@@ -176,8 +130,9 @@ export const dashboardService = {
           totalRevenue: 299100,
           totalCost: 150000,
           totalProfit: 149100,
-          image: "https://images.unsplash.com/photo-1521572163474-6864f9cf17ab?w=400",
-          percentage: 100,
+          productImageUrl:
+            "https://images.unsplash.com/photo-1521572163474-6864f9cf17ab?w=400",
+          quantitySharePercent: 100,
           profitMargin: 49.8,
         },
       ],
@@ -187,13 +142,13 @@ export const dashboardService = {
         totalCost: 150000,
         totalProfit: 149100,
         profitMargin: 49.8,
-        period: {
+        reportingDateRange: {
           startDate: new Date().toISOString().slice(0, 10),
           endDate: new Date().toISOString().slice(0, 10),
         },
       },
-      period: params?.period || "month",
+      reportPeriodType: query?.reportPeriodType || "month",
     }),
 };
 
-export default dashboardService;
+export default dashboardRepository;

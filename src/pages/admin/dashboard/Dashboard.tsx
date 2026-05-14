@@ -5,13 +5,14 @@ import {
   FiShoppingBag,
   FiUsers,
 } from "react-icons/fi";
-import {
-  dashboardService,
-  DashboardData,
-  TopSellingProduct,
-  DailyRevenueItem,
-  MonthlyRevenueItem,
-} from "../../../repositories/dashboard.repository";
+import { dashboardRepository } from "../../../repositories/dashboard.repository";
+import type {
+  DailyRevenueSeriesPoint,
+  DashboardOverviewMetrics,
+  MonthlyRevenueSeriesPoint,
+  TopSellingProductRow,
+  TopSellingProductsReportPeriodType,
+} from "../../../models/dashboard";
 import toast from "react-hot-toast";
 import { Line, Bar, Doughnut } from "react-chartjs-2";
 import {
@@ -28,7 +29,6 @@ import {
   Filler,
 } from "chart.js";
 
-// Register Chart.js components
 ChartJS.register(
   CategoryScale,
   LinearScale,
@@ -39,7 +39,7 @@ ChartJS.register(
   Title,
   Tooltip,
   Legend,
-  Filler
+  Filler,
 );
 
 const periods = [
@@ -64,17 +64,16 @@ const months = [
 ];
 
 const Dashboard = () => {
-  // Dashboard data states
-  const [dashboardData, setDashboardData] = useState<DashboardData | null>(
-    null
+  const [dashboardData, setDashboardData] =
+    useState<DashboardOverviewMetrics | null>(null);
+  const [topProducts, setTopProducts] = useState<TopSellingProductRow[]>([]);
+  const [dailyRevenue, setDailyRevenue] = useState<DailyRevenueSeriesPoint[]>(
+    [],
   );
-  const [topProducts, setTopProducts] = useState<TopSellingProduct[]>([]);
-  const [dailyRevenue, setDailyRevenue] = useState<DailyRevenueItem[]>([]);
-  const [monthlyRevenue, setMonthlyRevenue] = useState<MonthlyRevenueItem[]>(
-    []
-  );
+  const [monthlyRevenue, setMonthlyRevenue] = useState<
+    MonthlyRevenueSeriesPoint[]
+  >([]);
 
-  // Filter states
   const [topProductPeriod, setTopProductPeriod] = useState("month");
   const [dailyStartDate, setDailyStartDate] = useState(() => {
     const date = new Date();
@@ -86,7 +85,6 @@ const Dashboard = () => {
   });
   const [selectedYear, setSelectedYear] = useState(new Date().getFullYear());
 
-  // Loading states
   const [loading, setLoading] = useState({
     dashboard: true,
     topProducts: true,
@@ -94,11 +92,10 @@ const Dashboard = () => {
     monthlyRevenue: true,
   });
 
-  // Load functions with useCallback
   const loadDashboardData = useCallback(async () => {
     try {
       setLoading((prev) => ({ ...prev, dashboard: true }));
-      const response = await dashboardService.getDashboardData();
+      const response = await dashboardRepository.getDashboardOverviewMetrics();
 
       if (response.data.success && response.data.data) {
         setDashboardData(response.data.data);
@@ -116,8 +113,9 @@ const Dashboard = () => {
   const loadTopProducts = useCallback(async () => {
     try {
       setLoading((prev) => ({ ...prev, topProducts: true }));
-      const response = await dashboardService.getTopSellingProducts({
-        period: topProductPeriod as "week" | "month" | "year",
+      const response = await dashboardRepository.getTopSellingProducts({
+        reportPeriodType:
+          topProductPeriod as TopSellingProductsReportPeriodType,
         limit: 8,
       });
 
@@ -137,7 +135,7 @@ const Dashboard = () => {
   const loadDailyRevenue = useCallback(async () => {
     try {
       setLoading((prev) => ({ ...prev, dailyRevenue: true }));
-      const response = await dashboardService.getDailyRevenue({
+      const response = await dashboardRepository.getDailyRevenueSeries({
         startDate: dailyStartDate,
         endDate: dailyEndDate,
       });
@@ -158,7 +156,7 @@ const Dashboard = () => {
   const loadMonthlyRevenue = useCallback(async () => {
     try {
       setLoading((prev) => ({ ...prev, monthlyRevenue: true }));
-      const response = await dashboardService.getMonthlyRevenue({
+      const response = await dashboardRepository.getMonthlyRevenueSeries({
         year: selectedYear,
       });
 
@@ -175,7 +173,6 @@ const Dashboard = () => {
     }
   }, [selectedYear]);
 
-  // Effects
   useEffect(() => {
     loadDashboardData();
     loadTopProducts();
@@ -201,10 +198,9 @@ const Dashboard = () => {
     }).format(amount);
   };
 
-  // Chart data memos
   const dailyRevenueChartData = useMemo(() => {
     const labels = dailyRevenue.map((item) => {
-      const date = new Date(item.date);
+      const date = new Date(item.reportDate);
       return date.toLocaleDateString("vi-VN", {
         month: "short",
         day: "numeric",
@@ -295,7 +291,6 @@ const Dashboard = () => {
     };
   }, [topProducts]);
 
-  // Chart options
   const lineChartOptions = {
     responsive: true,
     plugins: {
@@ -316,8 +311,8 @@ const Dashboard = () => {
             return numValue >= 1000000
               ? `${(numValue / 1000000).toFixed(1)}M`
               : numValue >= 1000
-              ? `${(numValue / 1000).toFixed(1)}K`
-              : numValue;
+                ? `${(numValue / 1000).toFixed(1)}K`
+                : numValue;
           },
         },
       },
@@ -344,8 +339,8 @@ const Dashboard = () => {
             return numValue >= 1000000
               ? `${(numValue / 1000000).toFixed(1)}M`
               : numValue >= 1000
-              ? `${(numValue / 1000).toFixed(1)}K`
-              : numValue;
+                ? `${(numValue / 1000).toFixed(1)}K`
+                : numValue;
           },
         },
       },
@@ -496,7 +491,7 @@ const Dashboard = () => {
             >
               {Array.from(
                 { length: 5 },
-                (_, i) => new Date().getFullYear() - i
+                (_, i) => new Date().getFullYear() - i,
               ).map((year) => (
                 <option key={year} value={year}>
                   {year}
@@ -610,7 +605,9 @@ const Dashboard = () => {
                         <div className="flex items-center">
                           <div className="flex-shrink-0 h-10 w-10 rounded-md overflow-hidden">
                             <img
-                              src={product.image || "/image/product.jpg"}
+                              src={
+                                product.productImageUrl || "/image/product.jpg"
+                              }
                               alt={product.productName}
                               className="h-full w-full object-cover"
                             />
@@ -640,8 +637,8 @@ const Dashboard = () => {
                             product.profitMargin >= 15
                               ? "bg-green-100 text-green-800"
                               : product.profitMargin >= 10
-                              ? "bg-blue-100 text-blue-800"
-                              : "bg-yellow-100 text-yellow-800"
+                                ? "bg-blue-100 text-blue-800"
+                                : "bg-yellow-100 text-yellow-800"
                           }`}
                         >
                           {product.profitMargin.toFixed(1)}%
@@ -659,5 +656,4 @@ const Dashboard = () => {
   );
 };
 
-// Dashboard component for Admin Dashboard Page
 export default Dashboard;

@@ -9,23 +9,22 @@ import {
   Tooltip,
   Legend,
 } from "chart.js";
-import {
-  dashboardService,
-  MonthlyRevenueItem,
-} from "../../../repositories/dashboard.repository";
+import { dashboardRepository } from "../../../repositories/dashboard.repository";
+import type { MonthlyRevenueSeriesPoint } from "../../../models/dashboard";
 
-// Đăng ký các thành phần chart.js
 ChartJS.register(
   CategoryScale,
   LinearScale,
   BarElement,
   Title,
   Tooltip,
-  Legend
+  Legend,
 );
 
 const RevenueChart: React.FC = () => {
-  const [monthlyData, setMonthlyData] = useState<MonthlyRevenueItem[]>([]);
+  const [monthlyData, setMonthlyData] = useState<MonthlyRevenueSeriesPoint[]>(
+    [],
+  );
   const [loading, setLoading] = useState(true);
   const [year, setYear] = useState(new Date().getFullYear());
 
@@ -36,7 +35,9 @@ const RevenueChart: React.FC = () => {
   const fetchMonthlyRevenue = async () => {
     try {
       setLoading(true);
-      const response = await dashboardService.getMonthlyRevenue({ year });
+      const response = await dashboardRepository.getMonthlyRevenueSeries({
+        year,
+      });
       if (response.data.success && response.data.data) {
         setMonthlyData(response.data.data);
       }
@@ -47,7 +48,6 @@ const RevenueChart: React.FC = () => {
     }
   };
 
-  // Tạo mảng đủ 12 tháng với dữ liệu 0 cho các tháng không có doanh thu
   const getMonthlyDataArray = () => {
     const months = Array(12)
       .fill(0)
@@ -57,10 +57,9 @@ const RevenueChart: React.FC = () => {
         cost: 0,
         profit: 0,
         profitMargin: 0,
-        count: 0,
+        orderCount: 0,
       }));
 
-    // Cập nhật dữ liệu cho các tháng có thông tin
     monthlyData.forEach((item) => {
       if (item.month >= 1 && item.month <= 12) {
         months[item.month - 1] = item;
