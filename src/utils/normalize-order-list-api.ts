@@ -1,0 +1,236 @@
+import type { OrderItem } from "../models/order/order-item.model";
+import type {
+  OrderLifecycleStatus,
+  PaymentLifecycleStatus,
+  ShippingLifecycleStatus,
+} from "../models/order/order-lifecycle.model";
+import type { Order } from "../models/order/order.model";
+
+const ORDER_STATUSES: OrderLifecycleStatus[] = [
+  "pending",
+  "confirmed",
+  "processing",
+  "shipping",
+  "completed",
+  "cancelled",
+  "refunded",
+];
+
+const PAYMENT_STATUSES: PaymentLifecycleStatus[] = [
+  "pending",
+  "unpaid",
+  "paid",
+  "failed",
+  "refunded",
+  "partial_refund",
+];
+
+const SHIPPING_STATUSES: ShippingLifecycleStatus[] = [
+  "pending",
+  "packing",
+  "shipping",
+  "delivered",
+  "delivery_failed",
+  "returned",
+];
+
+function parseShippingStatus(
+  value: unknown,
+): ShippingLifecycleStatus | undefined {
+  if (value == null || value === "") return undefined;
+  const s = String(value).toLowerCase();
+  return SHIPPING_STATUSES.includes(s as ShippingLifecycleStatus)
+    ? (s as ShippingLifecycleStatus)
+    : undefined;
+}
+
+function toNum(value: unknown): number {
+  if (typeof value === "number" && Number.isFinite(value)) return value;
+  const n = Number(value);
+  return Number.isFinite(n) ? n : 0;
+}
+
+function parseOrderStatus(value: unknown): OrderLifecycleStatus {
+  const s = String(value ?? "pending");
+  return ORDER_STATUSES.includes(s as OrderLifecycleStatus)
+    ? (s as OrderLifecycleStatus)
+    : "pending";
+}
+
+function parsePaymentStatus(value: unknown): PaymentLifecycleStatus {
+  const s = String(value ?? "pending").toLowerCase();
+  return PAYMENT_STATUSES.includes(s as PaymentLifecycleStatus)
+    ? (s as PaymentLifecycleStatus)
+    : "pending";
+}
+
+function normalizeListOrderItem(raw: Record<string, unknown>): OrderItem {
+  const id = String(raw.id ?? raw._id ?? "");
+  const variant = (raw.variant as Record<string, unknown>) ?? {};
+  const color = (variant.color as Record<string, unknown>) ?? {};
+  const product = (variant.product as Record<string, unknown>) ?? {};
+  const size = (raw.size as Record<string, unknown>) ?? {};
+  const linePrice = toNum(raw.price ?? variant.price);
+
+  return {
+    id,
+    _id: raw._id != null ? String(raw._id) : undefined,
+    productName: String(raw.productName ?? ""),
+    quantity: toNum(raw.quantity),
+    price: linePrice,
+    image: String(raw.image ?? ""),
+    variant: {
+      id: String(variant.id ?? ""),
+      color: {
+        id: String(color.id ?? ""),
+        name: String(color.name ?? ""),
+        code: color.code != null ? String(color.code) : "",
+        type: color.type != null ? String(color.type) : undefined,
+      },
+      product: {
+        id: String(product.id ?? ""),
+        name: String(product.name ?? ""),
+        slug: String(product.slug ?? ""),
+        images: [],
+      },
+      price: toNum(variant.price ?? raw.price),
+    },
+    size: {
+      id: String(size.id ?? ""),
+      value: toNum(size.value),
+      description:
+        size.description != null ? String(size.description) : undefined,
+    },
+  };
+}
+
+/**
+ * Chuẩn hóa một phần tử trong `data[]` của API danh sách đơn (flat shipping, `items`, số dạng string).
+ */
+export function normalizeOrderListApiRow(raw: unknown): Order {
+  const r = raw as Record<string, unknown>;
+  const id = String(r.id ?? r._id ?? "");
+  const nestedAddr = r.shippingAddress as Record<string, unknown> | undefined;
+
+  const shippingAddress = {
+    name: String(r.shippingName ?? nestedAddr?.name ?? ""),
+    phone: String(r.shippingPhone ?? nestedAddr?.phone ?? ""),
+    province: String(r.shippingProvince ?? nestedAddr?.province ?? ""),
+    district: String(r.shippingDistrict ?? nestedAddr?.district ?? ""),
+    ward: String(r.shippingWard ?? nestedAddr?.ward ?? ""),
+    detail: String(r.shippingDetail ?? nestedAddr?.detail ?? ""),
+  };
+
+  const paymentObj = r.payment as Record<string, unknown> | undefined;
+  const methodRaw = String(
+    paymentObj?.method ?? r.paymentMethod ?? "COD",
+  ).toUpperCase();
+  const method: "COD" | "VNPAY" = methodRaw === "VNPAY" ? "VNPAY" : "COD";
+
+  const paymentStatus = parsePaymentStatus(
+    paymentObj?.paymentStatus ?? r.paymentStatus,
+  );
+
+  const itemsRaw = Array.isArray(r.items)
+    ? r.items
+    : Array.isArray(r.orderItems)
+      ? r.orderItems
+      : [];
+  const orderItems = itemsRaw.map((it) =>
+    normalizeListOrderItem(it as Record<string, unknown>),
+  );
+
+  const userRaw = r.user as Record<string, unknown> | undefined;
+  const user: Order["user"] = {
+    id: String(userRaw?.id ?? r.userId ?? ""),
+    name: String(userRaw?.name ?? ""),
+    email: String(userRaw?.email ?? ""),
+  };
+
+  const status = parseOrderStatus(r.status ?? r.orderStatus);
+
+  const couponCode = r.couponCode;
+  let couponDetail: Order["couponDetail"] | undefined;
+  if (couponCode != null && String(couponCode) !== "") {
+    const ctype = String(r.couponType ?? "fixed");
+    couponDetail = {
+      code: String(couponCode),
+      type: ctype === "percent" ? "percent" : "fixed",
+      value: toNum(r.couponValue),
+      maxDiscount:
+        r.couponMaxDiscount != null
+          ? toNum(r.couponMaxDiscount)
+          : undefined,
+    };
+  }
+
+  const paidAtTop = r.paidAt != null ? String(r.paidAt) : undefined;
+  const paidAtNested =
+    paymentObj?.paidAt != null ? String(paymentObj.paidAt) : undefined;
+
+  return {
+    id,
+    _id: r._id != null ? String(r._id) : id,
+    code: String(r.code ?? ""),
+    user,
+    orderItems,
+    shippingAddress,
+    note: String(r.note ?? ""),
+    subTotal: toNum(r.subTotal),
+    status,
+    shippingStatus: parseShippingStatus(r.shippingStatus),
+    inventoryDeducted: Boolean(r.inventoryDeducted),
+    statusHistory: Array.isArray(r.statusHistory)
+      ? (r.statusHistory as Order["statusHistory"])
+      : [],
+    payment: {
+      method,
+      paymentStatus,
+      transactionId:
+        r.paymentTransactionId != null
+          ? String(r.paymentTransactionId)
+          : undefined,
+      paidAt: paidAtNested ?? paidAtTop,
+    },
+    paymentHistory: Array.isArray(r.paymentHistory)
+      ? (r.paymentHistory as Order["paymentHistory"])
+      : [],
+    couponDetail,
+    shippingFee: toNum(r.shippingFee),
+    discount: toNum(r.discount),
+    totalAfterDiscountAndShipping: toNum(r.totalAfterDiscountAndShipping),
+    hasCancelRequest: Boolean(r.hasCancelRequest),
+    cancelReason:
+      r.cancelReason != null && String(r.cancelReason) !== ""
+        ? String(r.cancelReason)
+        : "",
+    cancelledAt: r.cancelledAt != null ? String(r.cancelledAt) : undefined,
+    deliveredAt: r.deliveredAt != null ? String(r.deliveredAt) : undefined,
+    confirmedAt: r.confirmedAt != null ? String(r.confirmedAt) : undefined,
+    shippingAt: r.shippingAt != null ? String(r.shippingAt) : undefined,
+    createdAt: String(r.createdAt ?? ""),
+    updatedAt: String(r.updatedAt ?? ""),
+    cancelRequestId:
+      r.cancelRequestId != null ? String(r.cancelRequestId) : undefined,
+  };
+}
+
+export function computeOrderListStatsFromOrders(orders: Order[]): {
+  pending: number;
+  confirmed: number;
+  processing: number;
+  shipping: number;
+  completed: number;
+  cancelled: number;
+  total: number;
+} {
+  return {
+    pending: orders.filter((o) => o.status === "pending").length,
+    confirmed: orders.filter((o) => o.status === "confirmed").length,
+    processing: orders.filter((o) => o.status === "processing").length,
+    shipping: orders.filter((o) => o.status === "shipping").length,
+    completed: orders.filter((o) => o.status === "completed").length,
+    cancelled: orders.filter((o) => o.status === "cancelled").length,
+    total: orders.length,
+  };
+}

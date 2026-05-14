@@ -4,13 +4,27 @@ import Sidebar from "./components/Sidebar";
 import OrderCard from "./components/OrderCard";
 import CancelOrderModal from "./components/CancelOrderModal";
 import RepayOrderModal from "./components/RepayOrderModal";
+import type { OrderLifecycleStatus } from "../../../models/order/order-lifecycle.model";
+import type { OrderItem } from "../../../models/order/order-item.model";
 import type { Order } from "../../../models/order/order.model";
 import type { OrderQuery } from "../../../models/request/order-query-request.model";
 import type { OrdersListApiBody } from "../../../models/response/orders-list-api-body.model";
 import type { OrdersResponse } from "../../../models/response/orders-response.model";
 import { userOrderService } from "../../../repositories/order.repository";
+import {
+  computeOrderListStatsFromOrders,
+  normalizeOrderListApiRow,
+} from "../../../utils/normalize-order-list-api";
 // Thay đổi từ react-toastify sang react-hot-toast
 import toast from "react-hot-toast";
+
+function getOrderLineItems(
+  order: Order & { items?: OrderItem[] },
+): OrderItem[] {
+  if (Array.isArray(order.orderItems)) return order.orderItems;
+  if (Array.isArray(order.items)) return order.items;
+  return [];
+}
 
 const UserManageOrder: React.FC = () => {
   const navigate = useNavigate();
@@ -46,7 +60,7 @@ const UserManageOrder: React.FC = () => {
       };
 
       if (status && status !== "all") {
-        query.status = status as any;
+        query.status = status as OrderLifecycleStatus;
       }
 
       const res = await userOrderService.getOrders(query);
@@ -57,7 +71,8 @@ const UserManageOrder: React.FC = () => {
           : "data" in body && Array.isArray(body.data)
             ? body.data
             : [];
-      setOrders(rawList as Order[]);
+      const normalized = rawList.map((row) => normalizeOrderListApiRow(row));
+      setOrders(normalized);
       const statsFromApi =
         "stats" in body && body.stats && typeof body.stats === "object"
           ? body.stats
@@ -75,17 +90,9 @@ const UserManageOrder: React.FC = () => {
                   0,
               ),
               cancelled: Number(statsFromApi.cancelled ?? 0),
-              total: Number(statsFromApi.total ?? rawList.length),
+              total: Number(statsFromApi.total ?? normalized.length),
             }
-          : {
-              pending: 0,
-              confirmed: 0,
-              processing: 0,
-              shipping: 0,
-              completed: 0,
-              cancelled: 0,
-              total: rawList.length,
-            },
+          : computeOrderListStatsFromOrders(normalized),
       );
     } catch (error) {
       console.error("Lỗi khi tải đơn hàng:", error);
@@ -241,10 +248,15 @@ const UserManageOrder: React.FC = () => {
   };
 
   const canRepayOrder = (order: Order) => {
-    if (order.payment.method !== "VNPAY") return false;
-    if (order.status === "pending" && order.payment.paymentStatus === "pending")
-      return true;
-    if (order.status === "cancelled" && order.payment.paymentStatus === "failed")
+    if (order.payment?.method !== "VNPAY") return false;
+    const ps = order.payment?.paymentStatus;
+    if (order.status === "pending" && ps === "pending") return true;
+    /** API có thể trả đơn hủy nhưng thanh toán vẫn pending/unpaid (chưa hoàn tất VNPAY). */
+    if (
+      order.status === "cancelled" &&
+      ps != null &&
+      ["failed", "pending", "unpaid"].includes(ps)
+    )
       return true;
     return false;
   };
@@ -321,9 +333,7 @@ const UserManageOrder: React.FC = () => {
                   {/* Nút hành động */}
                   <div className="flex gap-2">
                     <button
-                      onClick={() =>
-                        handleViewDetail(order._id ?? order.id)
-                      }
+                      onClick={() => handleViewDetail(order._id ?? order.id)}
                       className="px-4 py-2 bg-gray-500 text-white rounded hover:bg-gray-600"
                     >
                       Xem chi tiết
@@ -331,12 +341,8 @@ const UserManageOrder: React.FC = () => {
 
                     {canCancelOrder(order) && (
                       <button
-                        onClick={() =>
-                          handleCancelOrder(order._id ?? order.id)
-                        }
-                        disabled={
-                          cancelLoading === (order._id ?? order.id)
-                        }
+                        onClick={() => handleCancelOrder(order._id ?? order.id)}
+                        disabled={cancelLoading === (order._id ?? order.id)}
                         className="px-4 py-2 bg-red-500 text-white rounded hover:bg-red-600 disabled:opacity-50 disabled:cursor-not-allowed"
                       >
                         {cancelLoading === (order._id ?? order.id)
@@ -347,12 +353,8 @@ const UserManageOrder: React.FC = () => {
 
                     {canRepayOrder(order) && (
                       <button
-                        onClick={() =>
-                          handleRepayOrder(order._id ?? order.id)
-                        }
-                        disabled={
-                          repayLoading === (order._id ?? order.id)
-                        }
+                        onClick={() => handleRepayOrder(order._id ?? order.id)}
+                        disabled={repayLoading === (order._id ?? order.id)}
                         className="px-4 py-2 bg-blue-500 text-white rounded hover:bg-blue-600 disabled:opacity-50 disabled:cursor-not-allowed"
                       >
                         {repayLoading === (order._id ?? order.id)
@@ -405,7 +407,7 @@ const UserManageOrder: React.FC = () => {
 
                 {/* Danh sách sản phẩm */}
                 <div className="border-t pt-4">
-                  {order.orderItems.map((item, idx) => (
+                  {getOrderLineItems(order).map((item, idx, arr) => (
                     <div key={item._id ?? item.id ?? idx}>
                       <OrderCard
                         name={item.productName}
@@ -416,7 +418,7 @@ const UserManageOrder: React.FC = () => {
                         sizeDescription={item.size?.description}
                         color={item.variant?.color?.name}
                       />
-                      {idx < order.orderItems.length - 1 && (
+                      {idx < arr.length - 1 && (
                         <hr className="my-4 border-gray-300" />
                       )}
                     </div>
