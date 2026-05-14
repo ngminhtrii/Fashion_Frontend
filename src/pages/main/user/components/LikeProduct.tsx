@@ -1,9 +1,8 @@
 import { useEffect, useState } from "react";
 import { FaTrash } from "react-icons/fa";
 import { useNavigate } from "react-router-dom";
-import wishlistService, {
-  WishlistProduct,
-} from "../../../../repositories/wishlist.repository";
+import type { WishlistProduct } from "../../../../models/wishlist.model";
+import { wishlistApi } from "../../../../repositories/wishlist.repository";
 import { toast } from "react-hot-toast";
 
 const LikeProduct = () => {
@@ -11,14 +10,14 @@ const LikeProduct = () => {
   const [loading, setLoading] = useState(true);
   const [removingItems, setRemovingItems] = useState<Set<string>>(new Set());
   const navigate = useNavigate();
-  const getWishlistItemId = (item: WishlistProduct) => item._id || item.id || "";
+  const getWishlistItemId = (item: WishlistProduct) => item.id || "";
 
   // Lấy danh sách sản phẩm yêu thích từ API
   useEffect(() => {
     const fetchWishlist = async () => {
       setLoading(true);
       try {
-        const res = await wishlistService.getWishlist();
+        const res = await wishlistApi.getWishlist();
         if (res.data && res.data.success) {
           setWishlist(res.data.wishlist || []);
         } else {
@@ -42,10 +41,10 @@ const LikeProduct = () => {
 
     setRemovingItems((prev) => new Set([...prev, wishlistItemId]));
     try {
-      const response = await wishlistService.removeFromWishlist(wishlistItemId);
+      const response = await wishlistApi.removeFromWishlist(wishlistItemId);
       if (response.data && response.data.success) {
         setWishlist((prev) =>
-          prev.filter((item) => item._id !== wishlistItemId)
+          prev.filter((item) => getWishlistItemId(item) !== wishlistItemId),
         );
         toast.success("Đã xóa khỏi danh sách yêu thích");
       } else {
@@ -87,73 +86,74 @@ const LikeProduct = () => {
           </button>
         </div>
       ) : (
-        wishlist.map((item) => (
+        wishlist.map((item) =>
           (() => {
             const wishlistItemId = getWishlistItemId(item);
+            const productNavId = item.product.id ?? "";
             return (
-          <div
-            key={wishlistItemId}
-            className="flex items-center bg-white shadow-md rounded-lg p-4 w-[400px] hover:shadow-lg transition-shadow duration-200"
-          >
-            {/* Ảnh sản phẩm */}
-            <div
-              className="w-16 h-16 bg-gray-100 flex items-center justify-center rounded-md font-bold text-lg overflow-hidden cursor-pointer"
-              onClick={() => navigateToProduct(item.product._id)}
-            >
-              {item.product.images && item.product.images[0]?.url ? (
-                <img
-                  src={item.product.images[0].url}
-                  alt={item.product.name}
-                  className="w-full h-full object-cover rounded-md"
-                />
-              ) : (
-                <span className="text-gray-400">No Image</span>
-              )}
-            </div>
-
-            {/* Thông tin sản phẩm */}
-            <div
-              className="flex-1 ml-4 cursor-pointer"
-              onClick={() => navigateToProduct(item.product._id)}
-            >
-              <p className="text-lg font-medium hover:text-blue-600 transition-colors">
-                {item.product.name}
-              </p>
-              {item.variant ? (
-                <>
-                  <p className="text-red-500 font-semibold">
-                    {item.variant.priceFinal?.toLocaleString()}đ
-                  </p>
-                  {item.variant.percentDiscount > 0 && (
-                    <span className="text-xs text-gray-500 line-through">
-                      {item.variant.price?.toLocaleString()}đ
-                    </span>
+              <div
+                key={wishlistItemId}
+                className="flex items-center bg-white shadow-md rounded-lg p-4 w-[400px] hover:shadow-lg transition-shadow duration-200"
+              >
+                {/* Ảnh sản phẩm */}
+                <div
+                  className="w-16 h-16 bg-gray-100 flex items-center justify-center rounded-md font-bold text-lg overflow-hidden cursor-pointer"
+                  onClick={() => navigateToProduct(productNavId)}
+                >
+                  {item.product.images && item.product.images[0]?.url ? (
+                    <img
+                      src={item.product.images[0].url}
+                      alt={item.product.name}
+                      className="w-full h-full object-cover rounded-md"
+                    />
+                  ) : (
+                    <span className="text-gray-400">No Image</span>
                   )}
-                </>
-              ) : (
-                <p className="text-red-500 font-semibold">
-                  {item.product.price?.toLocaleString() || "Liên hệ"}đ
-                </p>
-              )}
-            </div>
+                </div>
 
-            {/* Icon thùng rác */}
-            <button
-              onClick={() => removeProduct(wishlistItemId)}
-              className="text-red-500 hover:text-red-700 p-2 rounded-full hover:bg-gray-100 transition-colors"
-              title="Xóa khỏi yêu thích"
-              disabled={removingItems.has(wishlistItemId)}
-            >
-              {removingItems.has(wishlistItemId) ? (
-                <div className="h-5 w-5 border-2 border-red-500 border-t-transparent rounded-full animate-spin"></div>
-              ) : (
-                <FaTrash size={18} />
-              )}
-            </button>
-          </div>
+                {/* Thông tin sản phẩm */}
+                <div
+                  className="flex-1 ml-4 cursor-pointer"
+                  onClick={() => navigateToProduct(productNavId)}
+                >
+                  <p className="text-lg font-medium hover:text-blue-600 transition-colors">
+                    {item.product.name}
+                  </p>
+                  {item.variant ? (
+                    <>
+                      <p className="text-red-500 font-semibold">
+                        {item.variant.priceFinal?.toLocaleString()}đ
+                      </p>
+                      {item.variant.percentDiscount > 0 && (
+                        <span className="text-xs text-gray-500 line-through">
+                          {item.variant.price?.toLocaleString()}đ
+                        </span>
+                      )}
+                    </>
+                  ) : (
+                    <p className="text-red-500 font-semibold">
+                      {item.product.price?.toLocaleString() || "Liên hệ"}đ
+                    </p>
+                  )}
+                </div>
+
+                {/* Icon thùng rác */}
+                <button
+                  onClick={() => removeProduct(wishlistItemId)}
+                  className="text-red-500 hover:text-red-700 p-2 rounded-full hover:bg-gray-100 transition-colors"
+                  title="Xóa khỏi yêu thích"
+                  disabled={removingItems.has(wishlistItemId)}
+                >
+                  {removingItems.has(wishlistItemId) ? (
+                    <div className="h-5 w-5 border-2 border-red-500 border-t-transparent rounded-full animate-spin"></div>
+                  ) : (
+                    <FaTrash size={18} />
+                  )}
+                </button>
+              </div>
             );
-          })()
-        ))
+          })(),
+        )
       )}
     </div>
   );
