@@ -1,6 +1,6 @@
-import type { ServerCouponRecord } from "../../repositories/coupon-normalize.repository";
+import type { Coupon } from "../coupon.model";
 
 export interface CouponVerifyApiResponseData {
-  coupon: ServerCouponRecord;
+  coupon: Coupon;
   discount: number;
 }

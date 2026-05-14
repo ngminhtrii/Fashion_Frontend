@@ -1,16 +1,13 @@
 import { useState, useEffect, useMemo } from "react";
 import { HiOutlineInbox } from "react-icons/hi2";
 import { IoIosSearch } from "react-icons/io";
-import { discountApi } from "../../../repositories/discount.repository";
+import { adminCouponService } from "../../../repositories/coupon.repository";
 import AddDiscount from "./AddDiscount";
 import EditDiscount from "./EditDiscount";
 import AdminRowActionMenu from "../../../components/admin/AdminRowActionMenu";
-import {
-  formatDateYmdForInput,
-  toNumeric,
-  type ServerCouponRecord,
-} from "../../../repositories/coupon-normalize.repository";
+import type { Coupon } from "../../../models/coupon.model";
 import type { Discount } from "../../../models/discount.model";
+import type { CouponLifecycleStatus } from "../../../models/request/coupon-list-query-request.model";
 
 const DiscountPage = () => {
   const [discounts, setDiscounts] = useState<Discount[]>([]);
@@ -27,34 +24,31 @@ const DiscountPage = () => {
 
   const fetchDiscounts = async () => {
     try {
-      const res = await discountApi.getAllAdminCoupons();
-      const payload = res.data as {
-        success?: boolean;
-        data?: (ServerCouponRecord & { _id?: string })[];
-      };
+      const res = await adminCouponService.getAllCoupons();
+      const payload = res.data;
       if (!payload?.success || !Array.isArray(payload.data)) {
         setDiscounts([]);
         return;
       }
       setDiscounts(
-        payload.data.map((c) => ({
-          id: c.id || c._id || "",
-          code: c.code ?? "",
-          description: c.description ?? "",
-          type: c.type ?? "percent",
-          value: toNumeric(c.value),
-          maxDiscount:
-            c.maxDiscount === null || c.maxDiscount === undefined
-              ? undefined
-              : toNumeric(c.maxDiscount),
-          minOrderValue: toNumeric(c.minOrderValue),
-          startDate: c.startDate ? formatDateYmdForInput(c.startDate) : "",
-          endDate: c.endDate ? formatDateYmdForInput(c.endDate) : "",
-          maxUses: c.maxUses ?? 0,
-          currentUses: c.currentUses ?? 0,
-          status: c.status ?? "",
-          isPublic: Boolean(c.isPublic),
-        })),
+        payload.data.map((c) => {
+          const row = c as Coupon & { _id?: string };
+          return {
+            id: row.id || row._id || "",
+            code: row.code ?? "",
+            description: row.description ?? "",
+            type: row.type,
+            value: row.value,
+            maxDiscount: row.maxDiscount,
+            minOrderValue: row.minOrderValue,
+            startDate: row.startDate ? row.startDate.slice(0, 10) : "",
+            endDate: row.endDate ? row.endDate.slice(0, 10) : "",
+            maxUses: row.maxUses ?? 0,
+            currentUses: row.currentUses ?? 0,
+            status: row.status,
+            isPublic: Boolean(row.isPublic),
+          };
+        }),
       );
     } catch {
       setDiscounts([]);
@@ -99,17 +93,20 @@ const DiscountPage = () => {
     if (!window.confirm("Bạn chắc chắn muốn xóa coupon này?")) return;
     setActionError(null);
     try {
-      await discountApi.deleteAdminCoupon(discount.id);
+      await adminCouponService.deleteCoupon(discount.id);
       fetchDiscounts();
     } catch {
       setActionError("Xóa coupon thất bại.");
     }
   };
 
-  const handleUpdateStatus = async (discount: Discount, status: string) => {
+  const handleUpdateStatus = async (
+    discount: Discount,
+    status: CouponLifecycleStatus,
+  ) => {
     setActionError(null);
     try {
-      await discountApi.updateAdminCouponStatus(discount.id, status);
+      await adminCouponService.updateCouponStatus(discount.id, status);
       fetchDiscounts();
     } catch {
       setActionError("Cập nhật trạng thái thất bại.");

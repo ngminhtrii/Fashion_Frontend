@@ -1,4 +1,4 @@
-/** Dòng coupon trong admin (camelCase, map từ ServerCouponRecord). */
+/** Dòng coupon trong admin (camelCase, map từ API). */
 export interface Discount {
   id: string;
   code: string;

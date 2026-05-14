@@ -1,5 +1,5 @@
 import { axiosInstanceAuth, axiosInstance } from "../utils/axiosIntance";
-import type { ServerCouponRecord } from "./coupon-normalize.repository";
+import type { AdminCouponMutationBody, Coupon } from "../models/coupon.model";
 import type {
   CouponLifecycleStatus,
   CouponListQueryRequest,
@@ -16,10 +16,9 @@ export const publicCouponService = {
    * @returns Danh sách mã giảm giá công khai
    */
   getPublicCoupons: (params: CouponListQueryRequest = {}) =>
-    axiosInstance.get<CouponApiResponse<ServerCouponRecord[]>>(
-      `${COUPONS_BASE}/public`,
-      { params },
-    ),
+    axiosInstance.get<CouponApiResponse<Coupon[]>>(`${COUPONS_BASE}/public`, {
+      params,
+    }),
 };
 
 export const userCouponService = {
@@ -68,42 +67,31 @@ export const adminCouponService = {
    * @returns Danh sách mã giảm giá
    */
   getAllCoupons: (params: CouponListQueryRequest = {}) =>
-    axiosInstanceAuth.get<CouponApiResponse<ServerCouponRecord[]>>(
-      COUPONS_BASE,
-      { params },
-    ),
-
-  /**
-   * Lấy mã giảm giá theo ID
-   * @param id - ID của mã giảm giá
-   * @returns Mã giảm giá
-   */
-  getCouponById: (id: string) =>
-    axiosInstanceAuth.get<CouponApiResponse<ServerCouponRecord>>(
-      `${COUPONS_BASE}/${id}`,
-    ),
+    axiosInstanceAuth.get<CouponApiResponse<Coupon[]>>(COUPONS_BASE, {
+      params: { page: 1, limit: 100, ...params },
+    }),
 
   /**
    * Tạo mã giảm giá
-   * @param body - Dữ liệu của mã giảm giá
+   * @param data - Dữ liệu của mã giảm giá
    * @returns Mã giảm giá
    */
   createCoupon: (
-    body: Record<string, unknown>,
-  ): Promise<{ data: CouponApiResponse<ServerCouponRecord> }> =>
-    axiosInstanceAuth.post(COUPONS_BASE, body),
+    data: AdminCouponMutationBody,
+  ): Promise<{ data: CouponApiResponse<Coupon> }> =>
+    axiosInstanceAuth.post(COUPONS_BASE, { ...data }),
 
   /**
    * Cập nhật mã giảm giá
    * @param id - ID của mã giảm giá
-   * @param body - Dữ liệu của mã giảm giá
+   * @param data - Dữ liệu của mã giảm giá
    * @returns Mã giảm giá
    */
   updateCoupon: (
     id: string,
-    body: Record<string, unknown>,
-  ): Promise<{ data: CouponApiResponse<ServerCouponRecord> }> =>
-    axiosInstanceAuth.put(`${COUPONS_BASE}/${id}`, body),
+    data: AdminCouponMutationBody,
+  ): Promise<{ data: CouponApiResponse<Coupon> }> =>
+    axiosInstanceAuth.put(`${COUPONS_BASE}/${id}`, { ...data }),
 
   /**
    * Xóa mã giảm giá
@@ -122,6 +110,6 @@ export const adminCouponService = {
   updateCouponStatus: (
     id: string,
     status: CouponLifecycleStatus,
-  ): Promise<{ data: CouponApiResponse<ServerCouponRecord> }> =>
+  ): Promise<{ data: CouponApiResponse<Coupon> }> =>
     axiosInstanceAuth.put(`${COUPONS_BASE}/${id}`, { status }),
 };

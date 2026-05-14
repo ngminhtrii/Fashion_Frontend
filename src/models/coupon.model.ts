@@ -24,3 +24,16 @@ export interface UserCouponDto {
   usedAt?: string;
   isUsed: boolean;
 }
+
+export interface AdminCouponMutationBody {
+  code: string;
+  description: string;
+  type: string;
+  value: number;
+  maxDiscount?: number;
+  minOrderValue: number;
+  startDate: string;
+  endDate: string;
+  maxUses?: number;
+  isPublic: boolean;
+}

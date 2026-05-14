@@ -1,9 +1,7 @@
 import { useCallback, useEffect, useId, useState } from "react";
 import { HiOutlineXMark } from "react-icons/hi2";
-import {
-  discountApi,
-  type AdminCouponMutationBody,
-} from "../../../repositories/discount.repository";
+import { adminCouponService } from "../../../repositories/coupon.repository";
+import type { AdminCouponMutationBody } from "../../../models/coupon.model";
 
 interface AddDiscountProps {
   handleClose: () => void;
@@ -100,7 +98,7 @@ const AddDiscount: React.FC<AddDiscountProps> = ({ handleClose }) => {
       ...(form.type === "percent" ? { maxDiscount: form.maxDiscount } : {}),
     };
     try {
-      await discountApi.createAdminCoupon(data);
+      await adminCouponService.createCoupon(data);
       onRequestClose();
     } catch {
       setError("Thêm phiếu giảm giá thất bại. Vui lòng thử lại.");

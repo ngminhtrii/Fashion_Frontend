@@ -1,7 +1,6 @@
 import React, { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { publicCouponService } from "../../../repositories/coupon.repository";
-import { serverCouponToPublicCoupon } from "../../../repositories/coupon-normalize.repository";
 import type { Coupon } from "../../../models/coupon.model";
 import { toast } from "react-hot-toast";
 import {
@@ -49,7 +48,7 @@ const CouponsPage: React.FC = () => {
 
       if (response.data.success) {
         const rows = response.data.data ?? [];
-        setCoupons(rows.map(serverCouponToPublicCoupon));
+        setCoupons(rows as Coupon[]);
 
         if (response.data.pagination) {
           setTotalPages(response.data.pagination.totalPages);

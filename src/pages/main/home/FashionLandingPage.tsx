@@ -19,10 +19,7 @@ import {
 } from "../../../repositories/product.repository";
 import { fashionHomeMockData } from "../../../mocks/fashionHomeMockData";
 import { publicCouponService } from "../../../repositories/coupon.repository";
-import {
-  serverCouponToPublicCoupon,
-  type ServerCouponRecord,
-} from "../../../repositories/coupon-normalize.repository";
+import type { Coupon } from "../../../models/coupon.model";
 
 const FashionLandingPage: React.FC = () => {
   const navigate = useNavigate();
@@ -73,7 +70,7 @@ const FashionLandingPage: React.FC = () => {
               data: {
                 success: false as const,
                 message: "",
-                data: [] as ServerCouponRecord[],
+                data: [] as Coupon[],
               },
             })),
         ]);
@@ -102,9 +99,7 @@ const FashionLandingPage: React.FC = () => {
         setFeaturedProducts(featured);
 
         if (couponsRes.data.success && Array.isArray(couponsRes.data.data)) {
-          setFeaturedCoupons(
-            couponsRes.data.data.map(serverCouponToPublicCoupon),
-          );
+          setFeaturedCoupons(couponsRes.data.data as Coupon[]);
         } else {
           setFeaturedCoupons([]);
         }
