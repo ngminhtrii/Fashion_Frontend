@@ -7,34 +7,36 @@ interface ProductCardProps {
   onClick?: () => void;
 }
 
+const toFiniteNumber = (v: unknown): number | null => {
+  if (typeof v === "number" && Number.isFinite(v)) return v;
+  if (typeof v === "string" && v.trim() !== "") {
+    const n = Number(v);
+    return Number.isFinite(n) ? n : null;
+  }
+  return null;
+};
+
 const ProductCard: React.FC<ProductCardProps> = ({ product, onClick }) => {
-  // State cho hiệu ứng fade-in khi ảnh được tải
   const [imageLoaded, setImageLoaded] = useState(false);
 
-  // State cho hiệu ứng slide ảnh
   const [currentImageIndex, setCurrentImageIndex] = useState(0);
 
-  // Kiểm tra chắc chắn images là mảng và có nhiều hơn 1 phần tử
   const hasMultipleImages =
     Array.isArray(product.images) && product.images.length > 1;
 
-  // Hiệu ứng slide ảnh với tốc độ vừa phải (3 giây cho mỗi ảnh)
   useEffect(() => {
     if (!hasMultipleImages) return;
 
     const interval = setInterval(() => {
-      // Kiểm tra images tồn tại trước khi truy cập length
       if (Array.isArray(product.images) && product.images.length > 0) {
         setCurrentImageIndex((prev) => (prev + 1) % product.images!.length);
-        // Reset trạng thái imageLoaded khi chuyển ảnh
         setImageLoaded(false);
       }
-    }, 3000); // Tốc độ chuyển ảnh vừa phải: 3 giây
+    }, 3000);
 
     return () => clearInterval(interval);
   }, [product.images, hasMultipleImages]);
 
-  // Get image URL to display với kiểm tra null/undefined
   const imageUrl =
     hasMultipleImages && Array.isArray(product.images)
       ? product.images[currentImageIndex]?.url || ""
@@ -43,62 +45,51 @@ const ProductCard: React.FC<ProductCardProps> = ({ product, onClick }) => {
           ? product.images[0]?.url
           : "/placeholder.jpg");
 
-  // Xử lý khoảng giá
   const renderPrice = () => {
-    // Nếu có khoảng giá và không phải giá đơn
-    if (product.priceRange && !product.priceRange.isSinglePrice) {
-      return (
-        <div className="flex flex-col">
-          {product.hasDiscount ? (
-            <>
-              <span className="text-red-600 font-bold text-base md:text-lg">
-                {product.priceRange.min.toLocaleString()} -{" "}
-                {product.priceRange.max.toLocaleString()}đ
-              </span>
-              {product.originalPrice && (
-                <span className="text-gray-400 text-sm line-through">
-                  Gốc: {product.originalPrice.toLocaleString()}đ
-                </span>
-              )}
-            </>
-          ) : (
-            <span className="text-gray-900 font-bold text-base md:text-lg">
-              {product.priceRange.min.toLocaleString()} -{" "}
-              {product.priceRange.max.toLocaleString()}đ
-            </span>
-          )}
-        </div>
-      );
-    }
+    const range = product.priceRange ?? product.variantSummary?.priceRange;
+    const minRaw = range?.min ?? product.price;
+    const maxRaw = range?.max ?? product.price ?? range?.min;
+    const min = toFiniteNumber(minRaw) ?? 0;
+    const max = toFiniteNumber(maxRaw) ?? min;
+    const isSinglePrice =
+      range != null ? Boolean(range.isSinglePrice) : min === max;
+    const hasDiscount =
+      product.hasDiscount ??
+      product.variantSummary?.discount?.hasDiscount ??
+      false;
 
-    // Trường hợp giá đơn hoặc fallback về price
+    const formatPair = () =>
+      isSinglePrice || min === max ? (
+        <>{min.toLocaleString("vi-VN")}đ</>
+      ) : (
+        <>
+          {min.toLocaleString("vi-VN")} – {max.toLocaleString("vi-VN")}đ
+        </>
+      );
+
     return (
       <div className="flex flex-col">
-        {product.hasDiscount ? (
+        {hasDiscount ? (
           <>
             <span className="text-red-600 font-bold text-base md:text-lg">
-              {(product.price || product.priceRange?.min || 0).toLocaleString()}
-              đ
+              {formatPair()}
             </span>
-            {product.originalPrice && (
+            {product.originalPrice != null && product.originalPrice > 0 && (
               <span className="text-gray-400 text-sm line-through">
-                {product.originalPrice.toLocaleString()}đ
+                {product.originalPrice.toLocaleString("vi-VN")}đ
               </span>
             )}
           </>
         ) : (
           <span className="text-gray-900 font-bold text-base md:text-lg">
-            {(product.price || product.priceRange?.min || 0).toLocaleString()}đ
+            {formatPair()}
           </span>
         )}
       </div>
     );
   };
 
-  // Hiển thị rating bằng các icon sao
   const renderRating = () => {
-    // Nếu không có review count thì vẫn hiển thị 5 sao rỗng
-    // Chỉ ẩn phần rating khi cả hai điều kiện đều không tồn tại
     if (
       product.reviewCount === undefined &&
       product.averageRating === undefined
@@ -106,12 +97,10 @@ const ProductCard: React.FC<ProductCardProps> = ({ product, onClick }) => {
       return null;
     }
 
-    // Lấy rating, nếu không có thì mặc định là 0
     const rating = product.averageRating || 0;
     const reviewCount = product.reviewCount || 0;
     const stars = [];
 
-    // Tạo 5 sao đánh giá
     for (let i = 1; i <= 5; i++) {
       stars.push(
         i <= rating ? (
@@ -171,13 +160,25 @@ const ProductCard: React.FC<ProductCardProps> = ({ product, onClick }) => {
           </div>
         )}
 
-        {/* Sale tag - Sửa lỗi kiểm tra undefined */}
-        {typeof product.salePercentage === "number" &&
-          product.salePercentage > 0 && (
+        {(() => {
+          const salePct =
+            (typeof product.salePercentage === "number" &&
+            product.salePercentage > 0
+              ? product.salePercentage
+              : 0) ||
+            (typeof product.discountPercent === "number" &&
+            product.discountPercent > 0
+              ? product.discountPercent
+              : 0) ||
+            product.variantSummary?.discount?.maxPercent ||
+            0;
+          if (salePct <= 0) return null;
+          return (
             <div className="absolute top-2 right-2 bg-red-500 text-white text-xs font-bold px-2.5 py-1.5 rounded">
-              -{product.salePercentage}%
+              -{salePct}%
             </div>
-          )}
+          );
+        })()}
 
         {/* Stock status */}
         {product.stockStatus === "out_of_stock" && (

@@ -1,9 +1,18 @@
 import type { WishlistAddApiResponse } from "../models/response/wishlist-add-api-response.model";
 import type { WishlistListApiResponse } from "../models/response/wishlist-list-api-response.model";
 import type { WishlistRemoveApiResponse } from "../models/response/wishlist-remove-api-response.model";
+import type { WishlistProduct } from "../models/wishlist.model";
 import { axiosInstanceAuth } from "../utils/axiosIntance";
 
 const WISHLIST = "/api/v1/users/wishlist";
+
+export function wishlistItemsFromListResponse(
+  body: WishlistListApiResponse | undefined | null,
+): WishlistProduct[] {
+  if (!body?.success) return [];
+  const raw = body.data ?? body.wishlist;
+  return Array.isArray(raw) ? raw : [];
+}
 
 export const wishlistApi = {
   /**
@@ -35,4 +44,3 @@ export const wishlistApi = {
     ),
 };
 export default wishlistApi;
-

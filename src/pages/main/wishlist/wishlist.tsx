@@ -2,15 +2,35 @@ import React, { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { toast } from "react-hot-toast";
 import { FaHeart, FaTrash } from "react-icons/fa";
-import wishlistService from "../../../repositories/wishlist.repository";
+import wishlistService, {
+  wishlistItemsFromListResponse,
+} from "../../../repositories/wishlist.repository";
 import type { Product } from "../../../models/product.model";
 import type { WishlistProduct } from "../../../models/wishlist.model";
 import { useAuth } from "../../../hooks/useAuth";
 import ProductCard from "../product/ProductCard";
 import Sidebar from "../user/components/Sidebar";
 
+const toFiniteNumber = (v: unknown): number | null => {
+  if (typeof v === "number" && Number.isFinite(v)) return v;
+  if (typeof v === "string" && v.trim() !== "") {
+    const n = Number(v);
+    return Number.isFinite(n) ? n : null;
+  }
+  return null;
+};
+
+const finalPriceFromList = (
+  listPrice: number,
+  percentDiscount: number,
+): number => {
+  const pct = Math.min(100, Math.max(0, toFiniteNumber(percentDiscount) ?? 0));
+  if (!Number.isFinite(listPrice) || listPrice <= 0) return 0;
+  return Math.round(listPrice * (1 - pct / 100));
+};
+
 const LikePage: React.FC = () => {
-  const [wishlist, setWishlist] = useState<any[]>([]);
+  const [wishlist, setWishlist] = useState<WishlistProduct[]>([]);
   const [loading, setLoading] = useState<boolean>(true);
   const [removingItems, setRemovingItems] = useState<Set<string>>(new Set());
   const navigate = useNavigate();
@@ -31,7 +51,7 @@ const LikePage: React.FC = () => {
       const response = await wishlistService.getWishlist();
 
       if (response.data && response.data.success) {
-        setWishlist(response.data.wishlist || []);
+        setWishlist(wishlistItemsFromListResponse(response.data));
       } else {
         toast.error("Không thể tải danh sách yêu thích");
       }
@@ -55,7 +75,7 @@ const LikePage: React.FC = () => {
 
       if (response.data && response.data.success) {
         setWishlist((prev) =>
-          prev.filter((item) => item.id !== wishlistItemId)
+          prev.filter((item) => item.id !== wishlistItemId),
         );
         toast.success("Đã xóa sản phẩm khỏi danh sách yêu thích");
       } else {
@@ -78,9 +98,78 @@ const LikePage: React.FC = () => {
   ): Product => {
     const base = wishlistItem.product;
     const v = wishlistItem.variant;
-    const price = v?.priceFinal ?? base.price ?? 0;
-    const orig = v?.price ?? base.price ?? price;
-    const pct = v?.percentDiscount ?? 0;
+    const variants = base.variants;
+
+    if (v) {
+      const list = toFiniteNumber(v.price) ?? 0;
+      const pct = toFiniteNumber(v.percentDiscount) ?? 0;
+      const finalP =
+        toFiniteNumber(v.priceFinal) ?? finalPriceFromList(list, pct);
+      const orig = list > 0 ? list : finalP;
+      return {
+        id: base.id,
+        name: base.name,
+        slug: base.slug,
+        images: (base.images || []).map((im, i) => ({
+          url: im.url,
+          publicId: "",
+          isMain: i === 0,
+          displayOrder: i,
+        })),
+        rating: base.rating,
+        numReviews: base.numReviews,
+        price: finalP,
+        originalPrice: orig,
+        priceRange: { min: finalP, max: finalP, isSinglePrice: true },
+        averageRating: base.rating ?? 0,
+        reviewCount: base.numReviews ?? 0,
+        hasDiscount: pct > 0,
+        discountPercent: pct,
+        salePercentage: pct,
+        stockStatus: "in_stock",
+      };
+    }
+
+    if (variants && variants.length > 0) {
+      const finals = variants
+        .map((b) => {
+          const list = toFiniteNumber(b.price) ?? 0;
+          const pct = toFiniteNumber(b.percentDiscount) ?? 0;
+          return finalPriceFromList(list, pct);
+        })
+        .filter((n) => n > 0);
+      if (finals.length > 0) {
+        const min = Math.min(...finals);
+        const max = Math.max(...finals);
+        return {
+          id: base.id,
+          name: base.name,
+          slug: base.slug,
+          images: (base.images || []).map((im, i) => ({
+            url: im.url,
+            publicId: "",
+            isMain: i === 0,
+            displayOrder: i,
+          })),
+          rating: base.rating,
+          numReviews: base.numReviews,
+          price: min,
+          priceRange: {
+            min,
+            max,
+            isSinglePrice: min === max,
+          },
+          averageRating: base.rating ?? 0,
+          reviewCount: base.numReviews ?? 0,
+          hasDiscount: false,
+          discountPercent: 0,
+          salePercentage: 0,
+          stockStatus: "in_stock",
+        };
+      }
+    }
+
+    const listOnly = toFiniteNumber(base.price) ?? 0;
     return {
       id: base.id,
       name: base.name,
@@ -93,14 +182,14 @@ const LikePage: React.FC = () => {
       })),
       rating: base.rating,
       numReviews: base.numReviews,
-      price,
-      originalPrice: orig,
-      priceRange: { min: price, max: price, isSinglePrice: true },
+      price: listOnly,
+      originalPrice: listOnly,
+      priceRange: { min: listOnly, max: listOnly, isSinglePrice: true },
       averageRating: base.rating ?? 0,
       reviewCount: base.numReviews ?? 0,
-      hasDiscount: pct > 0,
-      discountPercent: pct,
-      salePercentage: pct,
+      hasDiscount: false,
+      discountPercent: 0,
+      salePercentage: 0,
       stockStatus: "in_stock",
     };
   };
@@ -178,11 +267,7 @@ const LikePage: React.FC = () => {
 
         {/* Main content */}
         <div className="flex-1 p-8">
-          <h1 className="text-3xl font-bold mb-6 flex items-center gap-3">
-            <FaHeart className="text-red-500" />
-            <span>Sản phẩm yêu thích</span>
-          </h1>
-
+          <h1 className="text-3xl font-bold mb-6">Danh sách yêu thích</h1>
           {renderContent()}
         </div>
       </div>

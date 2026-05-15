@@ -2,7 +2,10 @@ import { useEffect, useState } from "react";
 import { FaTrash } from "react-icons/fa";
 import { useNavigate } from "react-router-dom";
 import type { WishlistProduct } from "../../../../models/wishlist.model";
-import { wishlistApi } from "../../../../repositories/wishlist.repository";
+import {
+  wishlistApi,
+  wishlistItemsFromListResponse,
+} from "../../../../repositories/wishlist.repository";
 import { toast } from "react-hot-toast";
 
 const LikeProduct = () => {
@@ -19,7 +22,7 @@ const LikeProduct = () => {
       try {
         const res = await wishlistApi.getWishlist();
         if (res.data && res.data.success) {
-          setWishlist(res.data.wishlist || []);
+          setWishlist(wishlistItemsFromListResponse(res.data));
         } else {
           setWishlist([]);
         }
@@ -122,7 +125,15 @@ const LikeProduct = () => {
                   {item.variant ? (
                     <>
                       <p className="text-red-500 font-semibold">
-                        {item.variant.priceFinal?.toLocaleString()}đ
+                        {(
+                          item.variant.priceFinal ??
+                          Math.round(
+                            (item.variant.price ?? 0) *
+                              (1 -
+                                (item.variant.percentDiscount ?? 0) / 100),
+                          )
+                        ).toLocaleString()}
+                        đ
                       </p>
                       {item.variant.percentDiscount > 0 && (
                         <span className="text-xs text-gray-500 line-through">

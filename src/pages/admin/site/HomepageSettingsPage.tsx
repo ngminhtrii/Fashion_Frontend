@@ -235,11 +235,10 @@ const HomepageSettingsPage: React.FC = () => {
       <div className="mx-auto max-w-7xl px-4 py-6 sm:px-6 sm:py-8">
         <div className="mb-6 min-w-0">
           <h1 className="text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">
-            Banner trang chủ
+            Banner
           </h1>
           <p className="mt-2 text-sm leading-relaxed text-slate-600">
-            Một bản ghi duy nhất: hero lớn và cột phụ. Ảnh chỉ tải lên từ máy
-            (jpg, png, webp) qua máy chủ — cùng cách làm với banner danh mục.
+            Cấu hình banner trang chủ
           </p>
         </div>
 
@@ -257,10 +256,10 @@ const HomepageSettingsPage: React.FC = () => {
             <section className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
               <div className="border-b border-slate-200 bg-slate-50/90 px-5 py-4 sm:px-6">
                 <h2 className="text-sm font-semibold uppercase tracking-wide text-slate-600">
-                  Hero chính
+                  Banner chính
                 </h2>
                 <p className="mt-1 text-xs text-slate-500">
-                  Khối lớn phía trên trang chủ
+                  Banner chính trang chủ
                 </p>
               </div>
               <div className="space-y-4 p-5 sm:p-6">
@@ -295,10 +294,10 @@ const HomepageSettingsPage: React.FC = () => {
                   </div>
                   <div className="sm:col-span-2">
                     <SettingsImageField
-                      label="Ảnh hero"
-                      hint="Chỉ tải lên từ máy (jpg, png, webp). Ảnh được lưu qua máy chủ."
+                      label="Ảnh banner chính"
+                      hint="Chỉ tải lên từ máy. Ảnh được lưu qua Cloudinary."
                       value={form.heroImageUrl}
-                      previewAlt="Xem trước hero"
+                      previewAlt="Xem trước banner chính"
                       previewMaxClass="max-h-48"
                       uploading={uploadingHero}
                       uploadError={heroUploadError}
@@ -314,7 +313,7 @@ const HomepageSettingsPage: React.FC = () => {
                       htmlFor="hp-hero-btn-text"
                       className="block text-sm font-medium text-slate-700"
                     >
-                      Nút — chữ
+                      Button
                     </label>
                     <input
                       id="hp-hero-btn-text"
@@ -328,7 +327,7 @@ const HomepageSettingsPage: React.FC = () => {
                       htmlFor="hp-hero-btn-link"
                       className="block text-sm font-medium text-slate-700"
                     >
-                      Nút — link
+                      Link button
                     </label>
                     <input
                       id="hp-hero-btn-link"
@@ -344,10 +343,10 @@ const HomepageSettingsPage: React.FC = () => {
             <section className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
               <div className="border-b border-slate-200 bg-slate-50/90 px-5 py-4 sm:px-6">
                 <h2 className="text-sm font-semibold uppercase tracking-wide text-slate-600">
-                  Cột phụ
+                  Banner phụ
                 </h2>
                 <p className="mt-1 text-xs text-slate-500">
-                  Khối phụ cạnh hoặc dưới hero tùy layout trang chủ
+                  Banner phụ trang chủ
                 </p>
               </div>
               <div className="space-y-4 p-5 sm:p-6">
@@ -380,10 +379,10 @@ const HomepageSettingsPage: React.FC = () => {
                   />
                 </div>
                 <SettingsImageField
-                  label="Ảnh cột phụ"
-                  hint="Chỉ tải lên từ máy (jpg, png, webp). Ảnh được lưu qua máy chủ."
+                  label="Ảnh banner phụ"
+                  hint="Chỉ tải lên từ máy. Ảnh được lưu qua Cloudinary."
                   value={form.sideImageUrl}
-                  previewAlt="Xem trước cột phụ"
+                  previewAlt="Xem trước banner phụ"
                   previewMaxClass="max-h-40"
                   uploading={uploadingSide}
                   uploadError={sideUploadError}

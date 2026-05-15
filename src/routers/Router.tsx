@@ -20,7 +20,7 @@ import UserManageOrderPage from "../pages/main/user/UserManageOrderPage";
 import UserOrderDetailPage from "../pages/main/user/UserOrderDetailPage";
 import UserCancelRequestsPage from "../pages/main/user/UserCancelRequestsPage";
 import UserReviewPage from "../pages/main/user/UserReviewPage";
-import LikePage from "../pages/main/wishlist/wishlist";
+import LikePage from "../pages/main/wishlist/WishList";
 import ProductPage from "../pages/admin/product/ProductPage";
 import DiscountPage from "../pages/admin/discount/DiscountPage";
 import BrandPage from "../pages/admin/brand/BrandPage";

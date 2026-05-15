@@ -2,7 +2,9 @@ import React, { useState, useEffect, useCallback, useMemo } from "react";
 import { useAuth } from "../../../hooks/useAuth";
 import { useNavigate } from "react-router-dom";
 import { cartApi } from "../../../repositories/cart.repository";
-import wishlistService from "../../../repositories/wishlist.repository";
+import wishlistService, {
+  wishlistItemsFromListResponse,
+} from "../../../repositories/wishlist.repository";
 import type { Product, ProductImage } from "../../../models/product.model";
 import type { WishlistProduct } from "../../../models/wishlist.model";
 import { AiOutlineHeart, AiFillHeart } from "react-icons/ai";
@@ -143,8 +145,7 @@ const ProductDetail: React.FC<ProductDetailProps> = ({
   images,
   similarProducts,
 }) => {
-  const getId = (value: { id?: string } | null | undefined) =>
-    value?.id ?? "";
+  const getId = (value: { id?: string } | null | undefined) => value?.id ?? "";
 
   const { isAuthenticated } = useAuth();
   const navigate = useNavigate();
@@ -422,14 +423,13 @@ const ProductDetail: React.FC<ProductDetailProps> = ({
         try {
           const wishlistResponse = await wishlistService.getWishlist();
           if (wishlistResponse.data && wishlistResponse.data.success) {
-            const foundItem = wishlistResponse.data.wishlist?.find(
-              (item: WishlistProduct) => {
-                const productIdMatches = getId(item.product) === product.id;
-                const variantIdMatches =
-                  !!item.variant && getId(item.variant) === variantId;
-                return productIdMatches && variantIdMatches;
-              },
-            );
+            const items = wishlistItemsFromListResponse(wishlistResponse.data);
+            const foundItem = items.find((item: WishlistProduct) => {
+              const productIdMatches = getId(item.product) === product.id;
+              const variantIdMatches =
+                !!item.variant && getId(item.variant) === variantId;
+              return productIdMatches && variantIdMatches;
+            });
 
             setIsLiked(!!foundItem);
             setWishlistItemId(foundItem ? getId(foundItem) : null);
@@ -642,7 +642,9 @@ const ProductDetail: React.FC<ProductDetailProps> = ({
 
           try {
             const wishlistRes = await wishlistService.getWishlist();
-            const wishlistItems = wishlistRes.data.wishlist || [];
+            const wishlistItems = wishlistItemsFromListResponse(
+              wishlistRes.data,
+            );
 
             const newItem = wishlistItems.find(
               (item: WishlistProduct) =>

@@ -7,12 +7,18 @@ export interface WishlistProduct {
     numReviews?: number;
     name: string;
     images: { url: string }[];
-    price?: number;
+    price?: number | string;
+    /** GET wishlist include: dùng khi không có `variant` */
+    variants?: Array<{
+      id: string;
+      price?: number | string;
+      percentDiscount?: number;
+    }>;
   };
   variant?: {
     id: string;
-    price: number;
-    priceFinal: number;
+    price: number | string;
+    priceFinal?: number | string;
     percentDiscount: number;
   };
   addedAt: string;
