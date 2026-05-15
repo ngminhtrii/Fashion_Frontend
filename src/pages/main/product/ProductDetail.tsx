@@ -2,6 +2,11 @@ import React, { useState, useEffect, useCallback, useMemo } from "react";
 import { useAuth } from "../../../hooks/useAuth";
 import { useNavigate } from "react-router-dom";
 import { cartApi } from "../../../repositories/cart.repository";
+import {
+  getCartItemCount,
+  notifyCartUpdated,
+} from "../../../utils/cartEvents";
+import { extractCartFromApiResponse } from "../../../utils/normalize-cart-api";
 import wishlistService, {
   wishlistItemsFromListResponse,
 } from "../../../repositories/wishlist.repository";
@@ -525,6 +530,9 @@ const ProductDetail: React.FC<ProductDetailProps> = ({
       if (response.data.success) {
         toast.success("Đã thêm sản phẩm vào giỏ hàng");
         setSelectedQuantity(1);
+        notifyCartUpdated(
+          getCartItemCount(extractCartFromApiResponse(response.data)),
+        );
       }
     } catch (error: unknown) {
       console.error("Add to cart error:", error);
@@ -578,6 +586,9 @@ const ProductDetail: React.FC<ProductDetailProps> = ({
       });
 
       if (response.data.success) {
+        notifyCartUpdated(
+          getCartItemCount(extractCartFromApiResponse(response.data)),
+        );
         navigate("/cart?checkout=true");
         toast.success("Đã thêm sản phẩm vào giỏ hàng, chuyển đến thanh toán");
       }

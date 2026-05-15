@@ -1,15 +1,13 @@
 import React, { useState, useEffect, useRef, useMemo } from "react";
 import { BiSearch } from "react-icons/bi";
-import {
-  AiOutlineShoppingCart,
-  AiOutlineUser,
-  AiOutlineDashboard,
-} from "react-icons/ai";
+import { AiOutlineUser } from "react-icons/ai";
+import { HiOutlineShoppingBag, HiOutlineSquares2X2 } from "react-icons/hi2";
 import { FiChevronDown } from "react-icons/fi";
 import { Link, useNavigate } from "react-router-dom";
 import type { FilterSearchSuggestion } from "../../models/response/filter-suggestions-response.model";
 import { filterService } from "../../repositories/filter.repository";
 import { useAuth } from "../../hooks/useAuth";
+import { useCartCount } from "../../hooks/useCartCount";
 import { fashionHomeMockData } from "../../mocks/fashionHomeMockData";
 import type { Category } from "../../models/category.model";
 import { categoryPublicApi } from "../../repositories/category-public.repository";
@@ -20,9 +18,15 @@ import {
 // @ts-expect-error - Ignore type error
 import "@fontsource/lobster";
 
+const getUserAvatarUrl = (name: string, avatarUrl?: string | null) => {
+  if (avatarUrl?.trim()) return avatarUrl;
+  return `https://ui-avatars.com/api/?name=${encodeURIComponent(name)}&background=0F172A&color=fff&size=64`;
+};
+
 const MainNavbar = () => {
   const navigate = useNavigate();
-  const { user } = useAuth();
+  const { user, isAuthenticated } = useAuth();
+  const cartCount = useCartCount();
   const [searchQuery, setSearchQuery] = useState("");
   const [suggestions, setSuggestions] = useState<FilterSearchSuggestion[]>([]);
   const [showSuggestions, setShowSuggestions] = useState(false);
@@ -317,38 +321,69 @@ const MainNavbar = () => {
           )}
         </div>
 
-        <ul className="flex items-center gap-1">
+        <ul className="flex items-center gap-1.5">
           {/* Giỏ hàng */}
           <li>
             <Link
               to="/cart"
               title="Giỏ hàng"
-              className="group flex items-center justify-center w-10 h-10 rounded-full hover:bg-blue-50 transition-colors duration-200"
+              className="group relative flex h-10 w-10 cursor-pointer items-center justify-center rounded-full transition-colors duration-200 hover:bg-slate-100"
             >
-              <AiOutlineShoppingCart className="text-[22px] text-gray-500 group-hover:text-blue-600 transition-colors duration-200" />
+              <HiOutlineShoppingBag
+                className="h-6 w-6 text-slate-600 transition-colors duration-200 group-hover:text-slate-900"
+                aria-hidden
+              />
+              {cartCount > 0 && (
+                <span
+                  className="absolute -right-0.5 -top-0.5 flex min-h-[18px] min-w-[18px] items-center justify-center rounded-full bg-red-500 px-1 text-[10px] font-bold leading-none text-white ring-2 ring-white"
+                  aria-label={`${cartCount} sản phẩm trong giỏ`}
+                >
+                  {cartCount > 99 ? "99+" : cartCount}
+                </span>
+              )}
             </Link>
           </li>
 
-          {/* User */}
+          {/* Tài khoản */}
           <li>
-            <Link
-              to="/user-information"
-              title="Tài khoản"
-              className="group flex items-center justify-center w-10 h-10 rounded-full hover:bg-gray-100 transition-colors duration-200"
-            >
-              <AiOutlineUser className="text-[22px] text-gray-500 group-hover:text-gray-900 transition-colors duration-200" />
-            </Link>
+            {isAuthenticated && user ? (
+              <Link
+                to="/user-information"
+                title={user.name}
+                className="group flex h-10 cursor-pointer items-center gap-2 rounded-full p-0.5 pr-2 transition-colors duration-200 hover:bg-gray-100 md:pr-3"
+              >
+                <img
+                  src={getUserAvatarUrl(user.name, user.avatarUrl)}
+                  alt={user.name}
+                  className="h-8 w-8 rounded-full border border-gray-200 object-cover ring-2 ring-transparent transition-[box-shadow] duration-200 group-hover:ring-gray-200"
+                />
+                <span className="hidden max-w-[88px] truncate text-sm font-medium text-gray-700 group-hover:text-gray-900 md:inline">
+                  {user.name}
+                </span>
+              </Link>
+            ) : (
+              <Link
+                to="/login"
+                title="Đăng nhập"
+                className="group flex h-10 w-10 cursor-pointer items-center justify-center rounded-full transition-colors duration-200 hover:bg-gray-100"
+              >
+                <AiOutlineUser className="text-[22px] text-gray-500 transition-colors duration-200 group-hover:text-gray-900" />
+              </Link>
+            )}
           </li>
 
-          {/* Dashboard - Hiển thị nếu là admin */}
+          {/* Quản trị — chỉ admin */}
           {user?.role === "admin" && (
             <li>
               <Link
                 to="/admin/dashboard"
-                title="Dashboard"
-                className="group flex items-center justify-center w-10 h-10 rounded-full hover:bg-green-50 transition-colors duration-200"
+                title="Bảng quản trị"
+                className="group flex h-9 cursor-pointer items-center gap-1.5 rounded-full border border-emerald-200 bg-emerald-50 px-2.5 transition-colors duration-200 hover:border-emerald-300 hover:bg-emerald-100 md:px-3"
               >
-                <AiOutlineDashboard className="text-[22px] text-gray-500 group-hover:text-green-600 transition-colors duration-200" />
+                <HiOutlineSquares2X2 className="shrink-0 text-lg text-emerald-700 transition-colors duration-200 group-hover:text-emerald-800" />
+                <span className="hidden text-xs font-semibold uppercase tracking-wide text-emerald-800 sm:inline">
+                  Admin
+                </span>
               </Link>
             </li>
           )}

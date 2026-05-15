@@ -24,6 +24,8 @@ import { debounce } from "lodash";
 import type { AxiosError } from "axios";
 import type { Cart, CartItem } from "../../../models/cart.model";
 import type { CartOrderPreviewResponse } from "../../../models/response/cart-order-preview-response.model";
+import { getCartItemCount, notifyCartUpdated } from "../../../utils/cartEvents";
+import { extractCartFromApiResponse } from "../../../utils/normalize-cart-api";
 
 const Cart: React.FC = () => {
   const [cart, setCart] = useState<Cart | null>(null);
@@ -94,7 +96,7 @@ const Cart: React.FC = () => {
       const response = await cartApi.getCart();
 
       if (response.data.success) {
-        const cartData = response.data.cart || null;
+        const cartData = extractCartFromApiResponse(response.data);
         setCart(cartData);
 
         setOptimisticQuantities(new Map());
@@ -167,6 +169,10 @@ const Cart: React.FC = () => {
     }
   }, [cart, appliedCoupon?.code, previewOrder]);
 
+  useEffect(() => {
+    notifyCartUpdated(getCartItemCount(cart));
+  }, [cart]);
+
   const debouncedUpdateQuantity = useMemo(
     () =>
       debounce(async (itemId: string, newQuantity: number) => {
@@ -181,7 +187,7 @@ const Cart: React.FC = () => {
           });
           if (lastUpdateTime.current.get(itemId) === now) {
             if (response.data.success) {
-              const updatedCart = response.data.cart;
+              const updatedCart = extractCartFromApiResponse(response.data);
               if (updatedCart) {
                 setCart(updatedCart);
 
@@ -373,7 +379,7 @@ const Cart: React.FC = () => {
           !currentItem.isSelected,
         );
         if (response.data.success) {
-          const updatedCart = response.data.cart;
+          const updatedCart = extractCartFromApiResponse(response.data);
           if (updatedCart) {
             setCart(updatedCart);
           }

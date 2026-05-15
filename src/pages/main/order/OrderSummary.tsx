@@ -9,6 +9,7 @@ import type { AddressResponse } from "../../../models/response/address-response.
 import { inforApi } from "../../../repositories/infor.repository";
 import { cartApi } from "../../../repositories/cart.repository";
 import type { CartItem } from "../../../models/cart.model";
+import { extractCartFromApiResponse } from "../../../utils/normalize-cart-api";
 import {
   FaPlus,
   FaMapMarkerAlt,
@@ -104,7 +105,7 @@ const OrderSummary: React.FC = () => {
 
         // Lấy giỏ hàng
         const cartRes = await cartApi.getCart();
-        const cart = cartRes.data.cart;
+        const cart = extractCartFromApiResponse(cartRes.data);
 
         if (!cart || !cart.cartItems || cart.cartItems.length === 0) {
           toast.error("Giỏ hàng trống, vui lòng thêm sản phẩm");
