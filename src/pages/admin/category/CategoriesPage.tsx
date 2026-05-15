@@ -15,7 +15,7 @@ interface Category {
   id: string;
   name: string;
   slug: string;
-  type: CategoryType;
+  type: string;
   description: string;
   bannerTitle?: string | null;
   bannerSubtitle?: string | null;
@@ -27,16 +27,8 @@ interface Category {
   updatedAt: string;
 }
 
-const TYPE_OPTIONS: { value: CategoryType; label: string }[] = [
-  { value: "clothing", label: "Quần áo" },
-  { value: "footwear", label: "Giày dép" },
-  { value: "headwear", label: "Nón / Mũ" },
-  { value: "bag", label: "Túi xách" },
-  { value: "belt", label: "Thắt lưng" },
-];
-
-const TypeBadge: React.FC<{ type: CategoryType }> = ({ type }) => {
-  const colors: Record<CategoryType, string> = {
+const TypeBadge: React.FC<{ type: string }> = ({ type }) => {
+  const colors: Record<string, string> = {
     clothing: "bg-blue-100 text-blue-800 ring-blue-600/10",
     footwear: "bg-orange-100 text-orange-900 ring-orange-600/15",
     headwear: "bg-purple-100 text-purple-800 ring-purple-600/10",
@@ -49,7 +41,7 @@ const TypeBadge: React.FC<{ type: CategoryType }> = ({ type }) => {
         colors[type] || "bg-slate-100 text-slate-700 ring-slate-600/10"
       }`}
     >
-      {CATEGORY_TYPE_LABELS[type] || type}
+      {CATEGORY_TYPE_LABELS[type as CategoryType] || type}
     </span>
   );
 };
@@ -237,9 +229,7 @@ const EditCategoryModal: React.FC<{
   const [error, setError] = useState<string | null>(null);
 
   const handleChange = (
-    e: React.ChangeEvent<
-      HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement
-    >,
+    e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>,
   ) => {
     const { name, value } = e.target;
     setFormData((prev) => ({ ...prev, [name]: value }));
@@ -300,22 +290,18 @@ const EditCategoryModal: React.FC<{
             >
               Loại danh mục
             </label>
-            <select
+            <input
               id="edit-cat-type"
+              type="text"
               name="type"
               value={formData.type}
               onChange={handleChange}
+              placeholder="VD: clothing, footwear, quần áo..."
               required
               className="mt-2 block w-full rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm text-slate-900 shadow-sm transition-colors duration-200 focus:border-slate-300 focus:outline-none focus:ring-2 focus:ring-slate-900/10"
-            >
-              {TYPE_OPTIONS.map((opt) => (
-                <option key={opt.value} value={opt.value}>
-                  {opt.label}
-                </option>
-              ))}
-            </select>
+            />
             <p className="mt-1.5 text-xs leading-relaxed text-slate-500">
-              Loại danh mục quyết định tập size phù hợp khi tạo biến thể sản
+              Nhập loại tùy ý. Loại này dùng để gợi ý size khi tạo biến thể sản
               phẩm.
             </p>
           </div>
@@ -362,7 +348,6 @@ const EditCategoryModal: React.FC<{
 const ListCategoriesPage: React.FC = () => {
   const [isSearchVisible, setIsSearchVisible] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
-  const [filterType, setFilterType] = useState<CategoryType | "">("");
   const [categories, setCategories] = useState<Category[]>([]);
   const [deletedCategories, setDeletedCategories] = useState<Category[]>([]);
   const [showAddCategory, setShowAddCategory] = useState(false);
@@ -399,27 +384,22 @@ const ListCategoriesPage: React.FC = () => {
     setSearchQuery("");
   };
 
-  const handleClearFilters = () => {
+  const handleClearSearch = () => {
     setSearchQuery("");
-    setFilterType("");
   };
 
   const sourceList = showDeleted ? deletedCategories : categories;
 
   const filteredCategories = useMemo(
     () =>
-      sourceList.filter((cat) => {
-        const matchText = cat.name
-          .toLowerCase()
-          .includes(searchQuery.toLowerCase());
-        const matchType = filterType ? cat.type === filterType : true;
-        return matchText && matchType;
-      }),
-    [sourceList, searchQuery, filterType],
+      sourceList.filter((cat) =>
+        cat.name.toLowerCase().includes(searchQuery.toLowerCase()),
+      ),
+    [sourceList, searchQuery],
   );
 
   const isListEmpty = sourceList.length === 0;
-  const hasActiveFilters = Boolean(searchQuery.trim()) || filterType !== "";
+  const hasActiveFilters = Boolean(searchQuery.trim());
   const isFilterEmpty =
     filteredCategories.length === 0 &&
     sourceList.length > 0 &&
@@ -513,34 +493,6 @@ const ListCategoriesPage: React.FC = () => {
               </button>
             )}
           </div>
-        </div>
-
-        <div className="mb-4 flex flex-wrap gap-2">
-          <button
-            type="button"
-            onClick={() => setFilterType("")}
-            className={`cursor-pointer rounded-full border px-3 py-1.5 text-xs font-medium transition-colors duration-200 ${
-              filterType === ""
-                ? "border-slate-900 bg-slate-900 text-white"
-                : "border-slate-200 bg-white text-slate-600 hover:border-slate-300 hover:bg-slate-50 hover:text-slate-900"
-            }`}
-          >
-            Tất cả
-          </button>
-          {TYPE_OPTIONS.map((opt) => (
-            <button
-              key={opt.value}
-              type="button"
-              onClick={() => setFilterType(opt.value)}
-              className={`cursor-pointer rounded-full border px-3 py-1.5 text-xs font-medium transition-colors duration-200 ${
-                filterType === opt.value
-                  ? "border-slate-900 bg-slate-900 text-white"
-                  : "border-slate-200 bg-white text-slate-600 hover:border-slate-300 hover:bg-slate-50 hover:text-slate-900"
-              }`}
-            >
-              {opt.label}
-            </button>
-          ))}
         </div>
 
         <div className="mb-4 flex flex-wrap gap-1 border-b border-slate-200">
@@ -689,14 +641,14 @@ const ListCategoriesPage: React.FC = () => {
                             Không tìm thấy danh mục
                           </p>
                           <p className="mt-1 text-sm text-slate-600">
-                            Thử từ khóa khác hoặc đổi bộ lọc loại.
+                            Thử từ khóa khác.
                           </p>
                           <button
                             type="button"
-                            onClick={handleClearFilters}
+                            onClick={handleClearSearch}
                             className="mt-4 cursor-pointer rounded-xl border border-slate-200 bg-white px-4 py-2 text-sm font-medium text-slate-700 transition-colors duration-200 hover:bg-slate-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-slate-400"
                           >
-                            Xóa bộ lọc
+                            Xóa tìm kiếm
                           </button>
                         </>
                       ) : isListEmpty ? (

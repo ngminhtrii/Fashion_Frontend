@@ -1,19 +1,16 @@
 import React, { useState } from "react";
 import { categoryApi } from "../../../repositories/category.repository";
-import { CATEGORY_TYPE_LABELS, type CategoryType } from "../../../repositories/mock-admin-data.repository";
-
 interface AddCategoryProps {
   handleClose: () => void;
   onSuccess?: () => void;
 }
 
-const TYPE_OPTIONS: { value: CategoryType; label: string }[] = Object.entries(CATEGORY_TYPE_LABELS).map(
-  ([value, label]) => ({ value: value as CategoryType, label })
-);
-
-const AddCategoryPage: React.FC<AddCategoryProps> = ({ handleClose, onSuccess }) => {
+const AddCategoryPage: React.FC<AddCategoryProps> = ({
+  handleClose,
+  onSuccess,
+}) => {
   const [categoryName, setCategoryName] = useState("");
-  const [categoryType, setCategoryType] = useState<CategoryType>("clothing");
+  const [categoryType, setCategoryType] = useState("");
   const [categoryDescription, setCategoryDescription] = useState("");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -23,7 +20,11 @@ const AddCategoryPage: React.FC<AddCategoryProps> = ({ handleClose, onSuccess })
     setLoading(true);
     setError(null);
     try {
-      await categoryApi.create({ name: categoryName, type: categoryType, description: categoryDescription });
+      await categoryApi.create({
+        name: categoryName.trim(),
+        type: categoryType.trim(),
+        description: categoryDescription.trim(),
+      });
       if (onSuccess) onSuccess();
       handleClose();
     } catch {
@@ -36,41 +37,71 @@ const AddCategoryPage: React.FC<AddCategoryProps> = ({ handleClose, onSuccess })
   return (
     <div className="fixed inset-0 bg-gray-300 bg-opacity-75 flex justify-center items-center z-50">
       <div className="bg-white p-8 rounded-2xl shadow-lg w-full max-w-md relative text-black">
-        <button type="button" onClick={handleClose} className="absolute top-2 right-2 text-gray-500 hover:text-gray-700 text-2xl">&times;</button>
+        <button
+          type="button"
+          onClick={handleClose}
+          className="absolute top-2 right-2 text-gray-500 hover:text-gray-700 text-2xl"
+        >
+          &times;
+        </button>
         <h2 className="text-xl font-bold mb-6 text-center">Thêm Danh Mục</h2>
         <form onSubmit={handleSubmit} className="space-y-4">
           <div>
-            <label className="block text-sm font-bold text-gray-600">Tên Danh Mục</label>
-            <input type="text" value={categoryName} onChange={(e) => setCategoryName(e.target.value)}
+            <label className="block text-sm font-bold text-gray-600">
+              Tên Danh Mục
+            </label>
+            <input
+              type="text"
+              value={categoryName}
+              onChange={(e) => setCategoryName(e.target.value)}
               placeholder="VD: Áo Sơ Mi, Giày Lười, Nón Bucket..."
-              className="mt-2 block w-full px-4 py-2 border border-gray-300 rounded-md" required />
+              className="mt-2 block w-full px-4 py-2 border border-gray-300 rounded-md"
+              required
+            />
           </div>
           <div>
-            <label className="block text-sm font-bold text-gray-600">Loại danh mục</label>
-            <select value={categoryType} onChange={(e) => setCategoryType(e.target.value as CategoryType)}
-              className="mt-2 block w-full px-4 py-2 border border-gray-300 rounded-md" required>
-              {TYPE_OPTIONS.map((opt) => (
-                <option key={opt.value} value={opt.value}>{opt.label}</option>
-              ))}
-            </select>
+            <label className="block text-sm font-bold text-gray-600">
+              Loại danh mục
+            </label>
+            <input
+              type="text"
+              value={categoryType}
+              onChange={(e) => setCategoryType(e.target.value)}
+              placeholder="VD: clothing, footwear, quần áo, giày dép..."
+              className="mt-2 block w-full px-4 py-2 border border-gray-300 rounded-md"
+              required
+            />
             <p className="text-xs text-gray-400 mt-1">
-              Loại danh mục quyết định tập size phù hợp khi tạo biến thể. Ví dụ: Giày dép → size 39–45, Quần áo → S–XXL.
+              Nhập loại tùy ý (ví dụ clothing, footwear). Loại này dùng để gợi ý
+              size khi tạo biến thể sản phẩm.
             </p>
           </div>
           <div>
-            <label className="block text-sm font-bold text-gray-600">Mô tả</label>
-            <textarea value={categoryDescription} onChange={(e) => setCategoryDescription(e.target.value)}
+            <label className="block text-sm font-bold text-gray-600">
+              Mô tả
+            </label>
+            <textarea
+              value={categoryDescription}
+              onChange={(e) => setCategoryDescription(e.target.value)}
               placeholder="Mô tả ngắn về danh mục..."
-              className="mt-2 block w-full px-4 py-2 border border-gray-300 rounded-md" required />
+              className="mt-2 block w-full px-4 py-2 border border-gray-300 rounded-md"
+              required
+            />
           </div>
           {error && <div className="text-red-500 text-sm">{error}</div>}
           <div className="flex justify-end gap-4">
-            <button type="submit" disabled={loading}
-              className="bg-purple-500 hover:bg-purple-600 text-white px-6 py-2 rounded-md">
+            <button
+              type="submit"
+              disabled={loading}
+              className="bg-purple-500 hover:bg-purple-600 text-white px-6 py-2 rounded-md"
+            >
               {loading ? "Đang thêm..." : "Thêm Danh Mục"}
             </button>
-            <button type="button" onClick={handleClose}
-              className="bg-gray-200 hover:bg-gray-300 text-gray-700 px-6 py-2 rounded-md">
+            <button
+              type="button"
+              onClick={handleClose}
+              className="bg-gray-200 hover:bg-gray-300 text-gray-700 px-6 py-2 rounded-md"
+            >
               Hủy
             </button>
           </div>

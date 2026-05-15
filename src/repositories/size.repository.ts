@@ -39,8 +39,10 @@ export const sizeApi = {
    * @param type - Loại của size
    * @returns Danh sách các size theo loại
    */
-  getByType: async (type: CategoryType) => {
-    const res = await axiosInstanceAuth.get(`${SIZE}/by-type/${type}`);
+  getByType: async (type: string) => {
+    const res = await axiosInstanceAuth.get(
+      `${SIZE}/by-type/${encodeURIComponent(type)}`,
+    );
     return { ...res, data: res.data };
   },
 

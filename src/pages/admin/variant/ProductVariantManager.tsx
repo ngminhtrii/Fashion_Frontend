@@ -2,16 +2,20 @@ import React, { useEffect, useState } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import { productApi } from "../../../repositories/product.repository";
 import { variantApi } from "../../../repositories/variant.repository";
-import { CATEGORY_TYPE_LABELS, UNIT_BY_CATEGORY_TYPE, type CategoryType } from "../../../repositories/mock-admin-data.repository";
+import { UNIT_BY_CATEGORY_TYPE, type CategoryType } from "../../../repositories/mock-admin-data.repository";
+import {
+  categoryTypeLabel,
+  resolveSizeCategoryType,
+} from "../../../utils/categoryType";
 import type { VariantAdmin } from "../../../models/variant.model";
 import VariantForm, { type VariantFormEditingValue } from "./VariantForm";
 import VariantImagesManager from "./VariantImagesManager";
 
 interface ProductInfo {
-  _id: string;
+  id: string;
   name: string;
-  category: { _id: string; name: string; type: CategoryType };
-  brand: { _id: string; name: string };
+  category: { id: string; name: string; slug?: string; type: string };
+  brand: { id: string; name: string };
   images?: { url: string; isMain?: boolean }[];
   stockStatus: string;
   isActive: boolean;
@@ -86,7 +90,28 @@ const ProductVariantManager: React.FC = () => {
     setLoadingProduct(true);
     productApi
       .getDetailById(productId)
-      .then((res) => setProduct((res.data as any).product || null))
+      .then((res) => {
+        const raw = (res.data as { product?: ProductInfo & { _id?: string } })
+          .product;
+        if (!raw) {
+          setProduct(null);
+          return;
+        }
+        setProduct({
+          ...raw,
+          id: raw.id ?? raw._id ?? productId,
+          category: {
+            id: raw.category?.id ?? (raw.category as { _id?: string })?._id ?? "",
+            name: raw.category?.name ?? "",
+            slug: raw.category?.slug,
+            type: raw.category?.type ?? "",
+          },
+          brand: {
+            id: raw.brand?.id ?? (raw.brand as { _id?: string })?._id ?? "",
+            name: raw.brand?.name ?? "",
+          },
+        });
+      })
       .finally(() => setLoadingProduct(false));
   }, [productId]);
 
@@ -159,9 +184,9 @@ const ProductVariantManager: React.FC = () => {
   };
 
   const displayed = showDeleted ? deletedVariants : variants;
-  const catType = product?.category.type;
+  const catType = resolveSizeCategoryType(product?.category.type);
   const unit = catType ? UNIT_BY_CATEGORY_TYPE[catType] : "cái";
-  const catLabel = catType ? CATEGORY_TYPE_LABELS[catType] : "";
+  const catLabel = categoryTypeLabel(product?.category.type);
   const productImage = product?.images?.find((i) => i.isMain)?.url || product?.images?.[0]?.url;
 
   return (
@@ -404,6 +429,8 @@ const ProductVariantManager: React.FC = () => {
               editingVariant={toFormEditingValue(editingVariant)}
               onSuccess={handleFormSuccess}
               fixedProductId={productId}
+              fixedCategoryType={product?.category?.type ?? null}
+              fixedCategoryName={product?.category?.name ?? null}
             />
           </div>
         </div>

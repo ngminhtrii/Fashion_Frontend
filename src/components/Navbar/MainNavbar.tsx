@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useRef, useMemo } from "react";
 import { BiSearch } from "react-icons/bi";
-import { AiOutlineUser } from "react-icons/ai";
-import { HiOutlineShoppingBag, HiOutlineSquares2X2 } from "react-icons/hi2";
+import { AiOutlineHome, AiOutlineUser } from "react-icons/ai";
+import { HiOutlineShoppingBag } from "react-icons/hi2";
 import { FiChevronDown } from "react-icons/fi";
 import { Link, useNavigate } from "react-router-dom";
 import type { FilterSearchSuggestion } from "../../models/response/filter-suggestions-response.model";
@@ -49,6 +49,9 @@ const MainNavbar = () => {
       items: byType[type]!,
     }));
   }, [categories]);
+
+  const allProductsMegaColumn =
+    fashionHomeMockData.navbar.megaMenu.panels.products.columns[0];
 
   useEffect(() => {
     let cancelled = false;
@@ -372,18 +375,16 @@ const MainNavbar = () => {
             )}
           </li>
 
-          {/* Quản trị — chỉ admin */}
+          {/* Admin */}
           {user?.role === "admin" && (
             <li>
               <Link
                 to="/admin/dashboard"
-                title="Bảng quản trị"
-                className="group flex h-9 cursor-pointer items-center gap-1.5 rounded-full border border-emerald-200 bg-emerald-50 px-2.5 transition-colors duration-200 hover:border-emerald-300 hover:bg-emerald-100 md:px-3"
+                title="Admin"
+                className="flex cursor-pointer items-center text-blue-600 transition-colors duration-200 hover:text-blue-800"
               >
-                <HiOutlineSquares2X2 className="shrink-0 text-lg text-emerald-700 transition-colors duration-200 group-hover:text-emerald-800" />
-                <span className="hidden text-xs font-semibold uppercase tracking-wide text-emerald-800 sm:inline">
-                  Admin
-                </span>
+                <AiOutlineHome size={20} />
+                <span className="ml-1 font-medium">Admin</span>
               </Link>
             </li>
           )}
@@ -400,9 +401,26 @@ const MainNavbar = () => {
           onMouseLeave={scheduleCloseMegaMenu}
         >
           <div className="px-5 py-5">
-            <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-5">
+            <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-5">
+              <div>
+                <h4 className="font-semibold text-gray-900 mb-2 text-sm uppercase">
+                  {allProductsMegaColumn.title}
+                </h4>
+                <div className="space-y-1.5">
+                  {allProductsMegaColumn.links.map((link) => (
+                    <Link
+                      key={link.to}
+                      to={link.to}
+                      className="block text-gray-700 hover:text-black text-sm"
+                      onClick={() => setActiveMegaMenu(null)}
+                    >
+                      {link.label}
+                    </Link>
+                  ))}
+                </div>
+              </div>
               {megaColumns.length === 0 ? (
-                <div className="col-span-full text-sm text-gray-500 py-4">
+                <div className="col-span-1 sm:col-span-2 md:col-span-2 lg:col-span-3 text-sm text-gray-500 py-4">
                   Chưa có danh mục hiển thị.
                 </div>
               ) : (

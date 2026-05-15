@@ -1,10 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { useAuth } from "./useAuth";
 import { cartApi } from "../repositories/cart.repository";
-import {
-  CART_UPDATED_EVENT,
-  getCartItemCount,
-} from "../utils/cartEvents";
+import { CART_UPDATED_EVENT, getCartItemCount } from "../utils/cartEvents";
 import { extractCartFromApiResponse } from "../utils/normalize-cart-api";
 
 export function useCartCount(): number {

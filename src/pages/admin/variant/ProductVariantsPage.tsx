@@ -3,13 +3,17 @@ import { useNavigate } from "react-router-dom";
 import { productApi } from "../../../repositories/product.repository";
 import { variantApi } from "../../../repositories/variant.repository";
 import { CATEGORY_TYPE_LABELS, type CategoryType } from "../../../repositories/mock-admin-data.repository";
+import {
+  categoryTypeLabel,
+  resolveSizeCategoryType,
+} from "../../../utils/categoryType";
 
 interface ProductItem {
   id: string;
   name: string;
   slug: string;
   images?: { url: string; isMain?: boolean }[];
-  category: { id: string; name: string; type: CategoryType };
+  category: { id: string; name: string; type: string };
   brand: { id: string; name: string };
   stockStatus: "in_stock" | "low_stock" | "out_of_stock";
   isActive: boolean;
@@ -90,7 +94,9 @@ const ProductVariantsPage: React.FC = () => {
   }, []);
 
   const filtered = products.filter((p) => {
-    const matchType = filterType ? p.category.type === filterType : true;
+    const matchType = filterType
+      ? resolveSizeCategoryType(p.category.type) === filterType
+      : true;
     const matchSearch = p.name.toLowerCase().includes(searchQuery.toLowerCase());
     return matchType && matchSearch;
   });
@@ -186,10 +192,13 @@ const ProductVariantsPage: React.FC = () => {
                   {/* Category badge overlay */}
                   <span
                     className={`absolute top-2 left-2 px-2 py-0.5 rounded-full text-xs font-semibold ${
-                      TYPE_COLORS[product.category.type] || "bg-gray-100 text-gray-600"
+                      TYPE_COLORS[
+                        resolveSizeCategoryType(product.category.type) ??
+                          "clothing"
+                      ] || "bg-gray-100 text-gray-600"
                     }`}
                   >
-                    {CATEGORY_TYPE_LABELS[product.category.type]}
+                    {categoryTypeLabel(product.category.type)}
                   </span>
                   {/* Status */}
                   {!product.isActive && (

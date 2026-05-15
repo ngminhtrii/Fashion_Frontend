@@ -421,7 +421,7 @@ export const fashionHomeMockData = {
               links: [
                 { label: "Sản Phẩm Mới", to: "/products?sort=newest" },
                 { label: "Bán Chạy Nhất", to: "/products?sort=rating" },
-                { label: "OUTLET - Sale Up To 50%", to: "/products" },
+                // { label: "OUTLET - Sale Up To 50%", to: "/products" },
               ],
             },
             {

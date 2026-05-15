@@ -8,6 +8,12 @@ import {
   UNIT_BY_CATEGORY_TYPE,
   type CategoryType,
 } from "../../../repositories/mock-admin-data.repository";
+import { parseApiList } from "../../../utils/apiList";
+import {
+  categoryTypeLabel,
+  resolveSizeCategoryType,
+  type CategoryTypeHints,
+} from "../../../utils/categoryType";
 
 export interface VariantFormEditingValue {
   id?: string;
@@ -42,14 +48,15 @@ interface VariantFormProps {
   editingVariant: VariantFormEditingValue | null;
   onSuccess: () => void;
   fixedProductId?: string;
-  fixedCategoryType?: CategoryType | null;
+  fixedCategoryType?: string | null;
+  fixedCategoryName?: string | null;
 }
 
 interface ProductOption {
   id: string;
   productId?: string | null;
   name: string;
-  category: { id: string; name: string; type: CategoryType };
+  category: { id: string; name: string; slug?: string; type: string };
 }
 
 interface ColorOption {
@@ -126,10 +133,16 @@ const mapFormToUpdatePayload = (form: VariantFormState) => ({
 });
 
 function readListPayload<T>(payload: unknown): T[] {
-  if (payload == null || typeof payload !== "object") return [];
-  const o = payload as Record<string, unknown>;
-  const raw = o.data ?? o.products;
-  return Array.isArray(raw) ? (raw as T[]) : [];
+  return parseApiList<T>(payload);
+}
+
+function findProductOption(
+  products: ProductOption[],
+  productId: string,
+): ProductOption | undefined {
+  return products.find(
+    (p) => p.id === productId || p.productId === productId,
+  );
 }
 
 const VariantForm: React.FC<VariantFormProps> = ({
@@ -137,6 +150,7 @@ const VariantForm: React.FC<VariantFormProps> = ({
   onSuccess,
   fixedProductId,
   fixedCategoryType,
+  fixedCategoryName,
 }) => {
   const [form, setForm] = useState<VariantFormState>(() =>
     emptyFormState(fixedProductId || ""),
@@ -149,6 +163,7 @@ const VariantForm: React.FC<VariantFormProps> = ({
     useState<CategoryType | null>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [sizeLoadError, setSizeLoadError] = useState<string | null>(null);
 
   const price = Number(form.price) || 0;
   const costPrice = Number(form.costPrice) || 0;
@@ -165,36 +180,111 @@ const VariantForm: React.FC<VariantFormProps> = ({
       .then((res) => setColors(readListPayload<ColorOption>(res.data)));
   }, []);
 
-  const loadSizesByType = async (type: CategoryType) => {
+  const fetchSizesForCategory = async (
+    rawType: string,
+    hints?: CategoryTypeHints,
+  ): Promise<SizeOption[]> => {
+    const resolved = resolveSizeCategoryType(rawType, hints);
+    const apiType = resolved ?? rawType.trim();
+
     try {
-      const res = await sizeApi.getByType(type);
-      setFilteredSizes(readListPayload<SizeOption>(res.data));
+      const byTypeRes = await sizeApi.getByType(apiType);
+      const list = parseApiList<SizeOption>(byTypeRes.data);
+      if (list.length > 0) return list;
     } catch {
-      setFilteredSizes([]);
+      // fall through to getAll
     }
+
+    if (resolved) {
+      try {
+        const allRes = await sizeApi.getAll({ type: resolved, limit: 500 });
+        return parseApiList<SizeOption>(allRes.data);
+      } catch {
+        return [];
+      }
+    }
+
+    return [];
+  };
+
+  const applyCategoryTypeForSizes = (
+    rawType: string | null | undefined,
+    hints?: CategoryTypeHints,
+  ) => {
+    const trimmed = rawType?.trim();
+    if (!trimmed) {
+      setSelectedCategoryType(null);
+      setFilteredSizes([]);
+      setSizeLoadError(null);
+      return null;
+    }
+
+    const catType = resolveSizeCategoryType(trimmed, hints);
+    setSelectedCategoryType(catType);
+    setFilteredSizes([]);
+    setSizeLoadError(null);
+
+    void fetchSizesForCategory(trimmed, hints).then((list) => {
+      if (list.length > 0) {
+        setFilteredSizes(list);
+        setSizeLoadError(null);
+        return;
+      }
+      if (!catType) {
+        setSizeLoadError(
+          `Loại danh mục "${trimmed}" chưa map được sang size. Hãy dùng clothing, footwear, headwear, bag hoặc belt.`,
+        );
+      } else {
+        setSizeLoadError(
+          `Chưa có size cho loại ${CATEGORY_TYPE_LABELS[catType]}. Thêm size tại trang Kích thước.`,
+        );
+      }
+    });
+
+    return catType;
   };
 
   useEffect(() => {
     if (!fixedProductId || editingVariant) return;
 
-    const matched = products.length
-      ? products.find((p) => p.id === fixedProductId)
-      : undefined;
-    const catType = (fixedCategoryType ?? matched?.category?.type) as
-      | CategoryType
-      | undefined;
+    const matched = findProductOption(products, fixedProductId);
+    const hints: CategoryTypeHints = {
+      name: fixedCategoryName ?? matched?.category?.name,
+      slug: matched?.category?.slug,
+    };
 
     setForm((prev) => ({ ...prev, product: fixedProductId }));
 
-    if (catType) {
-      setSelectedCategoryType(catType);
-      setFilteredSizes([]);
-      loadSizesByType(catType);
-    } else {
-      setSelectedCategoryType(null);
-      setFilteredSizes([]);
+    const rawType = fixedCategoryType ?? matched?.category?.type ?? null;
+    if (rawType) {
+      applyCategoryTypeForSizes(rawType, hints);
+      return;
     }
-  }, [fixedProductId, products, editingVariant, fixedCategoryType]);
+
+    if (matched) return;
+
+    let cancelled = false;
+    productApi.getDetailById(fixedProductId).then((res) => {
+      if (cancelled) return;
+      const p = (res.data as { product?: ProductOption }).product;
+      if (p?.category?.type) {
+        applyCategoryTypeForSizes(p.category.type, {
+          name: p.category.name,
+          slug: (p.category as { slug?: string }).slug,
+        });
+      }
+    });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [
+    fixedProductId,
+    products,
+    editingVariant,
+    fixedCategoryType,
+    fixedCategoryName,
+  ]);
 
   useEffect(() => {
     if (editingVariant) {
@@ -207,11 +297,24 @@ const VariantForm: React.FC<VariantFormProps> = ({
         typeof editingVariant.color === "string"
           ? editingVariant.color
           : editingVariant.color?.id || "";
-      const matchedProduct = products.find((p) => p.id === productId);
-      if (matchedProduct) {
-        const catType = matchedProduct.category.type;
-        setSelectedCategoryType(catType);
-        loadSizesByType(catType);
+      const matchedProduct = productId
+        ? findProductOption(products, String(productId))
+        : undefined;
+      const hints: CategoryTypeHints | undefined = matchedProduct?.category
+        ? { name: matchedProduct.category.name }
+        : undefined;
+      if (matchedProduct?.category?.type) {
+        applyCategoryTypeForSizes(matchedProduct.category.type, hints);
+      } else {
+        const firstSize = editingVariant.sizes?.[0]?.size;
+        const rawFromSize =
+          typeof firstSize === "object" && firstSize?.type
+            ? String(firstSize.type)
+            : undefined;
+        applyCategoryTypeForSizes(fixedCategoryType ?? rawFromSize ?? null, {
+          name: fixedCategoryName ?? hints?.name,
+          slug: hints?.slug,
+        });
       }
       setForm({
         product: String(productId ?? ""),
@@ -233,11 +336,19 @@ const VariantForm: React.FC<VariantFormProps> = ({
         setSelectedCategoryType(null);
         setFilteredSizes([]);
       } else if (fixedCategoryType) {
-        setSelectedCategoryType(fixedCategoryType);
+        applyCategoryTypeForSizes(fixedCategoryType, {
+          name: fixedCategoryName ?? undefined,
+        });
       }
     }
     setError(null);
-  }, [editingVariant, products, fixedProductId, fixedCategoryType]);
+  }, [
+    editingVariant,
+    products,
+    fixedProductId,
+    fixedCategoryType,
+    fixedCategoryName,
+  ]);
 
   const handleProductChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
     const productId = e.target.value;
@@ -246,11 +357,11 @@ const VariantForm: React.FC<VariantFormProps> = ({
       product: productId,
       sizes: [{ size: "", quantity: "" }],
     }));
-    const matched = products.find((p) => p.id === productId);
-    if (matched) {
-      const catType = matched.category.type;
-      setSelectedCategoryType(catType);
-      loadSizesByType(catType);
+    const matched = findProductOption(products, productId);
+    if (matched?.category?.type) {
+      applyCategoryTypeForSizes(matched.category.type, {
+        name: matched.category.name,
+      });
     } else {
       setSelectedCategoryType(null);
       setFilteredSizes([]);
@@ -360,7 +471,7 @@ const VariantForm: React.FC<VariantFormProps> = ({
             <option value="">-- Chọn sản phẩm --</option>
             {products.map((p) => (
               <option key={p.id} value={p.id}>
-                {p.name} ({CATEGORY_TYPE_LABELS[p.category.type]})
+                {p.name} ({categoryTypeLabel(p.category.type)})
               </option>
             ))}
           </select>
@@ -496,7 +607,10 @@ const VariantForm: React.FC<VariantFormProps> = ({
             <span className="text-gray-400 ml-1">— chọn sản phẩm trước</span>
           )}
         </label>
-        {form.product && filteredSizes.length === 0 && (
+        {form.product && sizeLoadError && (
+          <p className="text-xs text-orange-500 mb-2">{sizeLoadError}</p>
+        )}
+        {form.product && !sizeLoadError && filteredSizes.length === 0 && (
           <p className="text-xs text-orange-500 mb-2">
             Chưa có size nào cho loại sản phẩm này. Hãy thêm size tại trang Kích
             Thước trước.
