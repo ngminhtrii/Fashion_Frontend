@@ -115,7 +115,9 @@ const ProductListPage: React.FC = () => {
           productList.length;
         if (!cancelled) {
           setProducts(productList);
-          setTotal(typeof totalItems === "number" ? totalItems : productList.length);
+          setTotal(
+            typeof totalItems === "number" ? totalItems : productList.length,
+          );
         }
       } catch (fetchError) {
         console.error("Failed to fetch products:", fetchError);
@@ -149,8 +151,7 @@ const ProductListPage: React.FC = () => {
 
   const showCategoryHero = Boolean(categorySlug);
   const bannerSrc =
-    category?.bannerImageUrl?.trim() ||
-    (categorySlug ? undefined : null);
+    category?.bannerImageUrl?.trim() || (categorySlug ? undefined : null);
 
   return (
     <div
@@ -181,13 +182,21 @@ const ProductListPage: React.FC = () => {
             </div>
           ) : (
             <div className="relative rounded-2xl overflow-hidden bg-gray-100">
-              <OptimizedBannerImg
-                src={bannerSrc || undefined}
-                alt={displayTitle}
-                className="w-full h-[300px] md:h-[380px] object-cover opacity-80"
-                loading="eager"
-                fetchPriority="high"
-              />
+              {bannerSrc ? (
+                <OptimizedBannerImg
+                  src={bannerSrc}
+                  alt={displayTitle}
+                  className="w-full h-[300px] md:h-[380px] object-cover opacity-80"
+                  loading="eager"
+                  fetchPriority="high"
+                />
+              ) : (
+                <div
+                  className="w-full h-[300px] md:h-[380px] bg-gradient-to-br from-slate-200 via-slate-100 to-blue-50"
+                  role="img"
+                  aria-label={displayTitle}
+                />
+              )}
               <div className="absolute inset-0 bg-gradient-to-r from-white/75 via-white/55 to-transparent" />
               <div className="absolute inset-0 flex flex-col justify-center px-6 md:px-14">
                 <h1 className="text-4xl md:text-6xl font-black tracking-tight text-blue-900 leading-none">

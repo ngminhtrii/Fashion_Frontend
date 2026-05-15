@@ -356,66 +356,45 @@ const MainNavbar = () => {
       </div>
 
       {activeMegaMenu === "products" && (
-          <div
-            className="hidden lg:block absolute left-1/2 -translate-x-1/2 top-full mt-1 w-[90vw] max-w-5xl bg-gray-50 border border-gray-200 shadow-lg rounded-2xl"
-            onMouseEnter={() => {
-              clearCloseMenuTimeout();
-              setActiveMegaMenu("products");
-            }}
-            onMouseLeave={scheduleCloseMegaMenu}
-          >
-            <div className="px-5 py-5 grid grid-cols-12 gap-5">
-              <div className="col-span-9 grid grid-cols-3 gap-5">
-                {megaColumns.length === 0 ? (
-                  <div className="col-span-3 text-sm text-gray-500 py-4">
-                    Chưa có danh mục hiển thị.
+        <div
+          className="hidden lg:block absolute left-1/2 -translate-x-1/2 top-full mt-1 w-[90vw] max-w-5xl bg-gray-50 border border-gray-200 shadow-lg rounded-2xl"
+          onMouseEnter={() => {
+            clearCloseMenuTimeout();
+            setActiveMegaMenu("products");
+          }}
+          onMouseLeave={scheduleCloseMegaMenu}
+        >
+          <div className="px-5 py-5">
+            <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-5">
+              {megaColumns.length === 0 ? (
+                <div className="col-span-full text-sm text-gray-500 py-4">
+                  Chưa có danh mục hiển thị.
+                </div>
+              ) : (
+                megaColumns.map((col) => (
+                  <div key={col.title}>
+                    <h4 className="font-semibold text-gray-900 mb-2 text-sm">
+                      {col.title}
+                    </h4>
+                    <div className="space-y-1.5">
+                      {col.items.map((c) => (
+                        <Link
+                          key={c.id}
+                          to={`/products?categorySlug=${encodeURIComponent(c.slug || "")}`}
+                          className="block text-gray-700 hover:text-black text-sm"
+                          onClick={() => setActiveMegaMenu(null)}
+                        >
+                          {c.name}
+                        </Link>
+                      ))}
+                    </div>
                   </div>
-                ) : (
-                  megaColumns.map((col) => (
-                    <div key={col.title}>
-                      <h4 className="font-semibold text-gray-900 mb-2 text-sm">
-                        {col.title}
-                      </h4>
-                      <div className="space-y-1.5">
-                        {col.items.map((c) => (
-                          <Link
-                            key={c.id}
-                            to={`/products?categorySlug=${encodeURIComponent(c.slug || "")}`}
-                            className="block text-gray-700 hover:text-black text-sm"
-                            onClick={() => setActiveMegaMenu(null)}
-                          >
-                            {c.name}
-                          </Link>
-                        ))}
-                      </div>
-                    </div>
-                  ))
-                )}
-              </div>
-              <div className="col-span-3 space-y-3">
-                {fashionHomeMockData.navbar.megaMenu.panels.products.promos?.map(
-                  (promo) => (
-                    <div
-                      key={promo.title}
-                      className="rounded-lg overflow-hidden relative"
-                    >
-                      <img
-                        src={promo.imageUrl}
-                        alt={promo.title}
-                        className="w-full h-24 object-cover"
-                        loading="lazy"
-                      />
-                      <div className="absolute inset-0 bg-black/25" />
-                      <span className="absolute bottom-2 left-2 text-white text-sm font-medium">
-                        {promo.title}
-                      </span>
-                    </div>
-                  ),
-                )}
-              </div>
+                ))
+              )}
             </div>
           </div>
-        )}
+        </div>
+      )}
     </nav>
   );
 };

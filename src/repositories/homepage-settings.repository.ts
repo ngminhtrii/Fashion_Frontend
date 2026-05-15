@@ -3,33 +3,30 @@ import type { HomepageSettings } from "../models/homepage-settings.model";
 
 const BASE = "/api/v1/homepage-settings";
 
-const CACHE_MS = 60_000;
-let homepageCache: { data: HomepageSettings; expires: number } | null = null;
-
 export const homepageSettingsApi = {
+  /**
+   * Luôn gọi API — không cache in-memory: cache theo tab gây banner trang chủ
+   * không cập nhật sau khi admin lưu ở tab khác hoặc sau khi chỉnh sửa rồi quay lại /.
+   */
   async getPublic(): Promise<HomepageSettings> {
-    const now = Date.now();
-    if (homepageCache && homepageCache.expires > now) {
-      return homepageCache.data;
-    }
-    const res = await axiosInstance.get<{ success: boolean; data: HomepageSettings }>(
-      BASE,
-    );
-    const data = res.data.data;
-    homepageCache = { data, expires: now + CACHE_MS };
-    return data;
+    const res = await axiosInstance.get<{
+      success: boolean;
+      data: HomepageSettings;
+    }>(BASE, { params: { _ts: Date.now() } });
+    return res.data.data;
   },
 
   invalidateCache() {
-    homepageCache = null;
+    /* giữ API để tương thích gọi sau khi lưu; không còn cache client */
   },
 
-  async updateAdmin(payload: Partial<HomepageSettings>): Promise<HomepageSettings> {
-    const res = await axiosInstanceAuth.put<{ success: boolean; data: HomepageSettings }>(
-      BASE,
-      payload,
-    );
-    homepageCache = null;
+  async updateAdmin(
+    payload: Partial<HomepageSettings>,
+  ): Promise<HomepageSettings> {
+    const res = await axiosInstanceAuth.put<{
+      success: boolean;
+      data: HomepageSettings;
+    }>(BASE, payload);
     return res.data.data;
   },
 };
@@ -43,7 +40,25 @@ export const uploadBannerFile = async (
     success: boolean;
     data: { url: string; publicId: string };
   }>("/api/v1/admin/uploads/banner", form, {
-    headers: { "Content-Type": "multipart/form-data" },
+    timeout: 120000,
+    transformRequest: [
+      (data, headers) => {
+        if (data instanceof FormData && headers) {
+          const h = headers as { delete?: (key: string) => void };
+          if (typeof h.delete === "function") {
+            h.delete("Content-Type");
+          } else {
+            delete (headers as Record<string, unknown>)["Content-Type"];
+            delete (headers as Record<string, unknown>)["content-type"];
+          }
+        }
+        return data;
+      },
+    ],
   });
-  return res.data.data;
+  const payload = res.data?.data;
+  if (!payload?.url) {
+    throw new Error("Phản hồi upload không hợp lệ");
+  }
+  return payload;
 };

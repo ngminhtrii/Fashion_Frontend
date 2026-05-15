@@ -20,7 +20,7 @@ const buildMockProduct = (
   priceMin: number,
   priceMax: number,
   imageUrl: string,
-  salePercentage = 0
+  salePercentage = 0,
 ): Product => ({
   id,
   name,
@@ -67,7 +67,7 @@ export const fashionMockProducts = {
       "ao-thun-nam-essential-regular",
       289000,
       329000,
-      "https://images.unsplash.com/photo-1521572163474-6864f9cf17ab"
+      "https://images.unsplash.com/photo-1521572163474-6864f9cf17ab",
     ),
     buildMockProduct(
       "mock-p2",
@@ -75,7 +75,7 @@ export const fashionMockProducts = {
       "ao-polo-nam-urban-form-slim",
       349000,
       389000,
-      "https://images.unsplash.com/photo-1503341504253-dff4815485f1"
+      "https://images.unsplash.com/photo-1503341504253-dff4815485f1",
     ),
     buildMockProduct(
       "mock-p3",
@@ -83,7 +83,7 @@ export const fashionMockProducts = {
       "ao-somi-nam-workday-relaxed",
       399000,
       459000,
-      "https://images.unsplash.com/photo-1489987707025-afc232f7ea0f"
+      "https://images.unsplash.com/photo-1489987707025-afc232f7ea0f",
     ),
     buildMockProduct(
       "mock-p4",
@@ -92,7 +92,7 @@ export const fashionMockProducts = {
       559000,
       699000,
       "https://images.unsplash.com/photo-1543076447-215ad9ba6923",
-      20
+      20,
     ),
     buildMockProduct(
       "mock-p5",
@@ -100,7 +100,7 @@ export const fashionMockProducts = {
       "quan-jeans-nam-straight-vintage",
       549000,
       649000,
-      "https://images.unsplash.com/photo-1473966968600-fa801b869a1a"
+      "https://images.unsplash.com/photo-1473966968600-fa801b869a1a",
     ),
     buildMockProduct(
       "mock-p6",
@@ -108,7 +108,7 @@ export const fashionMockProducts = {
       "quan-short-nam-minimal-regular",
       329000,
       399000,
-      "https://images.unsplash.com/photo-1591195853828-11db59a44f6b"
+      "https://images.unsplash.com/photo-1591195853828-11db59a44f6b",
     ),
     buildMockProduct(
       "mock-p7",
@@ -116,7 +116,7 @@ export const fashionMockProducts = {
       "quan-kaki-nam-form-slim",
       429000,
       479000,
-      "https://images.unsplash.com/photo-1472417583565-62e7bdeda490"
+      "https://images.unsplash.com/photo-1472417583565-62e7bdeda490",
     ),
     buildMockProduct(
       "mock-p8",
@@ -124,7 +124,7 @@ export const fashionMockProducts = {
       "quan-tay-nam-city-straight",
       449000,
       499000,
-      "https://images.unsplash.com/photo-1507679799987-c73779587ccf"
+      "https://images.unsplash.com/photo-1507679799987-c73779587ccf",
     ),
     buildMockProduct(
       "mock-p9",
@@ -132,7 +132,7 @@ export const fashionMockProducts = {
       "balo-canvas-urban-daily",
       459000,
       559000,
-      "https://images.unsplash.com/photo-1491637639811-60e2756cc1c7"
+      "https://images.unsplash.com/photo-1491637639811-60e2756cc1c7",
     ),
     buildMockProduct(
       "mock-p10",
@@ -140,7 +140,7 @@ export const fashionMockProducts = {
       "tui-deo-cheo-mini-unisex",
       299000,
       369000,
-      "https://images.unsplash.com/photo-1548036328-c9fa89d128fa"
+      "https://images.unsplash.com/photo-1548036328-c9fa89d128fa",
     ),
     buildMockProduct(
       "mock-p11",
@@ -148,7 +148,7 @@ export const fashionMockProducts = {
       "mat-kinh-retro-khung-vuong",
       259000,
       329000,
-      "https://images.unsplash.com/photo-1511499767150-a48a237f0083"
+      "https://images.unsplash.com/photo-1511499767150-a48a237f0083",
     ),
     buildMockProduct(
       "mock-p12",
@@ -156,7 +156,7 @@ export const fashionMockProducts = {
       "that-lung-da-classic",
       239000,
       289000,
-      "https://images.unsplash.com/photo-1585232350677-4d7b8a981f94"
+      "https://images.unsplash.com/photo-1585232350677-4d7b8a981f94",
     ),
     buildMockProduct(
       "mock-p13",
@@ -164,7 +164,7 @@ export const fashionMockProducts = {
       "giay-sneaker-nam-urban-runner",
       699000,
       899000,
-      "https://images.unsplash.com/photo-1542291026-7eec264c27ff?auto=format&fit=crop&w=900&q=80"
+      "https://images.unsplash.com/photo-1542291026-7eec264c27ff?auto=format&fit=crop&w=900&q=80",
     ),
     buildMockProduct(
       "mock-p14",
@@ -172,7 +172,7 @@ export const fashionMockProducts = {
       "non-luoi-trai-minimal-logo",
       199000,
       259000,
-      "https://images.unsplash.com/photo-1521369909029-2afed882baee?auto=format&fit=crop&w=900&q=80"
+      "https://images.unsplash.com/photo-1521369909029-2afed882baee?auto=format&fit=crop&w=900&q=80",
     ),
   ],
   featuredProducts: [
@@ -183,7 +183,7 @@ export const fashionMockProducts = {
       559000,
       699000,
       "https://images.unsplash.com/photo-1543076447-215ad9ba6923",
-      20
+      20,
     ),
     buildMockProduct(
       "mock-f2",
@@ -192,7 +192,7 @@ export const fashionMockProducts = {
       479000,
       599000,
       "https://images.unsplash.com/photo-1542272604-787c3835535d",
-      20
+      20,
     ),
     buildMockProduct(
       "mock-f3",
@@ -201,7 +201,7 @@ export const fashionMockProducts = {
       311000,
       389000,
       "https://images.unsplash.com/photo-1521572163474-6864f9cf17ab",
-      20
+      20,
     ),
     buildMockProduct(
       "mock-f4",
@@ -210,7 +210,7 @@ export const fashionMockProducts = {
       263000,
       329000,
       "https://images.unsplash.com/photo-1523381210434-271e8be1f52b",
-      20
+      20,
     ),
   ],
   bestSellers: [
@@ -220,7 +220,7 @@ export const fashionMockProducts = {
       "quan-jeans-nam-vintage-brown-straight",
       549000,
       549000,
-      "https://images.unsplash.com/photo-1473966968600-fa801b869a1a"
+      "https://images.unsplash.com/photo-1473966968600-fa801b869a1a",
     ),
     buildMockProduct(
       "mock-b2",
@@ -228,7 +228,7 @@ export const fashionMockProducts = {
       "quan-jeans-nam-elevyn-straight",
       599000,
       599000,
-      "https://images.unsplash.com/photo-1475178626620-a4d074967452"
+      "https://images.unsplash.com/photo-1475178626620-a4d074967452",
     ),
     buildMockProduct(
       "mock-b3",
@@ -236,7 +236,7 @@ export const fashionMockProducts = {
       "quan-jeans-nam-scar-straight",
       579000,
       649000,
-      "https://images.unsplash.com/photo-1541099649105-f69ad21f3246"
+      "https://images.unsplash.com/photo-1541099649105-f69ad21f3246",
     ),
     buildMockProduct(
       "mock-b4",
@@ -245,7 +245,7 @@ export const fashionMockProducts = {
       479000,
       599000,
       "https://images.unsplash.com/photo-1624378439575-d8705ad7ae80",
-      20
+      20,
     ),
     buildMockProduct(
       "mock-b5",
@@ -254,7 +254,7 @@ export const fashionMockProducts = {
       479000,
       599000,
       "https://images.unsplash.com/photo-1545291730-faff8ca1d4b0",
-      20
+      20,
     ),
   ],
   newArrivals: [
@@ -264,7 +264,7 @@ export const fashionMockProducts = {
       "ao-thun-nam-insignia-oversize",
       329000,
       329000,
-      "https://images.unsplash.com/photo-1622470953794-aa9c70b0fb9d"
+      "https://images.unsplash.com/photo-1622470953794-aa9c70b0fb9d",
     ),
     buildMockProduct(
       "mock-n2",
@@ -272,7 +272,7 @@ export const fashionMockProducts = {
       "ao-somi-nam-urban-stripe-relaxed",
       399000,
       399000,
-      "https://images.unsplash.com/photo-1602810319428-019690571b5b"
+      "https://images.unsplash.com/photo-1602810319428-019690571b5b",
     ),
     buildMockProduct(
       "mock-n3",
@@ -280,7 +280,7 @@ export const fashionMockProducts = {
       "ao-polo-nam-gentle-boxy",
       429000,
       429000,
-      "https://images.unsplash.com/photo-1521572163474-6864f9cf17ab"
+      "https://images.unsplash.com/photo-1521572163474-6864f9cf17ab",
     ),
     buildMockProduct(
       "mock-n4",
@@ -288,7 +288,7 @@ export const fashionMockProducts = {
       "quan-tay-nam-zenith-slimfit",
       429000,
       429000,
-      "https://images.unsplash.com/photo-1593030761757-71fae45fa0e7"
+      "https://images.unsplash.com/photo-1593030761757-71fae45fa0e7",
     ),
     buildMockProduct(
       "mock-n5",
@@ -296,7 +296,7 @@ export const fashionMockProducts = {
       "set-do-nam-ngan-orgnls-regular",
       299000,
       648000,
-      "https://images.unsplash.com/photo-1617137968427-85924c800a22"
+      "https://images.unsplash.com/photo-1617137968427-85924c800a22",
     ),
   ],
 };
@@ -309,7 +309,7 @@ export const getAllFashionMockProducts = (): Product[] => {
     ...fashionMockProducts.newArrivals,
   ];
   return merged.filter(
-    (item, idx, arr) => arr.findIndex((x) => x.id === item.id) === idx
+    (item, idx, arr) => arr.findIndex((x) => x.id === item.id) === idx,
   );
 };
 
@@ -412,9 +412,7 @@ export const fashionHomeMockData = {
     womenLabel: "PHỤ KIỆN NAM",
     searchPlaceholder: "Tìm kiếm áo nam, quần nam, phụ kiện nam...",
     megaMenu: {
-      triggerItems: [
-        { key: "products", label: "SẢN PHẨM" },
-      ],
+      triggerItems: [{ key: "products", label: "SẢN PHẨM" }],
       panels: {
         products: {
           columns: [
@@ -438,9 +436,18 @@ export const fashionHomeMockData = {
             {
               title: "QUẦN NAM",
               links: [
-                { label: "Quần Jeans", to: "/products?categorySlug=quan-jeans" },
-                { label: "Quần Short", to: "/products?categorySlug=quan-short" },
-                { label: "Quần Kaki & Chino", to: "/products?categorySlug=quan-kaki" },
+                {
+                  label: "Quần Jeans",
+                  to: "/products?categorySlug=quan-jeans",
+                },
+                {
+                  label: "Quần Short",
+                  to: "/products?categorySlug=quan-short",
+                },
+                {
+                  label: "Quần Kaki & Chino",
+                  to: "/products?categorySlug=quan-kaki",
+                },
                 { label: "Quần Tây", to: "/products?categorySlug=quan-tay" },
               ],
             },
@@ -448,22 +455,13 @@ export const fashionHomeMockData = {
               title: "GIÀY & PHỤ KIỆN",
               links: [
                 { label: "Giày & Dép", to: "/products?categorySlug=giay-dep" },
-                { label: "Balo, Túi & Ví", to: "/products?categorySlug=tui-vi" },
+                {
+                  label: "Balo, Túi & Ví",
+                  to: "/products?categorySlug=tui-vi",
+                },
                 { label: "Nón", to: "/products?categorySlug=non" },
                 { label: "Thắt Lưng", to: "/products?categorySlug=that-lung" },
               ],
-            },
-          ],
-          promos: [
-            {
-              title: "Đồ Hè",
-              imageUrl:
-                "https://images.unsplash.com/photo-1483985988355-763728e1935b?auto=format&fit=crop&w=600&q=80",
-            },
-            {
-              title: "Retro Sports",
-              imageUrl:
-                "https://images.unsplash.com/photo-1521572163474-6864f9cf17ab?auto=format&fit=crop&w=600&q=80",
             },
           ],
         },
@@ -495,7 +493,8 @@ export const fashionHomeMockData = {
   states: {
     loading: "Đang tải...",
     fetchErrorTitle: "Không thể tải dữ liệu",
-    fetchErrorDescription: "Có lỗi xảy ra khi tải dữ liệu. Vui lòng thử lại sau.",
+    fetchErrorDescription:
+      "Có lỗi xảy ra khi tải dữ liệu. Vui lòng thử lại sau.",
     retry: "Thử lại",
     productFetchErrorToast: "Không thể tải dữ liệu sản phẩm",
     couponCopyErrorToast: "Không thể sao chép mã giảm giá",

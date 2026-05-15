@@ -57,9 +57,11 @@ const FashionLandingPage: React.FC = () => {
 
   useEffect(() => {
     let cancelled = false;
-    (async () => {
+
+    const loadHomepage = async (opts?: { showLoading?: boolean }) => {
+      const showLoading = opts?.showLoading !== false;
       try {
-        setIsLoadingHomepage(true);
+        if (showLoading) setIsLoadingHomepage(true);
         setHomepageError(null);
         const data = await homepageSettingsApi.getPublic();
         if (!cancelled) setHomepageSettings(data);
@@ -69,11 +71,22 @@ const FashionLandingPage: React.FC = () => {
           setHomepageSettings(null);
         }
       } finally {
-        if (!cancelled) setIsLoadingHomepage(false);
+        if (!cancelled && showLoading) setIsLoadingHomepage(false);
       }
-    })();
+    };
+
+    void loadHomepage({ showLoading: true });
+
+    const onVisibility = () => {
+      if (document.visibilityState === "visible" && !cancelled) {
+        void loadHomepage({ showLoading: false });
+      }
+    };
+    document.addEventListener("visibilitychange", onVisibility);
+
     return () => {
       cancelled = true;
+      document.removeEventListener("visibilitychange", onVisibility);
     };
   }, []);
 

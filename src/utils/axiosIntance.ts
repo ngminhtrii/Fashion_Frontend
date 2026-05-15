@@ -28,7 +28,6 @@ const buildOfflinePayload = (url?: string, method?: string) => {
     },
   };
 
-  // Keep auth flow from crashing when UI still triggers login.
   if (normalizedUrl.includes("/auth/login")) {
     return {
       ...basePayload,
@@ -68,7 +67,7 @@ const buildOfflinePayload = (url?: string, method?: string) => {
 };
 
 const offlineAdapter: AxiosAdapter = async (
-  config: InternalAxiosRequestConfig
+  config: InternalAxiosRequestConfig,
 ): Promise<AxiosResponse> => {
   const payload = buildOfflinePayload(config.url, config.method);
   return {
@@ -120,7 +119,7 @@ axiosInstanceAuth.interceptors.request.use(
   },
   (error) => {
     return Promise.reject(error);
-  }
+  },
 );
 
 // Response interceptor cho authenticated routes
@@ -149,7 +148,7 @@ axiosInstanceAuth.interceptors.response.use(
         const response = await axios.post(
           `${API_URL}/api/v1/auth/refresh-token`,
           {},
-          { withCredentials: true }
+          { withCredentials: true },
         );
 
         if (response.data.success) {
@@ -224,7 +223,7 @@ axiosInstanceAuth.interceptors.response.use(
     }
 
     return Promise.reject(error);
-  }
+  },
 );
 
 export default { axiosInstance, axiosInstanceAuth };
