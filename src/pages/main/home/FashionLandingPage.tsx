@@ -203,8 +203,8 @@ const FashionLandingPage: React.FC = () => {
                 loading="eager"
                 fetchPriority="high"
               />
-              <div className="absolute inset-0 bg-gradient-to-r from-black/70 via-black/35 to-black/15" />
-              <div className="absolute top-5 left-5 md:top-7 md:left-7 rounded-full border border-white/35 bg-white/15 px-3 py-1.5 text-white text-xs uppercase tracking-[0.16em] backdrop-blur-sm">
+              <div className="absolute inset-0 bg-gradient-to-r from-black/45 via-black/15 to-transparent" />
+              <div className="absolute top-5 left-5 md:top-7 md:left-7 rounded-full border border-white/40 bg-black/45 px-3 py-1.5 text-white text-xs uppercase tracking-[0.16em]">
                 New Season 2026
               </div>
               <div className="absolute bottom-6 left-6 right-6 md:bottom-8 md:left-8 md:right-8 text-white">
@@ -248,7 +248,7 @@ const FashionLandingPage: React.FC = () => {
                 className="w-full h-[500px] md:h-[560px] object-cover"
                 loading="lazy"
               />
-              <div className="absolute inset-0 bg-gradient-to-t from-black/65 via-black/25 to-transparent" />
+              <div className="absolute inset-0 bg-gradient-to-t from-black/45 via-black/10 to-transparent" />
               <div className="absolute bottom-6 left-6 right-6 text-white">
                 {homepageSettings?.sideTitle?.trim() ? (
                   <h3 className="text-2xl md:text-3xl font-semibold leading-tight">

@@ -10,8 +10,8 @@ export function optimizeBannerSrc(url: string | undefined | null): string {
       const parts = u.pathname.split("/upload/");
       if (parts.length === 2) {
         const rest = parts[1];
-        if (!rest.startsWith("f_auto") && !rest.startsWith("q_auto")) {
-          u.pathname = `${parts[0]}/upload/f_auto,q_auto/${rest}`;
+        if (!rest.startsWith("f_auto") && !rest.includes("q_")) {
+          u.pathname = `${parts[0]}/upload/f_auto,q_90,w_1920,c_limit/${rest}`;
           return u.toString();
         }
       }

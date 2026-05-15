@@ -186,7 +186,7 @@ const ProductListPage: React.FC = () => {
                 <OptimizedBannerImg
                   src={bannerSrc}
                   alt={displayTitle}
-                  className="w-full h-[300px] md:h-[380px] object-cover opacity-80"
+                  className="w-full h-[300px] md:h-[380px] object-cover"
                   loading="eager"
                   fetchPriority="high"
                 />
@@ -197,7 +197,6 @@ const ProductListPage: React.FC = () => {
                   aria-label={displayTitle}
                 />
               )}
-              <div className="absolute inset-0 bg-gradient-to-r from-white/75 via-white/55 to-transparent" />
               <div className="absolute inset-0 flex flex-col justify-center px-6 md:px-14">
                 <h1 className="text-4xl md:text-6xl font-black tracking-tight text-blue-900 leading-none">
                   {displayTitle}
