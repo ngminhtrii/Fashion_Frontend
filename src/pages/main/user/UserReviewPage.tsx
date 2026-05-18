@@ -29,6 +29,10 @@ import {
 import { reviewApi } from "../../../repositories/review.repository";
 import type { Review, ReviewableProduct } from "../../../models/review.model";
 import type { UpdateReviewRequest } from "../../../models/request/update-review-request.model";
+import {
+  normalizeReviewableProducts,
+  normalizeReviews,
+} from "../../../utils/normalize-review-api";
 import { format } from "date-fns";
 import { vi } from "date-fns/locale";
 import Sidebar from "./components/Sidebar";
@@ -73,7 +77,7 @@ const UserReviewPage: React.FC = () => {
       });
 
       if (response.data.success) {
-        setReviews(response.data.data || []);
+        setReviews(normalizeReviews(response.data.data));
         setPagination({
           current: response.data.pagination?.page || 1,
           pageSize: response.data.pagination?.limit || 10,
@@ -98,7 +102,7 @@ const UserReviewPage: React.FC = () => {
       setLoadingReviewable(true);
       const response = await reviewApi.getReviewableProducts();
       if (response.data.success) {
-        setReviewableProducts(response.data.data || []);
+        setReviewableProducts(normalizeReviewableProducts(response.data.data));
       }
     } catch (error: unknown) {
       console.error("Lỗi khi tải sản phẩm có thể đánh giá:", error);
@@ -357,7 +361,7 @@ const UserReviewPage: React.FC = () => {
   const getProductImage = useCallback((product: ReviewableProduct) => {
     if (product.image) return product.image;
 
-    if (product.product.images && product.product.images.length > 0) {
+    if (product.product?.images && product.product.images.length > 0) {
       // Try to find main image first
       const mainImage = product.product.images.find((img) => img.isMain);
       if (mainImage) return mainImage.url;
@@ -507,8 +511,8 @@ const UserReviewPage: React.FC = () => {
                                       </div>
                                       <div className="flex items-center justify-between mt-1">
                                         <div className="text-gray-500 text-xs">
-                                          {product.variant.color.name} / Size{" "}
-                                          {product.size.value}
+                                          {product.variant?.color?.name ?? "—"} / Size{" "}
+                                          {product.size?.value ?? "—"}
                                         </div>
                                         <div className="text-sm font-medium text-blue-600">
                                           {new Intl.NumberFormat(
@@ -626,10 +630,10 @@ const UserReviewPage: React.FC = () => {
                               <div className="flex-shrink-0">
                                 <img
                                   src={
-                                    review.product.images?.[0]?.url ||
+                                    review.product?.images?.[0]?.url ||
                                     "/placeholder-image.jpg"
                                   }
-                                  alt={review.product.name}
+                                  alt={review.product?.name ?? "Sản phẩm"}
                                   className="w-20 h-20 object-cover rounded-lg border border-gray-200"
                                   onError={(e) => {
                                     const target = e.target as HTMLImageElement;
@@ -642,7 +646,7 @@ const UserReviewPage: React.FC = () => {
                               <div className="flex-grow">
                                 <div className="flex flex-wrap items-start justify-between gap-2">
                                   <h3 className="font-medium text-lg">
-                                    {review.product.name}
+                                    {review.product?.name ?? "Sản phẩm"}
                                   </h3>
                                   <div className="text-xs text-gray-500 whitespace-nowrap">
                                     {format(
@@ -768,8 +772,8 @@ const UserReviewPage: React.FC = () => {
                         {selectedProduct.product.name}
                       </h4>
                       <p className="text-sm text-gray-500">
-                        {selectedProduct.variant.color.name} - Size{" "}
-                        {selectedProduct.size.value}
+                        {selectedProduct.variant?.color?.name ?? "—"} - Size{" "}
+                        {selectedProduct.size?.value ?? "—"}
                       </p>
                       <div className="flex items-center gap-2 mt-1">
                         <Tag color="blue" className="rounded-full text-xs">
