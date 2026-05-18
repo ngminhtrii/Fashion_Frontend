@@ -380,11 +380,11 @@ const MainNavbar = () => {
             <li>
               <Link
                 to="/admin/dashboard"
-                title="Admin"
+                title="Quản lý"
                 className="flex cursor-pointer items-center text-blue-600 transition-colors duration-200 hover:text-blue-800"
               >
                 <AiOutlineHome size={20} />
-                <span className="ml-1 font-medium">Admin</span>
+                <span className="ml-1 font-medium">Quản lý</span>
               </Link>
             </li>
           )}

@@ -13,6 +13,7 @@ import { useTranslation } from "react-i18next";
 import type { TFunction } from "i18next";
 import type { AuthResponse } from "../models/response/auth-response.model";
 import type { SessionInfo } from "../models/response/session-info-response.model";
+import { clearWhitespace } from "../utils/string";
 
 interface User {
   id: string;
@@ -301,11 +302,12 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({
     try {
       setLoading(true);
 
-      const normalizedEmail = email.trim().toLowerCase();
+      const normalizedEmail = clearWhitespace(email).toLowerCase();
+      const normalizedPassword = clearWhitespace(password);
       const isMockAdmin = MOCK_ADMIN_CREDENTIALS.some(
         (credential) =>
           credential.email.toLowerCase() === normalizedEmail &&
-          credential.password === password,
+          credential.password === normalizedPassword,
       );
 
       if (isMockAdmin) {
@@ -316,7 +318,10 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({
         return { success: true, user: mockUser };
       }
 
-      const response = await authService.login(email, password);
+      const response = await authService.login(
+        normalizedEmail,
+        normalizedPassword,
+      );
 
       if (response?.success && response?.data?.accessToken) {
         const {

@@ -2,6 +2,7 @@ import { useNavigate } from "react-router-dom";
 import { useState } from "react";
 import { useAuth } from "../../../hooks/useAuth";
 import { toast } from "react-hot-toast";
+import { clearWhitespace } from "../../../utils/string";
 
 const LoginForm: React.FC = () => {
   const navigate = useNavigate();
@@ -14,12 +15,15 @@ const LoginForm: React.FC = () => {
     try {
       setLoading(true);
 
-      if (!loginEmail.trim() || !loginPassword.trim()) {
+      const email = clearWhitespace(loginEmail);
+      const password = clearWhitespace(loginPassword);
+
+      if (!email || !password) {
         toast.error("Vui lòng nhập đầy đủ email và mật khẩu!");
         return;
       }
 
-      await login(loginEmail.trim(), loginPassword);
+      await login(email, password);
 
       toast.success("Đăng nhập thành công!");
 
