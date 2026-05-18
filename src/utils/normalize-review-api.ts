@@ -25,8 +25,14 @@ function mapProductImages(images: unknown) {
 
 const REVIEW_WINDOW_DAYS = 30;
 
+function parseValidDate(value: unknown): Date | null {
+  if (value == null || value === "") return null;
+  const date = new Date(String(value));
+  return Number.isNaN(date.getTime()) ? null : date;
+}
+
 function computeReviewWindow(deliveredAt: unknown) {
-  const delivered = deliveredAt ? new Date(String(deliveredAt)) : new Date();
+  const delivered = parseValidDate(deliveredAt) ?? new Date();
   const expires = new Date(delivered);
   expires.setDate(expires.getDate() + REVIEW_WINDOW_DAYS);
   const daysLeft = Math.max(
@@ -54,8 +60,10 @@ export function normalizeReviewableProduct(raw: unknown): ReviewableProduct | nu
   const orderItemId = String(r.orderItemId ?? r.id ?? "");
   if (!orderItemId) return null;
 
-  const window = computeReviewWindow(order.deliveredAt ?? r.deliveredAt);
+  const deliveredAt = order.deliveredAt ?? r.deliveredAt;
+  const window = computeReviewWindow(deliveredAt);
   const productImages = mapProductImages(product.images);
+  const fallbackImage = String(r.image ?? "");
 
   return {
     orderItemId,
@@ -84,8 +92,10 @@ export function normalizeReviewableProduct(raw: unknown): ReviewableProduct | nu
     },
     price: toNum(r.price),
     quantity: toNum(r.quantity),
-    image: String(r.image ?? ""),
-    deliveredAt: window.deliveredAt,
+    image: fallbackImage,
+    deliveredAt: deliveredAt
+      ? parseValidDate(deliveredAt)?.toISOString() ?? window.deliveredAt
+      : window.deliveredAt,
     reviewExpiresAt: window.reviewExpiresAt,
     daysLeftToReview:
       r.daysLeftToReview != null
@@ -122,22 +132,30 @@ export function normalizeReview(raw: unknown): Review | null {
     }
   }
 
+  const avatarUrl = String(userRaw.avatarUrl ?? userRaw.avatar_url ?? "");
+  const avatar =
+    userRaw.avatar && typeof userRaw.avatar === "object"
+      ? {
+          url: String((userRaw.avatar as RawRecord).url ?? ""),
+          publicId: String(
+            (userRaw.avatar as RawRecord).publicId ??
+              (userRaw.avatar as RawRecord).public_id ??
+              "",
+          ),
+        }
+      : avatarUrl
+        ? { url: avatarUrl, publicId: "" }
+        : undefined;
+
+  const createdAtRaw = r.createdAt ?? r.created_at;
+  const updatedAtRaw = r.updatedAt ?? r.updated_at;
+
   return {
     id,
     user: {
       id: String(userRaw.id ?? r.userId ?? ""),
       name: String(userRaw.name ?? ""),
-      avatar:
-        userRaw.avatar && typeof userRaw.avatar === "object"
-          ? {
-              url: String((userRaw.avatar as RawRecord).url ?? ""),
-              publicId: String(
-                (userRaw.avatar as RawRecord).publicId ??
-                  (userRaw.avatar as RawRecord).public_id ??
-                  "",
-              ),
-            }
-          : undefined,
+      avatar,
     },
     product: {
       id: String(productRaw.id ?? r.productId ?? ""),
@@ -157,8 +175,8 @@ export function normalizeReview(raw: unknown): Review | null {
     isActive: r.isActive !== false && r.is_active !== false,
     deletedAt: r.deletedAt != null ? String(r.deletedAt) : null,
     deletedBy: r.deletedById != null ? String(r.deletedById) : null,
-    createdAt: String(r.createdAt ?? ""),
-    updatedAt: String(r.updatedAt ?? ""),
+    createdAt: createdAtRaw != null ? String(createdAtRaw) : "",
+    updatedAt: updatedAtRaw != null ? String(updatedAtRaw) : "",
   };
 }
 

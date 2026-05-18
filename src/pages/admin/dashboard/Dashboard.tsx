@@ -97,8 +97,15 @@ const Dashboard = () => {
       setLoading((prev) => ({ ...prev, dashboard: true }));
       const response = await dashboardRepository.getDashboardOverviewMetrics();
 
-      if (response.data.success && response.data.data) {
-        setDashboardData(response.data.data);
+      const metrics = response.data.data;
+      if (
+        response.data.success &&
+        metrics &&
+        typeof metrics === "object" &&
+        !Array.isArray(metrics) &&
+        "totalProducts" in metrics
+      ) {
+        setDashboardData(metrics);
       } else {
         toast.error("Không thể tải dữ liệu tổng quan");
       }

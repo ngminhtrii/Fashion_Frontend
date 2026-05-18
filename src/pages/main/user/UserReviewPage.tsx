@@ -33,8 +33,7 @@ import {
   normalizeReviewableProducts,
   normalizeReviews,
 } from "../../../utils/normalize-review-api";
-import { format } from "date-fns";
-import { vi } from "date-fns/locale";
+import { formatDateSafe } from "../../../utils/format-date";
 import Sidebar from "./components/Sidebar";
 
 const { TextArea } = Input;
@@ -352,11 +351,6 @@ const UserReviewPage: React.FC = () => {
     message.success("Đã làm mới dữ liệu!");
   }, [fetchUserReviews, fetchReviewableProducts, pagination]);
 
-  // Format date helper function
-  const formatDate = useCallback((dateString: string) => {
-    return format(new Date(dateString), "dd/MM/yyyy", { locale: vi });
-  }, []);
-
   // Get product main image helper
   const getProductImage = useCallback((product: ReviewableProduct) => {
     if (product.image) return product.image;
@@ -531,14 +525,14 @@ const UserReviewPage: React.FC = () => {
                                         <Tooltip title="Ngày nhận hàng">
                                           <span className="flex items-center">
                                             <ClockCircleOutlined className="mr-1" />
-                                            {formatDate(product.deliveredAt)}
+                                            {formatDateSafe(product.deliveredAt)}
                                           </span>
                                         </Tooltip>
                                       </div>
                                       <Tooltip
                                         title={`Hạn đánh giá: ${
                                           product.reviewExpiresAt
-                                            ? formatDate(
+                                            ? formatDateSafe(
                                                 product.reviewExpiresAt
                                               )
                                             : "Không giới hạn"
@@ -649,10 +643,9 @@ const UserReviewPage: React.FC = () => {
                                     {review.product?.name ?? "Sản phẩm"}
                                   </h3>
                                   <div className="text-xs text-gray-500 whitespace-nowrap">
-                                    {format(
-                                      new Date(review.createdAt),
+                                    {formatDateSafe(
+                                      review.createdAt,
                                       "dd/MM/yyyy HH:mm",
-                                      { locale: vi }
                                     )}
                                   </div>
                                 </div>
@@ -780,7 +773,7 @@ const UserReviewPage: React.FC = () => {
                           {selectedProduct.orderCode}
                         </Tag>
                         <span className="text-xs text-gray-500">
-                          Ngày giao: {formatDate(selectedProduct.deliveredAt)}
+                          Ngày giao: {formatDateSafe(selectedProduct.deliveredAt)}
                         </span>
                       </div>
                     </div>
@@ -795,7 +788,7 @@ const UserReviewPage: React.FC = () => {
                       <span>
                         Hạn cuối:{" "}
                         {selectedProduct.reviewExpiresAt
-                          ? formatDate(selectedProduct.reviewExpiresAt)
+                          ? formatDateSafe(selectedProduct.reviewExpiresAt)
                           : "Không giới hạn"}
                       </span>
                     </div>
@@ -884,11 +877,7 @@ const UserReviewPage: React.FC = () => {
                       </h4>
                       <p className="text-xs text-gray-500 mt-1">
                         Ngày đánh giá:{" "}
-                        {format(
-                          new Date(selectedReview.createdAt),
-                          "dd/MM/yyyy",
-                          { locale: vi }
-                        )}
+                        {formatDateSafe(selectedReview.createdAt)}
                       </p>
                     </div>
                   </div>
