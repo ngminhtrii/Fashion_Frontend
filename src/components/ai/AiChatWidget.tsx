@@ -9,7 +9,10 @@ import {
 } from "react-icons/fi";
 import { useAuth } from "../../hooks/useAuth";
 import { aiRepository } from "../../repositories/ai.repository";
-import type { AiChatMessageItem, AiChatProductHint } from "../../models/ai.model";
+import type {
+  AiChatMessageItem,
+  AiChatProductHint,
+} from "../../models/ai.model";
 import {
   clearStoredChatSessionId,
   getOrCreateGuestId,
@@ -29,11 +32,7 @@ const AiChatWidget: React.FC = () => {
   const [guestId, setGuestId] = useState<string | null>(null);
   const [messages, setMessages] = useState<UiMessage[]>([]);
   const [input, setInput] = useState("");
-  const [suggestions, setSuggestions] = useState<string[]>([
-    "Tìm áo thun nam",
-    "Chính sách đổi trả",
-    "Tra cứu đơn hàng",
-  ]);
+  const [suggestions, setSuggestions] = useState<string[]>([]);
   const [loading, setLoading] = useState(false);
   const [bootstrapping, setBootstrapping] = useState(false);
   const [error, setError] = useState<string | null>(null);
