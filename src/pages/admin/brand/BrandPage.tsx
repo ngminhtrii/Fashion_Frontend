@@ -433,23 +433,13 @@ const ListBrandsPage: React.FC = () => {
         />
       )}
       {showLogoManager && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4 backdrop-blur-[1px]">
-          <div className="relative w-full max-w-md rounded-2xl border border-slate-200 bg-white p-4 shadow-xl">
-            <button
-              type="button"
-              className="absolute right-3 top-3 rounded-lg p-1.5 text-slate-500 transition-colors duration-200 hover:bg-slate-100 hover:text-slate-800 focus:outline-none focus-visible:ring-2 focus-visible:ring-slate-400 cursor-pointer"
-              onClick={() => setShowLogoManager(null)}
-              aria-label="Đóng"
-            >
-              ×
-            </button>
-            <BrandLogoManager
-              brandId={showLogoManager.id}
-              logo={showLogoManager.logo}
-              reloadBrand={fetchBrands}
-            />
-          </div>
-        </div>
+        <BrandLogoManager
+          brandId={showLogoManager.id}
+          brandName={showLogoManager.name}
+          logo={showLogoManager.logo}
+          onClose={() => setShowLogoManager(null)}
+          onSuccess={fetchBrands}
+        />
       )}
     </div>
   );

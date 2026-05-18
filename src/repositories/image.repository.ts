@@ -1,15 +1,16 @@
 import { axiosInstanceAuth } from "../utils/axiosIntance";
 
 const IMAGES = "/api/v1/images";
+const BRANDS = "/api/v1/brands";
 
 /**
  * Upload brand logo
  * @param brandId - Brand ID
  * @param formData - Form data
- * @returns Brand logo
+ * @returns Updated brand logo
  */
 export const uploadBrandLogo = (brandId: string, formData: FormData) => {
-  return axiosInstanceAuth.put(`${IMAGES}/brands/${brandId}`, formData, {
+  return axiosInstanceAuth.put(`${BRANDS}/${brandId}`, formData, {
     headers: { "Content-Type": "multipart/form-data" },
   });
 };
@@ -17,10 +18,10 @@ export const uploadBrandLogo = (brandId: string, formData: FormData) => {
 /**
  * Remove brand logo
  * @param brandId - Brand ID
- * @returns Brand logo
+ * @returns Updated brand
  */
 export const removeBrandLogo = (brandId: string) => {
-  return axiosInstanceAuth.delete(`${IMAGES}/brands/${brandId}/logo`);
+  return axiosInstanceAuth.delete(`${BRANDS}/${brandId}/logo`);
 };
 
 /**

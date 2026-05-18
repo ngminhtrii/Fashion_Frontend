@@ -3,6 +3,10 @@ import { debounce } from "lodash";
 import { HiOutlineSearch, HiOutlineX } from "react-icons/hi";
 import { adminOrderService } from "../../../repositories/order.repository";
 import type { OrderQuery } from "../../../models/request/order-query-request.model";
+import type { Order as OrderModel } from "../../../models/order/order.model";
+import type { OrdersListApiBody } from "../../../models/response/orders-list-api-body.model";
+import type { OrdersResponse } from "../../../models/response/orders-response.model";
+import { normalizeOrderListApiRow } from "../../../utils/normalize-order-list-api";
 import CancelRequestList from "./CancelRequestList";
 import AdminRowActionMenu from "../../../components/admin/AdminRowActionMenu";
 
@@ -43,58 +47,79 @@ const PAYMENT_LABEL_TO_API: Record<
   "Đã hoàn tiền": "refunded",
 };
 
-function mapApiOrderToRow(o: Record<string, unknown>): Order {
-  const id = String(o._id ?? o.id ?? "");
-  const user = (o.user ?? {}) as Record<string, unknown>;
-  const ship = (o.shippingAddress ?? {}) as Record<string, unknown>;
-  const payment = (o.payment ?? {}) as Record<string, unknown>;
-  const total = o.totalAfterDiscountAndShipping as number | undefined;
-  const status = String(o.orderStatus ?? o.status ?? "");
-  const ps = String(payment?.paymentStatus ?? "").toLowerCase();
+function paymentStatusLabel(ps: string): string {
+  switch (ps.toLowerCase()) {
+    case "paid":
+      return "Đã thanh toán";
+    case "failed":
+      return "Thanh toán thất bại";
+    case "refunded":
+      return "Đã hoàn tiền";
+    case "partial_refund":
+      return "Hoàn một phần";
+    default:
+      return "Chưa thanh toán";
+  }
+}
+
+function orderStatusLabel(status: string): string {
+  switch (status) {
+    case "pending":
+      return "Chờ xác nhận";
+    case "confirmed":
+      return "Đã xác nhận";
+    case "processing":
+      return "Đang xử lý";
+    case "shipping":
+      return "Đang giao hàng";
+    case "delivered":
+    case "completed":
+      return "Giao hàng thành công";
+    case "cancelled":
+      return "Đã hủy";
+    case "refunded":
+      return "Hoàn tiền";
+    default:
+      return status;
+  }
+}
+
+function mapNormalizedOrderToRow(o: OrderModel): Order {
+  const id = o._id ?? o.id;
+  const ship = o.shippingAddress;
+  const ps = String(o.payment.paymentStatus ?? "").toLowerCase();
+  const status = o.status;
 
   return {
     _id: id,
-    orderCode: String(o.code ?? o.orderCode ?? id),
-    customerName: String(user?.name ?? ship?.name ?? ""),
-    address: [ship?.detail, ship?.ward, ship?.district, ship?.province]
+    orderCode: o.code || id,
+    customerName: o.user?.name || ship.name || "",
+    address: [ship.detail, ship.ward, ship.district, ship.province]
       .filter(Boolean)
       .join(", "),
-    phone: String(ship?.phone ?? user?.phone ?? ""),
-    price: total != null ? `${Number(total).toLocaleString("vi-VN")} ₫` : "—",
-    paymentStatus:
-      ps === "paid"
-        ? "Đã thanh toán"
-        : ps === "failed"
-          ? "Thanh toán thất bại"
-          : ps === "refunded"
-            ? "Đã hoàn tiền"
-            : ps === "partial_refund"
-              ? "Hoàn một phần"
-              : "Chưa thanh toán",
+    phone: ship.phone || "",
+    price:
+      o.totalAfterDiscountAndShipping != null
+        ? `${Number(o.totalAfterDiscountAndShipping).toLocaleString("vi-VN")} ₫`
+        : "—",
+    paymentStatus: paymentStatusLabel(ps),
     paymentMethod:
-      payment?.method === "VNPAY"
+      o.payment.method === "VNPAY"
         ? "VNPAY"
-        : payment?.method === "COD"
+        : o.payment.method === "COD"
           ? "Thanh toán khi nhận hàng"
-          : String(payment?.method ?? ""),
-    orderStatus:
-      status === "pending"
-        ? "Chờ xác nhận"
-        : status === "confirmed"
-          ? "Đã xác nhận"
-          : status === "processing"
-            ? "Đang xử lý"
-          : status === "shipping"
-            ? "Đang giao hàng"
-            : status === "delivered" || status === "completed"
-              ? "Giao hàng thành công"
-              : status === "cancelled"
-                ? "Đã hủy"
-                : status === "refunded"
-                  ? "Hoàn tiền"
-                  : status,
+          : String(o.payment.method ?? ""),
+    orderStatus: orderStatusLabel(status),
     orderStatusRaw: status,
   };
+}
+
+function extractOrdersListBody(
+  body: OrdersResponse | OrdersListApiBody,
+): unknown[] {
+  if ("orders" in body && Array.isArray(body.orders)) return body.orders;
+  if ("data" in body && Array.isArray(body.data)) return body.data;
+  return [];
 }
 
 const ListOrderPage: React.FC = () => {
@@ -142,18 +167,17 @@ const ListOrderPage: React.FC = () => {
         status: statusApi,
         paymentStatus: paymentApi,
       });
-      const list = res.data.orders || [];
-      setOrders(
-        list.map((o) =>
-          mapApiOrderToRow(o as unknown as Record<string, unknown>),
-        ),
+      const body = res.data as OrdersResponse | OrdersListApiBody;
+      const normalized = extractOrdersListBody(body).map((row) =>
+        normalizeOrderListApiRow(row),
       );
-      const p = res.data.pagination;
+      setOrders(normalized.map(mapNormalizedOrderToRow));
+      const p = body.pagination;
       setPagination({
-        total: p.total,
-        totalPages: p.totalPages,
-        hasNext: p.hasNext,
-        hasPrev: p.hasPrev,
+        total: p?.total ?? normalized.length,
+        totalPages: p?.totalPages ?? 1,
+        hasNext: p?.hasNext ?? false,
+        hasPrev: p?.hasPrev ?? false,
       });
     } catch {
       setOrders([]);
@@ -185,8 +209,8 @@ const ListOrderPage: React.FC = () => {
   const handleViewDetails = async (order: Order) => {
     try {
       const res = await adminOrderService.getOrderDetail(order._id);
-      const o = res.data.data as unknown as Record<string, unknown>;
-      setSelectedOrder(mapApiOrderToRow(o));
+      const normalized = normalizeOrderListApiRow(res.data.data);
+      setSelectedOrder(mapNormalizedOrderToRow(normalized));
     } catch {
       setSelectedOrder(order);
     }
