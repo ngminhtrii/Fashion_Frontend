@@ -20,6 +20,7 @@ import type { Coupon } from "../../../models/coupon.model";
 import type { HomepageSettings } from "../../../models/homepage-settings.model";
 import { homepageSettingsApi } from "../../../repositories/homepage-settings.repository";
 import OptimizedBannerImg from "../../../components/media/OptimizedBannerImg";
+import AiRecommendationsSection from "../../../components/ai/AiRecommendationsSection";
 
 const FashionLandingPage: React.FC = () => {
   const navigate = useNavigate();
@@ -344,6 +345,14 @@ const FashionLandingPage: React.FC = () => {
         ) : (
           renderProductGrid(bestSellers)
         )}
+      </section>
+
+      <section className="container mx-auto px-4 md:px-6 py-10 md:py-12 border-t border-stone-200/80">
+        <AiRecommendationsSection
+          limit={8}
+          title="Gợi ý dành cho bạn"
+          subtitle="Trợ lý AI chọn sản phẩm phù hợp với gu của bạn"
+        />
       </section>
 
       <section className="bg-gradient-to-b from-stone-100/70 to-stone-50 py-12 md:py-14">

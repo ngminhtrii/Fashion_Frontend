@@ -23,6 +23,7 @@ import {
 import ProductInfo from "./ProductInfo";
 import ProductComments from "./ProductComments";
 import ProductCard from "./ProductCard";
+import AiRecommendationsSection from "../../../components/ai/AiRecommendationsSection";
 import toast from "react-hot-toast";
 import { FaStar, FaRegStar } from "react-icons/fa";
 
@@ -1098,6 +1099,15 @@ const ProductDetail: React.FC<ProductDetailProps> = ({
             </div>
           </div>
         </div>
+      </div>
+
+      <div className="mt-16 border-t pt-12">
+        <AiRecommendationsSection
+          productId={product.id}
+          limit={8}
+          title="Gợi ý AI cho bạn"
+          subtitle="Dựa trên sản phẩm bạn đang xem và lịch sử mua sắm"
+        />
       </div>
 
       {/* Related Products Section */}
