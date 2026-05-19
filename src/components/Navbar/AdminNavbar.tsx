@@ -6,6 +6,7 @@ import { Link, useLocation, useNavigate } from "react-router-dom";
 import { AiOutlineMenu, AiOutlineLogout, AiOutlineHome } from "react-icons/ai";
 import { RiCloseLine } from "react-icons/ri";
 import { useAuth } from "../../hooks/useAuth";
+import ThemeToggle from "../theme/ThemeToggle";
 
 const AdminNavbar = () => {
   const navigate = useNavigate();
@@ -96,6 +97,7 @@ const AdminNavbar = () => {
       <div className="hidden lg:flex lg:justify-between lg:items-center lg:px-6 lg:py-3">
         {/* Menu điều hướng */}
         <div className="flex items-center space-x-6">
+          <ThemeToggle variant="onDark" />
           {/* Nút chuyển về trang chủ tại navbar desktop */}
           <Link
             to="/"

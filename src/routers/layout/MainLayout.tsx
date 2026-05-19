@@ -4,7 +4,7 @@ import AiChatWidget from "../../components/ai/AiChatWidget";
 
 const MainLayout = () => {
   return (
-    <div className="bg-gray-100">
+    <div className="min-h-screen bg-background text-foreground">
       <MainNavbar />
       <Outlet />
       <AiChatWidget />

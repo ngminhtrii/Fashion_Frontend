@@ -1,25 +1,25 @@
 import { BrowserRouter } from "react-router-dom";
 import { Toaster } from "react-hot-toast";
 import { AuthProvider } from "./hooks/useAuth";
+import { ThemeProvider } from "./hooks/useTheme";
 import AppRouter from "./routers/Router";
 import "./App.css";
 
 const App = () => {
   return (
     <BrowserRouter>
-      <AuthProvider>
-        <div className="App">
-          <AppRouter />
-          <Toaster
+      <ThemeProvider>
+        <AuthProvider>
+          <div className="App">
+            <AppRouter />
+            <Toaster
             position="top-center"
             reverseOrder={false}
             gutter={8}
             toastOptions={{
               duration: 3000,
-              style: {
-                background: "#fff",
-                color: "#333",
-              },
+              className:
+                "!bg-background !text-foreground !border !border-border",
               success: {
                 duration: 3000,
                 iconTheme: {
@@ -35,9 +35,10 @@ const App = () => {
                 },
               },
             }}
-          />
-        </div>
-      </AuthProvider>
+            />
+          </div>
+        </AuthProvider>
+      </ThemeProvider>
     </BrowserRouter>
   );
 };

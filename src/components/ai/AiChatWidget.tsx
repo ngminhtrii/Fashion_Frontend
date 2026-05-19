@@ -261,7 +261,7 @@ function ChatPanel({
 }) {
   return (
     <div
-      className="fixed bottom-6 right-6 z-[60] flex h-[min(85vh,560px)] w-[min(100vw-1.5rem,400px)] flex-col overflow-hidden rounded-2xl border border-stone-200 bg-white shadow-[0_24px_80px_rgba(0,0,0,0.18)]"
+      className="fixed bottom-6 right-6 z-[60] flex h-[min(85vh,560px)] w-[min(100vw-1.5rem,400px)] flex-col overflow-hidden rounded-2xl border border-border bg-card text-card-foreground shadow-[0_24px_80px_rgba(0,0,0,0.18)]"
       role="dialog"
       aria-label="Trợ lý mua sắm AI"
     >
@@ -295,14 +295,14 @@ function ChatPanel({
 
       <div
         ref={listRef as React.RefObject<HTMLDivElement>}
-        className="flex-1 min-h-[320px] max-h-[min(52vh,420px)] overflow-y-auto px-3 py-4 space-y-3 bg-stone-50"
+        className="flex-1 min-h-[320px] max-h-[min(52vh,420px)] overflow-y-auto px-3 py-4 space-y-3 bg-muted/40"
       >
         {bootstrapping && messages.length === 0 ? (
           <p className="text-center text-sm text-stone-500 py-8">
             Đang kết nối trợ lý...
           </p>
         ) : messages.length === 0 ? (
-          <div className="rounded-xl border border-dashed border-stone-300 bg-white px-4 py-6 text-center">
+          <div className="rounded-xl border border-dashed border-border bg-card px-4 py-6 text-center">
             <p className="text-sm text-stone-700 font-medium">
               Xin chào! Mình có thể giúp gì?
             </p>
@@ -317,7 +317,7 @@ function ChatPanel({
         )}
         {loading ? (
           <div className="flex justify-start">
-            <div className="rounded-2xl rounded-bl-md bg-white border border-stone-200 px-4 py-2.5 text-sm text-stone-500">
+            <div className="rounded-2xl rounded-bl-md bg-card border border-border px-4 py-2.5 text-sm text-muted-foreground">
               Đang trả lời...
             </div>
           </div>
@@ -328,7 +328,7 @@ function ChatPanel({
       </div>
 
       {suggestions.length > 0 ? (
-        <div className="flex flex-wrap gap-1.5 px-3 py-2 border-t border-stone-100 bg-white">
+        <div className="flex flex-wrap gap-1.5 px-3 py-2 border-t border-border bg-card">
           {suggestions.map((s) => (
             <button
               key={s}
@@ -343,7 +343,7 @@ function ChatPanel({
         </div>
       ) : null}
 
-      <div className="border-t border-stone-200 bg-white p-3">
+      <div className="border-t border-border bg-card p-3">
         <div className="flex gap-2 items-end">
           <textarea
             ref={inputRef as React.RefObject<HTMLTextAreaElement>}
@@ -353,7 +353,7 @@ function ChatPanel({
             rows={2}
             placeholder="Nhập câu hỏi..."
             disabled={loading || bootstrapping}
-            className="flex-1 resize-none rounded-xl border border-stone-200 px-3 py-2 text-sm text-stone-900 placeholder:text-stone-400 focus:outline-none focus:ring-2 focus:ring-amber-500/40 disabled:bg-stone-50"
+            className="flex-1 resize-none rounded-xl border border-input bg-background px-3 py-2 text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-amber-500/40 disabled:bg-muted"
           />
           <button
             type="button"
@@ -378,7 +378,7 @@ function ChatBubble({ message }: { message: UiMessage }) {
         className={`max-w-[88%] rounded-2xl px-3.5 py-2.5 text-sm leading-relaxed ${
           isUser
             ? "rounded-br-md bg-stone-900 text-white"
-            : "rounded-bl-md bg-white border border-stone-200 text-stone-800"
+            : "rounded-bl-md bg-card border border-border text-foreground"
         }`}
       >
         <p className="whitespace-pre-wrap">{message.content}</p>

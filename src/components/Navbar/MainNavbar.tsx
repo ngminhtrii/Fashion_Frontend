@@ -15,6 +15,7 @@ import {
   CATEGORY_TYPE_LABELS,
   type CategoryType,
 } from "../../repositories/mock-admin-data.repository";
+import ThemeToggle from "../theme/ThemeToggle";
 // @ts-expect-error - Ignore type error
 import "@fontsource/lobster";
 
@@ -167,7 +168,7 @@ const MainNavbar = () => {
 
   return (
     <nav
-      className="px-4 md:px-8 py-3 shadow-md sticky top-0 bg-white z-50"
+      className="px-4 md:px-8 py-3 shadow-md sticky top-0 z-50 border-b border-border bg-card text-card-foreground"
       ref={megaMenuRef}
     >
       <div className="flex items-center justify-between gap-4">
@@ -178,7 +179,7 @@ const MainNavbar = () => {
               style={{
                 fontFamily: "'Lobster', cursive",
                 fontSize: "2rem",
-                color: "black",
+                color: "currentColor",
               }}
               className="text-xl md:text-2xl"
             >
@@ -241,7 +242,7 @@ const MainNavbar = () => {
             <input
               type="text"
               placeholder={fashionHomeMockData.navbar.searchPlaceholder}
-              className="border border-gray-300 p-2 px-5 rounded-3xl w-full pr-10 focus:outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500"
+              className="border border-input bg-background text-foreground p-2 px-5 rounded-3xl w-full pr-10 focus:outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               onFocus={() => {
@@ -260,7 +261,7 @@ const MainNavbar = () => {
 
           {/* Search suggestions dropdown */}
           {showSuggestions && (suggestions.length > 0 || loading) && (
-            <div className="absolute top-full left-0 right-0 bg-white border border-gray-200 rounded-lg shadow-lg mt-1 max-h-96 overflow-y-auto z-50">
+            <div className="absolute top-full left-0 right-0 bg-popover text-popover-foreground border border-border rounded-lg shadow-lg mt-1 max-h-96 overflow-y-auto z-50">
               {loading ? (
                 <div className="p-4 text-center text-gray-500">
                   <div className="animate-spin rounded-full h-6 w-6 border-b-2 border-blue-500 mx-auto"></div>
@@ -324,6 +325,9 @@ const MainNavbar = () => {
         </div>
 
         <ul className="flex items-center gap-1.5">
+          <li>
+            <ThemeToggle />
+          </li>
           {/* Giỏ hàng */}
           <li>
             <Link

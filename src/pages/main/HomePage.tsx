@@ -154,7 +154,7 @@ const ProductListPage: React.FC = () => {
 
   return (
     <div
-      className="min-h-screen bg-white"
+      className="min-h-screen bg-background text-foreground"
       style={{ fontFamily: modernFontStack }}
     >
       <div className="container mx-auto px-4 pt-6 pb-4 text-xs md:text-sm tracking-wide text-gray-500">

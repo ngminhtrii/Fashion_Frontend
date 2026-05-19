@@ -116,18 +116,18 @@ const ProductCard: React.FC<ProductCardProps> = ({ product, onClick }) => {
     return (
       <div className="flex items-center mt-2 gap-1">
         <div className="flex">{stars}</div>
-        <span className="text-xs text-gray-600 ml-1">({reviewCount})</span>
+        <span className="text-xs text-muted-foreground ml-1">({reviewCount})</span>
       </div>
     );
   };
 
   return (
     <div
-      className="group cursor-pointer bg-white rounded-lg shadow-sm hover:shadow-md transition-all duration-300 overflow-hidden h-full flex flex-col transform hover:translate-y-[-4px]"
+      className="group cursor-pointer bg-card text-card-foreground border border-border rounded-lg shadow-sm hover:shadow-md transition-all duration-300 overflow-hidden h-full flex flex-col transform hover:translate-y-[-4px]"
       onClick={onClick}
     >
       {/* Phần ảnh sản phẩm với hiệu ứng chuyển đổi mềm mại */}
-      <div className="aspect-square w-full overflow-hidden bg-gray-50 relative">
+      <div className="aspect-square w-full overflow-hidden bg-muted relative">
         <img
           src={imageUrl}
           alt={product.name}
@@ -199,13 +199,13 @@ const ProductCard: React.FC<ProductCardProps> = ({ product, onClick }) => {
       <div className="p-4 flex flex-col flex-1">
         {/* Thương hiệu */}
         {product.brand && (
-          <span className="text-sm font-medium text-gray-500 mb-1.5">
+          <span className="text-sm font-medium text-muted-foreground mb-1.5">
             {product.brand.name}
           </span>
         )}
 
         {/* Tên sản phẩm - Tăng kích thước và độ đậm */}
-        <h3 className="text-base md:text-lg font-bold text-gray-900 mb-2 line-clamp-2 flex-grow leading-snug">
+        <h3 className="text-base md:text-lg font-bold text-foreground mb-2 line-clamp-2 flex-grow leading-snug">
           {product.name}
         </h3>
 

@@ -5,7 +5,7 @@ import AdminNavbar from "../../components/navbar/AdminNavbar";
 const AdminLayout = () => {
   return (
     <>
-      <div className="flex min-h-screen min-w-0 flex-row bg-gray-100">
+      <div className="flex min-h-screen min-w-0 flex-row bg-background text-foreground">
         <div className="shrink-0">
           <AdminSidebar />
         </div>
