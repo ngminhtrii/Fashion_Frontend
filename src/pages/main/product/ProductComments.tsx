@@ -53,8 +53,8 @@ const ProductComments: React.FC<ProductCommentsProps> = ({ productId }) => {
                   numberOfLikes:
                     response.data.data?.numberOfLikes || review.numberOfLikes,
                 }
-              : review
-          )
+              : review,
+          ),
         );
       }
     } catch (error) {
@@ -113,7 +113,7 @@ const ProductComments: React.FC<ProductCommentsProps> = ({ productId }) => {
             {renderStars(
               reviews.length > 0
                 ? reviews.reduce((sum, r) => sum + r.rating, 0) / reviews.length
-                : 0
+                : 0,
             )}
           </div>
         </div>

@@ -2,10 +2,7 @@ import React, { useState, useEffect, useCallback, useMemo } from "react";
 import { useAuth } from "../../../hooks/useAuth";
 import { useNavigate } from "react-router-dom";
 import { cartApi } from "../../../repositories/cart.repository";
-import {
-  getCartItemCount,
-  notifyCartUpdated,
-} from "../../../utils/cartEvents";
+import { getCartItemCount, notifyCartUpdated } from "../../../utils/cartEvents";
 import { extractCartFromApiResponse } from "../../../utils/normalize-cart-api";
 import wishlistService, {
   wishlistItemsFromListResponse,
@@ -440,8 +437,7 @@ const ProductDetail: React.FC<ProductDetailProps> = ({
             setIsLiked(!!foundItem);
             setWishlistItemId(foundItem ? getId(foundItem) : null);
           }
-        } catch (error) {
-        }
+        } catch (error) {}
       }
     };
 
@@ -664,8 +660,7 @@ const ProductDetail: React.FC<ProductDetailProps> = ({
             if (newItem) {
               setWishlistItemId(getId(newItem));
             }
-          } catch (fetchError) {
-          }
+          } catch (fetchError) {}
 
           setIsLiked(true);
         }

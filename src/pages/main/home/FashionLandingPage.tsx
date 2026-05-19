@@ -427,9 +427,9 @@ const FashionLandingPage: React.FC = () => {
                   <FiClock />
                   Ưu đãi giới hạn
                 </div>
-                <p className="text-sm text-stone-600 mt-3 line-clamp-3">
+                {/* <p className="text-sm text-stone-600 mt-3 line-clamp-3">
                   {coupon.description}
-                </p>
+                </p> */}
                 <p className="text-xs text-stone-500 mt-2">
                   Hết hạn: {formatCouponEnd(coupon.endDate)}
                   {coupon.minOrderValue > 0

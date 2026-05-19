@@ -562,7 +562,7 @@ export const fashionHomeMockData = {
       },
       {
         title: "Hotline hỗ trợ",
-        description: "08:30 - 24:00 mỗi ngày",
+        description: "08:30 - 21:00 mỗi ngày",
       },
     ],
     collections: [

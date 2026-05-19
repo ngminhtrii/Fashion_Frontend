@@ -22,7 +22,9 @@ const LinkedInfoPage: React.FC<LinkedInfoPageProps> = ({ pageKey }) => {
                 <h2 className="text-xl font-semibold text-gray-800 mb-2">
                   {section.title}
                 </h2>
-                <p className="text-gray-700 leading-relaxed">{section.content}</p>
+                <p className="text-gray-700 leading-relaxed">
+                  {section.content}
+                </p>
               </section>
             ))}
           </div>

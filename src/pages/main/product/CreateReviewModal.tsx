@@ -72,7 +72,6 @@ const CreateReviewModal: React.FC<CreateReviewModalProps> = ({
         toast.error(errorMessage);
       }
     } catch (error: any) {
-
       let errorMessage = "Không thể tạo đánh giá";
 
       if (error.response) {
