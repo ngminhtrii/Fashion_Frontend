@@ -76,7 +76,7 @@ const Sidebar: React.FC = () => {
   ];
 
   return (
-    <div className="w-64 bg-white shadow-lg rounded-lg p-5 self-start sticky top-24">
+    <div className="ml-4 mt-6 w-64 flex-shrink-0 self-start rounded-lg bg-white p-5 shadow-md sticky top-24">
       <div className="flex flex-col items-center mb-6 pt-3">
         <div className="w-24 h-24 rounded-full bg-blue-100 flex items-center justify-center mb-3">
           <FaUser className="text-4xl text-blue-500" />
@@ -89,10 +89,10 @@ const Sidebar: React.FC = () => {
           {menuItems.map((item) => (
             <li key={item.path}>
               <button
-                className={`flex items-center w-full p-3 rounded-lg transition-colors duration-200 ${
+                className={`flex w-full cursor-pointer items-center rounded-lg p-3 text-left transition-colors duration-200 ${
                   location.pathname === item.path
-                    ? "bg-blue-500 text-white font-medium shadow-md"
-                    : "text-gray-700 hover:bg-blue-50"
+                    ? "bg-blue-600 font-medium text-white shadow-sm"
+                    : "text-gray-700 hover:bg-blue-50 hover:text-blue-700"
                 }`}
                 onClick={item.onClick || (() => navigate(item.path))}
               >

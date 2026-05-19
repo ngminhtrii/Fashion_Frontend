@@ -132,7 +132,7 @@ const UserChangePasswordPage: React.FC = () => {
         <div className="flex-1 p-8">
           <div className="max-w-2xl mx-auto">
             <h1 className="text-3xl font-bold mb-6 flex items-center gap-2">
-              <FaKey className="text-blue-600" />
+              {/* <FaKey className="text-blue-600" /> */}
               Đổi mật khẩu
             </h1>
 

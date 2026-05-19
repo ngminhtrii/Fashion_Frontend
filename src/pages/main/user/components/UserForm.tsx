@@ -1,5 +1,7 @@
 import React, { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
+import { FaCamera, FaMapMarkerAlt, FaPen, FaTrash } from "react-icons/fa";
+import toast from "react-hot-toast";
 import type { AddressResponse } from "../../../../models/response/address-response.model";
 import type { ProfileResponse } from "../../../../models/response/profile-response.model";
 import { inforApi } from "../../../../repositories/infor.repository";
@@ -129,133 +131,169 @@ const UserForm: React.FC = () => {
 
   const handleAvatarChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
     if (e.target.files && e.target.files[0]) {
-      const formData = new FormData();
-      formData.append("avatar", e.target.files[0]);
-      await inforApi.updateAvatar(formData);
+      try {
+        const formData = new FormData();
+        formData.append("avatar", e.target.files[0]);
+        await inforApi.updateAvatar(formData);
+        const profileRes = await inforApi.getProfile();
+        setUser((prev) =>
+          prev ? mapUser(profileRes.data.data, prev.addresses) : prev,
+        );
+        setEditName(profileRes.data.data.name);
+        toast.success("Đã cập nhật ảnh đại diện");
+      } catch {
+        toast.error("Không thể cập nhật ảnh đại diện");
+      }
+    }
+  };
+
+  // /**
+  //  * Handle delete avatar
+  //  * @returns void
+  //  */
+  // const handleDeleteAvatar = async () => {
+  //   try {
+  //     await inforApi.deleteAvatar();
+  //     const profileRes = await inforApi.getProfile();
+  //     setUser((prev) =>
+  //       prev ? mapUser(profileRes.data.data, prev.addresses) : prev,
+  //     );
+  //     setEditName(profileRes.data.data.name);
+  //     toast.success("Đã xóa ảnh đại diện");
+  //   } catch {
+  //     toast.error("Không thể xóa ảnh đại diện");
+  //   }
+  // };
+
+  const handleUpdateName = async (e: React.FormEvent) => {
+    e.preventDefault();
+    try {
+      await inforApi.updateProfile({ name: editName });
       const profileRes = await inforApi.getProfile();
       setUser((prev) =>
         prev ? mapUser(profileRes.data.data, prev.addresses) : prev,
       );
       setEditName(profileRes.data.data.name);
+      setIsEditingName(false);
+      toast.success("Đã cập nhật tên hiển thị");
+    } catch {
+      toast.error("Không thể cập nhật tên hiển thị");
     }
   };
 
-  // Xóa avatar
-  const handleDeleteAvatar = async () => {
-    await inforApi.deleteAvatar();
-    const profileRes = await inforApi.getProfile();
-    setUser((prev) =>
-      prev ? mapUser(profileRes.data.data, prev.addresses) : prev,
-    );
-    setEditName(profileRes.data.data.name);
-  };
-
-  // Cập nhật tên người dùng
-  const handleUpdateName = async (e: React.FormEvent) => {
-    e.preventDefault();
-    await inforApi.updateProfile({ name: editName });
-    const profileRes = await inforApi.getProfile();
-    setUser((prev) =>
-      prev ? mapUser(profileRes.data.data, prev.addresses) : prev,
-    );
-    setEditName(profileRes.data.data.name);
-    setIsEditingName(false);
-  };
-
   const handleUpdateAddress = async (addr: Address) => {
-    await inforApi.updateAddress(addr._id, {
-      name: addr.fullName,
-      phone: addr.phone,
-      province: addr.province,
-      district: addr.district,
-      ward: addr.ward,
-      detail: addr.addressDetail,
-      isDefault: addr.isDefault,
-    });
-    const addressesRes = await inforApi.getAddresses();
-    const mappedAddresses = (addressesRes.data.data || []).map(mapAddress);
-    setUser((prev) =>
-      prev
-        ? {
-            ...prev,
-            addresses: mappedAddresses,
-          }
-        : prev,
-    );
+    try {
+      await inforApi.updateAddress(addr._id, {
+        name: addr.fullName,
+        phone: addr.phone,
+        province: addr.province,
+        district: addr.district,
+        ward: addr.ward,
+        detail: addr.addressDetail,
+        isDefault: addr.isDefault,
+      });
+      const addressesRes = await inforApi.getAddresses();
+      const mappedAddresses = (addressesRes.data.data || []).map(mapAddress);
+      setUser((prev) =>
+        prev
+          ? {
+              ...prev,
+              addresses: mappedAddresses,
+            }
+          : prev,
+      );
+      toast.success("Đã cập nhật địa chỉ");
+    } catch {
+      toast.error("Không thể cập nhật địa chỉ");
+    }
   };
 
-  // Thêm địa chỉ mới
+  const inputClassName =
+    "w-full rounded-lg border border-gray-300 px-4 py-2 text-sm text-gray-900 outline-none transition-colors duration-200 placeholder:text-gray-400 focus:border-transparent focus:ring-2 focus:ring-blue-500";
+
+  /**
+   * Handle add address
+   * @param e - React.FormEvent
+   * @returns void
+   */
   const handleAddAddress = async (e: React.FormEvent) => {
     e.preventDefault();
-    await inforApi.addAddress({
-      name: newAddress.fullName,
-      phone: newAddress.phone,
-      province: newAddress.province,
-      district: newAddress.district,
-      ward: newAddress.ward,
-      detail: newAddress.addressDetail,
-      isDefault: newAddress.isDefault,
-    });
-    setIsAddModalOpen(false);
-    setNewAddress({
-      fullName: "",
-      phone: "",
-      province: "",
-      district: "",
-      ward: "",
-      addressDetail: "",
-      isDefault: false,
-      _id: "",
-    });
-    const addressesRes = await inforApi.getAddresses();
-    const mappedAddresses = (addressesRes.data.data || []).map(mapAddress);
-    setUser((prev) =>
-      prev
-        ? {
-            ...prev,
-            addresses: mappedAddresses,
-          }
-        : prev,
-    );
+    try {
+      await inforApi.addAddress({
+        name: newAddress.fullName,
+        phone: newAddress.phone,
+        province: newAddress.province,
+        district: newAddress.district,
+        ward: newAddress.ward,
+        detail: newAddress.addressDetail,
+        isDefault: newAddress.isDefault,
+      });
+      setIsAddModalOpen(false);
+      setNewAddress({
+        fullName: "",
+        phone: "",
+        province: "",
+        district: "",
+        ward: "",
+        addressDetail: "",
+        isDefault: false,
+        _id: "",
+      });
+      const addressesRes = await inforApi.getAddresses();
+      const mappedAddresses = (addressesRes.data.data || []).map(mapAddress);
+      setUser((prev) =>
+        prev
+          ? {
+              ...prev,
+              addresses: mappedAddresses,
+            }
+          : prev,
+      );
+      toast.success("Đã thêm địa chỉ mới");
+    } catch {
+      toast.error("Không thể thêm địa chỉ");
+    }
   };
 
-  // Xóa địa chỉ
   const handleDeleteAddress = async (addressId: string) => {
-    await inforApi.deleteAddress(addressId);
-    const addressesRes = await inforApi.getAddresses();
-    const mappedAddresses = (addressesRes.data.data || []).map(mapAddress);
-    setUser((prev) =>
-      prev
-        ? {
-            ...prev,
-            addresses: mappedAddresses,
-          }
-        : prev,
-    );
+    try {
+      await inforApi.deleteAddress(addressId);
+      const addressesRes = await inforApi.getAddresses();
+      const mappedAddresses = (addressesRes.data.data || []).map(mapAddress);
+      setUser((prev) =>
+        prev
+          ? {
+              ...prev,
+              addresses: mappedAddresses,
+            }
+          : prev,
+      );
+      toast.success("Đã xóa địa chỉ");
+    } catch {
+      toast.error("Không thể xóa địa chỉ");
+    }
   };
 
   if (!user) {
     return (
-      <div className="mx-auto w-full max-w-3xl rounded-2xl border border-slate-200 bg-white p-8 shadow-sm">
-        <p className="text-center text-sm text-slate-600">
-          Đang tải thông tin tài khoản...
-        </p>
+      <div className="flex justify-center rounded-lg bg-white p-12 shadow-md">
+        <div className="text-center">
+          <div className="mx-auto inline-block h-8 w-8 animate-spin rounded-full border-b-2 border-blue-600" />
+          <p className="mt-3 text-sm text-gray-600">
+            Đang tải thông tin tài khoản...
+          </p>
+        </div>
       </div>
     );
   }
 
   return (
-    <div className="mx-auto w-full max-w-4xl rounded-3xl border border-slate-200 bg-slate-50 p-4 sm:p-6">
-      <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
-        <h2 className="text-2xl font-bold text-slate-900">
-          Thông tin tài khoản
-        </h2>
-        <p className="mt-1 text-sm text-slate-600">
-          Quản lý ảnh đại diện, tên hiển thị và danh sách địa chỉ giao hàng.
-        </p>
+    <>
+      <section className="rounded-lg bg-white p-6 shadow-md">
+        <h2 className="text-lg font-semibold text-gray-900">Hồ sơ cá nhân</h2>
 
-        <div className="mt-6 flex flex-col gap-6 lg:flex-row lg:items-start">
-          <div className="flex flex-col items-center rounded-2xl border border-slate-200 bg-slate-50 p-4 lg:w-72">
+        <div className="mt-6 flex flex-col gap-6 md:flex-row md:items-start">
+          <div className="flex flex-col items-center md:w-48 md:flex-shrink-0">
             <div className="relative group">
               <img
                 src={
@@ -264,7 +302,7 @@ const UserForm: React.FC = () => {
                     encodeURIComponent(user.name)
                 }
                 alt="Ảnh đại diện người dùng"
-                className="h-28 w-28 cursor-pointer rounded-full border border-slate-200 object-cover transition-opacity duration-200 group-hover:opacity-85"
+                className="h-28 w-28 cursor-pointer rounded-full border-2 border-gray-200 object-cover transition-opacity duration-200 group-hover:opacity-90"
                 onClick={() => document.getElementById("avatarInput")?.click()}
                 title="Nhấn để đổi ảnh đại diện"
               />
@@ -276,34 +314,44 @@ const UserForm: React.FC = () => {
                 className="hidden"
               />
               <button
-                onClick={handleDeleteAvatar}
-                className="absolute bottom-0 right-0 cursor-pointer rounded-full bg-rose-500 px-2 py-1 text-xs font-medium text-white shadow-sm transition-colors duration-200 hover:bg-rose-600"
-                title="Xóa avatar"
                 type="button"
+                onClick={() => document.getElementById("avatarInput")?.click()}
+                className="absolute bottom-0 right-0 flex h-8 w-8 cursor-pointer items-center justify-center rounded-full bg-blue-600 text-white shadow-md transition-colors duration-200 hover:bg-blue-700"
+                title="Đổi ảnh đại diện"
               >
-                Xóa
+                <FaCamera className="text-sm" />
               </button>
             </div>
-            <p className="mt-3 text-xs text-slate-500">
-              Nhấn vào ảnh để thay đổi avatar
-            </p>
+            {/* {user.avatarUrl && (
+              <button
+                type="button"
+                onClick={handleDeleteAvatar}
+                className="mt-3 flex cursor-pointer items-center gap-1 text-xs font-medium text-red-600 transition-colors duration-200 hover:text-red-700"
+              >
+                <FaTrash className="text-xs" />
+                Xóa ảnh
+              </button>
+            )} */}
+            {/* <p className="mt-2 text-center text-xs text-gray-500">
+              Nhấn ảnh hoặc biểu tượng máy ảnh để đổi avatar
+            </p> */}
           </div>
 
-          <div className="w-full rounded-2xl border border-slate-200 bg-white p-4 sm:p-5">
+          <div className="flex-1 border-t border-gray-100 pt-6 md:border-t-0 md:border-l md:pl-6 md:pt-0">
             {isEditingName ? (
               <form
                 onSubmit={handleUpdateName}
                 className="flex flex-col gap-3 sm:flex-row sm:items-end"
               >
                 <label className="flex-1">
-                  <span className="mb-1 block text-sm font-medium text-slate-700">
+                  <span className="mb-1 block text-sm font-medium text-gray-700">
                     Tên hiển thị
                   </span>
                   <input
                     type="text"
                     value={editName}
                     onChange={(e) => setEditName(e.target.value)}
-                    className="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm text-slate-900 outline-none transition-colors duration-200 placeholder:text-slate-400 focus:border-blue-500"
+                    className={inputClassName}
                     autoFocus
                     autoComplete="name"
                   />
@@ -311,13 +359,13 @@ const UserForm: React.FC = () => {
                 <div className="flex gap-2">
                   <button
                     type="submit"
-                    className="cursor-pointer rounded-xl bg-blue-600 px-4 py-2 text-sm font-medium text-white transition-colors duration-200 hover:bg-blue-700"
+                    className="cursor-pointer rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white transition-colors duration-200 hover:bg-blue-700"
                   >
-                    Lưu tên
+                    Lưu
                   </button>
                   <button
                     type="button"
-                    className="cursor-pointer rounded-xl border border-slate-300 bg-white px-4 py-2 text-sm font-medium text-slate-700 transition-colors duration-200 hover:bg-slate-100"
+                    className="cursor-pointer rounded-lg border border-gray-300 bg-white px-4 py-2 text-sm font-medium text-gray-700 transition-colors duration-200 hover:bg-gray-50"
                     onClick={() => {
                       setEditName(user.name);
                       setIsEditingName(false);
@@ -328,37 +376,47 @@ const UserForm: React.FC = () => {
                 </div>
               </form>
             ) : (
-              <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+              <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
                 <div>
-                  <p className="text-lg font-semibold text-slate-900">
+                  <p className="text-xs font-medium uppercase tracking-wide text-gray-500">
+                    Tên hiển thị
+                  </p>
+                  <p className="mt-1 text-xl font-semibold text-gray-900">
                     {user.name}
                   </p>
-                  <p className="text-sm text-slate-600">{user.email}</p>
+                  <p className="mt-2 text-xs font-medium uppercase tracking-wide text-gray-500">
+                    Email
+                  </p>
+                  <p className="mt-1 text-sm text-gray-600">{user.email}</p>
                 </div>
                 <button
                   type="button"
-                  className="cursor-pointer rounded-xl bg-blue-50 px-4 py-2 text-sm font-medium text-blue-700 transition-colors duration-200 hover:bg-blue-100"
+                  className="inline-flex cursor-pointer items-center gap-2 self-start rounded-lg border border-blue-200 bg-blue-50 px-4 py-2 text-sm font-medium text-blue-700 transition-colors duration-200 hover:bg-blue-100"
                   onClick={() => setIsEditingName(true)}
                 >
+                  <FaPen className="text-xs" />
                   Chỉnh sửa tên
                 </button>
               </div>
             )}
           </div>
         </div>
-      </div>
+      </section>
 
-      <div className="mt-5 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
-        <div className="mb-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-          <h3 className="text-lg font-semibold text-slate-900">
-            Địa chỉ giao hàng
-          </h3>
+      <section className="mt-6 rounded-lg bg-white p-6 shadow-md">
+        <div className="mb-5 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+          <div className="flex items-center gap-2">
+            <FaMapMarkerAlt className="text-blue-600" />
+            <h2 className="text-lg font-semibold text-gray-900">
+              Địa chỉ giao hàng
+            </h2>
+          </div>
           <button
-            className="cursor-pointer rounded-xl bg-blue-600 px-4 py-2 text-sm font-medium text-white transition-colors duration-200 hover:bg-blue-700"
+            className="cursor-pointer self-start rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white transition-colors duration-200 hover:bg-blue-700"
             onClick={() => setIsAddModalOpen(true)}
             type="button"
           >
-            Thêm địa chỉ
+            + Thêm địa chỉ
           </button>
         </div>
 
@@ -367,30 +425,34 @@ const UserForm: React.FC = () => {
             {user.addresses.map((addr) => (
               <li
                 key={addr._id}
-                className={`rounded-2xl border p-4 transition-colors duration-200 ${
+                className={`rounded-lg border p-4 transition-colors duration-200 ${
                   addr.isDefault
-                    ? "border-emerald-300 bg-emerald-50"
-                    : "border-slate-200 bg-white"
+                    ? "border-blue-200 bg-blue-50"
+                    : "border-gray-200 bg-white hover:border-gray-300"
                 }`}
               >
                 <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
                   <div>
-                    <p className="text-sm font-semibold text-slate-900">
-                      {addr.fullName} - {addr.phone}
-                    </p>
-                    <p className="mt-1 text-sm text-slate-600">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <p className="text-sm font-semibold text-gray-900">
+                        {addr.fullName}
+                      </p>
+                      <span className="text-gray-400">|</span>
+                      <p className="text-sm text-gray-700">{addr.phone}</p>
+                      {addr.isDefault && (
+                        <span className="inline-flex rounded-full bg-blue-100 px-2 py-0.5 text-xs font-medium text-blue-700">
+                          Mặc định
+                        </span>
+                      )}
+                    </div>
+                    <p className="mt-2 text-sm leading-relaxed text-gray-600">
                       {addr.addressDetail}, {addr.ward}, {addr.district},{" "}
                       {addr.province}
                     </p>
-                    {addr.isDefault && (
-                      <span className="mt-2 inline-flex rounded-full bg-emerald-100 px-2 py-1 text-xs font-medium text-emerald-700">
-                        Mặc định
-                      </span>
-                    )}
                   </div>
-                  <div className="flex items-center gap-3">
+                  <div className="flex items-center gap-2 self-start">
                     <button
-                      className="cursor-pointer text-sm font-medium text-blue-600 transition-colors duration-200 hover:text-blue-700"
+                      className="cursor-pointer rounded-lg border border-gray-300 bg-white px-3 py-1.5 text-sm font-medium text-gray-700 transition-colors duration-200 hover:bg-gray-50"
                       onClick={() => {
                         setEditingAddress(addr);
                         setIsModalOpen(true);
@@ -400,7 +462,7 @@ const UserForm: React.FC = () => {
                       Sửa
                     </button>
                     <button
-                      className="cursor-pointer text-sm font-medium text-rose-600 transition-colors duration-200 hover:text-rose-700"
+                      className="cursor-pointer rounded-lg border border-red-200 bg-red-50 px-3 py-1.5 text-sm font-medium text-red-600 transition-colors duration-200 hover:bg-red-100"
                       onClick={() => handleDeleteAddress(addr._id)}
                       type="button"
                     >
@@ -412,21 +474,31 @@ const UserForm: React.FC = () => {
             ))}
           </ul>
         ) : (
-          <div className="rounded-2xl border border-dashed border-slate-300 bg-slate-50 p-6 text-center text-sm text-slate-600">
-            Chưa có địa chỉ nào. Hãy thêm địa chỉ để thanh toán nhanh hơn.
+          <div className="rounded-lg border border-dashed border-gray-300 bg-gray-50 p-8 text-center">
+            <FaMapMarkerAlt className="mx-auto text-2xl text-gray-400" />
+            <p className="mt-3 text-sm text-gray-600">
+              Chưa có địa chỉ nào. Hãy thêm địa chỉ để thanh toán nhanh hơn.
+            </p>
+            <button
+              type="button"
+              onClick={() => setIsAddModalOpen(true)}
+              className="mt-4 cursor-pointer rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white transition-colors duration-200 hover:bg-blue-700"
+            >
+              Thêm địa chỉ đầu tiên
+            </button>
           </div>
         )}
-      </div>
+      </section>
 
       {isModalOpen && editingAddress && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/45 p-4"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4"
           role="dialog"
           aria-modal="true"
           aria-label="Chỉnh sửa địa chỉ"
         >
-          <div className="w-full max-w-xl rounded-2xl border border-slate-200 bg-white p-5 shadow-lg sm:p-6">
-            <h3 className="text-lg font-semibold text-slate-900">
+          <div className="w-full max-w-xl rounded-lg bg-white p-6 shadow-xl">
+            <h3 className="text-lg font-semibold text-gray-900">
               Chỉnh sửa địa chỉ
             </h3>
             <form
@@ -441,7 +513,7 @@ const UserForm: React.FC = () => {
             >
               {ADDRESS_FIELDS.map(({ key, label }) => (
                 <label key={key} className="block">
-                  <span className="mb-1 block text-sm font-medium text-slate-700">
+                  <span className="mb-1 block text-sm font-medium text-gray-700">
                     {label}
                   </span>
                   <input
@@ -454,13 +526,13 @@ const UserForm: React.FC = () => {
                         [key]: e.target.value,
                       })
                     }
-                    className="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm text-slate-900 outline-none transition-colors duration-200 placeholder:text-slate-400 focus:border-blue-500"
+                    className={inputClassName}
                     autoComplete={getAddressAutoComplete(key)}
                   />
                 </label>
               ))}
 
-              <label className="flex items-center gap-2 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2">
+              <label className="flex cursor-pointer items-center gap-2 rounded-lg border border-gray-200 bg-gray-50 px-3 py-2">
                 <input
                   type="checkbox"
                   checked={editingAddress.isDefault}
@@ -471,20 +543,20 @@ const UserForm: React.FC = () => {
                     })
                   }
                 />
-                <span className="text-sm text-slate-700">Đặt làm mặc định</span>
+                <span className="text-sm text-gray-700">Đặt làm mặc định</span>
               </label>
 
               <div className="flex justify-end gap-2 pt-2">
                 <button
                   type="button"
                   onClick={() => setIsModalOpen(false)}
-                  className="cursor-pointer rounded-xl border border-slate-300 bg-white px-4 py-2 text-sm font-medium text-slate-700 transition-colors duration-200 hover:bg-slate-100"
+                  className="cursor-pointer rounded-lg border border-gray-300 bg-white px-4 py-2 text-sm font-medium text-gray-700 transition-colors duration-200 hover:bg-gray-50"
                 >
                   Hủy
                 </button>
                 <button
                   type="submit"
-                  className="cursor-pointer rounded-xl bg-blue-600 px-4 py-2 text-sm font-medium text-white transition-colors duration-200 hover:bg-blue-700"
+                  className="cursor-pointer rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white transition-colors duration-200 hover:bg-blue-700"
                 >
                   Lưu địa chỉ
                 </button>
@@ -496,19 +568,19 @@ const UserForm: React.FC = () => {
 
       {isAddModalOpen && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/45 p-4"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4"
           role="dialog"
           aria-modal="true"
           aria-label="Thêm địa chỉ mới"
         >
-          <div className="w-full max-w-xl rounded-2xl border border-slate-200 bg-white p-5 shadow-lg sm:p-6">
-            <h3 className="text-lg font-semibold text-slate-900">
+          <div className="w-full max-w-xl rounded-lg bg-white p-6 shadow-xl">
+            <h3 className="text-lg font-semibold text-gray-900">
               Thêm địa chỉ mới
             </h3>
             <form onSubmit={handleAddAddress} className="mt-4 space-y-3">
               {ADDRESS_FIELDS.map(({ key, label }) => (
                 <label key={key} className="block">
-                  <span className="mb-1 block text-sm font-medium text-slate-700">
+                  <span className="mb-1 block text-sm font-medium text-gray-700">
                     {label}
                   </span>
                   <input
@@ -521,13 +593,13 @@ const UserForm: React.FC = () => {
                         [key]: e.target.value,
                       })
                     }
-                    className="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm text-slate-900 outline-none transition-colors duration-200 placeholder:text-slate-400 focus:border-blue-500"
+                    className={inputClassName}
                     autoComplete={getAddressAutoComplete(key)}
                   />
                 </label>
               ))}
 
-              <label className="flex items-center gap-2 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2">
+              <label className="flex cursor-pointer items-center gap-2 rounded-lg border border-gray-200 bg-gray-50 px-3 py-2">
                 <input
                   type="checkbox"
                   checked={newAddress.isDefault}
@@ -538,20 +610,20 @@ const UserForm: React.FC = () => {
                     })
                   }
                 />
-                <span className="text-sm text-slate-700">Đặt làm mặc định</span>
+                <span className="text-sm text-gray-700">Đặt làm mặc định</span>
               </label>
 
               <div className="flex justify-end gap-2 pt-2">
                 <button
                   type="button"
                   onClick={() => setIsAddModalOpen(false)}
-                  className="cursor-pointer rounded-xl border border-slate-300 bg-white px-4 py-2 text-sm font-medium text-slate-700 transition-colors duration-200 hover:bg-slate-100"
+                  className="cursor-pointer rounded-lg border border-gray-300 bg-white px-4 py-2 text-sm font-medium text-gray-700 transition-colors duration-200 hover:bg-gray-50"
                 >
                   Hủy
                 </button>
                 <button
                   type="submit"
-                  className="cursor-pointer rounded-xl bg-blue-600 px-4 py-2 text-sm font-medium text-white transition-colors duration-200 hover:bg-blue-700"
+                  className="cursor-pointer rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white transition-colors duration-200 hover:bg-blue-700"
                 >
                   Thêm địa chỉ
                 </button>
@@ -560,7 +632,7 @@ const UserForm: React.FC = () => {
           </div>
         </div>
       )}
-    </div>
+    </>
   );
 };
 

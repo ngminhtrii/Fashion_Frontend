@@ -44,7 +44,7 @@ const UserSessionsPage: React.FC = () => {
                       gap: "12px",
                     }}
                   >
-                    <SecurityScanOutlined style={{ color: "#1890ff" }} />
+                    {/* <SecurityScanOutlined style={{ color: "#1890ff" }} /> */}
                     Bảo mật tài khoản
                   </Title>
                   <Text type="secondary">
