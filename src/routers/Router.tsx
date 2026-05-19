@@ -13,6 +13,9 @@ import Dashboard from "../pages/admin/dashboard/Dashboard";
 import ListCustomerPage from "../pages/admin/user/CustomerPage";
 import ListCategoriesPage from "../pages/admin/category/CategoriesPage";
 import HomepageSettingsPage from "../pages/admin/site/HomepageSettingsPage";
+import BlogArticlesPage from "../pages/admin/blog/BlogArticlesPage";
+import BlogArticleEditorPage from "../pages/admin/blog/BlogArticleEditorPage";
+import BlogArticlePage from "../pages/main/blog/BlogArticlePage";
 import ListOrderPage from "../pages/admin/order/OrderPage";
 import CartPage from "../pages/main/cart/CartPage";
 import UserInformationPage from "../pages/main/user/UserInformationPage";
@@ -74,6 +77,9 @@ const AppRouter = () => {
         <Route path="users" element={<ListCustomerPage />} />
         <Route path="categories" element={<ListCategoriesPage />} />
         <Route path="homepage" element={<HomepageSettingsPage />} />
+        <Route path="blog" element={<BlogArticlesPage />} />
+        <Route path="blog/new" element={<BlogArticleEditorPage />} />
+        <Route path="blog/:id" element={<BlogArticleEditorPage />} />
         <Route path="brand" element={<BrandPage />} />
         <Route path="color" element={<ColorPage />} />
         <Route path="size" element={<SizePage />} />
@@ -83,6 +89,7 @@ const AppRouter = () => {
       {/* Main layout routes - sử dụng MainLayout với MainNavbar */}
       <Route path="/" element={<MainLayout />}>
         <Route path="" element={<FashionLandingPage />} />
+        <Route path="blog/:slug" element={<BlogArticlePage />} />
         <Route path="products" element={<ProductListPage />} />
         <Route path="product/:slug" element={<ProductDetailPage />} />
         <Route path="coupons" element={<CouponsPage />} />

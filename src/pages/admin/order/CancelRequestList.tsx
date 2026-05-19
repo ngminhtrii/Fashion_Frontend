@@ -188,7 +188,7 @@ const CancelRequestList: React.FC = () => {
               ) : (
                 filteredRequests.map((req) => (
                   <tr
-                    key={req._id}
+                    key={req.id}
                     className="transition-colors duration-150 hover:bg-slate-50/80"
                   >
                     <td className="whitespace-nowrap px-4 py-3 font-mono text-xs text-slate-800">
@@ -231,14 +231,14 @@ const CancelRequestList: React.FC = () => {
                           <button
                             type="button"
                             className="cursor-pointer rounded-lg bg-emerald-600 px-3 py-1.5 text-xs font-medium text-white shadow-sm transition-colors duration-200 hover:bg-emerald-700"
-                            onClick={() => void handleApprove(req._id)}
+                            onClick={() => void handleApprove(req.id)}
                           >
                             Duyệt
                           </button>
                           <button
                             type="button"
                             className="cursor-pointer rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-medium text-slate-800 transition-colors duration-200 hover:bg-slate-50"
-                            onClick={() => void handleReject(req._id)}
+                            onClick={() => void handleReject(req.id)}
                           >
                             Từ chối
                           </button>

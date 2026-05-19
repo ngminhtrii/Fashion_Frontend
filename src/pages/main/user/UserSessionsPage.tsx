@@ -1,10 +1,6 @@
 import React, { useState } from "react";
 import { Button, Card, Typography, Space, Divider } from "antd";
-import {
-  DesktopOutlined,
-  SecurityScanOutlined,
-  InfoCircleOutlined,
-} from "@ant-design/icons";
+import { DesktopOutlined, InfoCircleOutlined } from "@ant-design/icons";
 import UserSessions from "./components/UserSessions";
 import Sidebar from "./components/Sidebar";
 

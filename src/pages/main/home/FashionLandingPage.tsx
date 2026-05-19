@@ -21,6 +21,8 @@ import type { HomepageSettings } from "../../../models/homepage-settings.model";
 import { homepageSettingsApi } from "../../../repositories/homepage-settings.repository";
 import OptimizedBannerImg from "../../../components/media/OptimizedBannerImg";
 import AiRecommendationsSection from "../../../components/ai/AiRecommendationsSection";
+import { blogPublicApi } from "../../../repositories/blog.repository";
+import type { BlogNewsCard } from "../../../models/blog.model";
 
 const FashionLandingPage: React.FC = () => {
   const navigate = useNavigate();
@@ -35,9 +37,14 @@ const FashionLandingPage: React.FC = () => {
     useState<HomepageSettings | null>(null);
   const [isLoadingHomepage, setIsLoadingHomepage] = useState<boolean>(true);
   const [homepageError, setHomepageError] = useState<string | null>(null);
+  const [fashionNews, setFashionNews] = useState<BlogNewsCard[]>([]);
+  const [isLoadingNews, setIsLoadingNews] = useState<boolean>(true);
+  const [newsError, setNewsError] = useState<string | null>(null);
+  const [trendingKeywords, setTrendingKeywords] = useState<string[]>(
+    fashionHomeMockData.icondenimStyle.trendingKeywords,
+  );
 
   const policyIcons = [FiTruck, FiRefreshCw, FiCreditCard, FiPhoneCall];
-  const fashionNews = [...featuredProducts, ...newArrivals].slice(0, 3);
 
   const formatNewsDate = (date?: string) => {
     if (!date) return "";
@@ -88,6 +95,37 @@ const FashionLandingPage: React.FC = () => {
     return () => {
       cancelled = true;
       document.removeEventListener("visibilitychange", onVisibility);
+    };
+  }, []);
+
+  useEffect(() => {
+    let cancelled = false;
+    const loadFashionNews = async () => {
+      try {
+        setIsLoadingNews(true);
+        setNewsError(null);
+        const [news, keywords] = await Promise.all([
+          blogPublicApi.getFashionNews(3),
+          blogPublicApi.getTrendingKeywords().catch(() => []),
+        ]);
+        if (!cancelled) {
+          setFashionNews(news);
+          if (keywords.length) {
+            setTrendingKeywords(keywords.map((k) => k.keyword));
+          }
+        }
+      } catch {
+        if (!cancelled) {
+          setNewsError("Không tải được tin thời trang");
+          setFashionNews([]);
+        }
+      } finally {
+        if (!cancelled) setIsLoadingNews(false);
+      }
+    };
+    void loadFashionNews();
+    return () => {
+      cancelled = true;
     };
   }, []);
 
@@ -472,47 +510,45 @@ const FashionLandingPage: React.FC = () => {
               Cập nhật xu hướng và cảm hứng phối đồ mỗi tuần.
             </p>
           </div>
-          {isLoadingProducts ? (
+          {isLoadingNews ? (
             <div className="text-center py-8 text-stone-500">
               Đang tải tin...
             </div>
-          ) : productsError ? (
-            <div className="text-center py-8 text-red-500">{productsError}</div>
+          ) : newsError ? (
+            <div className="text-center py-8 text-red-500">{newsError}</div>
           ) : fashionNews.length === 0 ? (
             <div className="text-center py-8 text-stone-500">
-              Chưa có tin thời trang
+              Chưa có tin thời trang.
             </div>
           ) : (
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
               {fashionNews.map((item) => {
                 const thumbnail =
-                  item.images?.find((img) => img.isMain)?.url ||
-                  item.images?.[0]?.url ||
-                  item.mainImage ||
-                  "https://via.placeholder.com/800x450?text=Fashion";
-                const excerpt =
-                  item.description?.trim().slice(0, 120) ||
-                  "Khám phá thêm xu hướng thời trang mới nhất từ bộ sưu tập của chúng tôi.";
+                  item.coverImageUrl ||
+                  "https://images.unsplash.com/photo-1516826957135-700dedea698c?auto=format&fit=crop&w=900&q=80";
 
                 return (
                   <article
                     key={item.id}
                     className="bg-stone-50 border border-stone-200 rounded-xl overflow-hidden cursor-pointer transition-colors duration-200 hover:border-stone-400"
-                    onClick={() => navigate(`/product/${item.slug || item.id}`)}
+                    onClick={() => navigate(`/blog/${item.slug}`)}
                   >
                     <img
                       src={thumbnail}
-                      alt={item.name}
+                      alt={item.title}
                       className="w-full h-44 object-cover"
                     />
                     <div className="p-5">
                       <p className="text-xs text-stone-500">
-                        {formatNewsDate(item.createdAt)}
+                        {formatNewsDate(item.publishedAt)}
+                        {/* {item.readTimeMinutes ? ` · ${item.readTimeMinutes} phút` : ""} */}
                       </p>
                       <h3 className="mt-2 font-semibold text-stone-900 leading-snug">
-                        {item.name}
+                        {item.title}
                       </h3>
-                      <p className="text-sm text-stone-600 mt-2">{excerpt}</p>
+                      <p className="text-sm text-stone-600 mt-2 line-clamp-3">
+                        {item.excerpt}
+                      </p>
                       <p className="mt-4 inline-flex items-center gap-1 text-sm font-semibold text-stone-800">
                         Đọc thêm <FiArrowRight />
                       </p>
@@ -530,16 +566,14 @@ const FashionLandingPage: React.FC = () => {
           Từ khóa nổi bật hôm nay
         </h3>
         <div className="flex flex-wrap gap-2">
-          {fashionHomeMockData.icondenimStyle.trendingKeywords.map(
-            (keyword) => (
-              <span
-                key={keyword}
-                className="px-3 py-1.5 bg-white border border-stone-200 rounded-full text-sm text-stone-700 cursor-pointer transition-colors duration-200 hover:bg-stone-900 hover:text-white"
-              >
-                {keyword}
-              </span>
-            ),
-          )}
+          {trendingKeywords.map((keyword) => (
+            <span
+              key={keyword}
+              className="px-3 py-1.5 bg-white border border-stone-200 rounded-full text-sm text-stone-700 cursor-pointer transition-colors duration-200 hover:bg-stone-900 hover:text-white"
+            >
+              {keyword}
+            </span>
+          ))}
         </div>
       </section>
     </div>

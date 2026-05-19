@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { FaCamera, FaMapMarkerAlt, FaPen, FaTrash } from "react-icons/fa";
+import { FaCamera, FaMapMarkerAlt, FaPen } from "react-icons/fa";
 import toast from "react-hot-toast";
 import type { AddressResponse } from "../../../../models/response/address-response.model";
 import type { ProfileResponse } from "../../../../models/response/profile-response.model";

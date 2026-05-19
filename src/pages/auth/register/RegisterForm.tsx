@@ -13,11 +13,7 @@ const RegisterForm: React.FC = () => {
   const handleRegister = async () => {
     setLoading(true);
     try {
-      const response = await registerUser(
-        registerName,
-        registerEmail,
-        registerPassword,
-      );
+      await registerUser(registerName, registerEmail, registerPassword);
 
       toast.success("Đăng ký thành công! Vui lòng kiểm tra email để xác thực.");
       navigate("/otp-verification", {

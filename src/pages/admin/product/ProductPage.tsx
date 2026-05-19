@@ -85,7 +85,7 @@ const ProductPage = () => {
         const matchesSearch = query
           ? [product.name, product.description, categoryName, brandName]
               .filter(Boolean)
-              .some((value) => value.toLowerCase().includes(query))
+              .some((value) => (value ?? "").toLowerCase().includes(query))
           : true;
         const matchesCategory = filterCategory
           ? product.categoryId === filterCategory
