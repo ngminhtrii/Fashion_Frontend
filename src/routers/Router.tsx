@@ -1,4 +1,4 @@
-import { Route, Routes } from "react-router-dom";
+import { Navigate, Route, Routes } from "react-router-dom";
 import OrderConfirmationPage from "../pages/main/order/OrderConfirmationPage";
 import ProductDetailPage from "../pages/main/product/ProductDetailPage";
 import ProductListPage from "../pages/main/HomePage";
@@ -26,7 +26,7 @@ import DiscountPage from "../pages/admin/discount/DiscountPage";
 import BrandPage from "../pages/admin/brand/BrandPage";
 import ColorPage from "../pages/admin/color/ColorPage";
 import SizePage from "../pages/admin/size/SizePage";
-import PaymentStatusPage from "../pages/main/order/PaymentStatusPage";
+import VnpayReturnPage from "../pages/main/order/VnpayReturnPage";
 import AdminProductDetailPage from "../pages/admin/product/AdminProductDetailPage";
 import AuthGuard from "../pages/auth/AuthGuard";
 import CouponsPage from "../pages/main/coupons/Coupons";
@@ -44,6 +44,15 @@ const AppRouter = () => {
       <Route path="/otp-verification" element={<OTPVerificationPage />} />
       <Route path="/forgotpassword" element={<ForgotPasswordPage />} />
       <Route path="/reset-password/:token" element={<ResetPasswordPage />} />
+      <Route path="/payment/vnpay-return" element={<VnpayReturnPage />} />
+      <Route
+        path="/payment/status"
+        element={<Navigate to="/payment/vnpay-return" replace />}
+      />
+      <Route
+        path="/payment/result"
+        element={<Navigate to="/payment/vnpay-return" replace />}
+      />
 
       {/* Admin routes - sử dụng AdminLayout */}
       <Route
@@ -174,8 +183,6 @@ const AppRouter = () => {
             </AuthGuard>
           }
         />
-        <Route path="payment/status" element={<PaymentStatusPage />} />
-        <Route path="payment/result" element={<PaymentStatusPage />} />
       </Route>
     </Routes>
   );

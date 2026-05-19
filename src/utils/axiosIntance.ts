@@ -195,8 +195,8 @@ axiosInstanceAuth.interceptors.response.use(
       const skipToastUrls = [
         "/api/v1/auth/login",
         "/api/v1/auth/logout",
-        "/api/v1/orders/vnpay/callback",
-        "/api/v1/orders/vnpay/ipn",
+        "/api/v1/payment/vnpay/verify",
+        "/api/v1/payment/vnpay-ipn",
       ];
 
       const shouldSkipToast =

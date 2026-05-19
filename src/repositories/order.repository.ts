@@ -2,6 +2,7 @@ import type { CancelOrderRequest } from "../models/request/cancel-order-request.
 import type { CreateOrderRequest } from "../models/request/create-order-request.model";
 import type { OrderQuery } from "../models/request/order-query-request.model";
 import type { VnpayCallbackParams } from "../models/request/vnpay-callback-params.model";
+import type { VnpayVerifyResponse } from "../models/response/vnpay-verify-response.model";
 import type {
   CancelOrderResponse,
   CancelRequestsResponse,
@@ -216,29 +217,20 @@ export const adminOrderService = {
     ),
 };
 
+const PAYMENT = "/api/v1/payment";
+
 export const paymentService = {
-  /**
-   * Callback thanh toán VNPay
-   * @param params - Các tham số query
-   * @returns Thanh toán VNPay
-   */
+  verifyVnpay: (
+    params: Record<string, string>,
+  ): Promise<{ data: VnpayVerifyResponse }> =>
+    axiosInstance.get(`${PAYMENT}/vnpay/verify`, { params }),
+
+  /** @deprecated VNPAY redirects to frontend; IPN updates DB on server */
   vnpayCallback: (
     params: VnpayCallbackParams,
   ): Promise<{ data: VnpayResponse }> =>
     axiosInstance.get(`${ORDERS}/vnpay/callback`, { params }),
 
-  /**
-   * IPN thanh toán VNPay
-   * @param data - Dữ liệu IPN thanh toán VNPay
-   * @returns Thanh toán VNPay
-   */
   vnpayIpn: (data: VnpayCallbackParams): Promise<{ data: VnpayResponse }> =>
-    axiosInstance.post(`${ORDERS}/vnpay/ipn`, data),
-
-  /**
-   * Callback thanh toán VNPay test
-   * @returns Thanh toán VNPay test
-   */
-  testVnpayCallback: (): Promise<{ data: VnpayResponse }> =>
-    axiosInstance.get(`${ORDERS}/vnpay/test-callback`),
+    axiosInstance.post(`${PAYMENT}/vnpay-ipn`, data),
 };
