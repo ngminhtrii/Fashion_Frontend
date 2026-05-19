@@ -96,7 +96,6 @@ const MainNavbar = () => {
             setShowSuggestions(true);
           }
         } catch (error) {
-          console.error("Error fetching suggestions:", error);
           setSuggestions([]);
         } finally {
           setLoading(false);

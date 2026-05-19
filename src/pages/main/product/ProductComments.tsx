@@ -25,7 +25,6 @@ const ProductComments: React.FC<ProductCommentsProps> = ({ productId }) => {
         const res = await reviewApi.getReviewsByProduct(productId);
         setReviews(res.data.data || []);
       } catch (error) {
-        console.error("Error fetching reviews:", error);
         setReviews([]);
       } finally {
         setLoading(false);
@@ -45,10 +44,7 @@ const ProductComments: React.FC<ProductCommentsProps> = ({ productId }) => {
     try {
       const response = await reviewApi.likeReview(reviewId);
       if (response.data.success) {
-        // Cập nhật trạng thái like
         setLikedReviews((prev) => ({ ...prev, [reviewId]: !prev[reviewId] }));
-
-        // Cập nhật số lượng like trong reviews
         setReviews((prev) =>
           prev.map((review) =>
             review.id === reviewId
@@ -62,7 +58,6 @@ const ProductComments: React.FC<ProductCommentsProps> = ({ productId }) => {
         );
       }
     } catch (error) {
-      console.error("Error liking review:", error);
       toast.error("Không thể thích đánh giá này");
     } finally {
       setLikeLoading((prev) => ({ ...prev, [reviewId]: false }));
@@ -94,7 +89,6 @@ const ProductComments: React.FC<ProductCommentsProps> = ({ productId }) => {
     );
   }
 
-  // Hiển thị danh sách đánh giá
   return (
     <div className="bg-white rounded-xl shadow-sm overflow-hidden">
       {/* Header Section */}

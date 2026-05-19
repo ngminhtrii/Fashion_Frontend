@@ -2,7 +2,7 @@ import React, { useState } from "react";
 import Sidebar from "./components/Sidebar";
 import { useAuth } from "../../../hooks/useAuth";
 import toast from "react-hot-toast";
-import { FaEye, FaEyeSlash, FaKey } from "react-icons/fa";
+import { FaEye, FaEyeSlash } from "react-icons/fa";
 
 const UserChangePasswordPage: React.FC = () => {
   const { changePassword } = useAuth();
@@ -25,7 +25,6 @@ const UserChangePasswordPage: React.FC = () => {
       [name]: value,
     });
 
-    // Xóa lỗi khi người dùng bắt đầu nhập
     if (errors[name]) {
       setErrors({
         ...errors,
@@ -37,12 +36,10 @@ const UserChangePasswordPage: React.FC = () => {
   const validateForm = () => {
     const newErrors: Record<string, string> = {};
 
-    // Validate currentPassword
     if (!formData.currentPassword) {
       newErrors.currentPassword = "Vui lòng nhập mật khẩu hiện tại";
     }
 
-    // Validate newPassword
     if (!formData.newPassword) {
       newErrors.newPassword = "Vui lòng nhập mật khẩu mới";
     } else if (formData.newPassword.length < 8) {
@@ -57,7 +54,6 @@ const UserChangePasswordPage: React.FC = () => {
       newErrors.newPassword = "Mật khẩu mới phải khác mật khẩu hiện tại";
     }
 
-    // Validate confirmPassword
     if (!formData.confirmPassword) {
       newErrors.confirmPassword = "Vui lòng xác nhận mật khẩu";
     } else if (formData.confirmPassword !== formData.newPassword) {
@@ -81,28 +77,25 @@ const UserChangePasswordPage: React.FC = () => {
       const response = await changePassword(
         formData.currentPassword,
         formData.newPassword,
-        formData.confirmPassword
+        formData.confirmPassword,
       );
 
       if (response.success) {
         toast.success(
-          response.message || "Mật khẩu đã được thay đổi thành công"
+          response.message || "Mật khẩu đã được thay đổi thành công",
         );
 
-        // Reset form sau khi thay đổi thành công
         setFormData({
           currentPassword: "",
           newPassword: "",
           confirmPassword: "",
         });
 
-        // Đăng xuất sau vài giây vì backend cũng đã logout hết các phiên
         setTimeout(() => {
           toast.success("Hệ thống sẽ đăng xuất để áp dụng thay đổi mật khẩu");
           setTimeout(() => {
-            // Redirect to login
             window.location.href = "/login";
-          }, 5000); // 4 giây để người dùng đọc thông báo
+          }, 5000);
         }, 1000);
       }
     } catch (error: any) {
@@ -110,7 +103,6 @@ const UserChangePasswordPage: React.FC = () => {
         error.response?.data?.message || "Có lỗi xảy ra khi thay đổi mật khẩu";
       toast.error(errorMessage);
 
-      // Thêm lỗi cụ thể vào form nếu API trả về
       if (error.response?.data?.errors) {
         const apiErrors: Record<string, string> = {};
         error.response.data.errors.forEach((err: any) => {

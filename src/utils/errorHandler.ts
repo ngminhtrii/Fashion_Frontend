@@ -29,17 +29,3 @@ export const getErrorMessage = (error: any): string => {
 
   return error.message || "Đã xảy ra lỗi, vui lòng thử lại sau";
 };
-
-/**
- * Log error details to console for debugging
- * @param error - Error object
- * @param context - Where the error occurred
- */
-export const logError = (error: any, context: string): void => {
-  console.error(`Error in ${context}:`, {
-    message: error.message,
-    response: error.response?.data,
-    status: error.response?.status,
-    requestData: error.config?.data,
-  });
-};

@@ -74,7 +74,6 @@ const ProductDetailPage: React.FC = () => {
           setSimilarProducts([]);
         }
       } catch (err: unknown) {
-        console.error("Failed to fetch product detail by slug:", err);
         setError("Không thể tải chi tiết sản phẩm");
         setProduct(null);
         setSimilarProducts([]);

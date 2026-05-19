@@ -7,7 +7,6 @@ import RepayOrderModal from "./components/RepayOrderModal";
 import type { Order } from "../../../models/order/order.model";
 import type { OrderDetailResponse } from "../../../models/response/order-detail-response.model";
 import { userOrderService } from "../../../repositories/order.repository";
-// Thay đổi từ react-toastify sang react-hot-toast
 import toast from "react-hot-toast";
 import {
   FaArrowLeft,
@@ -24,21 +23,16 @@ const UserOrderDetailPage: React.FC = () => {
   const [loading, setLoading] = useState(true);
   const [cancelLoading, setCancelLoading] = useState(false);
   const [repayLoading, setRepayLoading] = useState(false);
-
-  // Modal states
   const [showCancelModal, setShowCancelModal] = useState(false);
   const [showRepayModal, setShowRepayModal] = useState(false);
-
   const fetchOrderDetail = async () => {
     if (!orderId) return;
-
     setLoading(true);
     try {
       const res = await userOrderService.getOrderById(orderId);
       const payload = res.data as OrderDetailResponse;
       setOrder(payload.data as Order);
     } catch (error: any) {
-      console.error("Lỗi khi tải chi tiết đơn hàng:", error);
       toast.error("Không thể tải chi tiết đơn hàng");
       navigate("/user-manage-order");
     } finally {
@@ -63,23 +57,22 @@ const UserOrderDetailPage: React.FC = () => {
       const response = await userOrderService.cancelOrder(
         order._id ?? order.id,
         {
-        reason: reason,
-      });
+          reason: reason,
+        },
+      );
 
-      // Hiển thị thông báo chi tiết hơn từ response
       if (response.data && response.data.success) {
         const orderNumber = order.code || orderId;
         const statusMessage =
           response.data.message ||
           "Yêu cầu hủy đơn hàng đã được gửi thành công";
 
-        // Hiển thị toast với số đơn hàng để người dùng dễ nhận biết
         toast.success(`Đơn hàng #${orderNumber}: ${statusMessage}`, {
-          duration: 5000, // Tương đương với autoClose: 5000 trong react-toastify
+          duration: 5000,
         });
       }
 
-      fetchOrderDetail(); // Refresh order data
+      fetchOrderDetail();
       setShowCancelModal(false);
     } catch (error: any) {
       const errorMessage =
@@ -107,7 +100,6 @@ const UserOrderDetailPage: React.FC = () => {
     try {
       const response = await userOrderService.repayOrder(order._id ?? order.id);
       if (response.data.data.paymentUrl) {
-        console.log("[VNPAY_FE_REDIRECT]", response.data.data.paymentUrl);
         window.location.href = response.data.data.paymentUrl;
       } else {
         toast.success("Đã gửi yêu cầu thanh toán lại");
@@ -182,7 +174,10 @@ const UserOrderDetailPage: React.FC = () => {
     if (order.payment.method !== "VNPAY") return false;
     if (order.status === "pending" && order.payment.paymentStatus === "pending")
       return true;
-    if (order.status === "cancelled" && order.payment.paymentStatus === "failed")
+    if (
+      order.status === "cancelled" &&
+      order.payment.paymentStatus === "failed"
+    )
       return true;
     return false;
   };
@@ -337,7 +332,8 @@ const UserOrderDetailPage: React.FC = () => {
                             : order.payment?.paymentStatus === "failed"
                               ? "bg-red-100 text-red-800"
                               : order.payment?.paymentStatus === "refunded" ||
-                                  order.payment?.paymentStatus === "partial_refund"
+                                  order.payment?.paymentStatus ===
+                                    "partial_refund"
                                 ? "bg-orange-100 text-orange-800"
                                 : "bg-yellow-100 text-yellow-800"
                         }`}
@@ -350,7 +346,8 @@ const UserOrderDetailPage: React.FC = () => {
                               ? "Chưa thanh toán (COD)"
                               : order.payment?.paymentStatus === "refunded"
                                 ? "Đã hoàn tiền"
-                                : order.payment?.paymentStatus === "partial_refund"
+                                : order.payment?.paymentStatus ===
+                                    "partial_refund"
                                   ? "Hoàn một phần"
                                   : "Chờ thanh toán"}
                       </span>

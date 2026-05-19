@@ -41,7 +41,6 @@ const LoginForm: React.FC = () => {
 
       navigate(finalPath);
     } catch (error: unknown) {
-      console.error("Đăng nhập thất bại:", error);
       const axiosError = error as {
         response?: {
           data?: { errors?: Array<{ msg: string }>; message?: string };

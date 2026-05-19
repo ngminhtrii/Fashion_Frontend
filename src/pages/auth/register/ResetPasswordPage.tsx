@@ -145,7 +145,6 @@ const ResetPasswordPage: React.FC = () => {
         navigate("/login");
       }, 2000);
     } catch (error: any) {
-      console.error("Reset password error:", error);
 
       // Xử lý thông báo lỗi chi tiết từ backend
       let errorMessage = "Đặt lại mật khẩu thất bại";

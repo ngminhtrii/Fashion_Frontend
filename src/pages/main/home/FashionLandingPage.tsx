@@ -156,7 +156,6 @@ const FashionLandingPage: React.FC = () => {
           setFeaturedCoupons([]);
         }
       } catch (error) {
-        console.error("Failed to fetch home products:", error);
         setProductsError("Không thể tải sản phẩm trang chủ");
         setNewArrivals([]);
         setBestSellers([]);

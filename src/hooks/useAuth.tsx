@@ -361,7 +361,6 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({
       await authService.logout();
       handleLogoutSuccess();
     } catch (error) {
-      console.error("Logout error:", error);
       handleLogoutSuccess();
     }
   }, [handleLogoutSuccess]);

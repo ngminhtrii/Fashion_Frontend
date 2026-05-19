@@ -441,7 +441,6 @@ const ProductDetail: React.FC<ProductDetailProps> = ({
             setWishlistItemId(foundItem ? getId(foundItem) : null);
           }
         } catch (error) {
-          console.error("Lỗi khi kiểm tra trạng thái wishlist:", error);
         }
       }
     };
@@ -536,7 +535,6 @@ const ProductDetail: React.FC<ProductDetailProps> = ({
         );
       }
     } catch (error: unknown) {
-      console.error("Add to cart error:", error);
       const apiError = error as ApiError;
 
       if (apiError.response?.status === 401) {
@@ -594,7 +592,6 @@ const ProductDetail: React.FC<ProductDetailProps> = ({
         toast.success("Đã thêm sản phẩm vào giỏ hàng, chuyển đến thanh toán");
       }
     } catch (error: unknown) {
-      console.error("Buy now error:", error);
       const apiError = error as ApiError;
 
       if (apiError.response?.status === 401) {
@@ -668,14 +665,12 @@ const ProductDetail: React.FC<ProductDetailProps> = ({
               setWishlistItemId(getId(newItem));
             }
           } catch (fetchError) {
-            console.error("Lỗi khi tải lại wishlist:", fetchError);
           }
 
           setIsLiked(true);
         }
       }
     } catch (error: unknown) {
-      console.error("Lỗi khi thêm/xóa wishlist:", error);
       const apiError = error as ApiError;
       const errorMessage =
         apiError.response?.data?.message || "Có lỗi xảy ra khi xử lý yêu thích";

@@ -51,7 +51,6 @@ const VariantImagesManager = ({
       setSelectedFiles(null);
       reloadImages();
     } catch (error) {
-      console.error("Upload variant images failed:", error);
       alert("Tải ảnh thất bại, vui lòng thử lại.");
     } finally {
       setIsSubmitting(false);
@@ -64,7 +63,6 @@ const VariantImagesManager = ({
       await removeVariantImages(variantId, [imageId]);
       reloadImages();
     } catch (error) {
-      console.error("Remove variant image failed:", error);
       alert("Xóa ảnh thất bại, vui lòng thử lại.");
     } finally {
       setIsSubmitting(false);
@@ -77,7 +75,6 @@ const VariantImagesManager = ({
       await setVariantMainImage(variantId, imageId);
       reloadImages();
     } catch (error) {
-      console.error("Set variant main image failed:", error);
       alert("Đặt ảnh chính thất bại, vui lòng thử lại.");
     } finally {
       setIsSubmitting(false);
@@ -106,7 +103,6 @@ const VariantImagesManager = ({
       await reorderVariantImages(variantId, imageOrders);
       reloadImages();
     } catch (error) {
-      console.error("Reorder variant images failed:", error);
       alert("Lưu thứ tự ảnh thất bại, vui lòng thử lại.");
     } finally {
       setIsSubmitting(false);

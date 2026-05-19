@@ -153,7 +153,6 @@ const AiChatWidget: React.FC = () => {
       };
       setMessages((prev) => [...prev, assistant]);
     } catch (err: unknown) {
-      console.error("[AI Chat]", err);
       const msg =
         typeof err === "object" &&
         err &&

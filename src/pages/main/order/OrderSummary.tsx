@@ -133,7 +133,6 @@ const OrderSummary: React.FC = () => {
           setPreviewData(previewRes.data.preview);
         }
       } catch (error: unknown) {
-        console.error("Lỗi khi tải giỏ hàng:", error);
         toast.error("Không thể tải thông tin giỏ hàng");
         navigate("/cart");
       } finally {
@@ -157,7 +156,6 @@ const OrderSummary: React.FC = () => {
         const defaultAddr = userAddresses.find((a) => a.isDefault);
         setAddressId(defaultAddr?._id || userAddresses[0]?._id || "");
       } catch (error: unknown) {
-        console.error("Lỗi khi tải địa chỉ:", error);
         setAddresses([]);
       }
     };
@@ -212,9 +210,7 @@ const OrderSummary: React.FC = () => {
       const res = await userOrderService.createOrder(orderData);
 
       if (res.data.success) {
-        // Nếu chọn VNPAY và có paymentUrl thì chuyển hướng
         if (paymentMethod === "VNPAY" && res.data.data?.paymentUrl) {
-          console.log("[VNPAY_FE_REDIRECT]", res.data.data.paymentUrl);
           window.location.href = res.data.data.paymentUrl;
           return;
         }

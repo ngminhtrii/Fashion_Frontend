@@ -58,7 +58,6 @@ const CreateReviewModal: React.FC<CreateReviewModalProps> = ({
 
       const response = await reviewApi.createReview(reviewData);
 
-      // Kiểm tra response structure linh hoạt hơn
       const responseData = response.data || response;
       const isSuccess = responseData.success === true;
 
@@ -73,7 +72,6 @@ const CreateReviewModal: React.FC<CreateReviewModalProps> = ({
         toast.error(errorMessage);
       }
     } catch (error: any) {
-      console.error("Lỗi khi gửi đánh giá:", error);
 
       let errorMessage = "Không thể tạo đánh giá";
 

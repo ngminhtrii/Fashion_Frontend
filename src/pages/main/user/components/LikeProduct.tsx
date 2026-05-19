@@ -27,7 +27,6 @@ const LikeProduct = () => {
           setWishlist([]);
         }
       } catch (error) {
-        console.error("Lỗi khi tải danh sách yêu thích:", error);
         setWishlist([]);
         toast.error("Không thể tải danh sách yêu thích");
       } finally {
@@ -54,7 +53,6 @@ const LikeProduct = () => {
         toast.error("Xóa sản phẩm yêu thích thất bại!");
       }
     } catch (error) {
-      console.error("Lỗi khi xóa khỏi wishlist:", error);
       toast.error("Xóa sản phẩm yêu thích thất bại!");
     } finally {
       setRemovingItems((prev) => {
@@ -128,7 +126,7 @@ const LikeProduct = () => {
                         {(
                           item.variant.priceFinal ??
                           Math.round(
-                            (item.variant.price ?? 0) *
+                            (item.variant.price as number ?? 0) *
                               (1 -
                                 (item.variant.percentDiscount ?? 0) / 100),
                           )

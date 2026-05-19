@@ -60,7 +60,6 @@ const CouponsPage: React.FC = () => {
         toast.error("Không thể tải danh sách mã giảm giá");
       }
     } catch (error: any) {
-      console.error("Error fetching coupons:", error);
       setError("Có lỗi xảy ra khi tải dữ liệu mã giảm giá");
       toast.error("Không thể tải danh sách mã giảm giá");
     } finally {
@@ -74,7 +73,6 @@ const CouponsPage: React.FC = () => {
       await navigator.clipboard.writeText(code);
       toast.success(`Đã sao chép mã: ${code}`);
     } catch (err) {
-      console.error("Failed to copy: ", err);
       toast.error("Không thể sao chép mã giảm giá");
     }
   };

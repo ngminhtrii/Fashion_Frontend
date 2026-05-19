@@ -19,7 +19,6 @@ const RegisterForm: React.FC = () => {
         registerPassword,
       );
 
-      console.log("Phản hồi từ API:", response);
       toast.success("Đăng ký thành công! Vui lòng kiểm tra email để xác thực.");
       navigate("/otp-verification", {
         state: { email: registerEmail },
@@ -31,7 +30,6 @@ const RegisterForm: React.FC = () => {
       } else if (error.message) {
         errorMessage = error.message;
       }
-      console.error("🚨 Đăng ký thất bại:", errorMessage);
       toast.error(errorMessage);
     } finally {
       setLoading(false);

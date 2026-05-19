@@ -24,7 +24,6 @@ const AdminNavbar = () => {
         navigate("/login");
       }, 500);
     } catch (error) {
-      console.error("Logout error:", error);
       setTimeout(() => {
         navigate("/login");
       }, 500);

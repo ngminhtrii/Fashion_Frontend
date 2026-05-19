@@ -73,7 +73,6 @@ const LandingPage: React.FC = () => {
       await navigator.clipboard.writeText(code);
       toast.success(`${fashionHomeMockData.toasts.couponCopiedPrefix} ${code}`);
     } catch (err) {
-      console.error("Failed to copy: ", err);
       toast.error(fashionHomeMockData.states.couponCopyErrorToast);
     }
   };

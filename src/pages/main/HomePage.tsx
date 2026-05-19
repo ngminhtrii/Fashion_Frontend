@@ -120,7 +120,6 @@ const ProductListPage: React.FC = () => {
           );
         }
       } catch (fetchError) {
-        console.error("Failed to fetch products:", fetchError);
         if (!cancelled) {
           setProducts([]);
           setTotal(0);

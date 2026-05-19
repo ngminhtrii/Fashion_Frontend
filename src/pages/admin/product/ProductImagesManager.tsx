@@ -50,7 +50,6 @@ const ProductImagesManager = ({
       setSelectedFiles(null);
       reloadImages();
     } catch (error) {
-      console.error("Upload product images failed:", error);
       alert("Tải ảnh thất bại, vui lòng thử lại.");
     } finally {
       setIsSubmitting(false);
@@ -63,7 +62,6 @@ const ProductImagesManager = ({
       await removeProductImages(productId, [imageId]);
       reloadImages();
     } catch (error) {
-      console.error("Remove product image failed:", error);
       alert("Xóa ảnh thất bại, vui lòng thử lại.");
     } finally {
       setIsSubmitting(false);
@@ -76,7 +74,6 @@ const ProductImagesManager = ({
       await setProductMainImage(productId, imageId);
       reloadImages();
     } catch (error) {
-      console.error("Set main image failed:", error);
       alert("Đặt ảnh chính thất bại, vui lòng thử lại.");
     } finally {
       setIsSubmitting(false);
@@ -104,7 +101,6 @@ const ProductImagesManager = ({
       await reorderProductImages(productId, imageOrders);
       reloadImages();
     } catch (error) {
-      console.error("Reorder product images failed:", error);
       alert("Lưu thứ tự ảnh thất bại, vui lòng thử lại.");
     } finally {
       setIsSubmitting(false);

@@ -42,7 +42,6 @@ const RevenueChart: React.FC = () => {
         setMonthlyData(response.data.data);
       }
     } catch (error) {
-      console.error("Error fetching monthly revenue:", error);
     } finally {
       setLoading(false);
     }

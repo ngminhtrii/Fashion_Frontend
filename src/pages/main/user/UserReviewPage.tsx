@@ -52,20 +52,14 @@ const UserReviewPage: React.FC = () => {
     pageSize: 10,
     total: 0,
   });
-
-  // Modal states
   const [isCreateModalVisible, setIsCreateModalVisible] = useState(false);
   const [isEditModalVisible, setIsEditModalVisible] = useState(false);
   const [selectedProduct, setSelectedProduct] =
     useState<ReviewableProduct | null>(null);
   const [selectedReview, setSelectedReview] = useState<Review | null>(null);
-
-  // Form states
   const [rating, setRating] = useState(5);
   const [content, setContent] = useState("");
   const [submitting, setSubmitting] = useState(false);
-
-  // Fetch user reviews
   const fetchUserReviews = useCallback(async (page = 1, limit = 10) => {
     try {
       setLoading(true);
@@ -95,7 +89,6 @@ const UserReviewPage: React.FC = () => {
     }
   }, []);
 
-  // Fetch reviewable products
   const fetchReviewableProducts = useCallback(async () => {
     try {
       setLoadingReviewable(true);
@@ -104,7 +97,6 @@ const UserReviewPage: React.FC = () => {
         setReviewableProducts(normalizeReviewableProducts(response.data.data));
       }
     } catch (error: unknown) {
-      console.error("Lỗi khi tải sản phẩm có thể đánh giá:", error);
       const errorMessage =
         error instanceof Error
           ? error.message
@@ -117,7 +109,6 @@ const UserReviewPage: React.FC = () => {
     }
   }, []);
 
-  // Load initial data
   useEffect(() => {
     const loadInitialData = async () => {
       setInitialLoading(true);
@@ -131,7 +122,6 @@ const UserReviewPage: React.FC = () => {
     loadInitialData();
   }, [fetchUserReviews, fetchReviewableProducts]);
 
-  // Reset form
   const resetForm = useCallback(() => {
     setRating(5);
     setContent("");
@@ -139,7 +129,6 @@ const UserReviewPage: React.FC = () => {
     setSelectedReview(null);
   }, []);
 
-  // Validate form
   const validateForm = useCallback(() => {
     if (!content.trim()) {
       message.error("Vui lòng nhập nội dung đánh giá!");
@@ -156,7 +145,6 @@ const UserReviewPage: React.FC = () => {
     return true;
   }, [content, rating]);
 
-  // Handle create review
   const handleCreateReview = useCallback(async () => {
     if (!selectedProduct) return;
     if (!validateForm()) return;
@@ -170,25 +158,19 @@ const UserReviewPage: React.FC = () => {
         content: content.trim(),
       };
 
-      console.log("Đang gửi đánh giá:", reviewData);
-
       const response = await reviewApi.createReview(reviewData);
-
-      console.log("Phản hồi từ server:", response);
 
       if (response.data.success) {
         message.success("Đánh giá sản phẩm thành công!");
         setIsCreateModalVisible(false);
         resetForm();
-        // Refresh both reviews and reviewable products
         await Promise.all([fetchUserReviews(), fetchReviewableProducts()]);
       } else {
         message.error(
-          response.data.message || "Có lỗi xảy ra khi tạo đánh giá"
+          response.data.message || "Có lỗi xảy ra khi tạo đánh giá",
         );
       }
     } catch (error: unknown) {
-      console.error("Lỗi khi gửi đánh giá:", error);
       const errorMessage =
         error instanceof Error
           ? error.message
@@ -208,7 +190,6 @@ const UserReviewPage: React.FC = () => {
     resetForm,
   ]);
 
-  // Handle update review
   const handleUpdateReview = useCallback(async () => {
     if (!selectedReview) return;
     if (!validateForm()) return;
@@ -250,7 +231,6 @@ const UserReviewPage: React.FC = () => {
     pagination,
   ]);
 
-  // Handle delete review
   const handleDeleteReview = useCallback(
     (review: Review) => {
       confirm({
@@ -282,10 +262,9 @@ const UserReviewPage: React.FC = () => {
         },
       });
     },
-    [fetchUserReviews, fetchReviewableProducts, pagination]
+    [fetchUserReviews, fetchReviewableProducts, pagination],
   );
 
-  // Handle modal close with confirmation
   const handleModalClose = useCallback(
     (modalType: "create" | "edit") => {
       if (content.trim()) {
@@ -315,10 +294,9 @@ const UserReviewPage: React.FC = () => {
         resetForm();
       }
     },
-    [content, resetForm]
+    [content, resetForm],
   );
 
-  // Open create modal
   const openCreateModal = useCallback((product: ReviewableProduct) => {
     setSelectedProduct(product);
     setRating(5);
@@ -326,7 +304,6 @@ const UserReviewPage: React.FC = () => {
     setIsCreateModalVisible(true);
   }, []);
 
-  // Open edit modal
   const openEditModal = useCallback((review: Review) => {
     setSelectedReview(review);
     setRating(review.rating);
@@ -334,15 +311,13 @@ const UserReviewPage: React.FC = () => {
     setIsEditModalVisible(true);
   }, []);
 
-  // Handle pagination change
   const handlePaginationChange = useCallback(
     (page: number, pageSize?: number) => {
       fetchUserReviews(page, pageSize || pagination.pageSize);
     },
-    [fetchUserReviews, pagination]
+    [fetchUserReviews, pagination],
   );
 
-  // Handle refresh all data
   const handleRefreshAll = useCallback(async () => {
     await Promise.all([
       fetchUserReviews(pagination.current, pagination.pageSize),
@@ -351,16 +326,11 @@ const UserReviewPage: React.FC = () => {
     message.success("Đã làm mới dữ liệu!");
   }, [fetchUserReviews, fetchReviewableProducts, pagination]);
 
-  // Get product main image helper
   const getProductImage = useCallback((product: ReviewableProduct) => {
     if (product.image) return product.image;
-
     if (product.product?.images && product.product.images.length > 0) {
-      // Try to find main image first
       const mainImage = product.product.images.find((img) => img.isMain);
       if (mainImage) return mainImage.url;
-
-      // Otherwise return first image
       return product.product.images[0].url;
     }
 
@@ -505,12 +475,12 @@ const UserReviewPage: React.FC = () => {
                                       </div>
                                       <div className="flex items-center justify-between mt-1">
                                         <div className="text-gray-500 text-xs">
-                                          {product.variant?.color?.name ?? "—"} / Size{" "}
-                                          {product.size?.value ?? "—"}
+                                          {product.variant?.color?.name ?? "—"}{" "}
+                                          / Size {product.size?.value ?? "—"}
                                         </div>
                                         <div className="text-sm font-medium text-blue-600">
                                           {new Intl.NumberFormat(
-                                            "vi-VN"
+                                            "vi-VN",
                                           ).format(product.price)}
                                           đ
                                         </div>
@@ -525,7 +495,9 @@ const UserReviewPage: React.FC = () => {
                                         <Tooltip title="Ngày nhận hàng">
                                           <span className="flex items-center">
                                             <ClockCircleOutlined className="mr-1" />
-                                            {formatDateSafe(product.deliveredAt)}
+                                            {formatDateSafe(
+                                              product.deliveredAt,
+                                            )}
                                           </span>
                                         </Tooltip>
                                       </div>
@@ -533,7 +505,7 @@ const UserReviewPage: React.FC = () => {
                                         title={`Hạn đánh giá: ${
                                           product.reviewExpiresAt
                                             ? formatDateSafe(
-                                                product.reviewExpiresAt
+                                                product.reviewExpiresAt,
                                               )
                                             : "Không giới hạn"
                                         }`}
@@ -567,7 +539,7 @@ const UserReviewPage: React.FC = () => {
                         onClick={() =>
                           fetchUserReviews(
                             pagination.current,
-                            pagination.pageSize
+                            pagination.pageSize,
                           )
                         }
                         loading={loading}
@@ -773,7 +745,8 @@ const UserReviewPage: React.FC = () => {
                           {selectedProduct.orderCode}
                         </Tag>
                         <span className="text-xs text-gray-500">
-                          Ngày giao: {formatDateSafe(selectedProduct.deliveredAt)}
+                          Ngày giao:{" "}
+                          {formatDateSafe(selectedProduct.deliveredAt)}
                         </span>
                       </div>
                     </div>
@@ -795,7 +768,7 @@ const UserReviewPage: React.FC = () => {
                     <Progress
                       percent={Math.min(
                         100,
-                        (selectedProduct.daysLeftToReview / 30) * 100
+                        (selectedProduct.daysLeftToReview / 30) * 100,
                       )}
                       size="small"
                       status="active"

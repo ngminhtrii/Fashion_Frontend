@@ -15,7 +15,6 @@ import {
   computeOrderListStatsFromOrders,
   normalizeOrderListApiRow,
 } from "../../../utils/normalize-order-list-api";
-// Thay đổi từ react-toastify sang react-hot-toast
 import toast from "react-hot-toast";
 
 function getOrderLineItems(
@@ -42,8 +41,6 @@ const UserManageOrder: React.FC = () => {
   const [activeTab, setActiveTab] = useState<string>("all");
   const [cancelLoading, setCancelLoading] = useState<string | null>(null);
   const [repayLoading, setRepayLoading] = useState<string | null>(null);
-
-  // Modal states
   const [showCancelModal, setShowCancelModal] = useState(false);
   const [selectedOrderForCancel, setSelectedOrderForCancel] =
     useState<Order | null>(null);
@@ -95,7 +92,6 @@ const UserManageOrder: React.FC = () => {
           : computeOrderListStatsFromOrders(normalized),
       );
     } catch (error) {
-      console.error("Lỗi khi tải đơn hàng:", error);
       setOrders([]);
       toast.error("Không thể tải danh sách đơn hàng");
     } finally {
@@ -127,18 +123,16 @@ const UserManageOrder: React.FC = () => {
         },
       );
 
-      // Hiển thị thông báo thành công từ response
       if (response.data && response.data.success) {
         toast.success(
           response.data.message ||
             "Yêu cầu hủy đơn hàng đã được gửi thành công",
           {
-            duration: 5000, // Tương đương với autoClose: 5000 trong react-toastify
+            duration: 5000,
           },
         );
       }
 
-      // Refresh danh sách đơn hàng
       fetchOrders(activeTab);
       setShowCancelModal(false);
       setSelectedOrderForCancel(null);
@@ -174,7 +168,6 @@ const UserManageOrder: React.FC = () => {
         selectedOrderForRepay._id ?? selectedOrderForRepay.id,
       );
       if (response.data.data.paymentUrl) {
-        console.log("[VNPAY_FE_REDIRECT]", response.data.data.paymentUrl);
         window.location.href = response.data.data.paymentUrl;
       } else {
         toast.success("Đã gửi yêu cầu thanh toán lại");
@@ -251,7 +244,6 @@ const UserManageOrder: React.FC = () => {
     if (order.payment?.method !== "VNPAY") return false;
     const ps = order.payment?.paymentStatus;
     if (order.status === "pending" && ps === "pending") return true;
-    /** API có thể trả đơn hủy nhưng thanh toán vẫn pending/unpaid (chưa hoàn tất VNPAY). */
     if (
       order.status === "cancelled" &&
       ps != null &&

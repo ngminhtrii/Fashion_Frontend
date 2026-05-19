@@ -35,7 +35,6 @@ const CouponsPage: React.FC = () => {
         toast.error("Không thể tải danh sách mã giảm giá");
       }
     } catch (error: any) {
-      console.error("Error fetching coupons:", error);
       toast.error("Có lỗi xảy ra khi tải mã giảm giá");
     } finally {
       setLoading(false);

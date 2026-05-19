@@ -71,7 +71,6 @@ const ForgotPasswordForm = () => {
         toast.error(errorMessage);
       }
     } catch (error: any) {
-      console.error("Lỗi khi gửi yêu cầu quên mật khẩu:", error);
 
       let errorMessage = "Không thể gửi yêu cầu đặt lại mật khẩu!";
       let fieldErrors: { email?: string; captcha?: string } = {};

@@ -56,7 +56,6 @@ const LikePage: React.FC = () => {
         toast.error("Không thể tải danh sách yêu thích");
       }
     } catch (error) {
-      console.error("Lỗi khi tải wishlist:", error);
       toast.error("Không thể tải danh sách yêu thích");
     } finally {
       setLoading(false);
@@ -82,7 +81,6 @@ const LikePage: React.FC = () => {
         toast.error("Xóa sản phẩm yêu thích thất bại!");
       }
     } catch (error) {
-      console.error("Lỗi khi xóa khỏi wishlist:", error);
       toast.error("Xóa sản phẩm yêu thích thất bại!");
     } finally {
       setRemovingItems((prev) => {

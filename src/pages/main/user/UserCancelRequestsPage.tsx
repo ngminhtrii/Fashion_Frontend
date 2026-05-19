@@ -1,9 +1,7 @@
 import React, { useEffect, useState } from "react";
 import Sidebar from "./components/Sidebar";
 import type { CancelRequest } from "../../../models/order/cancel-request.model";
-import {
-  userOrderService,
-} from "../../../repositories/order.repository";
+import { userOrderService } from "../../../repositories/order.repository";
 import { toast } from "react-toastify";
 import { FaCalendarAlt, FaClipboardList, FaInfoCircle } from "react-icons/fa";
 
@@ -27,7 +25,6 @@ const UserCancelRequestsPage: React.FC = () => {
       const res = await userOrderService.getUserCancelRequests(params);
       setCancelRequests(res.data.data.cancelRequests || []);
     } catch (error) {
-      console.error("Lỗi khi tải yêu cầu hủy đơn:", error);
       setCancelRequests([]);
       toast.error("Không thể tải danh sách yêu cầu hủy đơn");
     } finally {
@@ -135,7 +132,7 @@ const UserCancelRequestsPage: React.FC = () => {
             <div className="space-y-4">
               {cancelRequests.map((request) => (
                 <div
-                  key={request._id}
+                  key={request.id}
                   className="bg-white shadow-md p-6 rounded-lg border-l-4 border-l-blue-500"
                 >
                   {/* Header */}
@@ -146,7 +143,7 @@ const UserCancelRequestsPage: React.FC = () => {
                       </h2>
                       <span
                         className={`inline-block px-3 py-1 rounded-full text-sm font-medium mt-2 ${getStatusColor(
-                          request.status
+                          request.status,
                         )}`}
                       >
                         {getStatusText(request.status)}
@@ -186,7 +183,7 @@ const UserCancelRequestsPage: React.FC = () => {
                         <p>
                           <strong>Ngày đặt:</strong>{" "}
                           {new Date(
-                            request.order.createdAt
+                            request.order.createdAt,
                           ).toLocaleDateString()}
                         </p>
                       </div>

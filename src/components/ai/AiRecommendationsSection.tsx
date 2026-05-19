@@ -38,7 +38,6 @@ const AiRecommendationsSection: React.FC<AiRecommendationsSectionProps> = ({
       setReason(data.reason ?? "");
       setSource(data.source ?? null);
     } catch (err: unknown) {
-      console.error("[AI Recommendations]", err);
       const msg =
         typeof err === "object" &&
         err &&
