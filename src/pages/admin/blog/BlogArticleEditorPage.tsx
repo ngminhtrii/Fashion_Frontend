@@ -1,4 +1,10 @@
-import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import React, {
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import toast from "react-hot-toast";
 import { FiArrowLeft, FiSave, FiZap, FiRefreshCw } from "react-icons/fi";
@@ -237,7 +243,10 @@ const BlogArticleEditorPage: React.FC = () => {
     <div className="min-h-screen bg-stone-100">
       <header className="sticky top-0 z-20 border-b border-stone-200 bg-white/90 backdrop-blur-md">
         <div className="max-w-[1400px] mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
-          <Link to="/admin/blog" className="inline-flex items-center gap-2 text-sm text-stone-600 hover:text-stone-900">
+          <Link
+            to="/admin/blog"
+            className="inline-flex items-center gap-2 text-sm text-stone-600 hover:text-stone-900"
+          >
             <FiArrowLeft /> Danh sách
           </Link>
           <div className="flex flex-wrap gap-2">
@@ -268,18 +277,25 @@ const BlogArticleEditorPage: React.FC = () => {
             <h2 className="text-sm font-semibold text-stone-900 flex items-center gap-2">
               <FiZap className="text-violet-600" /> AI Generator
             </h2>
-            <label className="block mt-4 text-xs font-medium text-stone-600">Chủ đề</label>
+            <label className="block mt-4 text-xs font-medium text-stone-600">
+              Chủ đề
+            </label>
             <input
               className={inputCls}
               value={aiInput.topic}
-              onChange={(e) => setAiInput((s) => ({ ...s, topic: e.target.value }))}
-              placeholder="vd: áo polo nam mùa hè"
+              onChange={(e) =>
+                setAiInput((s) => ({ ...s, topic: e.target.value }))
+              }
             />
-            <label className="block mt-3 text-xs font-medium text-stone-600">Tone</label>
+            <label className="block mt-3 text-xs font-medium text-stone-600">
+              Tone
+            </label>
             <select
               className={inputCls}
               value={aiInput.tone}
-              onChange={(e) => setAiInput((s) => ({ ...s, tone: e.target.value }))}
+              onChange={(e) =>
+                setAiInput((s) => ({ ...s, tone: e.target.value }))
+              }
             >
               {TONES.map((t) => (
                 <option key={t} value={t}>
@@ -287,18 +303,27 @@ const BlogArticleEditorPage: React.FC = () => {
                 </option>
               ))}
             </select>
-            <label className="block mt-3 text-xs font-medium text-stone-600">Đối tượng</label>
+            <label className="block mt-3 text-xs font-medium text-stone-600">
+              Đối tượng
+            </label>
             <input
               className={inputCls}
               value={aiInput.audience}
-              onChange={(e) => setAiInput((s) => ({ ...s, audience: e.target.value }))}
+              onChange={(e) =>
+                setAiInput((s) => ({ ...s, audience: e.target.value }))
+              }
             />
-            <label className="block mt-3 text-xs font-medium text-stone-600">Loại content</label>
+            <label className="block mt-3 text-xs font-medium text-stone-600">
+              Loại content
+            </label>
             <select
               className={inputCls}
               value={aiInput.contentType}
               onChange={(e) =>
-                setAiInput((s) => ({ ...s, contentType: e.target.value as BlogContentType }))
+                setAiInput((s) => ({
+                  ...s,
+                  contentType: e.target.value as BlogContentType,
+                }))
               }
             >
               {CONTENT_TYPES.map((c) => (
@@ -307,7 +332,9 @@ const BlogArticleEditorPage: React.FC = () => {
                 </option>
               ))}
             </select>
-            <label className="block mt-3 text-xs font-medium text-stone-600">Độ dài</label>
+            <label className="block mt-3 text-xs font-medium text-stone-600">
+              Độ dài
+            </label>
             <select
               className={inputCls}
               value={aiInput.length}
@@ -344,7 +371,12 @@ const BlogArticleEditorPage: React.FC = () => {
               <button
                 type="button"
                 disabled={generating}
-                onClick={() => void blogAdminApi.regenerate(id!, aiInput).then(() => loadArticle()).then(() => toast.success("Đã regenerate"))}
+                onClick={() =>
+                  void blogAdminApi
+                    .regenerate(id!, aiInput)
+                    .then(() => loadArticle())
+                    .then(() => toast.success("Đã regenerate"))
+                }
                 className="mt-2 w-full inline-flex items-center justify-center gap-1 rounded-xl border border-stone-200 py-2 text-sm hover:bg-stone-50"
               >
                 <FiRefreshCw /> Regenerate
@@ -353,9 +385,15 @@ const BlogArticleEditorPage: React.FC = () => {
           </section>
           {form.seoScore > 0 && (
             <section className="rounded-2xl border border-stone-200 bg-white p-4">
-              <p className="text-xs text-stone-500 uppercase tracking-wider">SEO score</p>
-              <p className="text-3xl font-semibold text-stone-900 mt-1">{form.seoScore}</p>
-              <p className="text-xs text-stone-500 mt-1">~{form.readTimeMinutes} phút đọc</p>
+              <p className="text-xs text-stone-500 uppercase tracking-wider">
+                SEO score
+              </p>
+              <p className="text-3xl font-semibold text-stone-900 mt-1">
+                {form.seoScore}
+              </p>
+              <p className="text-xs text-stone-500 mt-1">
+                ~{form.readTimeMinutes} phút đọc
+              </p>
             </section>
           )}
         </aside>
@@ -365,7 +403,7 @@ const BlogArticleEditorPage: React.FC = () => {
           <section className="rounded-2xl border border-stone-200 bg-white p-5 shadow-sm space-y-3">
             <input
               className="w-full text-2xl font-semibold text-stone-900 border-0 focus:outline-none focus:ring-0 placeholder:text-stone-300"
-              placeholder="Tiêu đề bài viết"
+              placeholder="Tiêu đề"
               value={form.title}
               onChange={(e) => {
                 setForm((f) => ({ ...f, title: e.target.value }));
@@ -374,7 +412,7 @@ const BlogArticleEditorPage: React.FC = () => {
             />
             <input
               className={inputCls}
-              placeholder="slug-bai-viet"
+              placeholder="Slug"
               value={form.slug}
               onChange={(e) => {
                 setForm((f) => ({ ...f, slug: e.target.value }));
@@ -383,7 +421,7 @@ const BlogArticleEditorPage: React.FC = () => {
             />
             <textarea
               className={`${inputCls} min-h-[80px]`}
-              placeholder="Excerpt / mô tả ngắn"
+              placeholder="Mô tả ngắn"
               value={form.excerpt}
               onChange={(e) => {
                 setForm((f) => ({ ...f, excerpt: e.target.value }));
@@ -392,7 +430,7 @@ const BlogArticleEditorPage: React.FC = () => {
             />
             <textarea
               className={`${inputCls} min-h-[320px] font-mono text-[13px]`}
-              placeholder="Nội dung markdown..."
+              placeholder="Nội dung"
               value={form.content}
               onChange={(e) => {
                 setForm((f) => ({ ...f, content: e.target.value }));
@@ -404,21 +442,27 @@ const BlogArticleEditorPage: React.FC = () => {
             <h3 className="text-sm font-semibold">SEO</h3>
             <input
               className={inputCls}
-              placeholder="Meta title"
+              placeholder="Tiêu đề SEO"
               value={form.metaTitle}
-              onChange={(e) => setForm((f) => ({ ...f, metaTitle: e.target.value }))}
+              onChange={(e) =>
+                setForm((f) => ({ ...f, metaTitle: e.target.value }))
+              }
             />
             <textarea
               className={`${inputCls} min-h-[72px]`}
-              placeholder="Meta description"
+              placeholder="Mô tả SEO"
               value={form.metaDescription}
-              onChange={(e) => setForm((f) => ({ ...f, metaDescription: e.target.value }))}
+              onChange={(e) =>
+                setForm((f) => ({ ...f, metaDescription: e.target.value }))
+              }
             />
             <input
               className={inputCls}
-              placeholder="keywords, cách nhau bởi dấu phẩy"
+              placeholder="Từ khóa SEO"
               value={form.keywords}
-              onChange={(e) => setForm((f) => ({ ...f, keywords: e.target.value }))}
+              onChange={(e) =>
+                setForm((f) => ({ ...f, keywords: e.target.value }))
+              }
             />
           </section>
         </main>
@@ -426,13 +470,24 @@ const BlogArticleEditorPage: React.FC = () => {
         {/* Preview */}
         <aside className="lg:col-span-4">
           <section className="rounded-2xl border border-stone-200 bg-white p-5 shadow-sm sticky top-20 max-h-[calc(100vh-6rem)] overflow-y-auto">
-            <p className="text-xs uppercase tracking-[0.15em] text-stone-500 mb-3">Live preview</p>
+            <p className="text-xs uppercase tracking-[0.15em] text-stone-500 mb-3">
+              Live preview
+            </p>
             {form.coverImageUrl && (
-              <img src={form.coverImageUrl} alt="" className="w-full h-40 object-cover rounded-xl mb-4" />
+              <img
+                src={form.coverImageUrl}
+                alt=""
+                className="w-full h-40 object-cover rounded-xl mb-4"
+              />
             )}
-            <h1 className="text-xl font-semibold text-stone-900 leading-snug">{form.title || "Tiêu đề"}</h1>
+            <h1 className="text-xl font-semibold text-stone-900 leading-snug">
+              {form.title || "Tiêu đề"}
+            </h1>
             <p className="text-sm text-stone-500 mt-2">{form.excerpt}</p>
-            <BlogMarkdown content={form.content || "_Nội dung preview..._"} className="mt-6" />
+            <BlogMarkdown
+              content={form.content || "_Nội dung được tạo bởi AI..._"}
+              className="mt-6"
+            />
             {form.ctaText && (
               <Link
                 to={form.ctaLink || "/products"}
@@ -443,10 +498,14 @@ const BlogArticleEditorPage: React.FC = () => {
             )}
             {generated?.faqs?.length ? (
               <div className="mt-8 border-t border-stone-100 pt-4">
-                <p className="text-xs font-semibold uppercase text-stone-500">FAQ gợi ý</p>
+                <p className="text-xs font-semibold uppercase text-stone-500">
+                  FAQ gợi ý
+                </p>
                 {generated.faqs.map((f) => (
                   <div key={f.question} className="mt-3">
-                    <p className="text-sm font-medium text-stone-900">{f.question}</p>
+                    <p className="text-sm font-medium text-stone-900">
+                      {f.question}
+                    </p>
                     <p className="text-sm text-stone-600 mt-1">{f.answer}</p>
                   </div>
                 ))}
