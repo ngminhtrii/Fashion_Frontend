@@ -11,6 +11,9 @@ interface ProductCardProps {
   onClick?: () => void;
 }
 
+/**
+ * Chuyển đổi số thành số hữu hạn
+ */
 const toFiniteNumber = (v: unknown): number | null => {
   if (typeof v === "number" && Number.isFinite(v)) return v;
   if (typeof v === "string" && v.trim() !== "") {
@@ -20,6 +23,9 @@ const toFiniteNumber = (v: unknown): number | null => {
   return null;
 };
 
+/**
+ * Thẻ sản phẩm
+ */
 const ProductCard: React.FC<ProductCardProps> = ({ product, onClick }) => {
   const [imageLoaded, setImageLoaded] = useState(false);
 
@@ -41,6 +47,9 @@ const ProductCard: React.FC<ProductCardProps> = ({ product, onClick }) => {
     return () => clearInterval(interval);
   }, [product.images, hasMultipleImages]);
 
+  /**
+   * URL ảnh sản phẩm
+   */
   const imageUrl =
     hasMultipleImages && Array.isArray(product.images)
       ? product.images[currentImageIndex]?.url || ""
@@ -49,6 +58,9 @@ const ProductCard: React.FC<ProductCardProps> = ({ product, onClick }) => {
           ? product.images[0]?.url
           : "/placeholder.jpg");
 
+  /**
+   * Hiển thị giá sản phẩm
+   */
   const renderPrice = () => {
     const range = product.priceRange ?? product.variantSummary?.priceRange;
     const minRaw = range?.min ?? product.price;
@@ -93,6 +105,9 @@ const ProductCard: React.FC<ProductCardProps> = ({ product, onClick }) => {
     );
   };
 
+  /**
+   * Hiển thị đánh giá sản phẩm
+   */
   const renderRating = () => {
     const { averageRating, reviewCount, hasRatingData } =
       getProductRatingStats(product);
@@ -116,7 +131,9 @@ const ProductCard: React.FC<ProductCardProps> = ({ product, onClick }) => {
     return (
       <div className="flex items-center mt-2 gap-1">
         <div className="flex">{stars}</div>
-        <span className="text-xs text-muted-foreground ml-1">({reviewCount})</span>
+        <span className="text-xs text-muted-foreground ml-1">
+          ({reviewCount})
+        </span>
       </div>
     );
   };

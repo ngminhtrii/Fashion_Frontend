@@ -49,29 +49,36 @@ const FashionLandingPage: React.FC = () => {
   const [, setTrendingKeywords] = useState<string[]>(
     fashionHomeMockData.icondenimStyle.trendingKeywords,
   );
-
   const policyIcons = [FiTruck, FiRefreshCw, FiCreditCard, FiPhoneCall];
-
+  /**
+   * Định dạng ngày kết thúc coupon
+   */
   const formatNewsDate = (date?: string) => {
     if (!date) return "";
     return new Date(date).toLocaleDateString("vi-VN");
   };
-
+  /**
+   * Định dạng giảm giá coupon
+   */
   const formatCouponDiscount = (coupon: Coupon) => {
     if (coupon.type === "percent") {
       return `${coupon.value}%`;
     }
     return `${coupon.value.toLocaleString("vi-VN")}₫`;
   };
-
+  /**
+   * Định dạng ngày kết thúc coupon
+   */
   const formatCouponEnd = (iso: string) => {
     if (!iso) return "";
     return new Date(iso).toLocaleDateString("vi-VN");
   };
 
+  /**
+   * Tải dữ liệu trang chủ
+   */
   useEffect(() => {
     let cancelled = false;
-
     const loadHomepage = async (opts?: { showLoading?: boolean }) => {
       const showLoading = opts?.showLoading !== false;
       try {
@@ -88,22 +95,22 @@ const FashionLandingPage: React.FC = () => {
         if (!cancelled && showLoading) setIsLoadingHomepage(false);
       }
     };
-
     void loadHomepage({ showLoading: true });
-
     const onVisibility = () => {
       if (document.visibilityState === "visible" && !cancelled) {
         void loadHomepage({ showLoading: false });
       }
     };
     document.addEventListener("visibilitychange", onVisibility);
-
     return () => {
       cancelled = true;
       document.removeEventListener("visibilitychange", onVisibility);
     };
   }, []);
 
+  /**
+   * Tải dữ liệu tin thời trang
+   */
   useEffect(() => {
     let cancelled = false;
     const loadFashionNews = async () => {
@@ -135,6 +142,9 @@ const FashionLandingPage: React.FC = () => {
     };
   }, []);
 
+  /**
+   * Tải dữ liệu ảnh banner
+   */
   useEffect(() => {
     const hero = homepageSettings?.heroImageUrl?.trim();
     if (!hero) return undefined;
@@ -149,6 +159,9 @@ const FashionLandingPage: React.FC = () => {
     };
   }, [homepageSettings?.heroImageUrl]);
 
+  /**
+   * Trích xuất danh sách sản phẩm
+   */
   const extractProductList = (body: ProductListApiResponse): Product[] => {
     const raw = Array.isArray(body.products)
       ? body.products
@@ -158,6 +171,9 @@ const FashionLandingPage: React.FC = () => {
     return normalizeListProducts(raw);
   };
 
+  /**
+   * Tải dữ liệu sản phẩm trang chủ
+   */
   useEffect(() => {
     const fetchHomeProducts = async () => {
       try {
@@ -167,20 +183,20 @@ const FashionLandingPage: React.FC = () => {
 
         const [newRes, bestRes, featuredRes, couponsRes, statsRes] =
           await Promise.all([
-          productPublicService.getProducts({ limit: 10, sort: "newest" }),
-          productPublicService.getProducts({ limit: 10, sort: "rating" }),
-          productPublicService.getProducts({ limit: 6, sort: "newest" }),
-          publicCouponService
-            .getPublicCoupons({ page: 1, limit: 6 })
-            .catch(() => ({
-              data: {
-                success: false as const,
-                message: "",
-                data: [] as Coupon[],
-              },
-            })),
-          productPublicService.getStoreStats().catch(() => null),
-        ]);
+            productPublicService.getProducts({ limit: 10, sort: "newest" }),
+            productPublicService.getProducts({ limit: 10, sort: "rating" }),
+            productPublicService.getProducts({ limit: 6, sort: "newest" }),
+            publicCouponService
+              .getPublicCoupons({ page: 1, limit: 6 })
+              .catch(() => ({
+                data: {
+                  success: false as const,
+                  message: "",
+                  data: [] as Coupon[],
+                },
+              })),
+            productPublicService.getStoreStats().catch(() => null),
+          ]);
 
         const newData = newRes.data as ProductListApiResponse;
         const bestData = bestRes.data as ProductListApiResponse;
@@ -216,6 +232,9 @@ const FashionLandingPage: React.FC = () => {
     fetchHomeProducts();
   }, []);
 
+  /**
+   * Hiển thị grid sản phẩm
+   */
   const renderProductGrid = (products: Product[]) => (
     <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-4 md:gap-6">
       {products.map((product) => (
