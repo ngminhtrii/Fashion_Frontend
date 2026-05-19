@@ -238,7 +238,7 @@ const CouponsPage: React.FC = () => {
 
           <div className="flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
             <div>
-              <p className="text-xs font-medium uppercase tracking-[0.2em] text-stone-900 mt-2 md:text-4xl ">
+              <p className="text-xs font-medium uppercase tracking-[0.2em] text-stone-900 mt-2 md:text-4xl">
                 Ưu đãi độc quyền
               </p>
               {/* <h1 className="text-xs mt-2 text-3xl font-bold uppercase tracking-tight text-stone-900 md:text-4xl">

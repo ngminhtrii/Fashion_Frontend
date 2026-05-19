@@ -18,7 +18,7 @@ interface AiRecommendationsSectionProps {
 const AiRecommendationsSection: React.FC<AiRecommendationsSectionProps> = ({
   productId,
   limit = 8,
-  title = "Gợi ý cho bạn",
+  // title = "Gợi ý cho bạn",
   subtitle = "Được chọn bởi trợ lý AI dựa trên sở thích và xu hướng mua sắm",
   className = "",
 }) => {
@@ -64,7 +64,7 @@ const AiRecommendationsSection: React.FC<AiRecommendationsSectionProps> = ({
   return (
     <section className={className} aria-labelledby="ai-recommendations-heading">
       <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4 mb-6">
-        <HeaderBlock title={title} subtitle={subtitle} source={source} />
+        <HeaderBlock subtitle={subtitle} source={source} />
         <button
           type="button"
           onClick={() => void load()}
@@ -121,11 +121,11 @@ const AiRecommendationsSection: React.FC<AiRecommendationsSectionProps> = ({
 };
 
 function HeaderBlock({
-  title,
+  // title,
   subtitle,
   source,
 }: {
-  title: string;
+  // title: string;
   subtitle: string;
   source: AiRecommendationSource | null;
 }) {
@@ -146,7 +146,7 @@ function HeaderBlock({
         id="ai-recommendations-heading"
         className="text-2xl md:text-3xl font-semibold tracking-tight text-stone-900"
       >
-        {title}
+        {/* {title} */}
       </h2>
       <p className="text-sm text-stone-600 mt-1">{subtitle}</p>
     </div>

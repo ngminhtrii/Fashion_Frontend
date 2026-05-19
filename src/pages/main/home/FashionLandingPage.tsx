@@ -296,7 +296,7 @@ const FashionLandingPage: React.FC = () => {
             <p className="text-xs uppercase tracking-[0.15em] text-stone-500">
               New In
             </p>
-            <h2 className="text-2xl md:text-3xl font-semibold tracking-tight mt-1">
+            <h2 className="text-xs font-medium uppercase tracking-[0.2em] text-stone-700 mt-2 md:text-2xl">
               Hàng mới
             </h2>
           </div>
@@ -324,7 +324,7 @@ const FashionLandingPage: React.FC = () => {
             <p className="text-xs uppercase tracking-[0.15em] text-stone-500">
               Best Picks
             </p>
-            <h2 className="text-2xl md:text-3xl font-semibold tracking-tight mt-1">
+            <h2 className="text-xs font-medium uppercase tracking-[0.2em] text-stone-700 mt-2 md:text-2xl">
               Bán chạy
             </h2>
           </div>
@@ -349,7 +349,7 @@ const FashionLandingPage: React.FC = () => {
       <section className="container mx-auto px-4 md:px-6 py-10 md:py-12 border-t border-stone-200/80">
         <AiRecommendationsSection
           limit={8}
-          title="Gợi ý dành cho bạn"
+          // title="Gợi ý dành cho bạn"
           subtitle="Trợ lý AI chọn sản phẩm phù hợp với gu của bạn"
         />
       </section>
@@ -361,7 +361,7 @@ const FashionLandingPage: React.FC = () => {
               <p className="text-xs uppercase tracking-[0.15em] text-stone-500">
                 Curated
               </p>
-              <h2 className="text-2xl md:text-3xl font-semibold tracking-tight mt-1">
+              <h2 className="text-xs font-medium uppercase tracking-[0.2em] text-stone-700 mt-2 md:text-2xl">
                 Bộ sưu tập nổi bật
               </h2>
             </div>
@@ -388,7 +388,7 @@ const FashionLandingPage: React.FC = () => {
             <p className="text-xs uppercase tracking-[0.15em] text-stone-500">
               Special Offers
             </p>
-            <h2 className="text-2xl md:text-3xl font-semibold tracking-tight mt-1">
+            <h2 className="text-xs font-medium uppercase tracking-[0.2em] text-stone-700 mt-2 md:text-2xl">
               Ưu đãi nổi bật
             </h2>
           </div>
@@ -464,7 +464,7 @@ const FashionLandingPage: React.FC = () => {
               <p className="text-xs uppercase tracking-[0.15em] text-stone-500">
                 Editorial
               </p>
-              <h2 className="text-2xl md:text-3xl font-semibold tracking-tight mt-1">
+              <h2 className="text-xs font-medium uppercase tracking-[0.2em] text-stone-700 mt-2 md:text-2xl">
                 Tin thời trang
               </h2>
             </div>
