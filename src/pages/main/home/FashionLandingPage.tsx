@@ -14,6 +14,7 @@ import ProductCard from "../product/ProductCard";
 import type { Product } from "../../../models/product.model";
 import type { ProductListApiResponse } from "../../../models/response/product-list-api-response.model";
 import { productPublicService } from "../../../repositories/product.repository";
+import { normalizeListProducts } from "../../../utils/normalize-ai-product";
 import { fashionHomeMockData } from "../../../mocks/fashionHomeMockData";
 import { publicCouponService } from "../../../repositories/coupon.repository";
 import type { Coupon } from "../../../models/coupon.model";
@@ -40,7 +41,12 @@ const FashionLandingPage: React.FC = () => {
   const [fashionNews, setFashionNews] = useState<BlogNewsCard[]>([]);
   const [isLoadingNews, setIsLoadingNews] = useState<boolean>(true);
   const [newsError, setNewsError] = useState<string | null>(null);
-  const [trendingKeywords, setTrendingKeywords] = useState<string[]>(
+  const [storeStats, setStoreStats] = useState<{
+    productCount: number;
+    averageRating: number;
+    reviewCount: number;
+  } | null>(null);
+  const [, setTrendingKeywords] = useState<string[]>(
     fashionHomeMockData.icondenimStyle.trendingKeywords,
   );
 
@@ -143,6 +149,15 @@ const FashionLandingPage: React.FC = () => {
     };
   }, [homepageSettings?.heroImageUrl]);
 
+  const extractProductList = (body: ProductListApiResponse): Product[] => {
+    const raw = Array.isArray(body.products)
+      ? body.products
+      : Array.isArray(body.data)
+        ? body.data
+        : [];
+    return normalizeListProducts(raw);
+  };
+
   useEffect(() => {
     const fetchHomeProducts = async () => {
       try {
@@ -150,7 +165,8 @@ const FashionLandingPage: React.FC = () => {
         setIsLoadingCoupons(true);
         setProductsError(null);
 
-        const [newRes, bestRes, featuredRes, couponsRes] = await Promise.all([
+        const [newRes, bestRes, featuredRes, couponsRes, statsRes] =
+          await Promise.all([
           productPublicService.getProducts({ limit: 10, sort: "newest" }),
           productPublicService.getProducts({ limit: 10, sort: "rating" }),
           productPublicService.getProducts({ limit: 6, sort: "newest" }),
@@ -163,30 +179,22 @@ const FashionLandingPage: React.FC = () => {
                 data: [] as Coupon[],
               },
             })),
+          productPublicService.getStoreStats().catch(() => null),
         ]);
 
         const newData = newRes.data as ProductListApiResponse;
         const bestData = bestRes.data as ProductListApiResponse;
         const featuredData = featuredRes.data as ProductListApiResponse;
-        const newProducts = Array.isArray(newData.products)
-          ? newData.products
-          : Array.isArray(newData.data)
-            ? newData.data
-            : [];
-        const bestProducts = Array.isArray(bestData.products)
-          ? bestData.products
-          : Array.isArray(bestData.data)
-            ? bestData.data
-            : [];
-        const featured = Array.isArray(featuredData.products)
-          ? featuredData.products
-          : Array.isArray(featuredData.data)
-            ? featuredData.data
-            : [];
 
-        setNewArrivals(newProducts);
-        setBestSellers(bestProducts);
-        setFeaturedProducts(featured);
+        setNewArrivals(extractProductList(newData));
+        setBestSellers(extractProductList(bestData));
+        setFeaturedProducts(extractProductList(featuredData));
+
+        if (statsRes?.data?.success && statsRes.data.data) {
+          setStoreStats(statsRes.data.data);
+        } else {
+          setStoreStats(null);
+        }
 
         if (couponsRes.data.success && Array.isArray(couponsRes.data.data)) {
           setFeaturedCoupons(couponsRes.data.data as Coupon[]);
@@ -262,15 +270,28 @@ const FashionLandingPage: React.FC = () => {
                   {homepageSettings?.heroButtonText?.trim() || "Khám phá ngay"}{" "}
                   <FiArrowRight className="ml-2" />
                 </Link>
-                <div className="mt-5 md:mt-6 flex flex-wrap items-center gap-2.5 md:gap-3 text-xs md:text-sm">
-                  <div className="rounded-full border border-white/30 bg-black/25 px-3 py-1.5">
-                    <span className="font-semibold">+2.000</span> sản phẩm
+                {(storeStats?.productCount ?? 0) > 0 ||
+                (storeStats?.reviewCount ?? 0) > 0 ? (
+                  <div className="mt-5 md:mt-6 flex flex-wrap items-center gap-2.5 md:gap-3 text-xs md:text-sm">
+                    {(storeStats?.productCount ?? 0) > 0 ? (
+                      <div className="rounded-full border border-white/30 bg-black/25 px-3 py-1.5">
+                        <span className="font-semibold">
+                          {storeStats!.productCount.toLocaleString("vi-VN")}
+                        </span>{" "}
+                        sản phẩm
+                      </div>
+                    ) : null}
+                    {(storeStats?.reviewCount ?? 0) > 0 &&
+                    (storeStats?.averageRating ?? 0) > 0 ? (
+                      <div className="rounded-full border border-white/30 bg-black/25 px-3 py-1.5">
+                        <span className="font-semibold">
+                          {storeStats!.averageRating.toFixed(1)}/5
+                        </span>{" "}
+                        đánh giá khách hàng ({storeStats!.reviewCount})
+                      </div>
+                    ) : null}
                   </div>
-                  <div className="rounded-full border border-white/30 bg-black/25 px-3 py-1.5">
-                    <span className="font-semibold">4.9/5</span> đánh giá khách
-                    hàng
-                  </div>
-                </div>
+                ) : null}
               </div>
             </>
           )}
@@ -565,7 +586,7 @@ const FashionLandingPage: React.FC = () => {
         <h3 className="text-xs uppercase tracking-[0.15em] font-semibold text-stone-600 mb-3">
           Từ khóa nổi bật hôm nay
         </h3>
-        <div className="flex flex-wrap gap-2">
+        {/* <div className="flex flex-wrap gap-2">
           {trendingKeywords.map((keyword) => (
             <span
               key={keyword}
@@ -574,7 +595,7 @@ const FashionLandingPage: React.FC = () => {
               {keyword}
             </span>
           ))}
-        </div>
+        </div> */}
       </section>
     </div>
   );

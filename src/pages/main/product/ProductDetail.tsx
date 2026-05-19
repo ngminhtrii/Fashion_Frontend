@@ -23,6 +23,10 @@ import ProductCard from "./ProductCard";
 import AiRecommendationsSection from "../../../components/ai/AiRecommendationsSection";
 import toast from "react-hot-toast";
 import { FaStar, FaRegStar } from "react-icons/fa";
+import {
+  getFilledStarCount,
+  getProductRatingStats,
+} from "../../../utils/product-rating.util";
 
 interface Color {
   id: string;
@@ -173,6 +177,12 @@ const ProductDetail: React.FC<ProductDetailProps> = ({
   const [selectedSizeInfo, setSelectedSizeInfo] = useState<VariantSize | null>(
     null,
   );
+
+  const { averageRating, reviewCount, hasRatingData } = useMemo(
+    () => getProductRatingStats(product),
+    [product],
+  );
+  const filledStars = getFilledStarCount(averageRating);
 
   useEffect(() => {
     setLoadingRelated(true);
@@ -773,21 +783,22 @@ const ProductDetail: React.FC<ProductDetailProps> = ({
           </div>
 
           {/* Rating and reviews */}
-          <div className="flex items-center space-x-2 mt-2">
-            <div className="flex">
-              {[1, 2, 3, 4, 5].map((i) =>
-                i <= (product.averageRating || 0) ? (
-                  <FaStar key={i} className="text-yellow-400 w-4 h-4" />
-                ) : (
-                  <FaRegStar key={i} className="text-yellow-400 w-4 h-4" />
-                ),
-              )}
+          {hasRatingData ? (
+            <div className="flex items-center space-x-2 mt-2">
+              <div className="flex">
+                {[1, 2, 3, 4, 5].map((i) =>
+                  i <= filledStars ? (
+                    <FaStar key={i} className="text-yellow-400 w-4 h-4" />
+                  ) : (
+                    <FaRegStar key={i} className="text-yellow-400 w-4 h-4" />
+                  ),
+                )}
+              </div>
+              <span className="text-sm text-gray-600">
+                {Number(averageRating).toFixed(1)} ({reviewCount} đánh giá)
+              </span>
             </div>
-            <span className="text-sm text-gray-600">
-              {Number(product.averageRating || 0).toFixed(1)} (
-              {product.reviewCount || 0} đánh giá)
-            </span>
-          </div>
+          ) : null}
 
           {/* Color selection */}
           {normalizedVariants.length > 0 && (

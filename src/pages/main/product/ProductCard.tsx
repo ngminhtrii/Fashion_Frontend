@@ -1,6 +1,10 @@
 import React, { useState, useEffect } from "react";
 import type { Product } from "../../../models/product.model";
 import { FaStar, FaRegStar } from "react-icons/fa";
+import {
+  getFilledStarCount,
+  getProductRatingStats,
+} from "../../../utils/product-rating.util";
 
 interface ProductCardProps {
   product: Product;
@@ -90,20 +94,18 @@ const ProductCard: React.FC<ProductCardProps> = ({ product, onClick }) => {
   };
 
   const renderRating = () => {
-    if (
-      product.reviewCount === undefined &&
-      product.averageRating === undefined
-    ) {
+    const { averageRating, reviewCount, hasRatingData } =
+      getProductRatingStats(product);
+    if (!hasRatingData) {
       return null;
     }
 
-    const rating = product.averageRating || 0;
-    const reviewCount = product.reviewCount || 0;
+    const filledStars = getFilledStarCount(averageRating);
     const stars = [];
 
     for (let i = 1; i <= 5; i++) {
       stars.push(
-        i <= rating ? (
+        i <= filledStars ? (
           <FaStar key={i} className="text-yellow-400 w-4 h-4" />
         ) : (
           <FaRegStar key={i} className="text-yellow-400 w-4 h-4" />

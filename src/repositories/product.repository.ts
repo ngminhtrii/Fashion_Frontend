@@ -138,6 +138,20 @@ export const productApi = {
       data: res.data as ProductListApiResponse,
     };
   },
+  getStoreStats: async (): Promise<{
+    data: {
+      success: boolean;
+      message: string;
+      data: {
+        productCount: number;
+        averageRating: number;
+        reviewCount: number;
+      };
+    };
+  }> => {
+    const res = await axiosInstance.get(`${PRODUCT_USER}/store-stats`);
+    return { data: res.data };
+  },
   /**
    * Lấy danh sách sản phẩm mới
    * @param params - Các tham số query
@@ -228,4 +242,5 @@ export const productPublicService = {
   getProductById: productApi.getProductById,
   getProductBySlug: productApi.getProductBySlug,
   getRelatedProducts: productApi.getRelatedProducts,
+  getStoreStats: productApi.getStoreStats,
 };

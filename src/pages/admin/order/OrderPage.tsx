@@ -19,8 +19,25 @@ interface Order {
   price: string;
   paymentStatus: string;
   paymentMethod?: string;
+  paymentMethodRaw?: string;
+  paymentStatusRaw?: string;
   orderStatus: string;
   orderStatusRaw?: string;
+}
+
+function canAdminConfirmOrder(order: Order): boolean {
+  if (order.orderStatusRaw !== "pending") return false;
+  const method = (order.paymentMethodRaw ?? order.paymentMethod ?? "")
+    .toString()
+    .toLowerCase();
+  const paymentStatus = (order.paymentStatusRaw ?? "").toLowerCase();
+  if (method === "cod") {
+    return paymentStatus === "unpaid" || paymentStatus === "pending";
+  }
+  if (method === "vnpay") {
+    return paymentStatus === "paid";
+  }
+  return false;
 }
 
 const STATUS_LABEL_TO_API: Record<string, OrderQuery["status"] | undefined> = {
@@ -111,6 +128,8 @@ function mapNormalizedOrderToRow(o: OrderModel): Order {
           : String(o.payment.method ?? ""),
     orderStatus: orderStatusLabel(status),
     orderStatusRaw: status,
+    paymentMethodRaw: o.payment.method.toLowerCase(),
+    paymentStatusRaw: String(o.payment.paymentStatus ?? "").toLowerCase(),
   };
 }
 
@@ -560,7 +579,7 @@ const ListOrderPage: React.FC = () => {
                                     onClick: () =>
                                       void handleViewDetails(order),
                                   },
-                                  ...(order.orderStatusRaw === "pending"
+                                  ...(canAdminConfirmOrder(order)
                                     ? [
                                         {
                                           label: "Đã xác nhận",
@@ -572,7 +591,9 @@ const ListOrderPage: React.FC = () => {
                                         },
                                       ]
                                     : []),
-                                  ...(order.orderStatusRaw === "confirmed"
+                                  ...(["confirmed", "processing"].includes(
+                                    order.orderStatusRaw ?? "",
+                                  )
                                     ? [
                                         {
                                           label: "Đang giao hàng",

@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import toast from "react-hot-toast";
-import { FiPlus, FiEdit2, FiTrash2, FiZap } from "react-icons/fi";
+import { FiEdit2, FiTrash2, FiZap } from "react-icons/fi";
 import { blogAdminApi } from "../../../repositories/blog.repository";
 import type { BlogArticleListItem } from "../../../models/blog.model";
 

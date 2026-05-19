@@ -27,3 +27,6 @@ export const normalizeAiProduct = (raw: Product): Product => {
 
 export const normalizeAiProducts = (items: Product[]): Product[] =>
   items.map(normalizeAiProduct);
+
+/** Alias for public product list cards (same field normalization as AI payloads). */
+export const normalizeListProducts = normalizeAiProducts;
