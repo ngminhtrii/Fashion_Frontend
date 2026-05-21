@@ -9,9 +9,9 @@ interface AddColorProps {
 const AddColor: React.FC<AddColorProps> = ({ handleClose, onSuccess }) => {
   const [type, setType] = useState<"solid" | "half">("solid");
   const [name, setName] = useState("");
-  const [code, setCode] = useState(""); // for solid
-  const [color1, setColor1] = useState(""); // for half
-  const [color2, setColor2] = useState(""); // for half
+  const [code, setCode] = useState("#000000");
+  const [color1, setColor1] = useState("");
+  const [color2, setColor2] = useState("");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
