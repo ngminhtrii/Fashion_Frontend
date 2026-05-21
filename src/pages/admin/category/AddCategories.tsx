@@ -1,5 +1,6 @@
 import React, { useState } from "react";
 import { categoryApi } from "../../../repositories/category.repository";
+
 interface AddCategoryProps {
   handleClose: () => void;
   onSuccess?: () => void;
@@ -54,7 +55,7 @@ const AddCategoryPage: React.FC<AddCategoryProps> = ({
               type="text"
               value={categoryName}
               onChange={(e) => setCategoryName(e.target.value)}
-              placeholder="VD: Áo Sơ Mi, Giày Lười, Nón Bucket..."
+              // placeholder="VD: Áo Sơ Mi, Giày Lười, Nón Bucket..."
               className="mt-2 block w-full px-4 py-2 border border-gray-300 rounded-md"
               required
             />
@@ -67,14 +68,14 @@ const AddCategoryPage: React.FC<AddCategoryProps> = ({
               type="text"
               value={categoryType}
               onChange={(e) => setCategoryType(e.target.value)}
-              placeholder="VD: clothing, footwear, quần áo, giày dép..."
+              // placeholder="VD: clothing, footwear — trùng field type của bảng size"
               className="mt-2 block w-full px-4 py-2 border border-gray-300 rounded-md"
               required
             />
-            <p className="text-xs text-gray-400 mt-1">
-              Nhập loại tùy ý (ví dụ clothing, footwear). Loại này dùng để gợi ý
-              size khi tạo biến thể sản phẩm.
-            </p>
+            {/* <p className="text-xs text-gray-400 mt-1">
+              Giá trị lưu nguyên vào DB; khi thêm biến thể hệ thống lọc size có
+              cùng <code className="text-xs">type</code>.
+            </p> */}
           </div>
           <div>
             <label className="block text-sm font-bold text-gray-600">

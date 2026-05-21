@@ -5,10 +5,9 @@ import { variantApi } from "../../../repositories/variant.repository";
 import { brandApi } from "../../../repositories/brand.repository";
 import { categoryApi } from "../../../repositories/category.repository";
 import {
-  CATEGORY_TYPE_LABELS,
-  UNIT_BY_CATEGORY_TYPE,
+  categoryTypeLabel,
+  unitForCategoryType,
 } from "../../../repositories/mock-admin-data.repository";
-import { resolveSizeCategoryType } from "../../../utils/categoryType";
 import VariantForm, {
   type VariantFormEditingValue,
 } from "../variant/VariantForm";
@@ -21,7 +20,7 @@ interface ProductDetail {
   name: string;
   slug: string;
   description: string;
-  category: { id: string; name: string; type: string };
+  category: { id: string; name: string; slug?: string; type: string };
   brand: { id: string; name: string; logo?: { url: string } };
   images: {
     id?: string;
@@ -266,9 +265,9 @@ const AdminProductDetailPage: React.FC = () => {
     setVariantImages(v.images || []);
   };
 
-  const catType = resolveSizeCategoryType(product?.category?.type);
-  const unit = catType ? UNIT_BY_CATEGORY_TYPE[catType] : "cái";
-  const catTypeLabel = catType ? CATEGORY_TYPE_LABELS[catType] : "";
+  const unit = unitForCategoryType(product?.category?.type);
+  const catType = product?.category?.type;
+  const catTypeLabel = categoryTypeLabel(catType);
   const categoryName = product?.category?.name || catTypeLabel;
   const productImage =
     product?.images?.find((i) => i.isMain)?.url || product?.images?.[0]?.url;
@@ -880,7 +879,6 @@ const AdminProductDetailPage: React.FC = () => {
               onSuccess={handleVariantFormSuccess}
               fixedProductId={productId}
               fixedCategoryType={product?.category?.type ?? null}
-              fixedCategoryName={product?.category?.name ?? null}
             />
           </div>
         </div>

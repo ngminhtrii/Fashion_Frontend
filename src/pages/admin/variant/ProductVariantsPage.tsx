@@ -3,10 +3,7 @@ import { useNavigate } from "react-router-dom";
 import { productApi } from "../../../repositories/product.repository";
 import { variantApi } from "../../../repositories/variant.repository";
 import { CATEGORY_TYPE_LABELS, type CategoryType } from "../../../repositories/mock-admin-data.repository";
-import {
-  categoryTypeLabel,
-  resolveSizeCategoryType,
-} from "../../../utils/categoryType";
+import { categoryTypeLabel } from "../../../repositories/mock-admin-data.repository";
 
 interface ProductItem {
   id: string;
@@ -95,7 +92,7 @@ const ProductVariantsPage: React.FC = () => {
 
   const filtered = products.filter((p) => {
     const matchType = filterType
-      ? resolveSizeCategoryType(p.category.type) === filterType
+      ? p.category.type.trim().toLowerCase() === filterType
       : true;
     const matchSearch = p.name.toLowerCase().includes(searchQuery.toLowerCase());
     return matchType && matchSearch;
@@ -193,9 +190,8 @@ const ProductVariantsPage: React.FC = () => {
                   <span
                     className={`absolute top-2 left-2 px-2 py-0.5 rounded-full text-xs font-semibold ${
                       TYPE_COLORS[
-                        resolveSizeCategoryType(product.category.type) ??
-                          "clothing"
-                      ] || "bg-gray-100 text-gray-600"
+                        product.category.type.trim().toLowerCase() as CategoryType
+                      ] ?? "bg-gray-100 text-gray-600"
                     }`}
                   >
                     {categoryTypeLabel(product.category.type)}

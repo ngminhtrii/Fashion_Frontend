@@ -1,7 +1,8 @@
 import { axiosInstanceAuth } from "../utils/axiosIntance";
 
-const IMAGES = "/api/v1/images";
 const BRANDS = "/api/v1/brands";
+const PRODUCTS = "/api/v1/admin/products";
+const VARIANTS = "/api/v1/variants";
 
 /**
  * Upload brand logo
@@ -31,13 +32,9 @@ export const removeBrandLogo = (brandId: string) => {
  * @returns Product images
  */
 export const uploadProductImages = (productId: string, formData: FormData) => {
-  return axiosInstanceAuth.post(
-    `${IMAGES}/products/${productId}/images`,
-    formData,
-    {
-      headers: { "Content-Type": "multipart/form-data" },
-    },
-  );
+  return axiosInstanceAuth.post(`${PRODUCTS}/${productId}/images`, formData, {
+    headers: { "Content-Type": "multipart/form-data" },
+  });
 };
 
 /**
@@ -49,9 +46,7 @@ export const uploadProductImages = (productId: string, formData: FormData) => {
 export const removeProductImages = (productId: string, imageIds: string[]) => {
   return Promise.all(
     imageIds.map((imageId) =>
-      axiosInstanceAuth.delete(
-        `${IMAGES}/products/${productId}/images/${imageId}`,
-      ),
+      axiosInstanceAuth.delete(`${PRODUCTS}/${productId}/images/${imageId}`),
     ),
   );
 };
@@ -63,13 +58,9 @@ export const removeProductImages = (productId: string, imageIds: string[]) => {
  * @returns Variant images
  */
 export const uploadVariantImages = (variantId: string, formData: FormData) => {
-  return axiosInstanceAuth.post(
-    `${IMAGES}/variants/${variantId}/images`,
-    formData,
-    {
-      headers: { "Content-Type": "multipart/form-data" },
-    },
-  );
+  return axiosInstanceAuth.post(`${VARIANTS}/${variantId}/images`, formData, {
+    headers: { "Content-Type": "multipart/form-data" },
+  });
 };
 
 /**
@@ -81,9 +72,7 @@ export const uploadVariantImages = (variantId: string, formData: FormData) => {
 export const removeVariantImages = (variantId: string, imageIds: string[]) => {
   return Promise.all(
     imageIds.map((imageId) =>
-      axiosInstanceAuth.delete(
-        `${IMAGES}/variants/${variantId}/images/${imageId}`,
-      ),
+      axiosInstanceAuth.delete(`${VARIANTS}/${variantId}/images/${imageId}`),
     ),
   );
 };
@@ -98,12 +87,9 @@ export const reorderProductImages = (
   productId: string,
   imageOrders: Array<{ _id: string; displayOrder: number }>,
 ) => {
-  return axiosInstanceAuth.patch(
-    `${IMAGES}/products/${productId}/images/reorder`,
-    {
-      imageOrders,
-    },
-  );
+  return axiosInstanceAuth.patch(`${PRODUCTS}/${productId}/images/reorder`, {
+    imageOrders,
+  });
 };
 
 /**
@@ -116,12 +102,9 @@ export const reorderVariantImages = (
   variantId: string,
   imageOrders: Array<{ _id: string; displayOrder: number }>,
 ) => {
-  return axiosInstanceAuth.patch(
-    `${IMAGES}/variants/${variantId}/images/reorder`,
-    {
-      imageOrders,
-    },
-  );
+  return axiosInstanceAuth.patch(`${VARIANTS}/${variantId}/images/reorder`, {
+    imageOrders,
+  });
 };
 
 /**
@@ -132,7 +115,7 @@ export const reorderVariantImages = (
  */
 export const setProductMainImage = (productId: string, imageId: string) => {
   return axiosInstanceAuth.patch(
-    `${IMAGES}/products/${productId}/images/${imageId}/main`,
+    `${PRODUCTS}/${productId}/images/${imageId}/main`,
   );
 };
 
@@ -144,7 +127,7 @@ export const setProductMainImage = (productId: string, imageId: string) => {
  */
 export const setVariantMainImage = (variantId: string, imageId: string) => {
   return axiosInstanceAuth.patch(
-    `${IMAGES}/variants/${variantId}/images/${imageId}/main`,
+    `${VARIANTS}/${variantId}/images/${imageId}/main`,
   );
 };
 

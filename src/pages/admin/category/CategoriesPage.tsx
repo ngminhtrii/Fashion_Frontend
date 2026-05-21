@@ -4,10 +4,7 @@ import { IoIosSearch } from "react-icons/io";
 import { categoryApi } from "../../../repositories/category.repository";
 import { uploadBannerFile } from "../../../repositories/homepage-settings.repository";
 import { categoryPublicApi } from "../../../repositories/category-public.repository";
-import {
-  CATEGORY_TYPE_LABELS,
-  type CategoryType,
-} from "../../../repositories/mock-admin-data.repository";
+import { categoryTypeLabel } from "../../../repositories/mock-admin-data.repository";
 import AddCategoryPage from "./AddCategories";
 import AdminRowActionMenu from "../../../components/admin/AdminRowActionMenu";
 
@@ -41,7 +38,7 @@ const TypeBadge: React.FC<{ type: string }> = ({ type }) => {
         colors[type] || "bg-slate-100 text-slate-700 ring-slate-600/10"
       }`}
     >
-      {CATEGORY_TYPE_LABELS[type as CategoryType] || type}
+      {categoryTypeLabel(type)}
     </span>
   );
 };
@@ -296,13 +293,12 @@ const EditCategoryModal: React.FC<{
               name="type"
               value={formData.type}
               onChange={handleChange}
-              placeholder="VD: clothing, footwear, quần áo..."
+              // placeholder="VD: clothing, footwear — trùng type của size"
               required
               className="mt-2 block w-full rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm text-slate-900 shadow-sm transition-colors duration-200 focus:border-slate-300 focus:outline-none focus:ring-2 focus:ring-slate-900/10"
             />
             <p className="mt-1.5 text-xs leading-relaxed text-slate-500">
-              Nhập loại tùy ý. Loại này dùng để gợi ý size khi tạo biến thể sản
-              phẩm.
+              Giá trị lưu nguyên vào DB; lọc size biến thể theo đúng chuỗi này.
             </p>
           </div>
           <div>

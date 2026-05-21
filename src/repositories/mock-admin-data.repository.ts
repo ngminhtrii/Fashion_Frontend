@@ -18,6 +18,24 @@ export const UNIT_BY_CATEGORY_TYPE: Record<CategoryType, string> = {
   belt: "cái",
 };
 
+export function categoryTypeLabel(type: string | null | undefined): string {
+  if (!type?.trim()) return "";
+  const key = type.trim().toLowerCase();
+  if (key in CATEGORY_TYPE_LABELS) {
+    return CATEGORY_TYPE_LABELS[key as CategoryType];
+  }
+  return type.trim();
+}
+
+export function unitForCategoryType(type: string | null | undefined): string {
+  if (!type?.trim()) return "cái";
+  const key = type.trim().toLowerCase();
+  if (key in UNIT_BY_CATEGORY_TYPE) {
+    return UNIT_BY_CATEGORY_TYPE[key as CategoryType];
+  }
+  return "cái";
+}
+
 // ─── Timestamps ───────────────────────────────────────────────────────────────
 const nowIso = new Date().toISOString();
 const sixMonthsAgo = new Date(Date.now() - 180 * 24 * 60 * 60 * 1000).toISOString();

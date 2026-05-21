@@ -2,11 +2,10 @@ import React, { useEffect, useState } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import { productApi } from "../../../repositories/product.repository";
 import { variantApi } from "../../../repositories/variant.repository";
-import { UNIT_BY_CATEGORY_TYPE } from "../../../repositories/mock-admin-data.repository";
 import {
   categoryTypeLabel,
-  resolveSizeCategoryType,
-} from "../../../utils/categoryType";
+  unitForCategoryType,
+} from "../../../repositories/mock-admin-data.repository";
 import type { VariantAdmin } from "../../../models/variant.model";
 import VariantForm, { type VariantFormEditingValue } from "./VariantForm";
 import VariantImagesManager from "./VariantImagesManager";
@@ -184,8 +183,7 @@ const ProductVariantManager: React.FC = () => {
   };
 
   const displayed = showDeleted ? deletedVariants : variants;
-  const catType = resolveSizeCategoryType(product?.category.type);
-  const unit = catType ? UNIT_BY_CATEGORY_TYPE[catType] : "cái";
+  const unit = unitForCategoryType(product?.category.type);
   const catLabel = categoryTypeLabel(product?.category.type);
   const productImage = product?.images?.find((i) => i.isMain)?.url || product?.images?.[0]?.url;
 
@@ -430,7 +428,6 @@ const ProductVariantManager: React.FC = () => {
               onSuccess={handleFormSuccess}
               fixedProductId={productId}
               fixedCategoryType={product?.category?.type ?? null}
-              fixedCategoryName={product?.category?.name ?? null}
             />
           </div>
         </div>
