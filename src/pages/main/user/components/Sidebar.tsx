@@ -10,27 +10,22 @@ import {
   FaLaptopCode,
 } from "react-icons/fa";
 import { useNavigate, useLocation } from "react-router-dom";
-import authService from "../../../../repositories/auth.repository";
-import Cookie from "js-cookie";
-import toast from "react-hot-toast";
+import { useAuth } from "../../../../hooks/useAuth";
 
 const Sidebar: React.FC = () => {
   const navigate = useNavigate();
   const location = useLocation();
+  const { logout } = useAuth();
 
   const handleLogout = async () => {
     try {
-      await authService.logout();
-      localStorage.removeItem("accessToken");
-      Cookie.remove("token");
-      toast.success("Đăng xuất thành công");
+      await logout();
       navigate("/");
     } catch {
       navigate("/");
     }
   };
 
-  // Menu items cho sidebar
   const menuItems = [
     {
       path: "/user-information",
@@ -64,7 +59,7 @@ const Sidebar: React.FC = () => {
     },
     {
       path: "/user-sessions",
-      icon: <FaLaptopCode className="text-xl" />, // Có thể thay đổi icon nếu cần
+      icon: <FaLaptopCode className="text-xl" />,
       label: "Phiên đăng nhập",
     },
     {
