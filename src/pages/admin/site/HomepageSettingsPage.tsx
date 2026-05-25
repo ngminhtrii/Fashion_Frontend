@@ -295,7 +295,7 @@ const HomepageSettingsPage: React.FC = () => {
                   <div className="sm:col-span-2">
                     <SettingsImageField
                       label="Ảnh banner chính"
-                      hint="Chỉ tải lên từ máy. Ảnh được lưu qua Cloudinary."
+                      hint="Chỉ tải lên từ máy. Ảnh được lưu trên máy chủ."
                       value={form.heroImageUrl}
                       previewAlt="Xem trước banner chính"
                       previewMaxClass="max-h-48"
@@ -380,7 +380,7 @@ const HomepageSettingsPage: React.FC = () => {
                 </div>
                 <SettingsImageField
                   label="Ảnh banner phụ"
-                  hint="Chỉ tải lên từ máy. Ảnh được lưu qua Cloudinary."
+                  hint="Chỉ tải lên từ máy. Ảnh được lưu trên máy chủ."
                   value={form.sideImageUrl}
                   previewAlt="Xem trước banner phụ"
                   previewMaxClass="max-h-40"

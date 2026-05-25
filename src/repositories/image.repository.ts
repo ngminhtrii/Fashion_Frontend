@@ -1,29 +1,7 @@
 import { axiosInstanceAuth } from "../utils/axiosIntance";
 
-const BRANDS = "/api/v1/brands";
 const PRODUCTS = "/api/v1/admin/products";
 const VARIANTS = "/api/v1/variants";
-
-/**
- * Upload brand logo
- * @param brandId - Brand ID
- * @param formData - Form data
- * @returns Updated brand logo
- */
-export const uploadBrandLogo = (brandId: string, formData: FormData) => {
-  return axiosInstanceAuth.put(`${BRANDS}/${brandId}`, formData, {
-    headers: { "Content-Type": "multipart/form-data" },
-  });
-};
-
-/**
- * Remove brand logo
- * @param brandId - Brand ID
- * @returns Updated brand
- */
-export const removeBrandLogo = (brandId: string) => {
-  return axiosInstanceAuth.delete(`${BRANDS}/${brandId}/logo`);
-};
 
 /**
  * Upload product images
@@ -131,12 +109,9 @@ export const setVariantMainImage = (variantId: string, imageId: string) => {
   );
 };
 
-/**
- * Delete from Cloudinary
- * @returns Cloudinary
- */
-export const deleteFromCloudinary = () => {
+/** @deprecated Bulk remote image deletion is not implemented on backend. */
+export const deleteBulkUploadedImages = () => {
   throw new Error(
-    "Bulk Cloudinary deletion API is not available yet on backend",
+    "Bulk image deletion API is not available yet on backend",
   );
 };

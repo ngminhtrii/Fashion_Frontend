@@ -2,10 +2,6 @@ import { useCallback, useEffect, useId, useRef, useState } from "react";
 import toast from "react-hot-toast";
 import { HiOutlinePhoto } from "react-icons/hi2";
 import { IoClose } from "react-icons/io5";
-import {
-  uploadBrandLogo,
-  removeBrandLogo,
-} from "../../../repositories/image.repository";
 import { brandApi } from "../../../repositories/brand.repository";
 
 type BrandLogo = {
@@ -116,7 +112,7 @@ const BrandLogoManager = ({
     try {
       const formData = new FormData();
       formData.append("logo", selectedFile);
-      await uploadBrandLogo(brandId, formData);
+      await brandApi.uploadLogo(brandId, formData);
       setSelectedFile(null);
       await fetchBrandLogo();
       onSuccess();
@@ -139,7 +135,7 @@ const BrandLogoManager = ({
     setLoading(true);
     setError(null);
     try {
-      await removeBrandLogo(brandId);
+      await brandApi.removeLogo(brandId);
       setLogo(null);
       setSelectedFile(null);
       onSuccess();

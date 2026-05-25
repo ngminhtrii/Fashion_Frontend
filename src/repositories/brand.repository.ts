@@ -79,4 +79,20 @@ export const brandApi = {
   updateStatus: async (id: string, data: BrandStatusUpdatePayload) => {
     return axiosInstanceAuth.patch(`${BRANDS}/${id}/status`, data);
   },
+
+  /**
+   * Tải logo thương hiệu (multipart field: logo)
+   */
+  uploadLogo: async (id: string, formData: FormData) => {
+    return axiosInstanceAuth.put(`${BRANDS}/${id}/logo`, formData, {
+      headers: { "Content-Type": "multipart/form-data" },
+    });
+  },
+
+  /**
+   * Xóa logo thương hiệu
+   */
+  removeLogo: async (id: string) => {
+    return axiosInstanceAuth.delete(`${BRANDS}/${id}/logo`);
+  },
 };
