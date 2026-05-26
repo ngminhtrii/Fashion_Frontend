@@ -2,7 +2,6 @@ import React, { useEffect, useId, useRef, useState } from "react";
 import { HiOutlineTag } from "react-icons/hi2";
 import { IoClose } from "react-icons/io5";
 import { brandApi } from "../../../repositories/brand.repository";
-import { getApiErrorMessage } from "../../../utils/api-error";
 
 interface AddBrandProps {
   handleClose: () => void;
@@ -17,7 +16,6 @@ const AddBrand: React.FC<AddBrandProps> = ({ handleClose, onSuccess }) => {
     description: "",
   });
   const [loading, setLoading] = useState(false);
-  const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -45,13 +43,12 @@ const AddBrand: React.FC<AddBrandProps> = ({ handleClose, onSuccess }) => {
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     setLoading(true);
-    setError(null);
     try {
       await brandApi.create(formData);
       onSuccess?.();
       handleClose();
-    } catch (err) {
-      setError(getApiErrorMessage(err, "Thêm thương hiệu thất bại!"));
+    } catch {
+      /* toast từ axios interceptor (axiosInstanceAuth) */
     } finally {
       setLoading(false);
     }
@@ -111,7 +108,7 @@ const AddBrand: React.FC<AddBrandProps> = ({ handleClose, onSuccess }) => {
                 htmlFor="add-brand-name"
                 className="mb-1.5 block text-sm font-medium text-slate-700"
               >
-                Tên thương hiệu <span className="text-red-600">*</span>
+                Tên thương hiệu
               </label>
               <input
                 id="add-brand-name"
@@ -119,9 +116,7 @@ const AddBrand: React.FC<AddBrandProps> = ({ handleClose, onSuccess }) => {
                 name="name"
                 value={formData.name}
                 onChange={handleChange}
-                required
                 autoComplete="organization"
-                // placeholder="Ví dụ: Nike, Zara…"
                 className="block w-full rounded-xl border border-slate-200 bg-slate-50/80 px-4 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 transition-all duration-200 focus:border-slate-300 focus:bg-white focus:outline-none focus:ring-2 focus:ring-slate-900/10"
               />
             </div>
@@ -130,27 +125,17 @@ const AddBrand: React.FC<AddBrandProps> = ({ handleClose, onSuccess }) => {
                 htmlFor="add-brand-description"
                 className="mb-1.5 block text-sm font-medium text-slate-700"
               >
-                Mô tả <span className="text-red-600">*</span>
+                Mô tả
               </label>
               <textarea
                 id="add-brand-description"
                 name="description"
                 value={formData.description}
                 onChange={handleChange}
-                required
                 rows={4}
-                // placeholder="Giới thiệu ngắn về thương hiệu, phong cách hoặc đối tượng khách hàng…"
                 className="block w-full resize-y rounded-xl border border-slate-200 bg-slate-50/80 px-4 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 transition-all duration-200 focus:border-slate-300 focus:bg-white focus:outline-none focus:ring-2 focus:ring-slate-900/10 min-h-[100px]"
               />
             </div>
-            {error && (
-              <div
-                className="rounded-xl border border-red-200 bg-red-50 px-3 py-2.5 text-sm text-red-800"
-                role="alert"
-              >
-                {error}
-              </div>
-            )}
           </div>
 
           <div className="mt-8 flex flex-col-reverse gap-2 border-t border-slate-100 pt-6 sm:flex-row sm:justify-end sm:gap-3">

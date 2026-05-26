@@ -178,9 +178,7 @@ const Dashboard = () => {
 
   useEffect(() => {
     loadDashboardData();
-    loadTopProducts();
-    loadMonthlyRevenue();
-  }, [loadDashboardData, loadTopProducts, loadMonthlyRevenue]);
+  }, [loadDashboardData]);
 
   useEffect(() => {
     loadDailyRevenue();

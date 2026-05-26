@@ -119,7 +119,6 @@ const BrandLogoManager = ({
       toast.success("Đã tải logo lên");
     } catch {
       setError("Tải logo thất bại. Vui lòng thử lại.");
-      toast.error("Tải logo thất bại");
     } finally {
       setLoading(false);
     }
@@ -142,7 +141,6 @@ const BrandLogoManager = ({
       toast.success("Đã xóa logo");
     } catch {
       setError("Xóa logo thất bại. Vui lòng thử lại.");
-      toast.error("Xóa logo thất bại");
     } finally {
       setLoading(false);
     }
@@ -202,7 +200,8 @@ const BrandLogoManager = ({
 
         <div className="px-6 py-6">
           <p className="mb-4 text-sm text-slate-600">
-            Tải ảnh PNG, JPG hoặc WebP. Logo hiển thị trên danh sách sản phẩm và bộ lọc.
+            Tải ảnh PNG, JPG hoặc WebP. Logo hiển thị trên danh sách sản phẩm và
+            bộ lọc.
           </p>
 
           {fetching ? (
@@ -222,12 +221,14 @@ const BrandLogoManager = ({
               ) : (
                 <div className="flex justify-center rounded-xl border border-dashed border-slate-200 bg-slate-50 px-6 py-10 text-center">
                   <div>
-                    <HiOutlinePhoto className="mx-auto h-8 w-8 text-slate-400" aria-hidden />
+                    <HiOutlinePhoto
+                      className="mx-auto h-8 w-8 text-slate-400"
+                      aria-hidden
+                    />
                     <p className="mt-2 text-sm text-slate-500">Chưa có logo</p>
                   </div>
                 </div>
               )}
-
 
               <div>
                 <label

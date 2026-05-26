@@ -173,7 +173,11 @@ axiosInstanceAuth.interceptors.response.use(
     }
 
     if (error.response) {
-      const errorMessage = error.response.data?.message || "Có lỗi xảy ra";
+      const data = error.response.data as
+        | { message?: string; errors?: { message?: string }[] }
+        | undefined;
+      const errorMessage =
+        data?.errors?.[0]?.message ?? data?.message ?? "Có lỗi xảy ra";
 
       const skipToastUrls = [
         "/api/v1/auth/login",
