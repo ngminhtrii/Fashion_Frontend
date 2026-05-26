@@ -91,7 +91,7 @@ const ForgotPasswordForm = () => {
         errorMessage = error.response.data.message;
       } else if (error.message) {
         if (
-          error.message.includes("Network Error") ||
+          error.message.includes("Network AppError") ||
           error.code === "ERR_NETWORK"
         ) {
           errorMessage =

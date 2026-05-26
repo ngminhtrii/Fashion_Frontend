@@ -2,6 +2,7 @@ import React, { useEffect, useId, useRef, useState } from "react";
 import { HiOutlinePencilSquare } from "react-icons/hi2";
 import { IoClose } from "react-icons/io5";
 import { brandApi } from "../../../repositories/brand.repository";
+import { getApiErrorMessage } from "../../../utils/api-error";
 
 export interface EditBrandModel {
   id: string;
@@ -61,8 +62,8 @@ const EditBrand: React.FC<EditBrandProps> = ({ brand, onClose, onSuccess }) => {
       await brandApi.update(brand.id, formData);
       onSuccess();
       onClose();
-    } catch {
-      setError("Cập nhật thương hiệu thất bại!");
+    } catch (err) {
+      setError(getApiErrorMessage(err, "Cập nhật thương hiệu thất bại!"));
     } finally {
       setLoading(false);
     }

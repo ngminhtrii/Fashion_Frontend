@@ -38,7 +38,7 @@ const ProductDetailPage: React.FC = () => {
             : productPayload.product;
 
         if (!fetchedProduct) {
-          throw new Error("Không tìm thấy dữ liệu sản phẩm");
+          throw new AppError("Không tìm thấy dữ liệu sản phẩm");
         }
 
         setProduct(fetchedProduct);

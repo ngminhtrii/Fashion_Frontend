@@ -60,7 +60,7 @@ const LoginForm: React.FC = () => {
         errorMessage = axiosError.response.data.message;
       } else if (axiosError.message) {
         if (
-          axiosError.message.includes("Network Error") ||
+          axiosError.message.includes("Network AppError") ||
           axiosError.code === "ERR_NETWORK"
         ) {
           errorMessage =

@@ -2,6 +2,7 @@ import React, { useEffect, useId, useRef, useState } from "react";
 import { HiOutlineTag } from "react-icons/hi2";
 import { IoClose } from "react-icons/io5";
 import { brandApi } from "../../../repositories/brand.repository";
+import { getApiErrorMessage } from "../../../utils/api-error";
 
 interface AddBrandProps {
   handleClose: () => void;
@@ -49,8 +50,8 @@ const AddBrand: React.FC<AddBrandProps> = ({ handleClose, onSuccess }) => {
       await brandApi.create(formData);
       onSuccess?.();
       handleClose();
-    } catch {
-      setError("Thêm thương hiệu thất bại!");
+    } catch (err) {
+      setError(getApiErrorMessage(err, "Thêm thương hiệu thất bại!"));
     } finally {
       setLoading(false);
     }

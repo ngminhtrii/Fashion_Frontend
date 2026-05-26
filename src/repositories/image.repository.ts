@@ -111,7 +111,7 @@ export const setVariantMainImage = (variantId: string, imageId: string) => {
 
 /** @deprecated Bulk remote image deletion is not implemented on backend. */
 export const deleteBulkUploadedImages = () => {
-  throw new Error(
+  throw new AppError(
     "Bulk image deletion API is not available yet on backend",
   );
 };

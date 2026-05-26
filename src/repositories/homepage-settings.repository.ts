@@ -58,7 +58,7 @@ export const uploadBannerFile = async (
   });
   const payload = res.data?.data;
   if (!payload?.url) {
-    throw new Error("Phản hồi upload không hợp lệ");
+    throw new AppError("Phản hồi upload không hợp lệ");
   }
   return payload;
 };

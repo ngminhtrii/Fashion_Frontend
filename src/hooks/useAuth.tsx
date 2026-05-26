@@ -134,7 +134,7 @@ const parseApiError = (
     return t(fallbackKey);
   }
 
-  if (error instanceof Error) {
+  if (error instanceof AppError) {
     return error.message;
   }
 
@@ -250,7 +250,7 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({
         const response = await request();
         return response.data;
       } catch (error) {
-        throw new Error(parseApiError(error, fallbackErrorKey, t));
+        throw new AppError(parseApiError(error, fallbackErrorKey, t));
       }
     },
     [t],
@@ -269,11 +269,11 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({
     confirmPassword: string,
   ) => {
     if (!currentPassword || !newPassword || !confirmPassword) {
-      throw new Error(t("auth.error.changePassword.requiredFields"));
+      throw new AppError(t("auth.error.changePassword.requiredFields"));
     }
 
     if (newPassword !== confirmPassword) {
-      throw new Error(t("auth.error.changePassword.passwordMismatch"));
+      throw new AppError(t("auth.error.changePassword.passwordMismatch"));
     }
   };
 
@@ -331,7 +331,7 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({
         } = response.data;
 
         if (!accessToken) {
-          throw new Error(t("auth.error.login.missingToken"));
+          throw new AppError(t("auth.error.login.missingToken"));
         }
 
         const userInfo: User = mapAuthServiceUser(authUser);
@@ -341,9 +341,9 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({
         return { success: true, user: userInfo };
       }
 
-      throw new Error(t("auth.error.login.invalidResponse"));
+      throw new AppError(t("auth.error.login.invalidResponse"));
     } catch (error: unknown) {
-      throw new Error(
+      throw new AppError(
         parseApiError(error, "auth.error.login.invalidCredentials", t),
       );
     } finally {
@@ -378,11 +378,11 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({
       if (response.data && response.data.success) {
         return response.data;
       }
-      throw new Error(
+      throw new AppError(
         response.data.message || t("auth.error.register.default"),
       );
     } catch (error: unknown) {
-      throw new Error(parseApiError(error, "auth.error.register.default", t));
+      throw new AppError(parseApiError(error, "auth.error.register.default", t));
     }
   };
 
@@ -485,7 +485,7 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({
       clearAuthState();
       return response.data;
     } catch (error: unknown) {
-      throw new Error(parseApiError(error, "auth.error.logoutAll.default", t));
+      throw new AppError(parseApiError(error, "auth.error.logoutAll.default", t));
     }
   };
 
@@ -514,7 +514,7 @@ export const useAuth = () => {
   const { t } = useTranslation();
   const context = useContext(AuthContext);
   if (!context) {
-    throw new Error(t("auth.error.contextMissing"));
+    throw new AppError(t("auth.error.contextMissing"));
   }
   return context;
 };

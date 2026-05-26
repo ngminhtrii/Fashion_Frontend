@@ -79,7 +79,7 @@ const UserReviewPage: React.FC = () => {
       }
     } catch (error: unknown) {
       const errorMessage =
-        error instanceof Error
+        error instanceof AppError
           ? error.message
           : (error as { response?: { data?: { message?: string } } })?.response
               ?.data?.message || "Có lỗi xảy ra khi tải đánh giá";
@@ -98,7 +98,7 @@ const UserReviewPage: React.FC = () => {
       }
     } catch (error: unknown) {
       const errorMessage =
-        error instanceof Error
+        error instanceof AppError
           ? error.message
           : (error as { response?: { data?: { message?: string } } })?.response
               ?.data?.message ||
@@ -172,7 +172,7 @@ const UserReviewPage: React.FC = () => {
       }
     } catch (error: unknown) {
       const errorMessage =
-        error instanceof Error
+        error instanceof AppError
           ? error.message
           : (error as { response?: { data?: { message?: string } } })?.response
               ?.data?.message || "Có lỗi xảy ra khi tạo đánh giá";
@@ -213,7 +213,7 @@ const UserReviewPage: React.FC = () => {
       }
     } catch (error: unknown) {
       const errorMessage =
-        error instanceof Error
+        error instanceof AppError
           ? error.message
           : (error as { response?: { data?: { message?: string } } })?.response
               ?.data?.message || "Có lỗi xảy ra khi cập nhật đánh giá";
@@ -252,7 +252,7 @@ const UserReviewPage: React.FC = () => {
             }
           } catch (error: unknown) {
             const errorMessage =
-              error instanceof Error
+              error instanceof AppError
                 ? error.message
                 : (error as { response?: { data?: { message?: string } } })
                     ?.response?.data?.message ||
