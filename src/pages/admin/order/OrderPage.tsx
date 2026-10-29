@@ -9,6 +9,12 @@ import type { OrdersResponse } from "../../../models/response/orders-response.mo
 import { normalizeOrderListApiRow } from "../../../utils/normalize-order-list-api";
 import CancelRequestList from "./CancelRequestList";
 import AdminRowActionMenu from "../../../components/admin/AdminRowActionMenu";
+import {
+  ORDER_STATUS,
+  ORDER_STATUS_LABEL,
+  orderStatusLabel,
+  orderStatusStyle,
+} from "../../../constants/order-status";
 
 interface Order {
   _id: string;
@@ -23,6 +29,9 @@ interface Order {
   paymentStatusRaw?: string;
   orderStatus: string;
   orderStatusRaw?: string;
+  shipperId?: string;
+  shipperName?: string;
+  deliveryFailReason?: string;
 }
 
 function canAdminConfirmOrder(order: Order): boolean {
@@ -40,15 +49,19 @@ function canAdminConfirmOrder(order: Order): boolean {
   return false;
 }
 
+const STATUS_FILTER_OPTIONS: { label: string; value: string }[] = [
+  { label: "Tất cả", value: "" },
+  ...Object.values(ORDER_STATUS).map((value) => ({
+    label: ORDER_STATUS_LABEL[value],
+    value,
+  })),
+];
+
 const STATUS_LABEL_TO_API: Record<string, OrderQuery["status"] | undefined> = {
   "": undefined,
-  "Chờ xác nhận": "pending",
-  "Đã xác nhận": "confirmed",
-  "Đang xử lý": "processing",
-  "Đang giao hàng": "shipping",
-  "Giao hàng thành công": "completed",
-  "Đã hủy": "cancelled",
-  "Hoàn tiền": "refunded",
+  ...Object.fromEntries(
+    Object.values(ORDER_STATUS).map((value) => [value, value]),
+  ),
 };
 
 const PAGE_SIZE = 15;
@@ -76,28 +89,6 @@ function paymentStatusLabel(ps: string): string {
       return "Hoàn một phần";
     default:
       return "Chưa thanh toán";
-  }
-}
-
-function orderStatusLabel(status: string): string {
-  switch (status) {
-    case "pending":
-      return "Chờ xác nhận";
-    case "confirmed":
-      return "Đã xác nhận";
-    case "processing":
-      return "Đang xử lý";
-    case "shipping":
-      return "Đang giao hàng";
-    case "delivered":
-    case "completed":
-      return "Giao hàng thành công";
-    case "cancelled":
-      return "Đã hủy";
-    case "refunded":
-      return "Hoàn tiền";
-    default:
-      return status;
   }
 }
 
@@ -130,6 +121,9 @@ function mapNormalizedOrderToRow(o: OrderModel): Order {
     orderStatusRaw: status,
     paymentMethodRaw: o.payment.method.toLowerCase(),
     paymentStatusRaw: String(o.payment.paymentStatus ?? "").toLowerCase(),
+    shipperId: o.shipper?.id,
+    shipperName: o.shipper?.name,
+    deliveryFailReason: o.deliveryFailReason,
   };
 }
 
@@ -151,6 +145,12 @@ const ListOrderPage: React.FC = () => {
   const [loading, setLoading] = useState(false);
   const [fetchError, setFetchError] = useState<string | null>(null);
   const [tab, setTab] = useState<"orders" | "cancel">("orders");
+  const [assignOrder, setAssignOrder] = useState<Order | null>(null);
+  const [shippers, setShippers] = useState<
+    Array<{ id: string; name: string; email: string; phone: string | null }>
+  >([]);
+  const [selectedShipperId, setSelectedShipperId] = useState("");
+  const [assigning, setAssigning] = useState(false);
   const [page, setPage] = useState(1);
   const [pagination, setPagination] = useState({
     total: 0,
@@ -249,38 +249,132 @@ const ListOrderPage: React.FC = () => {
     setPage(1);
   };
 
-  const handleUpdateOrderStatus = async (orderId: string, status: string) => {
-    const validStatus = status as "confirmed" | "shipping" | "delivered";
+  const handleUpdateOrderStatus = async (
+    orderId: string,
+    status: "confirmed" | "preparing",
+  ) => {
     try {
-      await adminOrderService.updateOrderStatus(orderId, {
-        status: validStatus,
-      });
+      await adminOrderService.updateOrderStatus(orderId, { status });
       await fetchOrders();
     } catch {
       /* toast từ axios interceptor */
     }
   };
 
-  const statusBadgeClass = (raw?: string) => {
-    switch (raw) {
-      case "pending":
-        return "bg-amber-50 text-amber-800 ring-1 ring-amber-200";
-      case "confirmed":
-        return "bg-sky-50 text-sky-800 ring-1 ring-sky-200";
-      case "processing":
-        return "bg-cyan-50 text-cyan-800 ring-1 ring-cyan-200";
-      case "shipping":
-        return "bg-violet-50 text-violet-800 ring-1 ring-violet-200";
-      case "delivered":
-      case "completed":
-        return "bg-emerald-50 text-emerald-800 ring-1 ring-emerald-200";
-      case "refunded":
-        return "bg-orange-50 text-orange-900 ring-1 ring-orange-200";
-      case "cancelled":
-        return "bg-slate-100 text-slate-600 ring-1 ring-slate-200";
-      default:
-        return "bg-slate-50 text-slate-700 ring-1 ring-slate-200";
+  const openAssignModal = async (order: Order) => {
+    setAssignOrder(order);
+    setSelectedShipperId(order.shipperId ?? "");
+    try {
+      const res = await adminOrderService.listShippers();
+      setShippers(res.data.data ?? []);
+    } catch {
+      setShippers([]);
     }
+  };
+
+  const handleAssignShipper = async () => {
+    if (!assignOrder || !selectedShipperId) return;
+    setAssigning(true);
+    try {
+      await adminOrderService.assignShipper(assignOrder._id, {
+        shipperId: selectedShipperId,
+      });
+      setAssignOrder(null);
+      await fetchOrders();
+    } catch {
+      /* toast từ axios interceptor */
+    } finally {
+      setAssigning(false);
+    }
+  };
+
+  const handleRetryDelivery = async (orderId: string) => {
+    try {
+      await adminOrderService.retryDelivery(orderId);
+      await fetchOrders();
+    } catch {
+      /* toast từ axios interceptor */
+    }
+  };
+
+  const handleAwaitReturn = async (orderId: string) => {
+    try {
+      await adminOrderService.awaitReturn(orderId);
+      await fetchOrders();
+    } catch {
+      /* toast từ axios interceptor */
+    }
+  };
+
+  const handleCompleteReturn = async (orderId: string) => {
+    try {
+      await adminOrderService.completeReturn(orderId);
+      await fetchOrders();
+    } catch {
+      /* toast từ axios interceptor */
+    }
+  };
+
+  const statusBadgeClass = (raw?: string) => orderStatusStyle(raw ?? "");
+
+  const adminActionItems = (order: Order) => {
+    const status = order.orderStatusRaw ?? "";
+    const items: Array<{ label: string; onClick: () => void }> = [
+      {
+        label: "Xem chi tiết",
+        onClick: () => void handleViewDetails(order),
+      },
+    ];
+    if (canAdminConfirmOrder(order)) {
+      items.push({
+        label: "Xác nhận đơn",
+        onClick: () => void handleUpdateOrderStatus(order._id, "confirmed"),
+      });
+    }
+    if (status === ORDER_STATUS.CONFIRMED) {
+      items.push({
+        label: "Chuẩn bị hàng",
+        onClick: () => void handleUpdateOrderStatus(order._id, "preparing"),
+      });
+    }
+    if (
+      status === ORDER_STATUS.PREPARING ||
+      status === ORDER_STATUS.AWAITING_RETRY
+    ) {
+      items.push({
+        label: "Phân công shipper",
+        onClick: () => void openAssignModal(order),
+      });
+    }
+    if (status === ORDER_STATUS.DELIVERY_FAILED) {
+      items.push(
+        {
+          label: "Chờ giao lại",
+          onClick: () => void handleRetryDelivery(order._id),
+        },
+        {
+          label: "Phân công lại",
+          onClick: () => void openAssignModal(order),
+        },
+        {
+          label: "Chờ hoàn hàng",
+          onClick: () => void handleAwaitReturn(order._id),
+        },
+      );
+    }
+    if (status === ORDER_STATUS.AWAITING_RETRY) {
+      items.push({
+        label: "Chờ hoàn hàng",
+        onClick: () => void handleAwaitReturn(order._id),
+      });
+    }
+    if (status === ORDER_STATUS.AWAITING_RETURN) {
+      items.push({
+        label: "Hoàn tất hoàn hàng",
+        onClick: () => void handleCompleteReturn(order._id),
+      });
+    }
+    return items;
   };
 
   const paymentBadgeClass = (label: string) => {
@@ -306,7 +400,7 @@ const ListOrderPage: React.FC = () => {
             Quản lý đơn hàng
           </h1>
           <p className="mt-2 max-w-2xl text-sm leading-relaxed text-slate-600 md:text-base">
-            Theo dõi đơn, cập nhật trạng thái giao hàng và xử lý yêu cầu hủy.
+            Quản lý đơn hàng, phân công shipper, theo dõi tiến độ và xử lý giao hàng thất bại.
           </p>
         </header>
 
@@ -428,16 +522,11 @@ const ListOrderPage: React.FC = () => {
                         value={statusFilter}
                         aria-label="Lọc theo trạng thái đơn hàng"
                       >
-                        <option value="">Tất cả</option>
-                        <option value="Chờ xác nhận">Chờ xác nhận</option>
-                        <option value="Đã xác nhận">Đã xác nhận</option>
-                        <option value="Đang xử lý">Đang xử lý</option>
-                        <option value="Đang giao hàng">Đang giao hàng</option>
-                        <option value="Giao hàng thành công">
-                          Giao hàng thành công
-                        </option>
-                        <option value="Đã hủy">Đã hủy</option>
-                        <option value="Hoàn tiền">Hoàn tiền</option>
+                        {STATUS_FILTER_OPTIONS.map((opt) => (
+                          <option key={opt.value || "all"} value={opt.value}>
+                            {opt.label}
+                          </option>
+                        ))}
                       </select>
                     </div>
                   </div>
@@ -470,6 +559,9 @@ const ListOrderPage: React.FC = () => {
                       {/* <th className="whitespace-nowrap px-4 py-3.5">PTTT</th> */}
                       <th className="whitespace-nowrap px-4 py-3.5">
                         Trạng thái
+                      </th>
+                      <th className="whitespace-nowrap px-4 py-3.5">
+                        Shipper
                       </th>
                       <th className="px-4 py-3.5 text-center">Thao tác</th>
                     </tr>
@@ -512,7 +604,7 @@ const ListOrderPage: React.FC = () => {
                       ))
                     ) : orders.length === 0 ? (
                       <tr>
-                        <td colSpan={9} className="px-4 py-14 text-center">
+                        <td colSpan={10} className="px-4 py-14 text-center">
                           {fetchError ? (
                             <p className="text-sm text-slate-500">
                               Xem thông báo lỗi phía trên để thử tải lại.
@@ -567,57 +659,16 @@ const ListOrderPage: React.FC = () => {
                               {order.orderStatus}
                             </span>
                           </td>
+                          <td className="max-w-[140px] truncate px-4 py-3.5 text-slate-700">
+                            {order.shipperName || "—"}
+                          </td>
                           <td
                             className="px-4 py-3.5 text-center"
                             onClick={(e) => e.stopPropagation()}
                           >
                             <div className="flex justify-center">
                               <AdminRowActionMenu
-                                items={[
-                                  {
-                                    label: "Xem chi tiết",
-                                    onClick: () =>
-                                      void handleViewDetails(order),
-                                  },
-                                  ...(canAdminConfirmOrder(order)
-                                    ? [
-                                        {
-                                          label: "Đã xác nhận",
-                                          onClick: () =>
-                                            void handleUpdateOrderStatus(
-                                              order._id,
-                                              "confirmed",
-                                            ),
-                                        },
-                                      ]
-                                    : []),
-                                  ...(["confirmed", "processing"].includes(
-                                    order.orderStatusRaw ?? "",
-                                  )
-                                    ? [
-                                        {
-                                          label: "Đang giao hàng",
-                                          onClick: () =>
-                                            void handleUpdateOrderStatus(
-                                              order._id,
-                                              "shipping",
-                                            ),
-                                        },
-                                      ]
-                                    : []),
-                                  ...(order.orderStatusRaw === "shipping"
-                                    ? [
-                                        {
-                                          label: "Giao hàng thành công",
-                                          onClick: () =>
-                                            void handleUpdateOrderStatus(
-                                              order._id,
-                                              "delivered",
-                                            ),
-                                        },
-                                      ]
-                                    : []),
-                                ]}
+                                items={adminActionItems(order)}
                               />
                             </div>
                           </td>
@@ -788,6 +839,24 @@ const ListOrderPage: React.FC = () => {
                   </span>
                 </dd>
               </div>
+              <div className="flex justify-between gap-4">
+                <dt className="shrink-0 font-medium text-slate-500">
+                  Shipper
+                </dt>
+                <dd className="text-right text-slate-900">
+                  {selectedOrder.shipperName || "Chưa phân công"}
+                </dd>
+              </div>
+              {selectedOrder.deliveryFailReason ? (
+                <div className="flex justify-between gap-4">
+                  <dt className="shrink-0 font-medium text-slate-500">
+                    Lý do thất bại
+                  </dt>
+                  <dd className="max-w-[60%] text-right text-rose-700 break-words">
+                    {selectedOrder.deliveryFailReason}
+                  </dd>
+                </div>
+              ) : null}
             </dl>
             <div className="mt-8 flex justify-end">
               <button
@@ -796,6 +865,74 @@ const ListOrderPage: React.FC = () => {
                 className="cursor-pointer rounded-lg bg-slate-900 px-6 py-2.5 text-sm font-medium text-white shadow transition-colors duration-200 hover:bg-slate-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-400 focus-visible:ring-offset-2"
               >
                 Đóng
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {assignOrder && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/40 p-4 backdrop-blur-[2px]"
+          onClick={() => setAssignOrder(null)}
+          role="presentation"
+        >
+          <div
+            className="relative w-full max-w-md rounded-2xl border border-slate-200 bg-white p-6 shadow-xl"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="assign-shipper-title"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <h2
+              id="assign-shipper-title"
+              className="mb-2 text-lg font-semibold text-slate-900"
+            >
+              Phân công shipper
+            </h2>
+            <p className="mb-4 text-sm text-slate-600">
+              Đơn {assignOrder.orderCode} · {assignOrder.customerName}
+            </p>
+            <label
+              htmlFor="assign-shipper"
+              className="block text-xs font-semibold uppercase tracking-wide text-slate-500"
+            >
+              Shipper
+            </label>
+            <select
+              id="assign-shipper"
+              className="mt-1.5 w-full cursor-pointer rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm text-slate-800 outline-none focus-visible:ring-2 focus-visible:ring-slate-200"
+              value={selectedShipperId}
+              onChange={(e) => setSelectedShipperId(e.target.value)}
+            >
+              <option value="">Chọn shipper</option>
+              {shippers.map((s) => (
+                <option key={s.id} value={s.id}>
+                  {s.name}
+                  {s.phone ? ` · ${s.phone}` : ""}
+                </option>
+              ))}
+            </select>
+            {shippers.length === 0 ? (
+              <p className="mt-2 text-sm text-amber-700">
+                Chưa có tài khoản shipper đang hoạt động.
+              </p>
+            ) : null}
+            <div className="mt-6 flex justify-end gap-2">
+              <button
+                type="button"
+                onClick={() => setAssignOrder(null)}
+                className="cursor-pointer rounded-lg border border-slate-200 px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50"
+              >
+                Hủy
+              </button>
+              <button
+                type="button"
+                disabled={!selectedShipperId || assigning}
+                onClick={() => void handleAssignShipper()}
+                className="cursor-pointer rounded-lg bg-slate-900 px-4 py-2 text-sm font-medium text-white hover:bg-slate-800 disabled:cursor-not-allowed disabled:opacity-50"
+              >
+                {assigning ? "Đang lưu..." : "Phân công"}
               </button>
             </div>
           </div>

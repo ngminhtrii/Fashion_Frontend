@@ -15,7 +15,13 @@ import {
   FaMapMarkerAlt,
   FaCreditCard,
   FaTag,
+  FaTruck,
 } from "react-icons/fa";
+import {
+  ORDER_STATUS,
+  orderStatusLabel,
+  orderStatusStyle,
+} from "../../../constants/order-status";
 
 const UserOrderDetailPage: React.FC = () => {
   const { orderId } = useParams<{ orderId: string }>();
@@ -121,54 +127,17 @@ const UserOrderDetailPage: React.FC = () => {
     setShowRepayModal(false);
   };
 
-  const getStatusColor = (status: string) => {
-    switch (status) {
-      case "pending":
-        return "text-yellow-600 bg-yellow-100";
-      case "confirmed":
-        return "text-blue-600 bg-blue-100";
-      case "shipping":
-        return "text-purple-600 bg-purple-100";
-      case "delivered":
-      case "completed":
-        return "text-green-600 bg-green-100";
-      case "processing":
-        return "text-cyan-600 bg-cyan-100";
-      case "refunded":
-        return "text-orange-600 bg-orange-100";
-      case "cancelled":
-        return "text-red-600 bg-red-100";
-      default:
-        return "text-gray-600 bg-gray-100";
-    }
-  };
+  const getStatusColor = (status: string) => orderStatusStyle(status);
 
-  const getStatusText = (status: string) => {
-    switch (status) {
-      case "pending":
-        return "Chờ xác nhận";
-      case "confirmed":
-        return "Đã xác nhận";
-      case "shipping":
-        return "Đang giao";
-      case "delivered":
-      case "completed":
-        return "Đã giao";
-      case "processing":
-        return "Đang xử lý";
-      case "refunded":
-        return "Hoàn tiền";
-      case "cancelled":
-        return "Đã hủy";
-      default:
-        return status;
-    }
-  };
+  const getStatusText = (status: string) => orderStatusLabel(status);
 
   const canCancelOrder = (order: Order) => {
-    return (
-      ["pending", "confirmed"].includes(order.status) && !order.hasCancelRequest
-    );
+    const cancelable: string[] = [
+      ORDER_STATUS.PENDING,
+      ORDER_STATUS.CONFIRMED,
+      ORDER_STATUS.PREPARING,
+    ];
+    return cancelable.includes(order.status) && !order.hasCancelRequest;
   };
 
   const canRepayOrder = (order: Order) => {
@@ -290,6 +259,33 @@ const UserOrderDetailPage: React.FC = () => {
             <div className="p-6">
               {/* Thông tin chung */}
               <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-8">
+                {/* Thông tin shipper */}
+                {order.shipper?.name ? (
+                  <div className="bg-gray-50 p-4 rounded-lg lg:col-span-3">
+                    <div className="flex items-center gap-2 mb-3">
+                      <FaTruck className="text-teal-600" />
+                      <h3 className="font-semibold">Thông tin giao hàng</h3>
+                    </div>
+                    <div className="grid gap-2 text-sm sm:grid-cols-3">
+                      <p>
+                        <strong>Shipper:</strong> {order.shipper.name}
+                      </p>
+                      <p>
+                        <strong>SĐT shipper:</strong>{" "}
+                        {order.shipper.phone || "—"}
+                      </p>
+                      <p>
+                        <strong>Tiến độ:</strong> {getStatusText(order.status)}
+                      </p>
+                      {order.deliveryFailReason ? (
+                        <p className="sm:col-span-3 text-rose-700">
+                          <strong>Kết quả giao hàng:</strong>{" "}
+                          {order.deliveryFailReason}
+                        </p>
+                      ) : null}
+                    </div>
+                  </div>
+                ) : null}
                 {/* Thông tin giao hàng */}
                 <div className="bg-gray-50 p-4 rounded-lg">
                   <div className="flex items-center gap-2 mb-3">

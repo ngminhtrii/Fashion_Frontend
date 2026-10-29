@@ -2,6 +2,7 @@ import React, { useEffect, useState, useCallback } from "react";
 import { HiOutlineSearch } from "react-icons/hi";
 import { adminOrderService } from "../../../repositories/order.repository";
 import type { CancelRequest } from "../../../models/order/cancel-request.model";
+import { orderStatusLabel } from "../../../constants/order-status";
 
 const CancelRequestList: React.FC = () => {
   const [requests, setRequests] = useState<CancelRequest[]>([]);
@@ -61,24 +62,7 @@ const CancelRequestList: React.FC = () => {
       req.user.email.toLowerCase().includes(searchQuery.toLowerCase()),
   );
 
-  const orderRowStatusLabel = (s: string) =>
-    s === "pending"
-      ? "Chờ xác nhận"
-      : s === "confirmed"
-        ? "Đã xác nhận"
-        : s === "processing"
-          ? "Xử lý"
-          : s === "shipping"
-            ? "Đang giao"
-            : s === "completed"
-              ? "Hoàn thành"
-              : s === "cancelled"
-                ? "Đã hủy"
-                : s === "refunded"
-                  ? "Hoàn tiền"
-                  : s === "delivered"
-                    ? "Hoàn thành"
-                    : s;
+  const orderRowStatusLabel = (s: string) => orderStatusLabel(s);
 
   const paymentShortLabel = (ps: string) =>
     ps === "paid"

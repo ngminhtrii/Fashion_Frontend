@@ -76,6 +76,15 @@ export interface Order {
   deliveredAt?: string;
   confirmedAt?: string;
   shippingAt?: string;
+  assignedAt?: string;
+  pickedUpAt?: string;
+  deliveryFailedAt?: string;
+  deliveryFailReason?: string;
+  shipper?: {
+    id: string;
+    name: string;
+    phone?: string | null;
+  } | null;
   createdAt: string;
   updatedAt: string;
 }

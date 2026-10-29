@@ -15,9 +15,9 @@ export interface OrdersResponse {
   stats: {
     pending: number;
     confirmed: number;
-    processing: number;
     shipping: number;
-    completed: number;
+    delivered: number;
+    failed: number;
     cancelled: number;
     total: number;
   };

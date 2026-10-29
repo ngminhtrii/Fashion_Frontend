@@ -115,11 +115,48 @@ export const adminOrderService = {
   updateOrderStatus: (
     orderId: string,
     data: {
-      status: "confirmed" | "shipping" | "delivered";
+      status: "confirmed" | "preparing";
       note?: string;
     },
   ): Promise<{ data: { success: boolean; message: string; data: unknown } }> =>
     axiosInstanceAuth.patch(`${ORDERS}/${orderId}/status`, data),
+
+  prepareOrder: (
+    orderId: string,
+    data?: { note?: string },
+  ): Promise<{ data: { success: boolean; message: string; data: unknown } }> =>
+    axiosInstanceAuth.patch(`${ORDERS}/${orderId}/prepare`, data ?? {}),
+
+  listShippers: () =>
+    axiosInstanceAuth.get<{
+      success: boolean;
+      message: string;
+      data: Array<{ id: string; name: string; email: string; phone: string | null }>;
+    }>(`${ORDERS}/shippers`),
+
+  assignShipper: (
+    orderId: string,
+    data: { shipperId: string; note?: string },
+  ): Promise<{ data: { success: boolean; message: string; data: unknown } }> =>
+    axiosInstanceAuth.post(`${ORDERS}/${orderId}/assign-shipper`, data),
+
+  retryDelivery: (
+    orderId: string,
+    data?: { note?: string },
+  ): Promise<{ data: { success: boolean; message: string; data: unknown } }> =>
+    axiosInstanceAuth.post(`${ORDERS}/${orderId}/retry-delivery`, data ?? {}),
+
+  awaitReturn: (
+    orderId: string,
+    data?: { note?: string },
+  ): Promise<{ data: { success: boolean; message: string; data: unknown } }> =>
+    axiosInstanceAuth.post(`${ORDERS}/${orderId}/await-return`, data ?? {}),
+
+  completeReturn: (
+    orderId: string,
+    data?: { note?: string },
+  ): Promise<{ data: { success: boolean; message: string; data: unknown } }> =>
+    axiosInstanceAuth.post(`${ORDERS}/${orderId}/complete-return`, data ?? {}),
 
   /**
    * Xác nhận đơn hàng
@@ -215,6 +252,31 @@ export const adminOrderService = {
       `${ORDERS}/cancel-requests/${requestId}/process`,
       data,
     ),
+};
+
+const SHIPPER = "/api/v1/shipper";
+
+export const shipperOrderService = {
+  getDashboard: () =>
+    axiosInstanceAuth.get(`${SHIPPER}/dashboard`),
+
+  getOrders: (params: { page?: number; limit?: number; status?: string; search?: string } = {}) =>
+    axiosInstanceAuth.get(`${SHIPPER}/orders`, { params }),
+
+  getOrderById: (orderId: string) =>
+    axiosInstanceAuth.get(`${SHIPPER}/orders/${orderId}`),
+
+  acceptOrder: (orderId: string, data?: { note?: string }) =>
+    axiosInstanceAuth.post(`${SHIPPER}/orders/${orderId}/accept`, data ?? {}),
+
+  startDelivery: (orderId: string, data?: { note?: string }) =>
+    axiosInstanceAuth.post(`${SHIPPER}/orders/${orderId}/start`, data ?? {}),
+
+  completeDelivery: (orderId: string, data?: { note?: string }) =>
+    axiosInstanceAuth.post(`${SHIPPER}/orders/${orderId}/complete`, data ?? {}),
+
+  failDelivery: (orderId: string, data: { note: string }) =>
+    axiosInstanceAuth.post(`${SHIPPER}/orders/${orderId}/fail`, data),
 };
 
 const PAYMENT = "/api/v1/payment";

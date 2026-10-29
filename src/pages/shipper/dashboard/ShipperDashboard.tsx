@@ -1,3 +1,4 @@
+import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import {
   FaClipboardList,
@@ -7,11 +8,13 @@ import {
   FaTimesCircle,
   FaMoneyBillWave,
 } from "react-icons/fa";
+import { shipperOrderService } from "../../../repositories/order.repository";
+import { normalizeOrderListApiRow } from "../../../utils/normalize-order-list-api";
 import {
-  getShipperDashboardStats,
-  MOCK_SHIPPER_ORDERS,
+  mapOrderToShipperDelivery,
   SHIPPER_STATUS_LABEL,
   SHIPPER_STATUS_STYLE,
+  type ShipperDeliveryOrder,
 } from "../mock-shipper-data";
 
 const formatVnd = (n: number) =>
@@ -22,33 +25,75 @@ const formatVnd = (n: number) =>
   }).format(n);
 
 const ShipperDashboard = () => {
-  const stats = getShipperDashboardStats();
-  const recent = MOCK_SHIPPER_ORDERS.slice(0, 4);
+  const [loading, setLoading] = useState(true);
+  const [stats, setStats] = useState({
+    awaitingShipper: 0,
+    pickedUp: 0,
+    delivering: 0,
+    deliveredToday: 0,
+    failed: 0,
+    codPending: 0,
+  });
+  const [recent, setRecent] = useState<ShipperDeliveryOrder[]>([]);
+
+  useEffect(() => {
+    const load = async () => {
+      setLoading(true);
+      try {
+        const res = await shipperOrderService.getDashboard();
+        const body = res.data as {
+          data?: {
+            stats?: Record<string, number>;
+            recent?: unknown[];
+          };
+        };
+        const s = body.data?.stats ?? {};
+        setStats({
+          awaitingShipper: Number(s.awaitingShipper ?? 0),
+          pickedUp: Number(s.pickedUp ?? 0),
+          delivering: Number(s.delivering ?? 0),
+          deliveredToday: Number(s.deliveredToday ?? 0),
+          failed: Number(s.failed ?? 0),
+          codPending: Number(s.codPending ?? 0),
+        });
+        setRecent(
+          (body.data?.recent ?? []).map((row) =>
+            mapOrderToShipperDelivery(normalizeOrderListApiRow(row)),
+          ),
+        );
+      } catch {
+        setRecent([]);
+      } finally {
+        setLoading(false);
+      }
+    };
+    void load();
+  }, []);
 
   const cards = [
     {
-      label: "Chờ lấy hàng",
-      value: stats.assigned,
+      label: "Chờ nhận đơn",
+      value: stats.awaitingShipper,
       icon: FaClipboardList,
       tone: "border-amber-200 bg-amber-50 text-amber-900",
       iconTone: "bg-amber-100 text-amber-700",
     },
     {
-      label: "Đang lấy hàng",
-      value: stats.pickingUp,
+      label: "Đã nhận hàng",
+      value: stats.pickedUp,
       icon: FaTruckLoading,
       tone: "border-sky-200 bg-sky-50 text-sky-900",
       iconTone: "bg-sky-100 text-sky-700",
     },
     {
       label: "Đang giao",
-      value: stats.inTransit,
+      value: stats.delivering,
       icon: FaRoute,
       tone: "border-indigo-200 bg-indigo-50 text-indigo-900",
       iconTone: "bg-indigo-100 text-indigo-700",
     },
     {
-      label: "Đã giao",
+      label: "Giao thành công",
       value: stats.deliveredToday,
       icon: FaCheckCircle,
       tone: "border-emerald-200 bg-emerald-50 text-emerald-900",
@@ -104,7 +149,7 @@ const ShipperDashboard = () => {
                     card.isMoney ? "text-lg" : "text-3xl"
                   }`}
                 >
-                  {card.value}
+                  {loading ? "—" : card.value}
                 </p>
               </div>
               <span
@@ -122,7 +167,6 @@ const ShipperDashboard = () => {
           <h2 className="text-base font-semibold text-stone-900">
             Đơn gần đây
           </h2>
-          <span className="text-xs text-stone-500">Dữ liệu demo UI</span>
         </div>
         <div className="overflow-x-auto">
           <table className="panel-data-table panel-data-table--stone min-w-[640px] text-sm text-stone-800">
@@ -135,33 +179,44 @@ const ShipperDashboard = () => {
               </tr>
             </thead>
             <tbody>
-              {recent.map((order) => (
-                <tr key={order.id}>
-                  <td className="px-4 py-3">
-                    <Link
-                      to={`/shipper/orders/${order.id}`}
-                      className="font-semibold text-teal-800 hover:underline"
-                    >
-                      {order.code}
-                    </Link>
-                  </td>
-                  <td className="max-w-xs truncate px-4 py-3 text-stone-600">
-                    {order.customerName} · {order.address}
-                  </td>
-                  <td className="px-4 py-3">
-                    <span
-                      className={`inline-flex rounded-full border px-2.5 py-1 text-xs font-medium ${
-                        SHIPPER_STATUS_STYLE[order.status]
-                      }`}
-                    >
-                      {SHIPPER_STATUS_LABEL[order.status]}
-                    </span>
-                  </td>
-                  <td className="whitespace-nowrap px-4 py-3 font-medium text-stone-800">
-                    {order.codAmount > 0 ? formatVnd(order.codAmount) : "Đã TT"}
+              {recent.length === 0 ? (
+                <tr>
+                  <td
+                    colSpan={4}
+                    className="px-4 py-12 text-center text-sm text-stone-500"
+                  >
+                    {loading ? "Đang tải..." : "Chưa có đơn được phân công."}
                   </td>
                 </tr>
-              ))}
+              ) : (
+                recent.map((order) => (
+                  <tr key={order.id}>
+                    <td className="px-4 py-3">
+                      <Link
+                        to={`/shipper/orders/${order.id}`}
+                        className="font-semibold text-teal-800 hover:underline"
+                      >
+                        {order.code}
+                      </Link>
+                    </td>
+                    <td className="max-w-xs truncate px-4 py-3 text-stone-600">
+                      {order.customerName} · {order.address}
+                    </td>
+                    <td className="px-4 py-3">
+                      <span
+                        className={`inline-flex rounded-full border px-2.5 py-1 text-xs font-medium ${
+                          SHIPPER_STATUS_STYLE[order.status]
+                        }`}
+                      >
+                        {SHIPPER_STATUS_LABEL[order.status]}
+                      </span>
+                    </td>
+                    <td className="whitespace-nowrap px-4 py-3 font-medium text-stone-800">
+                      {order.codAmount > 0 ? formatVnd(order.codAmount) : "Đã TT"}
+                    </td>
+                  </tr>
+                ))
+              )}
             </tbody>
           </table>
         </div>

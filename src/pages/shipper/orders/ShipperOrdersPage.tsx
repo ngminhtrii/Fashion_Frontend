@@ -1,10 +1,14 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import { IoIosSearch } from "react-icons/io";
+import { shipperOrderService } from "../../../repositories/order.repository";
+import { normalizeOrderListApiRow } from "../../../utils/normalize-order-list-api";
+import { ORDER_STATUS } from "../../../constants/order-status";
 import {
-  MOCK_SHIPPER_ORDERS,
+  mapOrderToShipperDelivery,
   SHIPPER_STATUS_LABEL,
   SHIPPER_STATUS_STYLE,
+  type ShipperDeliveryOrder,
   type ShipperDeliveryStatus,
 } from "../mock-shipper-data";
 
@@ -28,30 +32,57 @@ type TabKey = "all" | ShipperDeliveryStatus;
 
 const TABS: { key: TabKey; label: string }[] = [
   { key: "all", label: "Tất cả" },
-  { key: "assigned", label: "Chờ lấy" },
-  { key: "picking_up", label: "Đang lấy" },
-  { key: "in_transit", label: "Đang giao" },
-  { key: "delivered", label: "Đã giao" },
-  { key: "failed", label: "Thất bại" },
+  { key: ORDER_STATUS.AWAITING_SHIPPER, label: "Chờ nhận đơn" },
+  { key: ORDER_STATUS.PICKED_UP, label: "Đã nhận hàng" },
+  { key: ORDER_STATUS.DELIVERING, label: "Đang giao" },
+  { key: ORDER_STATUS.DELIVERED, label: "Thành công" },
+  { key: ORDER_STATUS.DELIVERY_FAILED, label: "Thất bại" },
 ];
 
 const ShipperOrdersPage = () => {
   const [tab, setTab] = useState<TabKey>("all");
   const [query, setQuery] = useState("");
+  const [orders, setOrders] = useState<ShipperDeliveryOrder[]>([]);
+  const [loading, setLoading] = useState(false);
+
+  const fetchOrders = async (status: TabKey) => {
+    setLoading(true);
+    try {
+      const res = await shipperOrderService.getOrders({
+        page: 1,
+        limit: 100,
+        status: status === "all" ? undefined : status,
+      });
+      const body = res.data as { data?: unknown[] };
+      const list = Array.isArray(body.data) ? body.data : [];
+      setOrders(
+        list.map((row) =>
+          mapOrderToShipperDelivery(normalizeOrderListApiRow(row)),
+        ),
+      );
+    } catch {
+      setOrders([]);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    void fetchOrders(tab);
+  }, [tab]);
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
-    return MOCK_SHIPPER_ORDERS.filter((order) => {
-      const matchTab = tab === "all" || order.status === tab;
-      const matchQuery =
+    return orders.filter((order) => {
+      return (
         !q ||
         order.code.toLowerCase().includes(q) ||
         order.customerName.toLowerCase().includes(q) ||
         order.customerPhone.includes(q) ||
-        order.address.toLowerCase().includes(q);
-      return matchTab && matchQuery;
+        order.address.toLowerCase().includes(q)
+      );
     });
-  }, [tab, query]);
+  }, [orders, query]);
 
   return (
     <div className="mx-auto max-w-6xl space-y-5">
@@ -60,36 +91,27 @@ const ShipperOrdersPage = () => {
           Đơn giao hàng
         </h1>
         <p className="mt-1 text-sm text-stone-600">
-          Danh sách đơn admin đã phân công cho bạn. Chức năng cập nhật trạng thái
-          sẽ bổ sung sau.
+          Xem đơn được giao, địa chỉ khách, xác nhận lấy hàng và cập nhật kết
+          quả giao hàng.
         </p>
       </div>
 
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div className="flex gap-1 overflow-x-auto border-b border-stone-200 pb-px">
-          {TABS.map((t) => {
-            const count =
-              t.key === "all"
-                ? MOCK_SHIPPER_ORDERS.length
-                : MOCK_SHIPPER_ORDERS.filter((o) => o.status === t.key).length;
-            return (
-              <button
-                key={t.key}
-                type="button"
-                onClick={() => setTab(t.key)}
-                className={`-mb-px cursor-pointer whitespace-nowrap border-b-2 px-3 py-2.5 text-sm font-medium transition-colors ${
-                  tab === t.key
-                    ? "border-teal-700 text-teal-800"
-                    : "border-transparent text-stone-500 hover:text-stone-800"
-                }`}
-              >
-                {t.label}
-                <span className="ml-1.5 rounded-full bg-stone-100 px-1.5 py-0.5 text-xs text-stone-600">
-                  {count}
-                </span>
-              </button>
-            );
-          })}
+          {TABS.map((t) => (
+            <button
+              key={t.key}
+              type="button"
+              onClick={() => setTab(t.key)}
+              className={`-mb-px cursor-pointer whitespace-nowrap border-b-2 px-3 py-2.5 text-sm font-medium transition-colors ${
+                tab === t.key
+                  ? "border-teal-700 text-teal-800"
+                  : "border-transparent text-stone-500 hover:text-stone-800"
+              }`}
+            >
+              {t.label}
+            </button>
+          ))}
         </div>
 
         <div className="relative w-full sm:max-w-xs">
@@ -122,7 +144,7 @@ const ShipperOrdersPage = () => {
                   colSpan={6}
                   className="px-4 py-16 text-center text-sm text-stone-500"
                 >
-                  Không có đơn phù hợp.
+                  {loading ? "Đang tải..." : "Không có đơn phù hợp."}
                 </td>
               </tr>
             ) : (

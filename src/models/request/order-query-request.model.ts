@@ -7,7 +7,7 @@ import type {
 export interface OrderQuery {
   page?: number;
   limit?: number;
-  status?: OrderLifecycleStatus;
+  status?: OrderLifecycleStatus | string;
   search?: string;
   sort?: string;
   paymentStatus?: PaymentLifecycleStatus | "not_paid";

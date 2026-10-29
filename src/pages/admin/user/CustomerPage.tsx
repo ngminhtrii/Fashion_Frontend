@@ -177,6 +177,12 @@ const ListCustomerPage: React.FC = () => {
           Admin
         </span>
       );
+    if (role === "shipper")
+      return (
+        <span className="inline-flex items-center rounded-full bg-teal-100 px-2.5 py-1 text-xs font-semibold text-teal-800 ring-1 ring-inset ring-teal-600/10">
+          Shipper
+        </span>
+      );
     return (
       <span className="inline-flex items-center rounded-full bg-slate-100 px-2.5 py-1 text-xs font-semibold text-slate-700 ring-1 ring-inset ring-slate-600/10">
         User

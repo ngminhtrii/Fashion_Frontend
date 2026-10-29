@@ -1,9 +1,14 @@
 export type OrderLifecycleStatus =
   | "pending"
   | "confirmed"
-  | "processing"
-  | "shipping"
-  | "completed"
+  | "preparing"
+  | "awaiting_shipper"
+  | "picked_up"
+  | "delivering"
+  | "delivered"
+  | "delivery_failed"
+  | "awaiting_retry"
+  | "awaiting_return"
   | "cancelled"
   | "refunded";
 

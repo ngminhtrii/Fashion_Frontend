@@ -1,3 +1,4 @@
+import { normalizeOrderStatus } from "../constants/order-status";
 import type { OrderItem } from "../models/order/order-item.model";
 import type {
   OrderLifecycleStatus,
@@ -5,16 +6,6 @@ import type {
   ShippingLifecycleStatus,
 } from "../models/order/order-lifecycle.model";
 import type { Order } from "../models/order/order.model";
-
-const ORDER_STATUSES: OrderLifecycleStatus[] = [
-  "pending",
-  "confirmed",
-  "processing",
-  "shipping",
-  "completed",
-  "cancelled",
-  "refunded",
-];
 
 const PAYMENT_STATUSES: PaymentLifecycleStatus[] = [
   "pending",
@@ -51,10 +42,7 @@ function toNum(value: unknown): number {
 }
 
 function parseOrderStatus(value: unknown): OrderLifecycleStatus {
-  const s = String(value ?? "pending");
-  return ORDER_STATUSES.includes(s as OrderLifecycleStatus)
-    ? (s as OrderLifecycleStatus)
-    : "pending";
+  return normalizeOrderStatus(value) as OrderLifecycleStatus;
 }
 
 function parsePaymentStatus(value: unknown): PaymentLifecycleStatus {
@@ -210,6 +198,21 @@ export function normalizeOrderListApiRow(raw: unknown): Order {
     deliveredAt: r.deliveredAt != null ? String(r.deliveredAt) : undefined,
     confirmedAt: r.confirmedAt != null ? String(r.confirmedAt) : undefined,
     shippingAt: r.shippingAt != null ? String(r.shippingAt) : undefined,
+    assignedAt: r.assignedAt != null ? String(r.assignedAt) : undefined,
+    pickedUpAt: r.pickedUpAt != null ? String(r.pickedUpAt) : undefined,
+    deliveryFailedAt:
+      r.deliveryFailedAt != null ? String(r.deliveryFailedAt) : undefined,
+    deliveryFailReason:
+      r.deliveryFailReason != null ? String(r.deliveryFailReason) : undefined,
+    shipper: (() => {
+      const s = r.shipper as Record<string, unknown> | null | undefined;
+      if (!s || typeof s !== "object") return null;
+      return {
+        id: String(s.id ?? ""),
+        name: String(s.name ?? ""),
+        phone: s.phone != null ? String(s.phone) : null,
+      };
+    })(),
     createdAt: String(r.createdAt ?? ""),
     updatedAt: String(r.updatedAt ?? ""),
     cancelRequestId:
@@ -220,19 +223,31 @@ export function normalizeOrderListApiRow(raw: unknown): Order {
 export function computeOrderListStatsFromOrders(orders: Order[]): {
   pending: number;
   confirmed: number;
-  processing: number;
   shipping: number;
-  completed: number;
+  delivered: number;
+  failed: number;
   cancelled: number;
   total: number;
 } {
+  const confirmedGroup = new Set(["confirmed", "preparing"]);
+  const shippingGroup = new Set([
+    "awaiting_shipper",
+    "picked_up",
+    "delivering",
+  ]);
+  const failedGroup = new Set([
+    "delivery_failed",
+    "awaiting_retry",
+    "awaiting_return",
+  ]);
+  const cancelledGroup = new Set(["cancelled", "refunded"]);
   return {
     pending: orders.filter((o) => o.status === "pending").length,
-    confirmed: orders.filter((o) => o.status === "confirmed").length,
-    processing: orders.filter((o) => o.status === "processing").length,
-    shipping: orders.filter((o) => o.status === "shipping").length,
-    completed: orders.filter((o) => o.status === "completed").length,
-    cancelled: orders.filter((o) => o.status === "cancelled").length,
+    confirmed: orders.filter((o) => confirmedGroup.has(o.status)).length,
+    shipping: orders.filter((o) => shippingGroup.has(o.status)).length,
+    delivered: orders.filter((o) => o.status === "delivered").length,
+    failed: orders.filter((o) => failedGroup.has(o.status)).length,
+    cancelled: orders.filter((o) => cancelledGroup.has(o.status)).length,
     total: orders.length,
   };
 }

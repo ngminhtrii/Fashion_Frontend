@@ -391,6 +391,18 @@ const MainNavbar = () => {
               </Link>
             </li>
           )}
+          {user?.role === "shipper" && (
+            <li>
+              <Link
+                to="/shipper/dashboard"
+                title="Giao hàng"
+                className="flex cursor-pointer items-center text-teal-700 transition-colors duration-200 hover:text-teal-900"
+              >
+                <AiOutlineHome size={20} />
+                <span className="ml-1 font-medium">Giao hàng</span>
+              </Link>
+            </li>
+          )}
         </ul>
       </div>
 

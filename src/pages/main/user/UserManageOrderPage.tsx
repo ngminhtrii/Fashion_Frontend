@@ -16,6 +16,11 @@ import {
   normalizeOrderListApiRow,
 } from "../../../utils/normalize-order-list-api";
 import toast from "react-hot-toast";
+import {
+  ORDER_STATUS,
+  orderStatusLabel,
+  orderStatusStyle,
+} from "../../../constants/order-status";
 
 function getOrderLineItems(
   order: Order & { items?: OrderItem[] },
@@ -32,9 +37,9 @@ const UserManageOrder: React.FC = () => {
   const [stats, setStats] = useState({
     pending: 0,
     confirmed: 0,
-    processing: 0,
     shipping: 0,
-    completed: 0,
+    delivered: 0,
+    failed: 0,
     cancelled: 0,
     total: 0,
   });
@@ -75,16 +80,14 @@ const UserManageOrder: React.FC = () => {
           ? body.stats
           : undefined;
       setStats(
-        statsFromApi
+        statsFromApi && "delivered" in statsFromApi
           ? {
               pending: Number(statsFromApi.pending ?? 0),
               confirmed: Number(statsFromApi.confirmed ?? 0),
-              processing: Number(statsFromApi.processing ?? 0),
               shipping: Number(statsFromApi.shipping ?? 0),
-              completed: Number(
-                statsFromApi.completed ??
-                  (statsFromApi as { delivered?: number }).delivered ??
-                  0,
+              delivered: Number(statsFromApi.delivered ?? 0),
+              failed: Number(
+                (statsFromApi as { failed?: number }).failed ?? 0,
               ),
               cancelled: Number(statsFromApi.cancelled ?? 0),
               total: Number(statsFromApi.total ?? normalized.length),
@@ -190,54 +193,17 @@ const UserManageOrder: React.FC = () => {
     setSelectedOrderForRepay(null);
   };
 
-  const getStatusColor = (status: string) => {
-    switch (status) {
-      case "pending":
-        return "text-yellow-600 bg-yellow-100";
-      case "confirmed":
-        return "text-blue-600 bg-blue-100";
-      case "shipping":
-        return "text-purple-600 bg-purple-100";
-      case "delivered":
-      case "completed":
-        return "text-green-600 bg-green-100";
-      case "processing":
-        return "text-cyan-600 bg-cyan-100";
-      case "refunded":
-        return "text-orange-600 bg-orange-100";
-      case "cancelled":
-        return "text-red-600 bg-red-100";
-      default:
-        return "text-gray-600 bg-gray-100";
-    }
-  };
+  const getStatusColor = (status: string) => orderStatusStyle(status);
 
-  const getStatusText = (status: string) => {
-    switch (status) {
-      case "pending":
-        return "Chờ xác nhận";
-      case "confirmed":
-        return "Đã xác nhận";
-      case "shipping":
-        return "Đang giao";
-      case "delivered":
-      case "completed":
-        return "Đã giao";
-      case "processing":
-        return "Đang xử lý";
-      case "refunded":
-        return "Hoàn tiền";
-      case "cancelled":
-        return "Đã hủy";
-      default:
-        return status;
-    }
-  };
+  const getStatusText = (status: string) => orderStatusLabel(status);
 
   const canCancelOrder = (order: Order) => {
-    return (
-      ["pending", "confirmed"].includes(order.status) && !order.hasCancelRequest
-    );
+    const cancelable: string[] = [
+      ORDER_STATUS.PENDING,
+      ORDER_STATUS.CONFIRMED,
+      ORDER_STATUS.PREPARING,
+    ];
+    return cancelable.includes(order.status) && !order.hasCancelRequest;
   };
 
   const canRepayOrder = (order: Order) => {
@@ -259,11 +225,28 @@ const UserManageOrder: React.FC = () => {
 
   const statusTabs = [
     { key: "all", label: "Tất cả", count: stats.total },
-    { key: "pending", label: "Chờ xác nhận", count: stats.pending },
-    { key: "confirmed", label: "Đã xác nhận", count: stats.confirmed },
-    { key: "shipping", label: "Đang giao", count: stats.shipping },
-    { key: "completed", label: "Đã giao", count: stats.completed },
-    { key: "cancelled", label: "Đã hủy", count: stats.cancelled },
+    { key: ORDER_STATUS.PENDING, label: "Chờ xác nhận", count: stats.pending },
+    {
+      key: `${ORDER_STATUS.CONFIRMED},${ORDER_STATUS.PREPARING}`,
+      label: "Đã xác nhận",
+      count: stats.confirmed,
+    },
+    {
+      key: `${ORDER_STATUS.AWAITING_SHIPPER},${ORDER_STATUS.PICKED_UP},${ORDER_STATUS.DELIVERING}`,
+      label: "Đang giao",
+      count: stats.shipping,
+    },
+    { key: ORDER_STATUS.DELIVERED, label: "Giao thành công", count: stats.delivered },
+    {
+      key: `${ORDER_STATUS.DELIVERY_FAILED},${ORDER_STATUS.AWAITING_RETRY},${ORDER_STATUS.AWAITING_RETURN}`,
+      label: "Giao thất bại",
+      count: stats.failed,
+    },
+    {
+      key: `${ORDER_STATUS.CANCELLED},${ORDER_STATUS.REFUNDED}`,
+      label: "Đã hủy",
+      count: stats.cancelled,
+    },
   ];
 
   return (
@@ -275,7 +258,7 @@ const UserManageOrder: React.FC = () => {
 
           {/* Tab filter */}
           <div className="bg-white rounded-lg shadow-sm mb-6">
-            <div className="flex border-b">
+            <div className="flex overflow-x-auto border-b">
               {statusTabs.map((tab) => (
                 <button
                   key={tab.key}
@@ -389,6 +372,18 @@ const UserManageOrder: React.FC = () => {
                       <strong>Thời gian:</strong>{" "}
                       {new Date(order.createdAt).toLocaleString()}
                     </p>
+                    {order.shipper?.name && (
+                      <p className="text-gray-700">
+                        <strong>Shipper:</strong> {order.shipper.name}
+                        {order.shipper.phone ? ` · ${order.shipper.phone}` : ""}
+                      </p>
+                    )}
+                    {order.deliveryFailReason && (
+                      <p className="text-rose-700">
+                        <strong>Kết quả giao hàng:</strong>{" "}
+                        {order.deliveryFailReason}
+                      </p>
+                    )}
                     {order.hasCancelRequest && (
                       <p className="text-orange-600 font-medium">
                         ⚠️ Có yêu cầu hủy đang chờ xử lý

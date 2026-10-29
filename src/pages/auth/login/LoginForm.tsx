@@ -23,14 +23,20 @@ const LoginForm: React.FC = () => {
         return;
       }
 
-      await login(email, password);
+      const result = await login(email, password);
 
       toast.success("Đăng nhập thành công!");
 
       const urlParams = new URLSearchParams(window.location.search);
       const redirectParam =
         urlParams.get("redirect") || urlParams.get("returnUrl");
-      const defaultPath = "/";
+      const rolePath =
+        result.user.role === "shipper"
+          ? "/shipper/dashboard"
+          : result.user.role === "admin"
+            ? "/admin/dashboard"
+            : "/";
+      const defaultPath = rolePath;
 
       const finalPath =
         redirectParam &&
