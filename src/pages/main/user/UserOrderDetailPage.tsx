@@ -7,6 +7,7 @@ import RepayOrderModal from "./components/RepayOrderModal";
 import type { Order } from "../../../models/order/order.model";
 import type { OrderDetailResponse } from "../../../models/response/order-detail-response.model";
 import { userOrderService } from "../../../repositories/order.repository";
+import { normalizeOrderListApiRow } from "../../../utils/normalize-order-list-api";
 import toast from "react-hot-toast";
 import {
   FaArrowLeft,
@@ -31,7 +32,7 @@ const UserOrderDetailPage: React.FC = () => {
     try {
       const res = await userOrderService.getOrderById(orderId);
       const payload = res.data as OrderDetailResponse;
-      setOrder(payload.data as Order);
+      setOrder(normalizeOrderListApiRow(payload.data));
     } catch (error: any) {
       toast.error("Không thể tải chi tiết đơn hàng");
       navigate("/user-manage-order");
@@ -171,12 +172,15 @@ const UserOrderDetailPage: React.FC = () => {
   };
 
   const canRepayOrder = (order: Order) => {
-    if (order.payment.method !== "VNPAY") return false;
-    if (order.status === "pending" && order.payment.paymentStatus === "pending")
+    if (order.payment?.method !== "VNPAY") return false;
+    if (
+      order.status === "pending" &&
+      order.payment?.paymentStatus === "pending"
+    )
       return true;
     if (
       order.status === "cancelled" &&
-      order.payment.paymentStatus === "failed"
+      order.payment?.paymentStatus === "failed"
     )
       return true;
     return false;
@@ -459,7 +463,7 @@ const UserOrderDetailPage: React.FC = () => {
               <div className="border-t pt-6">
                 <h3 className="text-lg font-semibold mb-4">Sản phẩm đã đặt</h3>
                 <div className="space-y-4">
-                  {order.orderItems.map((item, idx) => (
+                  {(order.orderItems ?? []).map((item, idx) => (
                     <div
                       key={item._id ?? item.id ?? idx}
                       className="border border-gray-200 rounded-lg p-4"

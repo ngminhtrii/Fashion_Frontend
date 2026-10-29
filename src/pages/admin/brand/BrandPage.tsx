@@ -25,38 +25,56 @@ interface Brand {
 
 type BrandApiItem = {
   id?: string;
+  brand_id?: string;
   name?: string;
   slug?: string;
   description?: string;
   logoUrl?: string | null;
   logoPublicId?: string | null;
+  logo_url?: string | null;
+  logo_public_id?: string | null;
   logo?: { url?: string; publicId?: string };
   isActive?: boolean;
+  is_active?: boolean;
   deletedAt?: string | null;
+  deleted_at?: string | null;
   deletedBy?: string | { id: string; name?: string } | null;
+  deleted_by_id?: string | null;
   createdAt?: string;
+  created_at?: string;
   updatedAt?: string;
+  updated_at?: string;
 };
 
 const normalizeBrand = (brand: BrandApiItem): Brand => {
-  const logoUrl = brand?.logo?.url || brand?.logoUrl || null;
+  const logoUrl =
+    brand?.logo?.url || brand?.logoUrl || brand?.logo_url || null;
+  const isActive =
+    typeof brand?.isActive === "boolean"
+      ? brand.isActive
+      : typeof brand?.is_active === "boolean"
+        ? brand.is_active
+        : false;
   return {
-    id: brand?.id || "",
+    id: brand?.id || brand?.brand_id || "",
     name: brand?.name || "",
     slug: brand?.slug || "",
     description: brand?.description || "",
     logo: logoUrl
       ? {
           url: logoUrl,
-          publicId: brand?.logo?.publicId || brand?.logoPublicId || "",
+          publicId:
+            brand?.logo?.publicId ||
+            brand?.logoPublicId ||
+            brand?.logo_public_id ||
+            "",
         }
       : undefined,
-    isActive:
-      typeof brand?.isActive === "boolean" ? brand.isActive : !!brand?.isActive,
-    deletedAt: brand?.deletedAt || null,
-    deletedBy: brand?.deletedBy || null,
-    createdAt: brand?.createdAt || "",
-    updatedAt: brand?.updatedAt || "",
+    isActive,
+    deletedAt: brand?.deletedAt || brand?.deleted_at || null,
+    deletedBy: brand?.deletedBy || brand?.deleted_by_id || null,
+    createdAt: brand?.createdAt || brand?.created_at || "",
+    updatedAt: brand?.updatedAt || brand?.updated_at || "",
   };
 };
 
@@ -243,7 +261,7 @@ const ListBrandsPage: React.FC = () => {
 
         {/* Brands table */}
         <div className="overflow-x-auto overflow-y-visible rounded-xl border border-slate-200 bg-white shadow-sm">
-          <table className="min-w-full text-[13px] text-slate-800">
+          <table className="panel-data-table min-w-full text-[13px] text-slate-800">
             <thead className="border-b border-slate-200 bg-slate-50/90 text-left text-xs font-semibold uppercase tracking-wide text-slate-600">
               <tr>
                 <th className="w-20 whitespace-nowrap px-3 py-3 sm:px-4">ID</th>
@@ -260,7 +278,7 @@ const ListBrandsPage: React.FC = () => {
                 <th className="w-32 px-3 py-3 text-center sm:px-4">Thao tác</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-100">
+            <tbody>
               {filteredBrands.map((brand) => (
                 <tr
                   key={brand.id}

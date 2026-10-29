@@ -12,6 +12,8 @@ type BrandLogo = {
 type BrandApiLogo = {
   logoUrl?: string | null;
   logoPublicId?: string | null;
+  logo_url?: string | null;
+  logo_public_id?: string | null;
   logo?: { url?: string; publicId?: string };
 };
 
@@ -21,11 +23,16 @@ const fileInputClass =
 const parseLogoFromBrand = (
   brand: BrandApiLogo | undefined,
 ): BrandLogo | null => {
-  const logoUrl = brand?.logo?.url || brand?.logoUrl || null;
+  const logoUrl =
+    brand?.logo?.url || brand?.logoUrl || brand?.logo_url || null;
   if (!logoUrl) return null;
   return {
     url: logoUrl,
-    publicId: brand?.logo?.publicId || brand?.logoPublicId || "",
+    publicId:
+      brand?.logo?.publicId ||
+      brand?.logoPublicId ||
+      brand?.logo_public_id ||
+      "",
   };
 };
 

@@ -172,3 +172,36 @@
     --tw-shadow-color: rgb(0 0 0 / 0.35);
   }
 }
+
+/* Admin / Shipper: full cell borders for clearer row/column separation */
+@layer components {
+  .panel-data-table {
+    @apply w-full border-collapse text-left;
+  }
+
+  .panel-data-table th,
+  .panel-data-table td {
+    @apply border border-slate-200;
+  }
+
+  .panel-data-table thead th {
+    @apply bg-slate-50 font-semibold;
+  }
+
+  .panel-data-table tbody tr:hover {
+    @apply bg-slate-50/80;
+  }
+
+  .panel-data-table--stone th,
+  .panel-data-table--stone td {
+    @apply border-stone-200;
+  }
+
+  .panel-data-table--stone thead th {
+    @apply bg-stone-50;
+  }
+
+  .panel-data-table--stone tbody tr:hover {
+    @apply bg-stone-50/90;
+  }
+}

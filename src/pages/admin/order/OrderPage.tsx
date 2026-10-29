@@ -454,7 +454,7 @@ const ListOrderPage: React.FC = () => {
 
             <div className="max-w-full min-w-0 overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
               <div className="max-h-[min(70vh,720px)] max-w-full min-w-0 overflow-x-auto overflow-y-auto overscroll-contain">
-                <table className="w-full min-w-[720px] divide-y divide-slate-200 text-left text-sm sm:min-w-[860px]">
+                <table className="panel-data-table w-full min-w-[720px] text-left text-sm sm:min-w-[860px]">
                   <thead className="sticky top-0 z-10 bg-slate-50 text-xs font-semibold uppercase tracking-wide text-slate-600 shadow-[inset_0_-1px_0_0_rgb(226_232_240)]">
                     <tr>
                       <th className="whitespace-nowrap px-4 py-3.5">Mã đơn</th>
@@ -474,7 +474,7 @@ const ListOrderPage: React.FC = () => {
                       <th className="px-4 py-3.5 text-center">Thao tác</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-slate-100 bg-white">
+                  <tbody className="bg-white">
                     {loading ? (
                       skeletonRows.map((row) => (
                         <tr

@@ -7,13 +7,49 @@ import { axiosInstanceAuth } from "../utils/axiosIntance";
 
 const BRANDS = "/api/v1/brands";
 
+const normalizeBrandRow = <T extends Record<string, unknown>>(brand: T) => {
+  const row = brand as T & {
+    id?: string;
+    brand_id?: string;
+    isActive?: boolean;
+    is_active?: boolean;
+    logoUrl?: string | null;
+    logo_url?: string | null;
+    logoPublicId?: string | null;
+    logo_public_id?: string | null;
+  };
+  return {
+    ...row,
+    id: row.id || row.brand_id || "",
+    isActive:
+      typeof row.isActive === "boolean" ? row.isActive : !!row.is_active,
+    logoUrl: row.logoUrl ?? row.logo_url ?? null,
+    logoPublicId: row.logoPublicId ?? row.logo_public_id ?? null,
+  };
+};
+
+const normalizeBrandResponse = <T extends { data?: { data?: unknown } }>(
+  res: T,
+): T => {
+  const payload = res.data?.data;
+  if (Array.isArray(payload)) {
+    res.data!.data = payload.map((item) =>
+      normalizeBrandRow(item as Record<string, unknown>),
+    );
+  } else if (payload && typeof payload === "object") {
+    res.data!.data = normalizeBrandRow(payload as Record<string, unknown>);
+  }
+  return res;
+};
+
 export const brandApi = {
   /**
    * Lấy danh sách các brand
    * @returns {Promise<AxiosResponse<Brand[]>>}
    */
   getBrands: async () => {
-    return axiosInstanceAuth.get(BRANDS);
+    const res = await axiosInstanceAuth.get(BRANDS);
+    return normalizeBrandResponse(res);
   },
 
   /**
@@ -22,7 +58,8 @@ export const brandApi = {
    * @returns {Promise<AxiosResponse<Brand>>}
    */
   getBrandById: async (id: string) => {
-    return axiosInstanceAuth.get(`${BRANDS}/${id}`);
+    const res = await axiosInstanceAuth.get(`${BRANDS}/${id}`);
+    return normalizeBrandResponse(res);
   },
 
   /**
@@ -30,7 +67,8 @@ export const brandApi = {
    * @returns {Promise<AxiosResponse<Brand[]>>}
    */
   getDeleted: async () => {
-    return axiosInstanceAuth.get(`${BRANDS}/deleted`);
+    const res = await axiosInstanceAuth.get(`${BRANDS}/deleted`);
+    return normalizeBrandResponse(res);
   },
 
   /**

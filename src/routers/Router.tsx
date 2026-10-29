@@ -7,9 +7,13 @@ import RegisterPage from "../pages/auth/register/RegisterPage";
 import OTPVerificationPage from "../pages/auth/otp/OTPVerificationPage";
 import ForgotPasswordPage from "../pages/auth/forgotpassword/ForgotPasswordPage";
 import AdminLayout from "./layout/AdminLayout";
+import ShipperLayout from "./layout/ShipperLayout";
 import FashionLandingPage from "../pages/main/home/FashionLandingPage";
 import MainLayout from "./layout/MainLayout";
 import Dashboard from "../pages/admin/dashboard/Dashboard";
+import ShipperDashboard from "../pages/shipper/dashboard/ShipperDashboard";
+import ShipperOrdersPage from "../pages/shipper/orders/ShipperOrdersPage";
+import ShipperOrderDetailPage from "../pages/shipper/orders/ShipperOrderDetailPage";
 import ListCustomerPage from "../pages/admin/user/CustomerPage";
 import ListCategoriesPage from "../pages/admin/category/CategoriesPage";
 import HomepageSettingsPage from "../pages/admin/site/HomepageSettingsPage";
@@ -84,6 +88,21 @@ const AppRouter = () => {
         <Route path="color" element={<ColorPage />} />
         <Route path="size" element={<SizePage />} />
         <Route path="orders" element={<ListOrderPage />} />
+      </Route>
+
+      {/* Shipper routes - layout riêng, UI trước / API sau */}
+      <Route
+        path="/shipper/*"
+        element={
+          <AuthGuard shipperOnly>
+            <ShipperLayout />
+          </AuthGuard>
+        }
+      >
+        <Route path="" element={<ShipperDashboard />} />
+        <Route path="dashboard" element={<ShipperDashboard />} />
+        <Route path="orders" element={<ShipperOrdersPage />} />
+        <Route path="orders/:orderId" element={<ShipperOrderDetailPage />} />
       </Route>
 
       {/* Main layout routes - sử dụng MainLayout với MainNavbar */}

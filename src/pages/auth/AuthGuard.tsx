@@ -8,6 +8,8 @@ interface AuthGuardProps {
   requireRole?: string[];
   redirectTo?: string;
   adminOnly?: boolean;
+  /** Cho phép role shipper; tạm thời admin cũng vào được để xem UI. */
+  shipperOnly?: boolean;
 }
 
 const AuthGuard: React.FC<AuthGuardProps> = ({
@@ -16,6 +18,7 @@ const AuthGuard: React.FC<AuthGuardProps> = ({
   requireRole = [],
   redirectTo = "/login",
   adminOnly = false,
+  shipperOnly = false,
 }) => {
   const { isAuthenticated, user, isLoading } = useAuth();
   const location = useLocation();
@@ -42,6 +45,14 @@ const AuthGuard: React.FC<AuthGuardProps> = ({
   }
 
   if (adminOnly && user?.role !== "admin") {
+    return <Navigate to="/unauthorized" replace />;
+  }
+
+  if (
+    shipperOnly &&
+    user?.role !== "shipper" &&
+    user?.role !== "admin"
+  ) {
     return <Navigate to="/unauthorized" replace />;
   }
 

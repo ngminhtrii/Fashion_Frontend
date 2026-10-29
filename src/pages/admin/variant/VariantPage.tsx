@@ -178,7 +178,7 @@ const VariantPage: React.FC = () => {
         <p>Đang tải...</p>
       ) : (
         <div className="overflow-x-auto shadow rounded-lg">
-          <table className="min-w-full w-full bg-white rounded-md overflow-hidden border font-sans">
+          <table className="panel-data-table min-w-full w-full bg-white rounded-md overflow-hidden font-sans">
             <thead className="bg-gray-50 text-gray-700 text-sm font-semibold uppercase">
               <tr>
                 <th className="py-3 px-4 text-left border-b">ID</th>

@@ -301,7 +301,7 @@ const ProductPage = () => {
           </div>
         ) : (
           <div className="overflow-x-auto overflow-y-visible rounded-xl border border-slate-200 bg-white shadow-sm">
-            <table className="min-w-[1080px] table-fixed text-[13px] text-slate-800">
+            <table className="panel-data-table min-w-[1080px] table-fixed text-[13px] text-slate-800">
               <colgroup>
                 <col className="w-[56px]" />
                 <col className="w-[24%]" />
@@ -326,7 +326,7 @@ const ProductPage = () => {
                   <th className="px-3 py-3 text-center">Thao tác</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-100">
+              <tbody>
                 {filteredProducts.map((product) => {
                   const { name, stockStatus, isActive } = product;
                   const productId = getProductId(product);

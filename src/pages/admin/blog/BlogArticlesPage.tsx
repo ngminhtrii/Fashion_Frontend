@@ -96,7 +96,7 @@ const BlogArticlesPage: React.FC = () => {
         </div>
       ) : (
         <div className="overflow-hidden rounded-2xl border border-stone-200 bg-white shadow-sm">
-          <table className="w-full text-sm">
+          <table className="panel-data-table w-full text-sm">
             <thead className="bg-stone-50 text-left text-xs uppercase tracking-wider text-stone-500">
               <tr>
                 <th className="px-4 py-3">Tiêu đề</th>

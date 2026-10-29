@@ -526,7 +526,7 @@ const ListCategoriesPage: React.FC = () => {
         )}
 
         <div className="overflow-x-auto overflow-y-visible rounded-xl border border-slate-200 bg-white shadow-sm">
-          <table className="min-w-full text-[13px] text-slate-800">
+          <table className="panel-data-table min-w-full text-[13px] text-slate-800">
             <thead className="border-b border-slate-200 bg-slate-50/90 text-left text-xs font-semibold uppercase tracking-wide text-slate-600">
               <tr>
                 <th className="min-w-[140px] px-3 py-3 sm:px-4">
@@ -540,7 +540,7 @@ const ListCategoriesPage: React.FC = () => {
                 <th className="w-32 px-3 py-3 text-center sm:px-4">Thao tác</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-100">
+            <tbody>
               {filteredCategories.map((category) => (
                 <tr
                   key={category.id}

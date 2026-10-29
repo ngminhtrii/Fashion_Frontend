@@ -154,7 +154,7 @@ const CancelRequestList: React.FC = () => {
 
       <div className="max-w-full min-w-0 overflow-hidden rounded-xl border border-slate-200">
         <div className="max-w-full min-w-0 overflow-x-auto">
-          <table className="min-w-[640px] w-full divide-y divide-slate-200 text-left text-sm">
+          <table className="panel-data-table min-w-[640px] w-full text-left text-sm">
             <thead className="bg-slate-50 text-xs font-semibold uppercase tracking-wide text-slate-600">
               <tr>
                 <th className="px-4 py-3">Mã đơn</th>
@@ -166,7 +166,7 @@ const CancelRequestList: React.FC = () => {
                 <th className="px-4 py-3 text-center">Thao tác</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-100 bg-white">
+            <tbody className="bg-white">
               {loading ? (
                 <tr>
                   <td colSpan={7} className="px-4 py-10">
