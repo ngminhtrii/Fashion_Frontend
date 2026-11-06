@@ -4,6 +4,8 @@ import { IoIosSearch } from "react-icons/io";
 import { colorApi } from "../../../repositories/color.repository";
 import AddColor from "./AddColor";
 import AdminRowActionMenu from "../../../components/admin/AdminRowActionMenu";
+import AdminPagination from "../../../components/admin/AdminPagination";
+import { useAdminPagination } from "../../../hooks/useAdminPagination";
 
 interface Color {
   id: string;
@@ -260,6 +262,9 @@ const ColorPage: React.FC = () => {
   const isFilterEmpty =
     filteredColors.length === 0 && sourceList.length > 0 && searchQuery.trim();
 
+  const { page, setPage, totalPages, pagedItems } =
+    useAdminPagination(filteredColors);
+
   const handleSearchChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     setSearchQuery(e.target.value);
   };
@@ -292,8 +297,8 @@ const ColorPage: React.FC = () => {
   };
 
   return (
-    <div className="min-h-full w-full bg-slate-50/80 font-sans">
-      <div className="mx-auto max-w-7xl px-4 py-6 sm:px-6 sm:py-8">
+    <div className="min-h-0 w-full min-w-0 max-w-full bg-slate-50/80 font-sans">
+      <div className="w-full min-w-0 px-0 py-2 sm:py-4">
         <div className="mb-6 flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
           <div className="min-w-0">
             <h1 className="text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">
@@ -367,7 +372,8 @@ const ColorPage: React.FC = () => {
           </button>
         </div>
 
-        <div className="overflow-x-auto overflow-y-visible rounded-xl border border-slate-200 bg-white shadow-sm">
+        <div className="w-full overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
+          <div className="overflow-x-auto">
           <table className="panel-data-table min-w-full text-[13px] text-slate-800">
             <thead className="border-b border-slate-200 bg-slate-50/90 text-left text-xs font-semibold uppercase tracking-wide text-slate-600">
               <tr>
@@ -382,7 +388,7 @@ const ColorPage: React.FC = () => {
               </tr>
             </thead>
             <tbody>
-              {filteredColors.map((color) => (
+              {pagedItems.map((color) => (
                 <tr
                   key={color.id}
                   className="transition-colors duration-150 hover:bg-slate-50/90"
@@ -438,16 +444,8 @@ const ColorPage: React.FC = () => {
                   <td className="px-3 py-3 text-slate-700 sm:px-4">
                     {color.type === "solid" ? "Solid" : "Half"}
                   </td>
-                  <td className="px-3 py-3 text-center sm:px-4">
-                    {color.deletedAt ? (
-                      <span className="inline-flex items-center rounded-full bg-red-100 px-2.5 py-1 text-xs font-semibold text-red-800 ring-1 ring-inset ring-red-600/10">
-                        Đã xóa
-                      </span>
-                    ) : (
-                      <span className="inline-flex items-center rounded-full bg-emerald-100 px-2.5 py-1 text-xs font-semibold text-emerald-800 ring-1 ring-inset ring-emerald-600/10">
-                        Hoạt động
-                      </span>
-                    )}
+                  <td className="px-3 py-3 text-center text-slate-700 sm:px-4">
+                    {color.deletedAt ? "Đã xóa" : "Hoạt động"}
                   </td>
                   <td
                     className="px-3 py-3 sm:px-4"
@@ -533,6 +531,12 @@ const ColorPage: React.FC = () => {
               )}
             </tbody>
           </table>
+          </div>
+          <AdminPagination
+            page={page}
+            totalPages={totalPages}
+            onPageChange={setPage}
+          />
         </div>
       </div>
 

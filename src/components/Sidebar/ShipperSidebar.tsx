@@ -1,17 +1,18 @@
-import { useEffect, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
-import { FaBars, FaTruck, FaClipboardList, FaHome } from "react-icons/fa";
-import { GrDashboard } from "react-icons/gr";
+import { useState, useEffect } from "react";
+import { FaBars } from "react-icons/fa";
+import { GrDashboard, GrCart } from "react-icons/gr";
 
-type NavLink = {
+interface LinkProps {
   name: string;
   href: string;
   icon: React.ElementType;
-};
+}
 
 const ShipperSidebar = () => {
-  const { pathname } = useLocation();
+  const activeClass = "bg-[#1E304B] border-l-[6px] border-red-500";
   const [isExpanded, setIsExpanded] = useState(window.innerWidth >= 768);
+  const { pathname } = useLocation();
 
   useEffect(() => {
     const handleResize = () => setIsExpanded(window.innerWidth >= 768);
@@ -19,9 +20,9 @@ const ShipperSidebar = () => {
     return () => window.removeEventListener("resize", handleResize);
   }, []);
 
-  const links: NavLink[] = [
-    { name: "Tổng quan", href: "/shipper/dashboard", icon: GrDashboard },
-    { name: "Đơn giao hàng", href: "/shipper/orders", icon: FaClipboardList },
+  const links: LinkProps[] = [
+    { name: "Dashboard", href: "/shipper/dashboard", icon: GrDashboard },
+    { name: "Orders", href: "/shipper/orders", icon: GrCart },
   ];
 
   const isActive = (href: string) =>
@@ -30,58 +31,34 @@ const ShipperSidebar = () => {
 
   return (
     <aside
-      className={`sticky top-0 left-0 min-h-screen border-r border-teal-900/40 bg-[#0f3d3a] py-6 text-center text-white transition-all duration-300 ${
-        isExpanded ? "w-52" : "w-16"
+      className={`sticky top-0 left-0 min-h-screen border-r bg-[#16283C] py-6 text-center text-white transition-all duration-300 ${
+        isExpanded ? "w-48" : "w-16"
       }`}
     >
       <button
         type="button"
-        onClick={() => setIsExpanded((v) => !v)}
-        className="mx-auto mb-5 flex cursor-pointer flex-row items-center gap-2 text-teal-50 focus:outline-none"
+        onClick={() => setIsExpanded((prev) => !prev)}
+        className="m-auto mb-4 flex cursor-pointer flex-row items-center gap-1 text-white focus:outline-none"
       >
-        <FaBars className="text-lg" />
-        {isExpanded && <span className="text-sm font-medium">Menu</span>}
+        <FaBars className="mx-auto text-lg" />
+        <p className={isExpanded ? "block" : "hidden"}>Menu</p>
       </button>
-
-      <div className="mb-6 flex flex-col items-center gap-1 px-2">
-        <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-teal-500/20 text-teal-200">
-          <FaTruck className="text-lg" />
-        </span>
-        {isExpanded && (
-          <p className="mt-2 text-xs font-semibold tracking-wide text-teal-100">
-            Cổng Shipper
-          </p>
-        )}
-      </div>
-
-      <nav className="flex flex-col gap-1">
+      <div className="flex flex-col gap-2">
         {links.map((link) => (
           <Link
             key={link.href}
             to={link.href}
-            className={`mx-1 flex items-center gap-3 rounded-lg px-4 py-3 text-sm transition-colors duration-200 hover:bg-teal-800/60 ${
-              isActive(link.href)
-                ? "border-l-[5px] border-teal-300 bg-teal-800/80"
-                : "border-l-[5px] border-transparent"
+            className={`flex w-full items-center gap-3 px-4 py-3 text-sm transition-all duration-300 hover:bg-[#1E304B] ${
+              isActive(link.href) ? activeClass : ""
             }`}
           >
-            <link.icon className="shrink-0 text-lg" />
+            <link.icon className="text-lg" />
             {isExpanded && (
-              <span className="font-medium text-teal-50">{link.name}</span>
+              <span className="text-sm font-medium">{link.name}</span>
             )}
           </Link>
         ))}
-      </nav>
-
-      {isExpanded && (
-        <Link
-          to="/"
-          className="mx-1 mt-8 flex items-center gap-3 rounded-lg px-4 py-3 text-sm text-teal-200/80 transition-colors hover:bg-teal-800/40 hover:text-white"
-        >
-          <FaHome className="text-lg" />
-          <span>Về cửa hàng</span>
-        </Link>
-      )}
+      </div>
     </aside>
   );
 };

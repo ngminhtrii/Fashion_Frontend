@@ -7,16 +7,20 @@ export const categoryApi = {
    * Lấy danh sách các danh mục
    * @returns {Promise<AxiosResponse<Category[]>>}
    */
-  getAll: async () => {
-    return axiosInstanceAuth.get(CATEGORIES);
+  getAll: async (params?: { page?: number; limit?: number }) => {
+    return axiosInstanceAuth.get(CATEGORIES, {
+      params: { limit: 100, ...params },
+    });
   },
 
   /**
    * Lấy danh sách các danh mục đã xóa
    * @returns {Promise<AxiosResponse<Category[]>>}
    */
-  getDeleted: async () => {
-    return axiosInstanceAuth.get(`${CATEGORIES}/deleted`);
+  getDeleted: async (params?: { page?: number; limit?: number }) => {
+    return axiosInstanceAuth.get(`${CATEGORIES}/deleted`, {
+      params: { limit: 100, ...params },
+    });
   },
 
   /**

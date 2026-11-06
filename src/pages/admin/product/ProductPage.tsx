@@ -9,6 +9,8 @@ import { Product } from "../../../models/product.model";
 import AddProduct from "./AddProduct";
 import EditProduct from "./EditProduct";
 import AdminRowActionMenu from "../../../components/admin/AdminRowActionMenu";
+import AdminPagination from "../../../components/admin/AdminPagination";
+import { useAdminPagination } from "../../../hooks/useAdminPagination";
 
 const ProductPage = () => {
   const getProductId = (product: Product) => product.id;
@@ -100,6 +102,9 @@ const ProductPage = () => {
   const isListEmpty = products.length === 0;
   const isFilterEmpty =
     filteredProducts.length === 0 && products.length > 0 && hasActiveFilters;
+
+  const { page, setPage, totalPages, pagedItems } =
+    useAdminPagination(filteredProducts);
 
   const handleClearFilters = () => {
     setSearchQuery("");
@@ -194,8 +199,8 @@ const ProductPage = () => {
   };
 
   return (
-    <div className="min-h-full w-full bg-slate-50/80 font-sans">
-      <div className="mx-auto max-w-7xl px-4 py-6 sm:px-6 sm:py-8">
+    <div className="min-h-0 w-full min-w-0 max-w-full bg-slate-50/80 font-sans">
+      <div className="w-full min-w-0 px-0 py-2 sm:py-4">
         <div className="mb-6 flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
           <div className="min-w-0">
             <h1 className="text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">
@@ -300,8 +305,9 @@ const ProductPage = () => {
             <p className="text-sm font-medium text-slate-700">Đang tải...</p>
           </div>
         ) : (
-          <div className="overflow-x-auto overflow-y-visible rounded-xl border border-slate-200 bg-white shadow-sm">
-            <table className="panel-data-table min-w-[1080px] table-fixed text-[13px] text-slate-800">
+          <div className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
+            <div className="overflow-x-auto">
+            <table className="panel-data-table min-w-full text-[13px] text-slate-800">
               <colgroup>
                 <col className="w-[56px]" />
                 <col className="w-[24%]" />
@@ -327,7 +333,7 @@ const ProductPage = () => {
                 </tr>
               </thead>
               <tbody>
-                {filteredProducts.map((product) => {
+                {pagedItems.map((product) => {
                   const { name, stockStatus, isActive } = product;
                   const productId = getProductId(product);
                   const stockKey = stockStatus || "out_of_stock";
@@ -391,27 +397,19 @@ const ProductPage = () => {
                           {priceLabel}
                         </span>
                       </td>
-                      <td className="px-3 py-3 text-center">
-                        <span className="inline-flex items-center rounded-full bg-indigo-100 px-2.5 py-1 text-xs font-semibold text-indigo-800 ring-1 ring-inset ring-indigo-600/10">
-                          {product.variantSummary?.active}
-                        </span>
+                      <td className="px-3 py-3 text-center text-slate-700">
+                        {product.variantSummary?.active ?? 0}
                       </td>
                       <td
-                        className="px-3 py-3 text-center"
+                        className="px-3 py-3 text-center text-slate-700"
                         onClick={(e) => e.stopPropagation()}
                       >
                         {showDeleted ? (
-                          <span className="inline-flex items-center rounded-full bg-red-100 px-2.5 py-1 text-xs font-semibold text-red-800 ring-1 ring-inset ring-red-600/10">
-                            Đã xóa
-                          </span>
+                          "Đã xóa"
                         ) : (
                           <button
                             type="button"
-                            className={`inline-flex cursor-pointer items-center rounded-full px-2.5 py-1 text-xs font-semibold ring-1 ring-inset transition-colors duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-slate-400 ${
-                              isActive
-                                ? "bg-emerald-100 text-emerald-800 ring-emerald-600/10 hover:bg-emerald-200"
-                                : "bg-amber-100 text-amber-900 ring-amber-600/15 hover:bg-amber-200"
-                            }`}
+                            className="cursor-pointer text-slate-700 hover:underline focus:outline-none focus-visible:underline"
                             onClick={() => openActiveModal(product)}
                             title="Cập nhật trạng thái"
                           >
@@ -420,7 +418,7 @@ const ProductPage = () => {
                         )}
                       </td>
                       <td
-                        className={`px-3 py-3 text-center ${
+                        className={`px-3 py-3 text-center text-slate-700 ${
                           !showDeleted ? "cursor-pointer select-none" : ""
                         }`}
                         title={
@@ -435,21 +433,9 @@ const ProductPage = () => {
                       >
                         {
                           {
-                            in_stock: (
-                              <span className="inline-flex items-center rounded-full bg-emerald-100 px-2.5 py-1 text-xs font-semibold text-emerald-800 ring-1 ring-inset ring-emerald-600/10">
-                                Còn hàng
-                              </span>
-                            ),
-                            low_stock: (
-                              <span className="inline-flex items-center rounded-full bg-amber-100 px-2.5 py-1 text-xs font-semibold text-amber-900 ring-1 ring-inset ring-amber-600/15">
-                                Sắp hết hàng
-                              </span>
-                            ),
-                            out_of_stock: (
-                              <span className="inline-flex items-center rounded-full bg-red-100 px-2.5 py-1 text-xs font-semibold text-red-800 ring-1 ring-inset ring-red-600/10">
-                                Hết hàng
-                              </span>
-                            ),
+                            in_stock: "Còn hàng",
+                            low_stock: "Sắp hết hàng",
+                            out_of_stock: "Hết hàng",
                           }[stockKey]
                         }
                       </td>
@@ -547,6 +533,13 @@ const ProductPage = () => {
                 )}
               </tbody>
             </table>
+            </div>
+            <AdminPagination
+              page={page}
+              totalPages={totalPages}
+              onPageChange={setPage}
+              disabled={loading}
+            />
           </div>
         )}
       </div>

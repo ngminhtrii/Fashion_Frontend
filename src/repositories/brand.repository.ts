@@ -47,8 +47,10 @@ export const brandApi = {
    * Lấy danh sách các brand
    * @returns {Promise<AxiosResponse<Brand[]>>}
    */
-  getBrands: async () => {
-    const res = await axiosInstanceAuth.get(BRANDS);
+  getBrands: async (params?: { page?: number; limit?: number }) => {
+    const res = await axiosInstanceAuth.get(BRANDS, {
+      params: { limit: 100, ...params },
+    });
     return normalizeBrandResponse(res);
   },
 
@@ -66,8 +68,10 @@ export const brandApi = {
    * Lấy danh sách các brand đã xóa
    * @returns {Promise<AxiosResponse<Brand[]>>}
    */
-  getDeleted: async () => {
-    const res = await axiosInstanceAuth.get(`${BRANDS}/deleted`);
+  getDeleted: async (params?: { page?: number; limit?: number }) => {
+    const res = await axiosInstanceAuth.get(`${BRANDS}/deleted`, {
+      params: { limit: 100, ...params },
+    });
     return normalizeBrandResponse(res);
   },
 

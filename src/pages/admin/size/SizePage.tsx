@@ -7,7 +7,9 @@ import {
   type CategoryType,
 } from "../../../repositories/mock-admin-data.repository";
 import AddSize from "./AddSixe";
-import AdminRowActionMenu from "../../../components/admin/AdminRowActionMenu";
+import AdminRowActionMenu from "../../../components/Admin/AdminRowActionMenu";
+import AdminPagination from "../../../components/Admin/AdminPagination";
+import { useAdminPagination } from "../../../hooks/useAdminPagination";
 
 interface Size {
   id: string;
@@ -23,25 +25,6 @@ interface Size {
 const TYPE_OPTIONS: { value: CategoryType; label: string }[] = Object.entries(
   CATEGORY_TYPE_LABELS,
 ).map(([value, label]) => ({ value: value as CategoryType, label }));
-
-const TypeBadge: React.FC<{ type: CategoryType }> = ({ type }) => {
-  const colors: Record<CategoryType, string> = {
-    clothing: "bg-blue-100 text-blue-800 ring-blue-600/10",
-    footwear: "bg-orange-100 text-orange-900 ring-orange-600/15",
-    headwear: "bg-purple-100 text-purple-800 ring-purple-600/10",
-    bag: "bg-amber-100 text-amber-900 ring-amber-600/15",
-    belt: "bg-slate-100 text-slate-800 ring-slate-600/10",
-  };
-  return (
-    <span
-      className={`inline-flex items-center rounded-full px-2.5 py-1 text-xs font-semibold ring-1 ring-inset ${
-        colors[type] || "bg-slate-100 text-slate-700 ring-slate-600/10"
-      }`}
-    >
-      {CATEGORY_TYPE_LABELS[type] || type}
-    </span>
-  );
-};
 
 const EditSizeModal: React.FC<{
   size: Size;
@@ -165,7 +148,6 @@ const EditSizeModal: React.FC<{
 const SizePage: React.FC = () => {
   const [isSearchVisible, setIsSearchVisible] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
-  const [filterType, setFilterType] = useState<CategoryType | "">("");
   const [sizes, setSizes] = useState<Size[]>([]);
   const [deletedSizes, setDeletedSizes] = useState<Size[]>([]);
   const [showAddSize, setShowAddSize] = useState(false);
@@ -202,27 +184,27 @@ const SizePage: React.FC = () => {
 
   const handleClearFilters = () => {
     setSearchQuery("");
-    setFilterType("");
   };
 
   const sourceList = showDeleted ? deletedSizes : sizes;
 
   const filteredSizes = useMemo(
     () =>
-      sourceList.filter((size) => {
-        const matchText =
+      sourceList.filter(
+        (size) =>
           size.value.toString().includes(searchQuery) ||
-          size.description.toLowerCase().includes(searchQuery.toLowerCase());
-        const matchType = filterType ? size.type === filterType : true;
-        return matchText && matchType;
-      }),
-    [sourceList, searchQuery, filterType],
+          size.description.toLowerCase().includes(searchQuery.toLowerCase()),
+      ),
+    [sourceList, searchQuery],
   );
 
   const isListEmpty = sourceList.length === 0;
-  const hasActiveFilters = Boolean(searchQuery.trim()) || filterType !== "";
+  const hasActiveFilters = Boolean(searchQuery.trim());
   const isFilterEmpty =
     filteredSizes.length === 0 && sourceList.length > 0 && hasActiveFilters;
+
+  const { page, setPage, totalPages, pagedItems } =
+    useAdminPagination(filteredSizes);
 
   const handleSearchChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     setSearchQuery(e.target.value);
@@ -253,8 +235,8 @@ const SizePage: React.FC = () => {
   };
 
   return (
-    <div className="min-h-full w-full bg-slate-50/80 font-sans">
-      <div className="mx-auto max-w-7xl px-4 py-6 sm:px-6 sm:py-8">
+    <div className="min-h-0 w-full min-w-0 max-w-full bg-slate-50/80 font-sans">
+      <div className="w-full min-w-0 px-0 py-2 sm:py-4">
         <div className="mb-6 flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
           <div className="min-w-0">
             <h1 className="text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">
@@ -303,34 +285,6 @@ const SizePage: React.FC = () => {
           </div>
         </div>
 
-        <div className="mb-4 flex flex-wrap gap-2">
-          <button
-            type="button"
-            onClick={() => setFilterType("")}
-            className={`cursor-pointer rounded-full border px-3 py-1.5 text-xs font-medium transition-colors duration-200 ${
-              filterType === ""
-                ? "border-slate-900 bg-slate-900 text-white"
-                : "border-slate-200 bg-white text-slate-600 hover:border-slate-300 hover:bg-slate-50 hover:text-slate-900"
-            }`}
-          >
-            Tất cả
-          </button>
-          {TYPE_OPTIONS.map((opt) => (
-            <button
-              key={opt.value}
-              type="button"
-              onClick={() => setFilterType(opt.value)}
-              className={`cursor-pointer rounded-full border px-3 py-1.5 text-xs font-medium transition-colors duration-200 ${
-                filterType === opt.value
-                  ? "border-slate-900 bg-slate-900 text-white"
-                  : "border-slate-200 bg-white text-slate-600 hover:border-slate-300 hover:bg-slate-50 hover:text-slate-900"
-              }`}
-            >
-              {opt.label}
-            </button>
-          ))}
-        </div>
-
         <div className="mb-4 flex flex-wrap gap-1 border-b border-slate-200">
           <button
             type="button"
@@ -370,7 +324,8 @@ const SizePage: React.FC = () => {
           />
         )}
 
-        <div className="overflow-x-auto overflow-y-visible rounded-xl border border-slate-200 bg-white shadow-sm">
+        <div className="w-full overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
+          <div className="overflow-x-auto">
           <table className="panel-data-table min-w-full text-[13px] text-slate-800">
             <thead className="border-b border-slate-200 bg-slate-50/90 text-left text-xs font-semibold uppercase tracking-wide text-slate-600">
               <tr>
@@ -384,7 +339,7 @@ const SizePage: React.FC = () => {
               </tr>
             </thead>
             <tbody>
-              {filteredSizes.map((size) => (
+              {pagedItems.map((size) => (
                 <tr
                   key={size.id}
                   className="transition-colors duration-150 hover:bg-slate-50/90"
@@ -392,8 +347,8 @@ const SizePage: React.FC = () => {
                   <td className="px-3 py-3 font-mono text-xs tabular-nums text-slate-900 sm:px-4">
                     {size.value}
                   </td>
-                  <td className="px-3 py-3 sm:px-4">
-                    <TypeBadge type={size.type} />
+                  <td className="px-3 py-3 text-slate-700 sm:px-4">
+                    {CATEGORY_TYPE_LABELS[size.type] || size.type}
                   </td>
                   <td className="max-w-md px-3 py-3 text-slate-600 sm:px-4">
                     <p
@@ -403,16 +358,8 @@ const SizePage: React.FC = () => {
                       {size.description}
                     </p>
                   </td>
-                  <td className="px-3 py-3 text-center sm:px-4">
-                    {size.deletedAt ? (
-                      <span className="inline-flex items-center rounded-full bg-red-100 px-2.5 py-1 text-xs font-semibold text-red-800 ring-1 ring-inset ring-red-600/10">
-                        Đã xóa
-                      </span>
-                    ) : (
-                      <span className="inline-flex items-center rounded-full bg-emerald-100 px-2.5 py-1 text-xs font-semibold text-emerald-800 ring-1 ring-inset ring-emerald-600/10">
-                        Hoạt động
-                      </span>
-                    )}
+                  <td className="px-3 py-3 text-center text-slate-700 sm:px-4">
+                    {size.deletedAt ? "Đã xóa" : "Hoạt động"}
                   </td>
                   <td
                     className="px-3 py-3 sm:px-4"
@@ -459,7 +406,7 @@ const SizePage: React.FC = () => {
                             Không tìm thấy kích thước
                           </p>
                           <p className="mt-1 text-sm text-slate-600">
-                            Thử từ khóa khác hoặc đổi bộ lọc loại.
+                            Thử từ khóa khác.
                           </p>
                           <button
                             type="button"
@@ -498,6 +445,12 @@ const SizePage: React.FC = () => {
               )}
             </tbody>
           </table>
+          </div>
+          <AdminPagination
+            page={page}
+            totalPages={totalPages}
+            onPageChange={setPage}
+          />
         </div>
       </div>
     </div>

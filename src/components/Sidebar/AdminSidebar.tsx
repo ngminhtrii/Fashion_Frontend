@@ -5,14 +5,14 @@ import {
   GrClipboard,
   GrCart,
   GrSettingsOption,
-  GrArticle,
+  // GrArticle,
 } from "react-icons/gr";
 import {
   FaRulerCombined,
   FaPalette,
   FaTrademark,
   FaGift,
-  FaTruck,
+  // FaTruck,
 } from "react-icons/fa";
 import { Link, useLocation } from "react-router-dom";
 import { useState, useEffect } from "react";
@@ -63,10 +63,10 @@ const AdminSidebar = () => {
     { name: "Color", href: "/admin/color", icon: FaPalette },
     { name: "Size", href: "/admin/size", icon: FaRulerCombined },
     { name: "Orders", href: "/admin/orders", icon: GrCart },
-    { name: "Shipper", href: "/shipper", icon: FaTruck },
+    // { name: "Shipper", href: "/shipper", icon: FaTruck },
     { name: "Coupon", href: "/admin/products/discount", icon: FaGift },
     { name: "Homepage", href: "/admin/homepage", icon: GrSettingsOption },
-    { name: "Blog AI", href: "/admin/blog", icon: GrArticle },
+    // { name: "Blog AI", href: "/admin/blog", icon: GrArticle },
   ];
 
   const { pathname } = useLocation();

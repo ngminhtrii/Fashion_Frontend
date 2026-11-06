@@ -7,16 +7,20 @@ export const colorApi = {
    * Lấy danh sách các màu sắc
    * @returns {Promise<AxiosResponse<Color[]>>}
    */
-  getAll: async () => {
-    return axiosInstanceAuth.get(COLORS);
+  getAll: async (params?: { page?: number; limit?: number }) => {
+    return axiosInstanceAuth.get(COLORS, {
+      params: { limit: 100, ...params },
+    });
   },
 
   /**
    * Lấy danh sách các màu sắc đã xóa
    * @returns {Promise<AxiosResponse<Color[]>>}
    */
-  getDeleted: async () => {
-    return axiosInstanceAuth.get(`${COLORS}/deleted`);
+  getDeleted: async (params?: { page?: number; limit?: number }) => {
+    return axiosInstanceAuth.get(`${COLORS}/deleted`, {
+      params: { limit: 100, ...params },
+    });
   },
 
   /**

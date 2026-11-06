@@ -214,8 +214,8 @@ const HomepageSettingsPage: React.FC = () => {
 
   if (loading) {
     return (
-      <div className="min-h-full w-full bg-slate-50/80 font-sans">
-        <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 sm:py-16">
+      <div className="min-h-0 w-full min-w-0 max-w-full bg-slate-50/80 font-sans">
+        <div className="w-full min-w-0 px-0 py-2 sm:py-4">
           <div className="flex items-center gap-3 text-slate-600">
             <div
               className="h-9 w-9 shrink-0 animate-spin rounded-full border-2 border-slate-200 border-t-slate-800"
@@ -231,8 +231,8 @@ const HomepageSettingsPage: React.FC = () => {
   }
 
   return (
-    <div className="min-h-full w-full bg-slate-50/80 font-sans">
-      <div className="mx-auto max-w-7xl px-4 py-6 sm:px-6 sm:py-8">
+    <div className="min-h-0 w-full min-w-0 max-w-full bg-slate-50/80 font-sans">
+      <div className="w-full min-w-0 px-0 py-2 sm:py-4">
         <div className="mb-6 min-w-0">
           <h1 className="text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">
             Banner

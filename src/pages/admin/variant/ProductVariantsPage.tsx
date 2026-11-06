@@ -31,30 +31,10 @@ const TYPE_OPTIONS: { value: CategoryType; label: string }[] = Object.entries(
   CATEGORY_TYPE_LABELS
 ).map(([v, l]) => ({ value: v as CategoryType, label: l }));
 
-const STOCK_STATUS_BADGE: Record<string, React.ReactNode> = {
-  in_stock: (
-    <span className="bg-green-100 text-green-700 px-2 py-0.5 rounded-full text-xs font-semibold">
-      Còn hàng
-    </span>
-  ),
-  low_stock: (
-    <span className="bg-yellow-100 text-yellow-700 px-2 py-0.5 rounded-full text-xs font-semibold">
-      Sắp hết
-    </span>
-  ),
-  out_of_stock: (
-    <span className="bg-red-100 text-red-700 px-2 py-0.5 rounded-full text-xs font-semibold">
-      Hết hàng
-    </span>
-  ),
-};
-
-const TYPE_COLORS: Record<CategoryType, string> = {
-  clothing: "bg-blue-100 text-blue-700",
-  footwear: "bg-orange-100 text-orange-700",
-  headwear: "bg-purple-100 text-purple-700",
-  bag:      "bg-yellow-100 text-yellow-700",
-  belt:     "bg-gray-200 text-gray-700",
+const STOCK_STATUS_LABEL: Record<string, string> = {
+  in_stock: "Còn hàng",
+  low_stock: "Sắp hết",
+  out_of_stock: "Hết hàng",
 };
 
 const ProductVariantsPage: React.FC = () => {
@@ -186,19 +166,11 @@ const ProductVariantsPage: React.FC = () => {
                       Không có ảnh
                     </div>
                   )}
-                  {/* Category badge overlay */}
-                  <span
-                    className={`absolute top-2 left-2 px-2 py-0.5 rounded-full text-xs font-semibold ${
-                      TYPE_COLORS[
-                        product.category.type.trim().toLowerCase() as CategoryType
-                      ] ?? "bg-gray-100 text-gray-600"
-                    }`}
-                  >
+                  <span className="absolute top-2 left-2 text-xs text-gray-700">
                     {categoryTypeLabel(product.category.type)}
                   </span>
-                  {/* Status */}
                   {!product.isActive && (
-                    <span className="absolute top-2 right-2 bg-gray-700 text-white text-xs px-2 py-0.5 rounded-full">
+                    <span className="absolute top-2 right-2 text-xs text-gray-700">
                       Ẩn
                     </span>
                   )}
@@ -212,7 +184,9 @@ const ProductVariantsPage: React.FC = () => {
                   <div className="text-xs text-gray-500">{product.brand.name}</div>
 
                   <div className="flex items-center gap-3 mt-1 flex-wrap">
-                    {STOCK_STATUS_BADGE[product.stockStatus] ?? null}
+                    <span className="text-xs text-gray-600">
+                      {STOCK_STATUS_LABEL[product.stockStatus] ?? product.stockStatus}
+                    </span>
                     <span className="text-xs text-gray-500">
                       {varCount > 0 ? (
                         <span className="font-medium text-blue-600">{varCount} biến thể</span>

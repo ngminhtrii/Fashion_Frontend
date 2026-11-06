@@ -90,8 +90,7 @@ export function getShipperDashboardStats(orders: ShipperDeliveryOrder[]) {
     pickedUp: orders.filter((o) => o.status === ORDER_STATUS.PICKED_UP).length,
     delivering: orders.filter((o) => o.status === ORDER_STATUS.DELIVERING)
       .length,
-    deliveredToday: orders.filter((o) => o.status === ORDER_STATUS.DELIVERED)
-      .length,
+    delivered: orders.filter((o) => o.status === ORDER_STATUS.DELIVERED).length,
     failed: orders.filter((o) => o.status === ORDER_STATUS.DELIVERY_FAILED)
       .length,
     codPending: orders

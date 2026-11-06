@@ -7,6 +7,8 @@ import { categoryPublicApi } from "../../../repositories/category-public.reposit
 import { categoryTypeLabel } from "../../../repositories/mock-admin-data.repository";
 import AddCategoryPage from "./AddCategories";
 import AdminRowActionMenu from "../../../components/admin/AdminRowActionMenu";
+import AdminPagination from "../../../components/admin/AdminPagination";
+import { useAdminPagination } from "../../../hooks/useAdminPagination";
 
 interface Category {
   id: string;
@@ -23,25 +25,6 @@ interface Category {
   createdAt: string;
   updatedAt: string;
 }
-
-const TypeBadge: React.FC<{ type: string }> = ({ type }) => {
-  const colors: Record<string, string> = {
-    clothing: "bg-blue-100 text-blue-800 ring-blue-600/10",
-    footwear: "bg-orange-100 text-orange-900 ring-orange-600/15",
-    headwear: "bg-purple-100 text-purple-800 ring-purple-600/10",
-    bag: "bg-amber-100 text-amber-900 ring-amber-600/15",
-    belt: "bg-slate-100 text-slate-800 ring-slate-600/10",
-  };
-  return (
-    <span
-      className={`inline-flex items-center rounded-full px-2.5 py-1 text-xs font-semibold ring-1 ring-inset ${
-        colors[type] || "bg-slate-100 text-slate-700 ring-slate-600/10"
-      }`}
-    >
-      {categoryTypeLabel(type)}
-    </span>
-  );
-};
 
 const CategoryBannerModal: React.FC<{
   category: Category;
@@ -401,6 +384,9 @@ const ListCategoriesPage: React.FC = () => {
     sourceList.length > 0 &&
     hasActiveFilters;
 
+  const { page, setPage, totalPages, pagedItems } =
+    useAdminPagination(filteredCategories);
+
   const handleSearchChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     setSearchQuery(e.target.value);
   };
@@ -442,8 +428,8 @@ const ListCategoriesPage: React.FC = () => {
   };
 
   return (
-    <div className="min-h-full w-full bg-slate-50/80 font-sans">
-      <div className="mx-auto max-w-7xl px-4 py-6 sm:px-6 sm:py-8">
+    <div className="min-h-0 w-full min-w-0 max-w-full bg-slate-50/80 font-sans">
+      <div className="w-full min-w-0 px-0 py-2 sm:py-4">
         <div className="mb-6 flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
           <div className="min-w-0">
             <h1 className="text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">
@@ -525,7 +511,8 @@ const ListCategoriesPage: React.FC = () => {
           </div>
         )}
 
-        <div className="overflow-x-auto overflow-y-visible rounded-xl border border-slate-200 bg-white shadow-sm">
+        <div className="w-full overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
+          <div className="overflow-x-auto">
           <table className="panel-data-table min-w-full text-[13px] text-slate-800">
             <thead className="border-b border-slate-200 bg-slate-50/90 text-left text-xs font-semibold uppercase tracking-wide text-slate-600">
               <tr>
@@ -541,7 +528,7 @@ const ListCategoriesPage: React.FC = () => {
               </tr>
             </thead>
             <tbody>
-              {filteredCategories.map((category) => (
+              {pagedItems.map((category) => (
                 <tr
                   key={category.id}
                   className="transition-colors duration-150 hover:bg-slate-50/90"
@@ -549,8 +536,8 @@ const ListCategoriesPage: React.FC = () => {
                   <td className="px-3 py-3 text-sm font-medium text-slate-900 sm:px-4">
                     {category.name}
                   </td>
-                  <td className="px-3 py-3 sm:px-4">
-                    <TypeBadge type={category.type} />
+                  <td className="px-3 py-3 text-slate-700 sm:px-4">
+                    {categoryTypeLabel(category.type)}
                   </td>
                   <td className="max-w-md px-3 py-3 text-slate-600 sm:px-4">
                     <p
@@ -560,20 +547,12 @@ const ListCategoriesPage: React.FC = () => {
                       {category.description}
                     </p>
                   </td>
-                  <td className="px-3 py-3 text-center sm:px-4">
-                    {category.deletedAt ? (
-                      <span className="inline-flex items-center rounded-full bg-red-100 px-2.5 py-1 text-xs font-semibold text-red-800 ring-1 ring-inset ring-red-600/10">
-                        Đã xóa
-                      </span>
-                    ) : category.isActive ? (
-                      <span className="inline-flex items-center rounded-full bg-emerald-100 px-2.5 py-1 text-xs font-semibold text-emerald-800 ring-1 ring-inset ring-emerald-600/10">
-                        Hoạt động
-                      </span>
-                    ) : (
-                      <span className="inline-flex items-center rounded-full bg-amber-100 px-2.5 py-1 text-xs font-semibold text-amber-900 ring-1 ring-inset ring-amber-600/15">
-                        Không hoạt động
-                      </span>
-                    )}
+                  <td className="px-3 py-3 text-center text-slate-700 sm:px-4">
+                    {category.deletedAt
+                      ? "Đã xóa"
+                      : category.isActive
+                        ? "Hoạt động"
+                        : "Không hoạt động"}
                   </td>
                   <td
                     className="px-3 py-3 sm:px-4"
@@ -676,6 +655,12 @@ const ListCategoriesPage: React.FC = () => {
               )}
             </tbody>
           </table>
+          </div>
+          <AdminPagination
+            page={page}
+            totalPages={totalPages}
+            onPageChange={setPage}
+          />
         </div>
       </div>
 

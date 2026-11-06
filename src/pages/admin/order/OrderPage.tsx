@@ -1,19 +1,23 @@
 import React, { useState, useEffect, useCallback, useMemo } from "react";
 import { debounce } from "lodash";
-import { HiOutlineSearch, HiOutlineX } from "react-icons/hi";
+import { HiOutlineX } from "react-icons/hi";
+import { HiOutlineInbox } from "react-icons/hi2";
+import { IoIosSearch } from "react-icons/io";
 import { adminOrderService } from "../../../repositories/order.repository";
-import type { OrderQuery } from "../../../models/request/order-query-request.model";
+// import type { OrderQuery } from "../../../models/request/order-query-request.model";
 import type { Order as OrderModel } from "../../../models/order/order.model";
 import type { OrdersListApiBody } from "../../../models/response/orders-list-api-body.model";
 import type { OrdersResponse } from "../../../models/response/orders-response.model";
 import { normalizeOrderListApiRow } from "../../../utils/normalize-order-list-api";
 import CancelRequestList from "./CancelRequestList";
-import AdminRowActionMenu from "../../../components/admin/AdminRowActionMenu";
+import AdminRowActionMenu from "../../../components/Admin/AdminRowActionMenu";
+import AdminPagination, {
+  ADMIN_PAGE_SIZE,
+} from "../../../components/Admin/AdminPagination";
 import {
   ORDER_STATUS,
-  ORDER_STATUS_LABEL,
+  // ORDER_STATUS_LABEL,
   orderStatusLabel,
-  orderStatusStyle,
 } from "../../../constants/order-status";
 
 interface Order {
@@ -49,33 +53,33 @@ function canAdminConfirmOrder(order: Order): boolean {
   return false;
 }
 
-const STATUS_FILTER_OPTIONS: { label: string; value: string }[] = [
-  { label: "Tất cả", value: "" },
-  ...Object.values(ORDER_STATUS).map((value) => ({
-    label: ORDER_STATUS_LABEL[value],
-    value,
-  })),
-];
+// const STATUS_FILTER_OPTIONS: { label: string; value: string }[] = [
+//   { label: "Tất cả", value: "" },
+//   ...Object.values(ORDER_STATUS).map((value) => ({
+//     label: ORDER_STATUS_LABEL[value],
+//     value,
+//   })),
+// ];
 
-const STATUS_LABEL_TO_API: Record<string, OrderQuery["status"] | undefined> = {
-  "": undefined,
-  ...Object.fromEntries(
-    Object.values(ORDER_STATUS).map((value) => [value, value]),
-  ),
-};
+// const STATUS_LABEL_TO_API: Record<string, OrderQuery["status"] | undefined> = {
+//   "": undefined,
+//   ...Object.fromEntries(
+//     Object.values(ORDER_STATUS).map((value) => [value, value]),
+//   ),
+// };
 
-const PAGE_SIZE = 15;
+const PAGE_SIZE = ADMIN_PAGE_SIZE;
 
-const PAYMENT_LABEL_TO_API: Record<
-  string,
-  OrderQuery["paymentStatus"] | undefined
-> = {
-  "": undefined,
-  "Đã thanh toán": "paid",
-  "Chưa thanh toán": "not_paid",
-  "Thanh toán thất bại": "failed",
-  "Đã hoàn tiền": "refunded",
-};
+// const PAYMENT_LABEL_TO_API: Record<
+//   string,
+//   OrderQuery["paymentStatus"] | undefined
+// > = {
+//   "": undefined,
+//   "Đã thanh toán": "paid",
+//   "Chưa thanh toán": "not_paid",
+//   "Thanh toán thất bại": "failed",
+//   "Đã hoàn tiền": "refunded",
+// };
 
 function paymentStatusLabel(ps: string): string {
   switch (ps.toLowerCase()) {
@@ -137,9 +141,11 @@ function extractOrdersListBody(
 
 const ListOrderPage: React.FC = () => {
   const [searchInput, setSearchInput] = useState("");
+  const [isSearchVisible, setIsSearchVisible] = useState(false);
+  const [cancelSearchQuery, setCancelSearchQuery] = useState("");
   const [debouncedSearch, setDebouncedSearch] = useState("");
-  const [paymentFilter, setPaymentFilter] = useState("");
-  const [statusFilter, setStatusFilter] = useState("");
+  // const [paymentFilter, setPaymentFilter] = useState("");
+  // const [statusFilter, setStatusFilter] = useState("");
   const [orders, setOrders] = useState<Order[]>([]);
   const [selectedOrder, setSelectedOrder] = useState<Order | null>(null);
   const [loading, setLoading] = useState(false);
@@ -177,14 +183,14 @@ const ListOrderPage: React.FC = () => {
     setLoading(true);
     setFetchError(null);
     try {
-      const statusApi = STATUS_LABEL_TO_API[statusFilter];
-      const paymentApi = PAYMENT_LABEL_TO_API[paymentFilter];
+      // const statusApi = STATUS_LABEL_TO_API[statusFilter];
+      // const paymentApi = PAYMENT_LABEL_TO_API[paymentFilter];
       const res = await adminOrderService.getAllOrders({
         page,
         limit: PAGE_SIZE,
         search: debouncedSearch.trim() || undefined,
-        status: statusApi,
-        paymentStatus: paymentApi,
+        // status: statusApi,
+        // paymentStatus: paymentApi,
       });
       const body = res.data as OrdersResponse | OrdersListApiBody;
       const normalized = extractOrdersListBody(body).map((row) =>
@@ -206,7 +212,7 @@ const ListOrderPage: React.FC = () => {
     } finally {
       setLoading(false);
     }
-  }, [page, debouncedSearch, statusFilter, paymentFilter]);
+  }, [page, debouncedSearch]);
 
   useEffect(() => {
     if (tab === "orders") void fetchOrders();
@@ -225,6 +231,12 @@ const ListOrderPage: React.FC = () => {
     setSearchInput(e.target.value);
   };
 
+  const handleBackSearch = () => {
+    setIsSearchVisible(false);
+    if (tab === "cancel") setCancelSearchQuery("");
+    else setSearchInput("");
+  };
+
   const handleViewDetails = async (order: Order) => {
     try {
       const res = await adminOrderService.getOrderDetail(order._id);
@@ -239,15 +251,15 @@ const ListOrderPage: React.FC = () => {
     setSelectedOrder(null);
   };
 
-  const handlePaymentFilter = (status: string) => {
-    setPaymentFilter(status);
-    setPage(1);
-  };
+  // const handlePaymentFilter = (status: string) => {
+  //   setPaymentFilter(status);
+  //   setPage(1);
+  // };
 
-  const handleStatusFilter = (status: string) => {
-    setStatusFilter(status);
-    setPage(1);
-  };
+  // const handleStatusFilter = (status: string) => {
+  //   setStatusFilter(status);
+  //   setPage(1);
+  // };
 
   const handleUpdateOrderStatus = async (
     orderId: string,
@@ -315,7 +327,6 @@ const ListOrderPage: React.FC = () => {
     }
   };
 
-  const statusBadgeClass = (raw?: string) => orderStatusStyle(raw ?? "");
 
   const adminActionItems = (order: Order) => {
     const status = order.orderStatusRaw ?? "";
@@ -377,35 +388,89 @@ const ListOrderPage: React.FC = () => {
     return items;
   };
 
-  const paymentBadgeClass = (label: string) => {
-    if (label === "Đã thanh toán")
-      return "bg-emerald-50 text-emerald-800 ring-1 ring-emerald-200";
-    if (label === "Thanh toán thất bại")
-      return "bg-rose-50 text-rose-800 ring-1 ring-rose-200";
-    if (label === "Đã hoàn tiền" || label === "Hoàn một phần")
-      return "bg-orange-50 text-orange-900 ring-1 ring-orange-200";
-    return "bg-amber-50 text-amber-900 ring-1 ring-amber-200";
-  };
-
-  const rangeStart = pagination.total === 0 ? 0 : (page - 1) * PAGE_SIZE + 1;
-  const rangeEnd = Math.min(page * PAGE_SIZE, pagination.total);
-
-  const skeletonRows = Array.from({ length: 6 }, (_, i) => i);
+  const hasActiveFilters = Boolean(searchInput.trim());
+    // || Boolean(paymentFilter) || Boolean(statusFilter);
 
   return (
-    <div className="min-h-0 w-full min-w-0 max-w-full bg-slate-50/80 px-0 py-2 font-sans text-slate-900 sm:px-2 md:py-4 md:px-4">
-      <div className="mx-auto max-w-7xl min-w-0 space-y-6">
-        <header className="rounded-2xl border border-slate-200/80 bg-white px-5 py-6 shadow-sm md:px-8 md:py-7">
-          <h1 className="text-2xl font-semibold tracking-tight text-slate-900 md:text-3xl">
-            Quản lý đơn hàng
-          </h1>
-          <p className="mt-2 max-w-2xl text-sm leading-relaxed text-slate-600 md:text-base">
-            Quản lý đơn hàng, phân công shipper, theo dõi tiến độ và xử lý giao hàng thất bại.
-          </p>
-        </header>
+    <div className="min-h-0 w-full min-w-0 max-w-full bg-slate-50/80 font-sans">
+      <div className="w-full min-w-0 px-0 py-2 sm:py-4">
+        <div className="mb-6 flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
+          <div className="min-w-0">
+            <h1 className="text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">
+              Danh sách đơn hàng
+            </h1>
+          </div>
+          <div className="flex w-full flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-center sm:justify-end lg:max-w-3xl lg:shrink-0">
+              {!isSearchVisible ? (
+                <button
+                  type="button"
+                  onClick={() => setIsSearchVisible(true)}
+                  className="inline-flex cursor-pointer items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-medium text-slate-700 shadow-sm transition-colors duration-200 hover:border-slate-300 hover:bg-slate-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-slate-400 focus-visible:ring-offset-2"
+                >
+                  <IoIosSearch className="text-lg text-slate-500" aria-hidden />
+                  Tìm kiếm
+                </button>
+              ) : (
+                <div className="flex min-w-0 flex-1 items-center gap-2 sm:max-w-md">
+                  <button
+                    type="button"
+                    onClick={handleBackSearch}
+                    className="shrink-0 cursor-pointer rounded-lg p-2 text-slate-500 transition-colors duration-200 hover:bg-slate-200/80 hover:text-slate-800 focus:outline-none focus-visible:ring-2 focus-visible:ring-slate-400"
+                    aria-label="Đóng tìm kiếm"
+                  >
+                    <IoIosSearch className="text-xl" aria-hidden />
+                  </button>
+                  <input
+                    type="search"
+                    value={tab === "cancel" ? cancelSearchQuery : searchInput}
+                    onChange={
+                      tab === "cancel"
+                        ? (e) => setCancelSearchQuery(e.target.value)
+                        : handleSearchChange
+                    }
+                    placeholder={
+                      tab === "cancel"
+                        ? "Mã đơn, tên hoặc email..."
+                        : "Mã đơn, tên, email hoặc SĐT..."
+                    }
+                    autoFocus
+                    className="min-w-0 flex-1 rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 shadow-sm transition-colors duration-200 focus:border-slate-300 focus:outline-none focus:ring-2 focus:ring-slate-900/10"
+                  />
+                </div>
+              )}
+              {/*
+              <select
+                id="filter-payment"
+                className="h-11 cursor-pointer rounded-xl border border-slate-200 bg-white px-3 text-sm font-medium text-slate-800 shadow-sm transition-colors duration-200 hover:border-slate-300 focus:border-slate-300 focus:outline-none focus:ring-2 focus:ring-slate-900/10"
+                onChange={(e) => handlePaymentFilter(e.target.value)}
+                value={paymentFilter}
+                aria-label="Lọc theo trạng thái thanh toán"
+              >
+                <option value="">Tất cả thanh toán</option>
+                <option value="Đã thanh toán">Đã thanh toán</option>
+                <option value="Chưa thanh toán">Chưa thanh toán</option>
+                <option value="Thanh toán thất bại">Thanh toán thất bại</option>
+                <option value="Đã hoàn tiền">Đã hoàn tiền</option>
+              </select>
+              <select
+                id="filter-status"
+                className="h-11 cursor-pointer rounded-xl border border-slate-200 bg-white px-3 text-sm font-medium text-slate-800 shadow-sm transition-colors duration-200 hover:border-slate-300 focus:border-slate-300 focus:outline-none focus:ring-2 focus:ring-slate-900/10"
+                onChange={(e) => handleStatusFilter(e.target.value)}
+                value={statusFilter}
+                aria-label="Lọc theo trạng thái đơn hàng"
+              >
+                {STATUS_FILTER_OPTIONS.map((opt) => (
+                  <option key={opt.value || "all"} value={opt.value}>
+                    {opt.value ? opt.label : "Tất cả trạng thái"}
+                  </option>
+                ))}
+              </select>
+              */}
+            </div>
+        </div>
 
         <div
-          className="flex min-w-0 flex-wrap gap-1 rounded-xl border border-slate-200 bg-slate-100/70 p-1"
+          className="mb-4 flex flex-wrap gap-1 border-b border-slate-200"
           role="tablist"
           aria-label="Phân khu quản lý đơn"
         >
@@ -417,13 +482,13 @@ const ListOrderPage: React.FC = () => {
             aria-controls="orders-panel"
             tabIndex={tab === "orders" ? 0 : -1}
             onClick={() => setTab("orders")}
-            className={`min-w-0 flex-1 cursor-pointer rounded-lg px-3 py-2.5 text-center text-sm font-medium transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-400 focus-visible:ring-offset-2 sm:flex-none sm:px-4 ${
+            className={`cursor-pointer border-b-2 -mb-px px-4 py-2.5 text-sm font-medium transition-colors duration-200 ${
               tab === "orders"
-                ? "bg-white text-slate-900 shadow-sm ring-1 ring-slate-200/80"
-                : "text-slate-600 hover:text-slate-900"
+                ? "border-slate-900 text-slate-900"
+                : "border-transparent text-slate-600 hover:border-slate-300 hover:text-slate-900"
             }`}
           >
-            Danh sách đơn hàng
+            Đơn hàng
           </button>
           <button
             role="tab"
@@ -433,10 +498,10 @@ const ListOrderPage: React.FC = () => {
             aria-controls="cancel-panel"
             tabIndex={tab === "cancel" ? 0 : -1}
             onClick={() => setTab("cancel")}
-            className={`min-w-0 flex-1 cursor-pointer rounded-lg px-3 py-2.5 text-center text-sm font-medium transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-400 focus-visible:ring-offset-2 sm:flex-none sm:px-4 ${
+            className={`cursor-pointer border-b-2 -mb-px px-4 py-2.5 text-sm font-medium transition-colors duration-200 ${
               tab === "cancel"
-                ? "bg-white text-slate-900 shadow-sm ring-1 ring-slate-200/80"
-                : "text-slate-600 hover:text-slate-900"
+                ? "border-slate-900 text-slate-900"
+                : "border-transparent text-slate-600 hover:border-slate-300 hover:text-slate-900"
             }`}
           >
             Yêu cầu hủy đơn
@@ -444,181 +509,77 @@ const ListOrderPage: React.FC = () => {
         </div>
 
         {tab === "orders" && (
-          <div
-            id="orders-panel"
-            role="tabpanel"
-            aria-labelledby="orders-tab"
-            className="space-y-4"
-          >
+          <div id="orders-panel" role="tabpanel" aria-labelledby="orders-tab">
             {fetchError ? (
               <div
-                className="flex flex-col gap-3 rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 sm:flex-row sm:items-center sm:justify-between"
+                className="mb-4 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800"
                 role="alert"
               >
-                <p className="min-w-0 break-words text-sm text-rose-900">
-                  {fetchError}
-                </p>
-                <button
-                  type="button"
-                  onClick={() => void fetchOrders()}
-                  disabled={loading}
-                  className="cursor-pointer shrink-0 rounded-lg bg-rose-700 px-4 py-2 text-sm font-medium text-white transition-colors duration-200 hover:bg-rose-800 disabled:cursor-not-allowed disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-400 focus-visible:ring-offset-2"
-                >
-                  Thử lại
-                </button>
+                {fetchError}
               </div>
             ) : null}
 
-            <section className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm md:p-5">
-              <div className="flex flex-col gap-4">
-                <div className="relative w-full max-w-xl">
-                  <HiOutlineSearch
-                    className="pointer-events-none absolute left-3 top-1/2 h-5 w-5 -translate-y-1/2 text-slate-400"
-                    aria-hidden
-                  />
-                  <input
-                    type="search"
-                    value={searchInput}
-                    onChange={handleSearchChange}
-                    placeholder="Mã đơn, tên, email hoặc SĐT khách…"
-                    className="w-full cursor-text rounded-lg border border-slate-200 bg-white py-2.5 pl-10 pr-4 text-sm text-slate-900 outline-none transition-shadow duration-200 placeholder:text-slate-400 focus:border-slate-400 focus:ring-2 focus:ring-slate-200 focus-visible:ring-2"
-                    aria-label="Tìm kiếm đơn hàng"
-                  />
-                </div>
-                <div className="flex flex-col gap-3 border-t border-slate-100 pt-4 sm:flex-row sm:flex-wrap sm:items-end sm:justify-between">
-                  <div className="flex flex-1 flex-col gap-3 sm:flex-row sm:gap-4">
-                    <div className="min-w-0 flex-1 sm:max-w-[220px]">
-                      <label
-                        htmlFor="filter-payment"
-                        className="block text-xs font-semibold uppercase tracking-wide text-slate-500"
-                      >
-                        Thanh toán
-                      </label>
-                      <select
-                        id="filter-payment"
-                        className="mt-1.5 w-full cursor-pointer rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm text-slate-800 outline-none transition-colors duration-200 hover:border-slate-300 focus-visible:border-slate-400 focus-visible:ring-2 focus-visible:ring-slate-200"
-                        onChange={(e) => handlePaymentFilter(e.target.value)}
-                        value={paymentFilter}
-                        aria-label="Lọc theo trạng thái thanh toán"
-                      >
-                        <option value="">Tất cả</option>
-                        <option value="Đã thanh toán">Đã thanh toán</option>
-                        <option value="Chưa thanh toán">Chưa thanh toán</option>
-                        <option value="Thanh toán thất bại">Thanh toán thất bại</option>
-                        <option value="Đã hoàn tiền">Đã hoàn tiền</option>
-                      </select>
-                    </div>
-                    <div className="min-w-0 flex-1 sm:max-w-[260px]">
-                      <label
-                        htmlFor="filter-status"
-                        className="block text-xs font-semibold uppercase tracking-wide text-slate-500"
-                      >
-                        Trạng thái đơn
-                      </label>
-                      <select
-                        id="filter-status"
-                        className="mt-1.5 w-full cursor-pointer rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm text-slate-800 outline-none transition-colors duration-200 hover:border-slate-300 focus-visible:border-slate-400 focus-visible:ring-2 focus-visible:ring-slate-200"
-                        onChange={(e) => handleStatusFilter(e.target.value)}
-                        value={statusFilter}
-                        aria-label="Lọc theo trạng thái đơn hàng"
-                      >
-                        {STATUS_FILTER_OPTIONS.map((opt) => (
-                          <option key={opt.value || "all"} value={opt.value}>
-                            {opt.label}
-                          </option>
-                        ))}
-                      </select>
-                    </div>
-                  </div>
-                  <p className="text-sm text-slate-600 sm:shrink-0 sm:text-right">
-                    Tổng{" "}
-                    <span className="font-semibold text-slate-900">
-                      {pagination.total}
-                    </span>{" "}
-                    đơn
-                  </p>
-                </div>
-              </div>
-            </section>
-
-            <div className="max-w-full min-w-0 overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
-              <div className="max-h-[min(70vh,720px)] max-w-full min-w-0 overflow-x-auto overflow-y-auto overscroll-contain">
-                <table className="panel-data-table w-full min-w-[720px] text-left text-sm sm:min-w-[860px]">
-                  <thead className="sticky top-0 z-10 bg-slate-50 text-xs font-semibold uppercase tracking-wide text-slate-600 shadow-[inset_0_-1px_0_0_rgb(226_232_240)]">
+            <div className="w-full overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
+              <div className="overflow-x-auto">
+                <table className="panel-data-table min-w-full text-[13px] text-slate-800">
+                  <thead className="border-b border-slate-200 bg-slate-50/90 text-left text-xs font-semibold uppercase tracking-wide text-slate-600">
                     <tr>
-                      <th className="whitespace-nowrap px-4 py-3.5">Mã đơn</th>
-                      <th className="whitespace-nowrap px-4 py-3.5">
+                      <th className="whitespace-nowrap px-3 py-3 align-middle sm:px-4">
+                        Mã đơn
+                      </th>
+                      <th className="min-w-[140px] px-3 py-3 align-middle sm:px-4">
                         Khách hàng
                       </th>
-                      <th className="min-w-[180px] px-4 py-3.5">Địa chỉ</th>
-                      <th className="whitespace-nowrap px-4 py-3.5">SĐT</th>
-                      <th className="whitespace-nowrap px-4 py-3.5">Tổng</th>
-                      <th className="whitespace-nowrap px-4 py-3.5">
+                      <th className="min-w-[180px] px-3 py-3 align-middle sm:px-4">
+                        Địa chỉ
+                      </th>
+                      <th className="min-w-[120px] px-3 py-3 align-middle sm:px-4">
+                        SĐT
+                      </th>
+                      <th className="whitespace-nowrap px-3 py-3 align-middle sm:px-4">
+                        Tổng
+                      </th>
+                      <th className="min-w-[140px] px-3 py-3 align-middle sm:px-4">
                         Thanh toán
                       </th>
-                      {/* <th className="whitespace-nowrap px-4 py-3.5">PTTT</th> */}
-                      <th className="whitespace-nowrap px-4 py-3.5">
+                      <th className="min-w-[160px] px-3 py-3 align-middle sm:px-4">
                         Trạng thái
                       </th>
-                      <th className="whitespace-nowrap px-4 py-3.5">
+                      <th className="min-w-[140px] px-3 py-3 align-middle sm:px-4">
                         Shipper
                       </th>
-                      <th className="px-4 py-3.5 text-center">Thao tác</th>
+                      <th className="w-32 px-3 py-3 text-center align-middle sm:px-4">
+                        Thao tác
+                      </th>
                     </tr>
                   </thead>
-                  <tbody className="bg-white">
+                  <tbody>
                     {loading ? (
-                      skeletonRows.map((row) => (
-                        <tr
-                          key={`sk-${row}`}
-                          className="animate-pulse motion-reduce:animate-none"
-                        >
-                          <td className="px-4 py-3.5">
-                            <div className="h-3 w-20 rounded bg-slate-100 motion-reduce:animate-none" />
-                          </td>
-                          <td className="px-4 py-3.5">
-                            <div className="h-3 w-24 rounded bg-slate-100 motion-reduce:animate-none" />
-                          </td>
-                          <td className="px-4 py-3.5">
-                            <div className="h-3 max-w-[200px] rounded bg-slate-100 motion-reduce:animate-none" />
-                          </td>
-                          <td className="px-4 py-3.5">
-                            <div className="h-3 w-24 rounded bg-slate-100 motion-reduce:animate-none" />
-                          </td>
-                          <td className="px-4 py-3.5">
-                            <div className="h-3 w-16 rounded bg-slate-100 motion-reduce:animate-none" />
-                          </td>
-                          <td className="px-4 py-3.5">
-                            <div className="h-6 w-28 rounded-full bg-slate-100 motion-reduce:animate-none" />
-                          </td>
-                          <td className="px-4 py-3.5">
-                            <div className="h-3 w-20 rounded bg-slate-100 motion-reduce:animate-none" />
-                          </td>
-                          <td className="px-4 py-3.5">
-                            <div className="h-6 w-24 rounded-full bg-slate-100 motion-reduce:animate-none" />
-                          </td>
-                          <td className="px-4 py-3.5 text-center">
-                            <div className="mx-auto h-7 w-7 rounded-full bg-slate-100 motion-reduce:animate-none" />
-                          </td>
-                        </tr>
-                      ))
+                      <tr>
+                        <td colSpan={9} className="px-4 py-14 text-center">
+                          <p className="text-sm font-medium text-slate-700">
+                            Đang tải...
+                          </p>
+                        </td>
+                      </tr>
                     ) : orders.length === 0 ? (
                       <tr>
-                        <td colSpan={10} className="px-4 py-14 text-center">
-                          {fetchError ? (
-                            <p className="text-sm text-slate-500">
-                              Xem thông báo lỗi phía trên để thử tải lại.
+                        <td colSpan={9} className="px-4 py-14 sm:px-6">
+                          <div className="mx-auto flex max-w-md flex-col items-center text-center">
+                            <span className="mb-3 flex h-12 w-12 items-center justify-center rounded-2xl border border-slate-200 bg-slate-50 text-slate-500">
+                              <HiOutlineInbox className="h-6 w-6" aria-hidden />
+                            </span>
+                            <p className="text-sm font-medium text-slate-900">
+                              {hasActiveFilters
+                                ? "Không tìm thấy đơn hàng"
+                                : "Chưa có đơn hàng"}
                             </p>
-                          ) : (
-                            <>
-                              <p className="text-base font-medium text-slate-800">
-                                Không có đơn hàng phù hợp
-                              </p>
-                              <p className="mt-2 text-sm text-slate-500">
-                                Thử đổi bộ lọc hoặc từ khóa tìm kiếm.
-                              </p>
-                            </>
-                          )}
+                            <p className="mt-1 text-sm text-slate-600">
+                              {hasActiveFilters
+                                ? "Thử từ khóa khác hoặc xóa bộ lọc tìm kiếm."
+                                : "Đơn hàng sẽ hiển thị tại đây khi có dữ liệu."}
+                            </p>
+                          </div>
                         </td>
                       </tr>
                     ) : (
@@ -627,43 +588,34 @@ const ListOrderPage: React.FC = () => {
                           key={order._id}
                           className="transition-colors duration-150 hover:bg-slate-50/90"
                         >
-                          <td className="whitespace-nowrap px-4 py-3.5 font-mono text-xs text-slate-800">
+                          <td className="whitespace-nowrap px-3 py-3 align-top font-mono text-xs tabular-nums text-slate-500 sm:px-4">
                             {order.orderCode}
                           </td>
-                          <td className="max-w-[140px] truncate px-4 py-3.5 text-slate-800">
+                          <td className="px-3 py-3 align-top text-sm font-medium text-slate-900 sm:px-4">
                             {order.customerName || "—"}
                           </td>
-                          <td className="max-w-xs px-4 py-3.5 text-xs leading-relaxed text-slate-600">
-                            {order.address || "—"}
+                          <td className="max-w-xs px-3 py-3 align-top text-slate-600 sm:px-4">
+                            <p className="line-clamp-2 text-xs leading-relaxed sm:text-[13px]">
+                              {order.address || "—"}
+                            </p>
                           </td>
-                          <td className="whitespace-nowrap px-4 py-3.5 text-slate-800">
+                          <td className="whitespace-nowrap px-3 py-3 align-top text-slate-700 sm:px-4">
                             {order.phone || "—"}
                           </td>
-                          <td className="whitespace-nowrap px-4 py-3.5 font-medium tabular-nums text-slate-900">
+                          <td className="whitespace-nowrap px-3 py-3 align-top tabular-nums text-slate-700 sm:px-4">
                             {order.price}
                           </td>
-                          <td className="whitespace-nowrap px-4 py-3.5">
-                            <span
-                              className={`inline-flex rounded-full px-2.5 py-0.5 text-xs font-medium ${paymentBadgeClass(order.paymentStatus)}`}
-                            >
-                              {order.paymentStatus}
-                            </span>
+                          <td className="px-3 py-3 align-top text-slate-700 sm:px-4">
+                            {order.paymentStatus}
                           </td>
-                          {/* <td className="max-w-[160px] truncate px-4 py-3.5 text-xs text-slate-600">
-                            {order.paymentMethod || "—"}
-                          </td> */}
-                          <td className="px-4 py-3.5">
-                            <span
-                              className={`inline-flex rounded-full px-2.5 py-0.5 text-xs font-medium ${statusBadgeClass(order.orderStatusRaw)}`}
-                            >
-                              {order.orderStatus}
-                            </span>
+                          <td className="px-3 py-3 align-top text-slate-700 sm:px-4">
+                            {order.orderStatus}
                           </td>
-                          <td className="max-w-[140px] truncate px-4 py-3.5 text-slate-700">
+                          <td className="px-3 py-3 align-top text-slate-700 sm:px-4">
                             {order.shipperName || "—"}
                           </td>
                           <td
-                            className="px-4 py-3.5 text-center"
+                            className="px-3 py-3 align-top sm:px-4"
                             onClick={(e) => e.stopPropagation()}
                           >
                             <div className="flex justify-center">
@@ -678,56 +630,12 @@ const ListOrderPage: React.FC = () => {
                   </tbody>
                 </table>
               </div>
-
-              {!loading ? (
-                <div className="flex flex-wrap items-center justify-between gap-3 border-t border-slate-200 bg-slate-50/60 px-4 py-3">
-                  <p className="min-w-0 flex-1 text-xs leading-relaxed text-slate-600">
-                    {pagination.total === 0 ? (
-                      "Chưa có đơn trong danh sách hiện tại."
-                    ) : (
-                      <>
-                        Hiển thị{" "}
-                        <span className="font-medium text-slate-800">
-                          {rangeStart}–{rangeEnd}
-                        </span>{" "}
-                        trong{" "}
-                        <span className="font-medium text-slate-800">
-                          {pagination.total}
-                        </span>{" "}
-                        đơn
-                        {pagination.totalPages > 1 ? (
-                          <>
-                            {" "}
-                            · Trang {page}/{pagination.totalPages}
-                          </>
-                        ) : null}
-                      </>
-                    )}
-                  </p>
-                  {pagination.totalPages > 1 ? (
-                    <div className="flex shrink-0 gap-2">
-                      <button
-                        type="button"
-                        disabled={!pagination.hasPrev || loading}
-                        onClick={() => setPage((p) => Math.max(1, p - 1))}
-                        className="cursor-pointer rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-sm font-medium text-slate-700 transition-colors duration-200 hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-300"
-                      >
-                        Trước
-                      </button>
-                      <button
-                        type="button"
-                        disabled={!pagination.hasNext || loading}
-                        onClick={() =>
-                          setPage((p) => (pagination.hasNext ? p + 1 : p))
-                        }
-                        className="cursor-pointer rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-sm font-medium text-slate-700 transition-colors duration-200 hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-300"
-                      >
-                        Sau
-                      </button>
-                    </div>
-                  ) : null}
-                </div>
-              ) : null}
+              <AdminPagination
+                page={page}
+                totalPages={Math.max(1, pagination.totalPages)}
+                onPageChange={setPage}
+                disabled={loading}
+              />
             </div>
           </div>
         )}
@@ -737,9 +645,8 @@ const ListOrderPage: React.FC = () => {
             id="cancel-panel"
             role="tabpanel"
             aria-labelledby="cancel-tab"
-            className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm md:p-6"
           >
-            <CancelRequestList />
+            <CancelRequestList searchQuery={cancelSearchQuery} />
           </div>
         )}
       </div>
@@ -814,11 +721,7 @@ const ListOrderPage: React.FC = () => {
                   Thanh toán
                 </dt>
                 <dd className="text-right text-slate-900">
-                  <span
-                    className={`inline-flex rounded-full px-2.5 py-0.5 text-xs font-medium ${paymentBadgeClass(selectedOrder.paymentStatus)}`}
-                  >
-                    {selectedOrder.paymentStatus}
-                  </span>
+                  {selectedOrder.paymentStatus}
                 </dd>
               </div>
               {/* <div className="flex justify-between gap-4">
@@ -831,12 +734,8 @@ const ListOrderPage: React.FC = () => {
                 <dt className="shrink-0 font-medium text-slate-500">
                   Trạng thái
                 </dt>
-                <dd className="text-right">
-                  <span
-                    className={`inline-flex rounded-full px-2.5 py-0.5 text-xs font-medium ${statusBadgeClass(selectedOrder.orderStatusRaw)}`}
-                  >
-                    {selectedOrder.orderStatus}
-                  </span>
+                <dd className="text-right text-slate-900">
+                  {selectedOrder.orderStatus}
                 </dd>
               </div>
               <div className="flex justify-between gap-4">

@@ -63,7 +63,7 @@ const ProductDetail = ({ product, handleClose }: ProductDetailProps) => {
                 <span className="font-medium">Danh mục:</span>{" "}
                 {detail.category?.name}
                 {detail.category?.type && (
-                  <span className="ml-2 text-xs bg-blue-100 text-blue-700 px-2 py-0.5 rounded-full">
+                  <span className="ml-2 text-gray-700">
                     {CATEGORY_TYPE_LABELS[detail.category.type as CategoryType] || detail.category.type}
                   </span>
                 )}
@@ -87,15 +87,7 @@ const ProductDetail = ({ product, handleClose }: ProductDetailProps) => {
               </div>
               <div>
                 <span className="font-medium">Trạng thái:</span>{" "}
-                <span
-                  className={`ml-1 px-2 py-0.5 rounded-full text-xs font-semibold ${
-                    detail.isActive
-                      ? "bg-green-100 text-green-700"
-                      : "bg-gray-200 text-gray-600"
-                  }`}
-                >
-                  {detail.isActive ? "Đang bán" : "Ẩn"}
-                </span>
+                {detail.isActive ? "Đang bán" : "Ẩn"}
               </div>
               <div>
                 <span className="font-medium">Tồn kho:</span>{" "}
@@ -230,13 +222,9 @@ const ProductDetail = ({ product, handleClose }: ProductDetailProps) => {
                     <div>
                       <span className="font-medium">Trạng thái:</span>{" "}
                       {variant.isActive ? (
-                        <span className="bg-green-100 text-green-700 px-2 py-1 rounded-full text-xs font-semibold">
-                          Đang bán
-                        </span>
+                        <span>Đang bán</span>
                       ) : (
-                        <span className="bg-gray-100 text-gray-700 px-2 py-1 rounded-full text-xs font-semibold">
-                          Ẩn
-                        </span>
+                        <span>Ẩn</span>
                       )}
                     </div>
                   </div>

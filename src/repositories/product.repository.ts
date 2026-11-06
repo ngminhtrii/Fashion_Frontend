@@ -19,7 +19,7 @@ export const productApi = {
    */
   getAll: async (params?: ProductListQueryParams) => {
     const res = await axiosInstanceAuth.get(PRODUCT, {
-      params: { ...params, includeInactive: true },
+      params: { limit: 100, ...params, includeInactive: true },
     });
     return { ...res, data: res.data as ProductListApiResponse };
   },
@@ -27,8 +27,10 @@ export const productApi = {
    * Lấy danh sách sản phẩm đã xóa
    * @returns Danh sách sản phẩm đã xóa
    */
-  getDeleted: async () => {
-    const res = await axiosInstanceAuth.get(`${PRODUCT}/deleted`);
+  getDeleted: async (params?: ProductListQueryParams) => {
+    const res = await axiosInstanceAuth.get(`${PRODUCT}/deleted`, {
+      params: { limit: 100, ...params },
+    });
     return { ...res, data: res.data as ProductListApiResponse };
   },
   /**

@@ -1,23 +1,31 @@
 import React, { useEffect, useState, useCallback } from "react";
-import { HiOutlineSearch } from "react-icons/hi";
+import { HiOutlineInbox } from "react-icons/hi2";
 import { adminOrderService } from "../../../repositories/order.repository";
 import type { CancelRequest } from "../../../models/order/cancel-request.model";
 import { orderStatusLabel } from "../../../constants/order-status";
+import AdminPagination from "../../../components/Admin/AdminPagination";
+import AdminRowActionMenu from "../../../components/Admin/AdminRowActionMenu";
+import { useAdminPagination } from "../../../hooks/useAdminPagination";
 
-const CancelRequestList: React.FC = () => {
+interface CancelRequestListProps {
+  searchQuery?: string;
+}
+
+const CancelRequestList: React.FC<CancelRequestListProps> = ({
+  searchQuery = "",
+}) => {
   const [requests, setRequests] = useState<CancelRequest[]>([]);
   const [loading, setLoading] = useState(false);
-  const [searchQuery, setSearchQuery] = useState("");
-  const [statusFilter, setStatusFilter] = useState<
-    "" | "pending" | "approved" | "rejected"
-  >("");
+  // const [statusFilter, setStatusFilter] = useState<
+  //   "" | "pending" | "approved" | "rejected"
+  // >("");
 
   const fetchRequests = useCallback(async () => {
     setLoading(true);
     try {
       const res = await adminOrderService.getCancelRequests({
         limit: 50,
-        status: statusFilter || undefined,
+        // status: statusFilter || undefined,
       });
       setRequests(res.data.data.cancelRequests || []);
     } catch {
@@ -25,7 +33,7 @@ const CancelRequestList: React.FC = () => {
     } finally {
       setLoading(false);
     }
-  }, [statusFilter]);
+  }, []);
 
   useEffect(() => {
     void fetchRequests();
@@ -62,6 +70,9 @@ const CancelRequestList: React.FC = () => {
       req.user.email.toLowerCase().includes(searchQuery.toLowerCase()),
   );
 
+  const { page, setPage, totalPages, pagedItems } =
+    useAdminPagination(filteredRequests);
+
   const orderRowStatusLabel = (s: string) => orderStatusLabel(s);
 
   const paymentShortLabel = (ps: string) =>
@@ -86,150 +97,136 @@ const CancelRequestList: React.FC = () => {
           ? "Đã từ chối"
           : s;
 
-  const statusClass = (s: string) => {
-    if (s === "pending")
-      return "bg-amber-50 text-amber-900 ring-1 ring-amber-200";
-    if (s === "approved")
-      return "bg-emerald-50 text-emerald-900 ring-1 ring-emerald-200";
-    if (s === "rejected")
-      return "bg-rose-50 text-rose-900 ring-1 ring-rose-200";
-    return "bg-slate-50 text-slate-700 ring-1 ring-slate-200";
-  };
-
   return (
-    <div className="w-full min-w-0 space-y-4 font-sans text-slate-900">
-      <h2 className="sr-only">Yêu cầu hủy đơn</h2>
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <div className="relative max-w-md flex-1">
-          <HiOutlineSearch
-            className="pointer-events-none absolute left-3 top-1/2 h-5 w-5 -translate-y-1/2 text-slate-400"
-            aria-hidden
-          />
-          <input
-            type="search"
-            value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
-            placeholder="Mã đơn, tên hoặc email…"
-            className="w-full cursor-text rounded-lg border border-slate-200 py-2.5 pl-10 pr-4 text-sm outline-none transition-shadow duration-200 placeholder:text-slate-400 focus:border-slate-400 focus:ring-2 focus:ring-slate-200"
-            aria-label="Tìm yêu cầu hủy"
-          />
-        </div>
-        <div className="flex items-center gap-2">
-          <label htmlFor="cancel-status" className="text-sm text-slate-600">
-            Trạng thái
-          </label>
-          <select
-            id="cancel-status"
-            className="cursor-pointer rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm text-slate-800 outline-none transition-colors duration-200 hover:border-slate-300"
-            onChange={(e) =>
-              setStatusFilter(
-                e.target.value as "" | "pending" | "approved" | "rejected",
-              )
-            }
-            value={statusFilter}
-          >
-            <option value="">Tất cả</option>
-            <option value="pending">Chờ duyệt</option>
-            <option value="approved">Đã chấp nhận</option>
-            <option value="rejected">Đã từ chối</option>
-          </select>
-        </div>
-      </div>
+    <div className="w-full min-w-0">
+      {/*
+        id="cancel-status"
+        className="h-11 cursor-pointer rounded-xl border border-slate-200 bg-white px-3 text-sm font-medium text-slate-800 shadow-sm"
+        onChange={(e) =>
+          setStatusFilter(
+            e.target.value as "" | "pending" | "approved" | "rejected",
+          )
+        }
+        value={statusFilter}
+      >
+        <option value="">Tất cả trạng thái</option>
+        <option value="pending">Chờ duyệt</option>
+        <option value="approved">Đã chấp nhận</option>
+        <option value="rejected">Đã từ chối</option>
+      </select>
+      */}
 
-      <div className="max-w-full min-w-0 overflow-hidden rounded-xl border border-slate-200">
-        <div className="max-w-full min-w-0 overflow-x-auto">
-          <table className="panel-data-table min-w-[640px] w-full text-left text-sm">
-            <thead className="bg-slate-50 text-xs font-semibold uppercase tracking-wide text-slate-600">
+      <div className="w-full overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
+        <div className="overflow-x-auto">
+          <table className="panel-data-table min-w-full text-[13px] text-slate-800">
+            <thead className="border-b border-slate-200 bg-slate-50/90 text-left text-xs font-semibold uppercase tracking-wide text-slate-600">
               <tr>
-                <th className="px-4 py-3">Mã đơn</th>
-                <th className="px-4 py-3">Khách hàng</th>
-                <th className="px-4 py-3">Lý do</th>
-                <th className="px-4 py-3">TT đơn / Thanh toán</th>
-                <th className="px-4 py-3">Trạng thái</th>
-                <th className="px-4 py-3">Phản hồi</th>
-                <th className="px-4 py-3 text-center">Thao tác</th>
+                <th className="whitespace-nowrap px-3 py-3 align-middle sm:px-4">
+                  Mã đơn
+                </th>
+                <th className="min-w-[140px] px-3 py-3 align-middle sm:px-4">
+                  Khách hàng
+                </th>
+                <th className="min-w-[180px] px-3 py-3 align-middle sm:px-4">
+                  Lý do
+                </th>
+                <th className="min-w-[160px] px-3 py-3 align-middle sm:px-4">
+                  Đơn / Thanh toán
+                </th>
+                <th className="w-40 px-3 py-3 align-middle sm:px-4">
+                  Trạng thái
+                </th>
+                <th className="min-w-[140px] px-3 py-3 align-middle sm:px-4">
+                  Phản hồi
+                </th>
+                <th className="w-32 px-3 py-3 text-center align-middle sm:px-4">
+                  Thao tác
+                </th>
               </tr>
             </thead>
-            <tbody className="bg-white">
+            <tbody>
               {loading ? (
                 <tr>
-                  <td colSpan={7} className="px-4 py-10">
-                    <div className="mx-auto max-w-md space-y-2 motion-reduce:animate-none">
-                      <div className="h-3 animate-pulse rounded bg-slate-100 motion-reduce:animate-none" />
-                      <div className="h-3 w-4/5 animate-pulse rounded bg-slate-100 motion-reduce:animate-none" />
-                    </div>
+                  <td colSpan={7} className="px-4 py-14 text-center">
+                    <p className="text-sm font-medium text-slate-700">
+                      Đang tải...
+                    </p>
                   </td>
                 </tr>
               ) : filteredRequests.length === 0 ? (
                 <tr>
-                  <td
-                    colSpan={7}
-                    className="px-4 py-12 text-center text-slate-500"
-                  >
-                    Không có yêu cầu phù hợp.
+                  <td colSpan={7} className="px-4 py-14 sm:px-6">
+                    <div className="mx-auto flex max-w-md flex-col items-center text-center">
+                      <span className="mb-3 flex h-12 w-12 items-center justify-center rounded-2xl border border-slate-200 bg-slate-50 text-slate-500">
+                        <HiOutlineInbox className="h-6 w-6" aria-hidden />
+                      </span>
+                      <p className="text-sm font-medium text-slate-900">
+                        Không có yêu cầu hủy đơn
+                      </p>
+                      <p className="mt-1 text-sm text-slate-600">
+                        Các yêu cầu sẽ hiển thị tại đây khi khách gửi.
+                      </p>
+                    </div>
                   </td>
                 </tr>
               ) : (
-                filteredRequests.map((req) => (
+                pagedItems.map((req) => (
                   <tr
                     key={req.id}
-                    className="transition-colors duration-150 hover:bg-slate-50/80"
+                    className="transition-colors duration-150 hover:bg-slate-50/90"
                   >
-                    <td className="whitespace-nowrap px-4 py-3 font-mono text-xs text-slate-800">
+                    <td className="whitespace-nowrap px-3 py-3 align-top font-mono text-xs tabular-nums text-slate-500 sm:px-4">
                       {req.order.code}
                     </td>
-                    <td className="px-4 py-3 text-slate-800">
-                      <div className="font-medium">{req.user.name}</div>
-                      <div className="text-xs text-slate-500">
+                    <td className="px-3 py-3 align-top sm:px-4">
+                      <p className="text-sm font-medium text-slate-900">
+                        {req.user.name}
+                      </p>
+                      <p className="mt-0.5 text-xs text-slate-500">
                         {req.user.email}
-                      </div>
-                      {req.user.phone ? (
-                        <div className="text-xs text-slate-500">
-                          {req.user.phone}
-                        </div>
-                      ) : null}
+                      </p>
                     </td>
-                    <td className="max-w-xs px-4 py-3 text-xs leading-relaxed text-slate-600">
-                      {req.reason}
+                    <td className="max-w-xs px-3 py-3 align-top text-slate-600 sm:px-4">
+                      <p className="line-clamp-2 text-xs leading-relaxed sm:text-[13px]">
+                        {req.reason}
+                      </p>
                     </td>
-                    <td className="whitespace-nowrap px-4 py-3 text-xs text-slate-600">
-                      <div>{orderRowStatusLabel(req.order.status)}</div>
-                      <div className="mt-0.5 text-slate-500">
+                    <td className="px-3 py-3 align-top text-slate-700 sm:px-4">
+                      <p>{orderRowStatusLabel(req.order.status)}</p>
+                      <p className="mt-0.5 text-xs text-slate-500">
                         {req.order.payment.method} ·{" "}
                         {paymentShortLabel(req.order.payment.paymentStatus)}
-                      </div>
+                      </p>
                     </td>
-                    <td className="px-4 py-3">
-                      <span
-                        className={`inline-flex rounded-full px-2.5 py-0.5 text-xs font-medium ${statusClass(req.status)}`}
-                      >
-                        {statusLabel(req.status)}
-                      </span>
+                    <td className="px-3 py-3 align-top text-slate-700 sm:px-4">
+                      {statusLabel(req.status)}
                     </td>
-                    <td className="max-w-[160px] px-4 py-3 text-xs text-slate-600">
+                    <td className="px-3 py-3 align-top text-slate-600 sm:px-4">
                       {req.adminResponse || "—"}
                     </td>
-                    <td className="px-4 py-3 text-center">
-                      {req.status === "pending" ? (
-                        <div className="flex flex-col items-center justify-center gap-2 sm:flex-row">
-                          <button
-                            type="button"
-                            className="cursor-pointer rounded-lg bg-emerald-600 px-3 py-1.5 text-xs font-medium text-white shadow-sm transition-colors duration-200 hover:bg-emerald-700"
-                            onClick={() => void handleApprove(req.id)}
-                          >
-                            Duyệt
-                          </button>
-                          <button
-                            type="button"
-                            className="cursor-pointer rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-medium text-slate-800 transition-colors duration-200 hover:bg-slate-50"
-                            onClick={() => void handleReject(req.id)}
-                          >
-                            Từ chối
-                          </button>
-                        </div>
-                      ) : (
-                        <span className="text-slate-400">—</span>
-                      )}
+                    <td
+                      className="px-3 py-3 align-top sm:px-4"
+                      onClick={(e) => e.stopPropagation()}
+                    >
+                      <div className="flex justify-center">
+                        {req.status === "pending" ? (
+                          <AdminRowActionMenu
+                            items={[
+                              {
+                                label: "Duyệt",
+                                onClick: () => void handleApprove(req.id),
+                              },
+                              {
+                                label: "Từ chối",
+                                tone: "danger",
+                                onClick: () => void handleReject(req.id),
+                              },
+                            ]}
+                          />
+                        ) : (
+                          <span className="text-slate-400">—</span>
+                        )}
+                      </div>
                     </td>
                   </tr>
                 ))
@@ -237,6 +234,12 @@ const CancelRequestList: React.FC = () => {
             </tbody>
           </table>
         </div>
+        <AdminPagination
+          page={page}
+          totalPages={totalPages}
+          onPageChange={setPage}
+          disabled={loading}
+        />
       </div>
     </div>
   );

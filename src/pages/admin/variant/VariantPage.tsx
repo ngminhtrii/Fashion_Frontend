@@ -279,20 +279,12 @@ const VariantPage: React.FC = () => {
                       </span>
                     ))}
                   </td>
-                  <td className="px-4 py-3 text-center">
-                    {v.deletedAt ? (
-                      <span className="bg-red-100 text-red-700 px-2 py-1 rounded-full text-xs font-semibold">
-                        Đã xóa
-                      </span>
-                    ) : v.isActive ? (
-                      <span className="bg-green-100 text-green-700 px-2 py-1 rounded-full text-xs font-semibold">
-                        Hoạt động
-                      </span>
-                    ) : (
-                      <span className="bg-yellow-100 text-yellow-700 px-2 py-1 rounded-full text-xs font-semibold">
-                        Ngừng hoạt động
-                      </span>
-                    )}
+                  <td className="px-4 py-3 text-center text-sm text-slate-700">
+                    {v.deletedAt
+                      ? "Đã xóa"
+                      : v.isActive
+                        ? "Hoạt động"
+                        : "Ngừng hoạt động"}
                   </td>
                   <td className="px-4 py-3 flex gap-2 justify-center">
                     {!showDeleted ? (

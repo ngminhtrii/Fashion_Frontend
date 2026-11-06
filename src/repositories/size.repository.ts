@@ -10,8 +10,14 @@ export const sizeApi = {
    * @param params - Các tham số query
    * @returns Danh sách các size
    */
-  getAll: async (params?: { limit?: number; type?: CategoryType }) => {
-    const res = await axiosInstanceAuth.get(SIZE, { params });
+  getAll: async (params?: {
+    page?: number;
+    limit?: number;
+    type?: CategoryType;
+  }) => {
+    const res = await axiosInstanceAuth.get(SIZE, {
+      params: { limit: 100, ...params },
+    });
     return { ...res, data: res.data };
   },
 
@@ -19,8 +25,10 @@ export const sizeApi = {
    * Lấy danh sách các size đã xóa
    * @returns Danh sách các size đã xóa
    */
-  getDeleted: async () => {
-    const res = await axiosInstanceAuth.get(`${SIZE}/deleted`);
+  getDeleted: async (params?: { page?: number; limit?: number }) => {
+    const res = await axiosInstanceAuth.get(`${SIZE}/deleted`, {
+      params: { limit: 100, ...params },
+    });
     return { ...res, data: res.data };
   },
 

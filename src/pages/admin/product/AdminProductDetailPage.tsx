@@ -66,24 +66,12 @@ const ColorSwatch: React.FC<{ color: VariantAdmin["color"] }> = ({ color }) => {
   );
 };
 
-const StockBadge: React.FC<{ status: string }> = ({ status }) =>
+const stockStatusLabel = (status: string) =>
   ({
-    in_stock: (
-      <span className="bg-green-100 text-green-700 px-2 py-0.5 rounded-full text-xs font-semibold">
-        Còn hàng
-      </span>
-    ),
-    low_stock: (
-      <span className="bg-yellow-100 text-yellow-700 px-2 py-0.5 rounded-full text-xs font-semibold">
-        Sắp hết
-      </span>
-    ),
-    out_of_stock: (
-      <span className="bg-red-100 text-red-700 px-2 py-0.5 rounded-full text-xs font-semibold">
-        Hết hàng
-      </span>
-    ),
-  })[status] ?? null;
+    in_stock: "Còn hàng",
+    low_stock: "Sắp hết",
+    out_of_stock: "Hết hàng",
+  })[status] ?? status;
 
 const AdminProductDetailPage: React.FC = () => {
   const { productId } = useParams<{ productId: string }>();
@@ -312,9 +300,7 @@ const AdminProductDetailPage: React.FC = () => {
                   {product.name}
                 </h1>
                 {!product.isActive && (
-                  <span className="text-xs bg-gray-200 text-gray-600 px-2 py-0.5 rounded-full">
-                    Ẩn
-                  </span>
+                  <span className="text-xs text-gray-500">Ẩn</span>
                 )}
               </div>
               <div className="flex items-center gap-3 mt-1.5 flex-wrap text-sm text-gray-500">
@@ -326,12 +312,10 @@ const AdminProductDetailPage: React.FC = () => {
                   {categoryName}
                 </span> */}
                 {catType && catTypeLabel && catTypeLabel !== categoryName && (
-                  <span className="text-xs bg-blue-50 text-blue-600 px-2 py-0.5 rounded-full border border-blue-100">
-                    {catTypeLabel}
-                  </span>
+                  <span className="text-xs text-gray-600">{catTypeLabel}</span>
                 )}
                 <span>·</span>
-                <StockBadge status={product.stockStatus} />
+                <span>{stockStatusLabel(product.stockStatus)}</span>
                 <span>·</span>
                 <span>
                   {product.variantSummary?.active ?? variants.length} biến thể
@@ -402,9 +386,7 @@ const AdminProductDetailPage: React.FC = () => {
                         {catType &&
                           catTypeLabel &&
                           catTypeLabel !== categoryName && (
-                            <span className="text-xs bg-blue-100 text-blue-700 px-2 py-0.5 rounded-full">
-                              {catTypeLabel}
-                            </span>
+                            <span className="text-gray-600">{catTypeLabel}</span>
                           )}
                       </span>
                     ),
@@ -430,17 +412,11 @@ const AdminProductDetailPage: React.FC = () => {
                   },
                   {
                     label: "Trạng thái",
-                    value: product.isActive ? (
-                      <span className="text-green-600 font-semibold">
-                        Đang bán
-                      </span>
-                    ) : (
-                      <span className="text-gray-500">Đang ẩn</span>
-                    ),
+                    value: product.isActive ? "Đang bán" : "Đang ẩn",
                   },
                   {
                     label: "Kho hàng",
-                    value: <StockBadge status={product.stockStatus} />,
+                    value: stockStatusLabel(product.stockStatus),
                   },
                   {
                     label: "Khoảng giá",
@@ -602,17 +578,15 @@ const AdminProductDetailPage: React.FC = () => {
                             <ColorSwatch color={v.color} />
                             <div className="flex items-center gap-2 mt-1 flex-wrap">
                               {v.isActive && !v.deletedAt ? (
-                                <span className="text-xs bg-green-100 text-green-700 px-2 py-0.5 rounded-full font-semibold">
+                                <span className="text-xs text-gray-600">
                                   Đang bán
                                 </span>
                               ) : v.deletedAt ? (
-                                <span className="text-xs bg-red-100 text-red-700 px-2 py-0.5 rounded-full font-semibold">
+                                <span className="text-xs text-gray-600">
                                   Đã xóa
                                 </span>
                               ) : (
-                                <span className="text-xs bg-gray-100 text-gray-600 px-2 py-0.5 rounded-full font-semibold">
-                                  Ẩn
-                                </span>
+                                <span className="text-xs text-gray-600">Ẩn</span>
                               )}
                               <span className="text-xs text-gray-400">
                                 {totalQty} {unit}

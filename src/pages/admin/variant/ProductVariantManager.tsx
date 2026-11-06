@@ -302,11 +302,11 @@ const ProductVariantManager: React.FC = () => {
                     <ColorSwatch color={v.color} />
                     <div className="flex items-center gap-2 mt-1 flex-wrap">
                       {v.isActive && !v.deletedAt ? (
-                        <span className="text-xs bg-green-100 text-green-700 px-2 py-0.5 rounded-full font-semibold">Đang bán</span>
+                        <span className="text-xs text-gray-600">Đang bán</span>
                       ) : v.deletedAt ? (
-                        <span className="text-xs bg-red-100 text-red-700 px-2 py-0.5 rounded-full font-semibold">Đã xóa</span>
+                        <span className="text-xs text-gray-600">Đã xóa</span>
                       ) : (
-                        <span className="text-xs bg-gray-100 text-gray-600 px-2 py-0.5 rounded-full font-semibold">Ẩn</span>
+                        <span className="text-xs text-gray-600">Ẩn</span>
                       )}
                       <span className="text-xs text-gray-400">{totalQty} {unit}</span>
                     </div>
