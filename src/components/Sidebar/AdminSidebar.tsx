@@ -12,6 +12,7 @@ import {
   FaPalette,
   FaTrademark,
   FaGift,
+  FaLayerGroup,
   // FaTruck,
 } from "react-icons/fa";
 import { Link, useLocation } from "react-router-dom";
@@ -58,6 +59,7 @@ const AdminSidebar = () => {
       // ],
     },
     { name: "Products", href: "/admin/products", icon: GrCube },
+    { name: "Product Sets", href: "/admin/product-sets", icon: FaLayerGroup },
     { name: "Categories", href: "/admin/categories", icon: GrClipboard },
     { name: "Brand", href: "/admin/brand", icon: FaTrademark },
     { name: "Color", href: "/admin/color", icon: FaPalette },

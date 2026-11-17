@@ -231,6 +231,18 @@ const MainNavbar = () => {
               HÀNG BÁN CHẠY
             </Link>
           </li>
+          <li>
+            <Link
+              to="/sets"
+              className="hover:text-blue-600 transition-colors font-medium"
+              onMouseEnter={() => {
+                clearCloseMenuTimeout();
+                setActiveMegaMenu(null);
+              }}
+            >
+              SET ĐỒ
+            </Link>
+          </li>
         </ul>
 
         {/* search bar */}

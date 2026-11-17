@@ -29,6 +29,12 @@ export const cartApi = {
     axiosInstanceAuth.post(`${CART}/items`, data),
 
   /**
+   * Thêm nhiều sản phẩm vào giỏ (mua set / một phần set)
+   */
+  addToCartBatch: (items: AddToCartRequest[]) =>
+    axiosInstanceAuth.post(`${CART}/items/batch`, { items }),
+
+  /**
    * Cập nhật số lượng sản phẩm
    * @param itemId - ID của sản phẩm
    * @param data - Dữ liệu của sản phẩm

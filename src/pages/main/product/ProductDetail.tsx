@@ -21,6 +21,7 @@ import ProductInfo from "./ProductInfo";
 import ProductComments from "./ProductComments";
 import ProductCard from "./ProductCard";
 import AiRecommendationsSection from "../../../components/ai/AiRecommendationsSection";
+import ProductSetsOnProduct from "../product-set/ProductSetsOnProduct";
 import toast from "react-hot-toast";
 import { FaStar, FaRegStar } from "react-icons/fa";
 import {
@@ -1110,6 +1111,8 @@ const ProductDetail: React.FC<ProductDetailProps> = ({
           subtitle="Dựa trên sản phẩm bạn đang xem và lịch sử mua sắm"
         />
       </div>
+
+      {product.id ? <ProductSetsOnProduct productId={product.id} /> : null}
 
       {/* Related Products Section */}
       {(relatedProducts.length > 0 ||

@@ -41,6 +41,9 @@ import ResetPasswordPage from "../pages/auth/register/ResetPasswordPage";
 import UserChangePasswordPage from "../pages/main/user/UserChangePasswordPage";
 import UserSessionsPage from "../pages/main/user/UserSessionsPage";
 import LinkedInfoPage from "../pages/main/product/LinkedInfoPage";
+import ProductSetPage from "../pages/admin/product-set/ProductSetPage";
+import ProductSetListPage from "../pages/main/product-set/ProductSetListPage";
+import ProductSetDetailPage from "../pages/main/product-set/ProductSetDetailPage";
 
 const AppRouter = () => {
   return (
@@ -88,6 +91,7 @@ const AppRouter = () => {
         <Route path="color" element={<ColorPage />} />
         <Route path="size" element={<SizePage />} />
         <Route path="orders" element={<ListOrderPage />} />
+        <Route path="product-sets" element={<ProductSetPage />} />
       </Route>
 
       {/* Shipper routes - layout riêng, UI trước / API sau */}
@@ -111,6 +115,8 @@ const AppRouter = () => {
         <Route path="blog/:slug" element={<BlogArticlePage />} />
         <Route path="products" element={<ProductListPage />} />
         <Route path="product/:slug" element={<ProductDetailPage />} />
+        <Route path="sets" element={<ProductSetListPage />} />
+        <Route path="sets/:slug" element={<ProductSetDetailPage />} />
         <Route path="coupons" element={<CouponsPage />} />
         <Route path="contact" element={<LinkedInfoPage pageKey="contact" />} />
         <Route path="returns" element={<LinkedInfoPage pageKey="returns" />} />
