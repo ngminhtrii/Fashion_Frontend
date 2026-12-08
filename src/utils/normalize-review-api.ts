@@ -132,7 +132,13 @@ export function normalizeReview(raw: unknown): Review | null {
     }
   }
 
-  const avatarUrl = String(userRaw.avatarUrl ?? userRaw.avatar_url ?? "");
+  const avatarUrl = String(
+    userRaw.avatarUrl ??
+      userRaw.avatar_url ??
+      r.userAvatarUrl ??
+      r.user_avatar_url ??
+      "",
+  );
   const avatar =
     userRaw.avatar && typeof userRaw.avatar === "object"
       ? {
@@ -153,8 +159,8 @@ export function normalizeReview(raw: unknown): Review | null {
   return {
     id,
     user: {
-      id: String(userRaw.id ?? r.userId ?? ""),
-      name: String(userRaw.name ?? ""),
+      id: String(userRaw.id ?? r.userId ?? r.user_id ?? ""),
+      name: String(userRaw.name ?? r.userName ?? r.user_name ?? "Khách hàng"),
       avatar,
     },
     product: {

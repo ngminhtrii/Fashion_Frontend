@@ -46,6 +46,7 @@ import LinkedInfoPage from "../pages/main/product/LinkedInfoPage";
 import ProductSetPage from "../pages/admin/product-set/ProductSetPage";
 import ProductSetListPage from "../pages/main/product-set/ProductSetListPage";
 import ProductSetDetailPage from "../pages/main/product-set/ProductSetDetailPage";
+import ProductQuestionsPage from "../pages/admin/product-question/ProductQuestionsPage";
 
 const AppRouter = () => {
   return (
@@ -78,6 +79,7 @@ const AppRouter = () => {
         <Route path="" element={<Dashboard />} />
         <Route path="dashboard" element={<Dashboard />} />
         <Route path="products" element={<ProductPage />} />
+        <Route path="product-questions" element={<ProductQuestionsPage />} />
         <Route
           path="products/:productId"
           element={<AdminProductDetailPage />}

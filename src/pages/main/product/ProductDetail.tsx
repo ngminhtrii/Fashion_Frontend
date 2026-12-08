@@ -19,6 +19,7 @@ import {
 } from "react-icons/fi";
 import ProductInfo from "./ProductInfo";
 import ProductComments from "./ProductComments";
+import ProductQuestions from "./ProductQuestions";
 import ProductCard from "./ProductCard";
 import AiRecommendationsSection from "../../../components/ai/AiRecommendationsSection";
 import ProductSetsOnProduct from "../product-set/ProductSetsOnProduct";
@@ -1118,11 +1119,24 @@ const ProductDetail: React.FC<ProductDetailProps> = ({
               >
                 Đánh giá
               </button>
+              <button
+                onClick={() => setActiveTab("questions")}
+                className={`px-4 py-2 font-medium ${
+                  activeTab === "questions"
+                    ? "text-blue-600 border-b-2 border-blue-600"
+                    : "text-gray-500 hover:text-gray-700"
+                }`}
+              >
+                Hỏi đáp
+              </button>
             </div>
             <div className="py-4">
               {activeTab === "details" && <ProductInfo product={product} />}
               {activeTab === "reviews" && (
                 <ProductComments productId={product.id} />
+              )}
+              {activeTab === "questions" && (
+                <ProductQuestions productId={product.id} />
               )}
             </div>
           </div>

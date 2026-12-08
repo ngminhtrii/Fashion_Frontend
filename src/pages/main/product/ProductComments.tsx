@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from "react";
 import { reviewApi } from "../../../repositories/review.repository";
 import type { Review } from "../../../models/review.model";
+import { normalizeReviews } from "../../../utils/normalize-review-api";
 import { FaHeart, FaRegHeart, FaStar, FaRegStar, FaUser } from "react-icons/fa";
 import { useAuth } from "../../../hooks/useAuth";
 import { toast } from "react-hot-toast";
@@ -23,7 +24,7 @@ const ProductComments: React.FC<ProductCommentsProps> = ({ productId }) => {
       setLoading(true);
       try {
         const res = await reviewApi.getReviewsByProduct(productId);
-        setReviews(res.data.data || []);
+        setReviews(normalizeReviews(res.data.data));
       } catch (error) {
         setReviews([]);
       } finally {
@@ -137,10 +138,10 @@ const ProductComments: React.FC<ProductCommentsProps> = ({ productId }) => {
               <div className="flex items-start">
                 {/* Reviewer Avatar */}
                 <div className="flex-shrink-0 mr-4">
-                  {review.user.avatar?.url ? (
+                  {review.user?.avatar?.url ? (
                     <img
                       src={review.user.avatar.url}
-                      alt={review.user.name}
+                      alt={review.user.name || "Khách hàng"}
                       className="w-12 h-12 rounded-full object-cover border border-gray-200"
                       onError={(e) => {
                         const target = e.target as HTMLImageElement;
@@ -159,7 +160,7 @@ const ProductComments: React.FC<ProductCommentsProps> = ({ productId }) => {
                 <div className="flex-grow">
                   <div className="flex items-center justify-between">
                     <h4 className="font-medium text-gray-800">
-                      {review.user.name}
+                      {review.user?.name || "Khách hàng"}
                     </h4>
                     <span className="text-gray-500 text-sm">
                       {new Date(review.createdAt).toLocaleDateString("vi-VN")}
