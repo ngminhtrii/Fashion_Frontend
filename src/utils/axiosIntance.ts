@@ -172,6 +172,11 @@ axiosInstanceAuth.interceptors.response.use(
       }
     }
 
+    const requestUrl = originalRequest?.url ?? "";
+    if (requestUrl.includes("/api/v1/users/recently-viewed")) {
+      return Promise.reject(error);
+    }
+
     if (error.response) {
       const data = error.response.data as
         | { message?: string; errors?: { message?: string }[] }

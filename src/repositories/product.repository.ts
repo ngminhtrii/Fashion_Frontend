@@ -1,5 +1,10 @@
 import { axiosInstance, axiosInstanceAuth } from "../utils/axiosIntance";
 import type { ProductListApiResponse } from "../models/response/product-list-api-response.model";
+import type {
+  CompareApiEnvelope,
+  CompareCandidate,
+  CompareResult,
+} from "../models/product-compare.model";
 import type { ProductListQueryParams } from "../models/request/product-list-query-request.model";
 import type { ProductStatusUpdateRequest } from "../models/request/product-status-update-request.model";
 
@@ -205,12 +210,24 @@ export const productApi = {
       data: res.data as ProductListApiResponse,
     };
   },
-  /**
-   * Lấy danh sách sản phẩm liên quan
-   * @param productId - ID sản phẩm
-   * @param params - Các tham số query
-   * @returns Danh sách sản phẩm liên quan
-   */
+  compareProducts: async (slugs: string[]) => {
+    const res = await axiosInstance.get<CompareApiEnvelope<CompareResult>>(
+      `${PRODUCT_USER}/compare`,
+      { params: { slugs: slugs.join(",") } },
+    );
+    return res.data;
+  },
+  searchCompareProducts: async (params: {
+    type: string;
+    q?: string;
+    exclude?: string;
+  }) => {
+    const res = await axiosInstance.get<CompareApiEnvelope<CompareCandidate[]>>(
+      `${PRODUCT_USER}/compare/suggestions`,
+      { params },
+    );
+    return res.data;
+  },
   getRelatedProducts: async (
     productId: string,
     params?: ProductListQueryParams,
@@ -243,6 +260,8 @@ export const productPublicService = {
   getNewArrivals: productApi.getAllProductNew,
   getProductById: productApi.getProductById,
   getProductBySlug: productApi.getProductBySlug,
+  compareProducts: productApi.compareProducts,
+  searchCompareProducts: productApi.searchCompareProducts,
   getRelatedProducts: productApi.getRelatedProducts,
   getStoreStats: productApi.getStoreStats,
 };

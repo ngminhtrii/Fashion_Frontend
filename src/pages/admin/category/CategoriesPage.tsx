@@ -276,7 +276,7 @@ const EditCategoryModal: React.FC<{
               name="type"
               value={formData.type}
               onChange={handleChange}
-              // placeholder="VD: clothing, footwear — trùng type của size"
+              placeholder="VD: Áo, Quần"
               required
               className="mt-2 block w-full rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm text-slate-900 shadow-sm transition-colors duration-200 focus:border-slate-300 focus:outline-none focus:ring-2 focus:ring-slate-900/10"
             />

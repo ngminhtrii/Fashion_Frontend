@@ -2,7 +2,7 @@ export interface Category {
   id: string;
   name: string;
   slug?: string;
-  type?: "clothing" | "footwear" | "headwear" | "bag" | "belt";
+  type?: string;
   description?: string;
   bannerTitle?: string | null;
   bannerSubtitle?: string | null;

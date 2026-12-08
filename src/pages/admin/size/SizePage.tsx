@@ -2,10 +2,7 @@ import React, { useState, useEffect, useMemo } from "react";
 import { HiOutlineInbox } from "react-icons/hi2";
 import { IoIosSearch } from "react-icons/io";
 import { sizeApi } from "../../../repositories/size.repository";
-import {
-  CATEGORY_TYPE_LABELS,
-  type CategoryType,
-} from "../../../repositories/mock-admin-data.repository";
+import { categoryTypeLabel } from "../../../repositories/mock-admin-data.repository";
 import AddSize from "./AddSixe";
 import AdminRowActionMenu from "../../../components/Admin/AdminRowActionMenu";
 import AdminPagination from "../../../components/Admin/AdminPagination";
@@ -15,16 +12,12 @@ interface Size {
   id: string;
   value: number;
   description: string;
-  type: CategoryType;
+  type: string;
   deletedAt: string | null;
   deletedBy: string | { id: string; name?: string } | null;
   createdAt: string;
   updatedAt: string;
 }
-
-const TYPE_OPTIONS: { value: CategoryType; label: string }[] = Object.entries(
-  CATEGORY_TYPE_LABELS,
-).map(([value, label]) => ({ value: value as CategoryType, label }));
 
 const EditSizeModal: React.FC<{
   size: Size;
@@ -32,7 +25,7 @@ const EditSizeModal: React.FC<{
   onSuccess: () => void;
 }> = ({ size, onClose, onSuccess }) => {
   const [value, setValue] = useState<number>(size.value);
-  const [sizeType, setSizeType] = useState<CategoryType>(size.type);
+  const [sizeType, setSizeType] = useState(size.type);
   const [description, setDescription] = useState(size.description);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -74,19 +67,18 @@ const EditSizeModal: React.FC<{
             >
               Loại sản phẩm
             </label>
-            <select
+            <input
               id="edit-size-type"
+              type="text"
               value={sizeType}
-              onChange={(e) => setSizeType(e.target.value as CategoryType)}
+              onChange={(e) => setSizeType(e.target.value)}
+              placeholder="VD: Áo, Quần"
               className="mt-2 block w-full rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm text-slate-900 shadow-sm transition-colors duration-200 focus:border-slate-300 focus:outline-none focus:ring-2 focus:ring-slate-900/10"
               required
-            >
-              {TYPE_OPTIONS.map((opt) => (
-                <option key={opt.value} value={opt.value}>
-                  {opt.label}
-                </option>
-              ))}
-            </select>
+            />
+            <p className="mt-1.5 text-xs leading-relaxed text-slate-500">
+              Trùng chuỗi loại của danh mục, ví dụ Áo hoặc Quần.
+            </p>
           </div>
           <div>
             <label
@@ -348,7 +340,7 @@ const SizePage: React.FC = () => {
                     {size.value}
                   </td>
                   <td className="px-3 py-3 text-slate-700 sm:px-4">
-                    {CATEGORY_TYPE_LABELS[size.type] || size.type}
+                    {categoryTypeLabel(size.type)}
                   </td>
                   <td className="max-w-md px-3 py-3 text-slate-600 sm:px-4">
                     <p

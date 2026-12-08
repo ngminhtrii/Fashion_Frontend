@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useCallback, useMemo } from "react";
 import { useAuth } from "../../../hooks/useAuth";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useSearchParams } from "react-router-dom";
 import { cartApi } from "../../../repositories/cart.repository";
 import { getCartItemCount, notifyCartUpdated } from "../../../utils/cartEvents";
 import { extractCartFromApiResponse } from "../../../utils/normalize-cart-api";
@@ -22,6 +22,7 @@ import ProductComments from "./ProductComments";
 import ProductCard from "./ProductCard";
 import AiRecommendationsSection from "../../../components/ai/AiRecommendationsSection";
 import ProductSetsOnProduct from "../product-set/ProductSetsOnProduct";
+import ComparePickerModal from "./ComparePickerModal";
 import toast from "react-hot-toast";
 import { FaStar, FaRegStar } from "react-icons/fa";
 import {
@@ -157,6 +158,8 @@ const ProductDetail: React.FC<ProductDetailProps> = ({
 
   const { isAuthenticated } = useAuth();
   const navigate = useNavigate();
+  const [searchParams, setSearchParams] = useSearchParams();
+  const [compareOpen, setCompareOpen] = useState(false);
 
   const [activeTab, setActiveTab] = useState("details");
   const [currentImageIndex, setCurrentImageIndex] = useState(0);
@@ -170,6 +173,14 @@ const ProductDetail: React.FC<ProductDetailProps> = ({
   const [showSizeGuide, setShowSizeGuide] = useState(false);
   const [relatedProducts, setRelatedProducts] = useState<Product[]>([]);
   const [loadingRelated, setLoadingRelated] = useState(false);
+
+  useEffect(() => {
+    if (searchParams.get("compare") !== "1") return;
+    setCompareOpen(true);
+    const next = new URLSearchParams(searchParams);
+    next.delete("compare");
+    setSearchParams(next, { replace: true });
+  }, [searchParams, setSearchParams]);
 
   const [isLiked, setIsLiked] = useState(false);
   const [likeLoading, setLikeLoading] = useState(false);
@@ -738,9 +749,24 @@ const ProductDetail: React.FC<ProductDetailProps> = ({
         <div className="space-y-6">
           {/* Title and price */}
           <div className="space-y-4 rounded-2xl border border-gray-200 bg-white p-4 sm:p-5">
-            <h1 className="text-2xl font-bold text-gray-900 sm:text-3xl">
-              {product.name}
-            </h1>
+            <div className="flex flex-wrap items-start justify-between gap-3">
+              <h1 className="text-2xl font-bold text-gray-900 sm:text-3xl">
+                {product.name}
+              </h1>
+              <button
+                type="button"
+                onClick={() => {
+                  if (!product.category?.type || !product.slug) {
+                    toast.error("Sản phẩm chưa có loại danh mục để so sánh");
+                    return;
+                  }
+                  setCompareOpen(true);
+                }}
+                className="rounded-xl border border-slate-300 px-3 py-2 text-sm font-semibold text-slate-800 hover:bg-slate-50"
+              >
+                So sánh
+              </button>
+            </div>
             <div className="flex flex-wrap items-center gap-2 text-sm">
               <span className="rounded-full bg-gray-100 px-3 py-1 font-medium text-gray-700">
                 Thương hiệu: {product.brand?.name}
@@ -1166,6 +1192,20 @@ const ProductDetail: React.FC<ProductDetailProps> = ({
           )}
         </div>
       )}
+      {compareOpen && product.slug && product.category?.type ? (
+        <ComparePickerModal
+          anchor={{
+            slug: product.slug,
+            name: product.name,
+            imageUrl:
+              product.mainImage ||
+              product.images?.find((image) => image.isMain)?.url ||
+              product.images?.[0]?.url,
+            categoryType: product.category.type,
+          }}
+          onClose={() => setCompareOpen(false)}
+        />
+      ) : null}
     </div>
   );
 };

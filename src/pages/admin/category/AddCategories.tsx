@@ -68,7 +68,7 @@ const AddCategoryPage: React.FC<AddCategoryProps> = ({
               type="text"
               value={categoryType}
               onChange={(e) => setCategoryType(e.target.value)}
-              // placeholder="VD: clothing, footwear — trùng field type của bảng size"
+              placeholder="VD: Áo, Quần"
               className="mt-2 block w-full px-4 py-2 border border-gray-300 rounded-md"
               required
             />

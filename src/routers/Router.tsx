@@ -1,6 +1,7 @@
 import { Navigate, Route, Routes } from "react-router-dom";
 import OrderConfirmationPage from "../pages/main/order/OrderConfirmationPage";
 import ProductDetailPage from "../pages/main/product/ProductDetailPage";
+import ProductComparePage from "../pages/main/product/ProductComparePage";
 import ProductListPage from "../pages/main/HomePage";
 import LoginPage from "../pages/auth/login/LoginPage";
 import RegisterPage from "../pages/auth/register/RegisterPage";
@@ -28,6 +29,7 @@ import UserOrderDetailPage from "../pages/main/user/UserOrderDetailPage";
 import UserCancelRequestsPage from "../pages/main/user/UserCancelRequestsPage";
 import UserReviewPage from "../pages/main/user/UserReviewPage";
 import LikePage from "../pages/main/wishlist/WishList";
+import ViewedProductsPage from "../pages/main/recently-viewed/ViewedProductsPage";
 import ProductPage from "../pages/admin/product/ProductPage";
 import DiscountPage from "../pages/admin/discount/DiscountPage";
 import BrandPage from "../pages/admin/brand/BrandPage";
@@ -114,6 +116,7 @@ const AppRouter = () => {
         <Route path="" element={<FashionLandingPage />} />
         <Route path="blog/:slug" element={<BlogArticlePage />} />
         <Route path="products" element={<ProductListPage />} />
+        <Route path="compare/:pair" element={<ProductComparePage />} />
         <Route path="product/:slug" element={<ProductDetailPage />} />
         <Route path="sets" element={<ProductSetListPage />} />
         <Route path="sets/:slug" element={<ProductSetDetailPage />} />
@@ -188,6 +191,14 @@ const AppRouter = () => {
           element={
             <AuthGuard>
               <LikePage />
+            </AuthGuard>
+          }
+        />
+        <Route
+          path="viewed-products"
+          element={
+            <AuthGuard>
+              <ViewedProductsPage />
             </AuthGuard>
           }
         />

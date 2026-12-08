@@ -4,6 +4,9 @@ import { productSetApi } from "../../../repositories/product-set.repository";
 import type { ProductSetSummary } from "../../../models/product-set.model";
 import { formatProductSetPriceShort } from "../../../utils/product-set-display";
 
+const modernFontStack =
+  "'Be Vietnam Pro', 'Inter', 'Montserrat', 'Segoe UI', Arial, sans-serif";
+
 const ProductSetListPage: React.FC = () => {
   const [sets, setSets] = useState<ProductSetSummary[]>([]);
   const [loading, setLoading] = useState(true);
@@ -27,15 +30,46 @@ const ProductSetListPage: React.FC = () => {
   }, []);
 
   return (
-    <div className="mx-auto max-w-6xl px-4 py-10">
-      <h1 className="text-3xl font-bold text-foreground">SET đồ</h1>
+    <div
+      className="min-h-screen bg-background text-foreground"
+      style={{ fontFamily: modernFontStack }}
+    >
+      <div className="container mx-auto px-4 pt-6 pb-4 text-xs md:text-sm tracking-wide text-gray-500">
+        <Link to="/" className="hover:text-gray-800 transition-colors">
+          Trang chủ
+        </Link>
+        <span className="text-gray-300"> / </span>
+        <span>Danh mục</span>
+        <span className="text-gray-300"> / </span>
+        <span className="text-gray-900 font-semibold normal-case">SET đồ</span>
+      </div>
 
-      {loading ? (
-        <p className="mt-10 text-muted-foreground">Đang tải...</p>
-      ) : sets.length === 0 ? (
-        <p className="mt-10 text-muted-foreground">Chưa có SET đồ</p>
-      ) : (
-        <div className="mt-8 grid grid-cols-2 gap-4 md:grid-cols-3 md:gap-6 lg:grid-cols-4 xl:grid-cols-5">
+      <section className="container mx-auto px-4">
+        <div className="relative rounded-2xl overflow-hidden bg-gradient-to-r from-slate-100 to-slate-50 border border-slate-200 py-16 md:py-20 px-6 md:px-14">
+          <h1 className="text-3xl md:text-5xl font-black tracking-tight text-blue-900 leading-none">
+            SET đồ
+          </h1>
+          <p className="text-lg md:text-2xl font-semibold text-blue-700 mt-3 tracking-[0.08em]">
+            OUTFIT SETS
+          </p>
+        </div>
+      </section>
+
+      <section className="container mx-auto px-4 py-10 md:py-12">
+        <div className="mb-7 border-b border-gray-100 pb-4 md:mb-8">
+          <p className="text-sm text-gray-600 md:text-base">
+            {loading ? "Đang tải..." : `Hiển thị ${sets.length} SET đồ`}
+          </p>
+        </div>
+
+        {loading ? (
+          <div className="py-12 text-center text-gray-500">
+            Đang tải SET đồ...
+          </div>
+        ) : sets.length === 0 ? (
+          <div className="py-12 text-center text-gray-500">Chưa có SET đồ</div>
+        ) : (
+          <div className="grid grid-cols-2 gap-5 md:grid-cols-3 md:gap-7 lg:grid-cols-4 xl:grid-cols-5">
           {sets.map((set) => (
             <Link
               key={set.id}
@@ -67,9 +101,10 @@ const ProductSetListPage: React.FC = () => {
                 </div>
               </div>
             </Link>
-          ))}
-        </div>
-      )}
+            ))}
+          </div>
+        )}
+      </section>
     </div>
   );
 };

@@ -8,6 +8,7 @@ import {
   FaTimesCircle,
   FaKey,
   FaLaptopCode,
+  FaEye,
 } from "react-icons/fa";
 import { useNavigate, useLocation } from "react-router-dom";
 import { useAuth } from "../../../../hooks/useAuth";
@@ -51,6 +52,11 @@ const Sidebar: React.FC = () => {
       path: "/like-page",
       icon: <FaHeart className="text-xl" />,
       label: "Sản phẩm yêu thích",
+    },
+    {
+      path: "/viewed-products",
+      icon: <FaEye className="text-xl" />,
+      label: "Sản phẩm đã xem",
     },
     {
       path: "/user-change-password",

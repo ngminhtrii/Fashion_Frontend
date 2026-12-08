@@ -5,6 +5,7 @@ import ProductDetail from "./ProductDetail";
 import type { Product } from "../../../models/product.model";
 import type { ProductListApiResponse } from "../../../models/response/product-list-api-response.model";
 import { productPublicService } from "../../../repositories/product.repository";
+import recentlyViewedApi from "../../../repositories/recently-viewed.repository";
 
 const ProductDetailPage: React.FC = () => {
   const { slug } = useParams<{ slug: string }>();
@@ -43,6 +44,12 @@ const ProductDetailPage: React.FC = () => {
 
         setProduct(fetchedProduct);
         setError(null);
+
+        const token =
+          localStorage.getItem("accessToken") || localStorage.getItem("token");
+        if (token && fetchedProduct.id) {
+          void recentlyViewedApi.record(fetchedProduct.id).catch(() => undefined);
+        }
 
         const categoryId = fetchedProduct.category?.id;
         if (categoryId) {

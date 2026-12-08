@@ -1,38 +1,15 @@
-// ─── Shared type aliases ─────────────────────────────────────────────────────
-export type CategoryType = "clothing" | "footwear" | "headwear" | "bag" | "belt";
+/** Chuỗi `category.type` / `size.type` lưu trong DB, ví dụ "Áo", "Quần". */
+export type CategoryType = string;
 
-export const CATEGORY_TYPE_LABELS: Record<CategoryType, string> = {
-  clothing: "Quần áo",
-  footwear: "Giày dép",
-  headwear: "Nón / Mũ",
-  bag: "Túi xách",
-  belt: "Thắt lưng",
-};
-
-// Unit hiển thị số lượng theo loại sản phẩm
-export const UNIT_BY_CATEGORY_TYPE: Record<CategoryType, string> = {
-  footwear: "đôi",
-  clothing: "cái",
-  headwear: "cái",
-  bag: "cái",
-  belt: "cái",
-};
+const PAIR_UNITS = new Set(["giày", "giay", "footwear", "dép", "dep"]);
 
 export function categoryTypeLabel(type: string | null | undefined): string {
-  if (!type?.trim()) return "";
-  const key = type.trim().toLowerCase();
-  if (key in CATEGORY_TYPE_LABELS) {
-    return CATEGORY_TYPE_LABELS[key as CategoryType];
-  }
-  return type.trim();
+  return type?.trim() ?? "";
 }
 
 export function unitForCategoryType(type: string | null | undefined): string {
-  if (!type?.trim()) return "cái";
-  const key = type.trim().toLowerCase();
-  if (key in UNIT_BY_CATEGORY_TYPE) {
-    return UNIT_BY_CATEGORY_TYPE[key as CategoryType];
-  }
+  const key = type?.trim().toLowerCase() ?? "";
+  if (PAIR_UNITS.has(key)) return "đôi";
   return "cái";
 }
 

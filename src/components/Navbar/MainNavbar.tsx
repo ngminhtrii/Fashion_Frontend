@@ -11,10 +11,6 @@ import { useCartCount } from "../../hooks/useCartCount";
 import { fashionHomeMockData } from "../../mocks/fashionHomeMockData";
 import type { Category } from "../../models/category.model";
 import { categoryPublicApi } from "../../repositories/category-public.repository";
-import {
-  CATEGORY_TYPE_LABELS,
-  type CategoryType,
-} from "../../repositories/mock-admin-data.repository";
 import ThemeToggle from "../theme/ThemeToggle";
 // @ts-expect-error - Ignore type error
 import "@fontsource/lobster";
@@ -39,15 +35,17 @@ const MainNavbar = () => {
   const [categories, setCategories] = useState<Category[]>([]);
 
   const megaColumns = useMemo(() => {
-    const byType: Partial<Record<CategoryType, Category[]>> = {};
+    const byType = new Map<string, Category[]>();
     for (const c of categories) {
-      const t = (c.type || "clothing") as CategoryType;
-      if (!byType[t]) byType[t] = [];
-      byType[t]!.push(c);
+      const t = c.type?.trim();
+      if (!t) continue;
+      const group = byType.get(t) ?? [];
+      group.push(c);
+      byType.set(t, group);
     }
-    return (Object.keys(byType) as CategoryType[]).map((type) => ({
-      title: CATEGORY_TYPE_LABELS[type] || type,
-      items: byType[type]!,
+    return [...byType.entries()].map(([type, items]) => ({
+      title: type,
+      items,
     }));
   }, [categories]);
 

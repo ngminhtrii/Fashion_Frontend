@@ -69,14 +69,7 @@ const ProductVariantManager: React.FC = () => {
             ? sizeRow.size
             : {
                 ...sizeRow.size,
-                type:
-                  sizeRow.size?.type === "clothing" ||
-                  sizeRow.size?.type === "footwear" ||
-                  sizeRow.size?.type === "headwear" ||
-                  sizeRow.size?.type === "bag" ||
-                  sizeRow.size?.type === "belt"
-                    ? sizeRow.size.type
-                    : undefined,
+                type: sizeRow.size?.type?.trim() || undefined,
               },
       })),
     };

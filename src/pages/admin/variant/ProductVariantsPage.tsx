@@ -2,7 +2,6 @@ import React, { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { productApi } from "../../../repositories/product.repository";
 import { variantApi } from "../../../repositories/variant.repository";
-import { CATEGORY_TYPE_LABELS, type CategoryType } from "../../../repositories/mock-admin-data.repository";
 import { categoryTypeLabel } from "../../../repositories/mock-admin-data.repository";
 
 interface ProductItem {
@@ -27,10 +26,6 @@ interface ProductListPayload {
   data?: ProductItem[];
 }
 
-const TYPE_OPTIONS: { value: CategoryType; label: string }[] = Object.entries(
-  CATEGORY_TYPE_LABELS
-).map(([v, l]) => ({ value: v as CategoryType, label: l }));
-
 const STOCK_STATUS_LABEL: Record<string, string> = {
   in_stock: "Còn hàng",
   low_stock: "Sắp hết",
@@ -41,7 +36,7 @@ const ProductVariantsPage: React.FC = () => {
   const navigate = useNavigate();
   const [products, setProducts] = useState<ProductItem[]>([]);
   const [loading, setLoading] = useState(true);
-  const [filterType, setFilterType] = useState<CategoryType | "">("");
+  const [filterType, setFilterType] = useState("");
   const [searchQuery, setSearchQuery] = useState("");
   const [variantCounts, setVariantCounts] = useState<Record<string, number>>({});
 
@@ -72,11 +67,15 @@ const ProductVariantsPage: React.FC = () => {
 
   const filtered = products.filter((p) => {
     const matchType = filterType
-      ? p.category.type.trim().toLowerCase() === filterType
+      ? p.category.type.trim() === filterType
       : true;
     const matchSearch = p.name.toLowerCase().includes(searchQuery.toLowerCase());
     return matchType && matchSearch;
   });
+
+  const typeOptions = [...new Set(
+    products.map((p) => p.category.type?.trim()).filter((t): t is string => Boolean(t)),
+  )];
 
   const getMainImage = (product: ProductItem) =>
     product.images?.find((i) => i.isMain)?.url ||
@@ -117,17 +116,17 @@ const ProductVariantsPage: React.FC = () => {
           >
             Tất cả
           </button>
-          {TYPE_OPTIONS.map((opt) => (
+          {typeOptions.map((type) => (
             <button
-              key={opt.value}
-              onClick={() => setFilterType(opt.value)}
+              key={type}
+              onClick={() => setFilterType(type)}
               className={`px-3 py-1.5 rounded-full text-xs font-medium border transition ${
-                filterType === opt.value
+                filterType === type
                   ? "bg-gray-800 text-white border-gray-800"
                   : "bg-white text-gray-600 border-gray-300 hover:border-gray-500"
               }`}
             >
-              {opt.label}
+              {categoryTypeLabel(type)}
             </button>
           ))}
         </div>

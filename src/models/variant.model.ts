@@ -1,5 +1,3 @@
-import type { CategoryType } from "../repositories/mock-admin-data.repository";
-
 export interface VariantImageDto {
   id: string;
   variantId?: string;
@@ -13,7 +11,7 @@ export interface VariantNestedSize {
   id: string;
   value: number;
   description?: string;
-  type?: CategoryType | string;
+  type?: string;
   deletedAt?: string | null;
   deletedById?: string | null;
   createdAt?: string;

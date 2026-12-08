@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { productApi } from "../../../repositories/product.repository";
 import { Product } from "../../../models/product.model";
 import ProductImagesManager from "./ProductImagesManager";
-import { CATEGORY_TYPE_LABELS, UNIT_BY_CATEGORY_TYPE, type CategoryType } from "../../../repositories/mock-admin-data.repository";
+import { categoryTypeLabel, unitForCategoryType } from "../../../repositories/mock-admin-data.repository";
 
 interface ProductDetailProps {
   product: Product;
@@ -64,7 +64,7 @@ const ProductDetail = ({ product, handleClose }: ProductDetailProps) => {
                 {detail.category?.name}
                 {detail.category?.type && (
                   <span className="ml-2 text-gray-700">
-                    {CATEGORY_TYPE_LABELS[detail.category.type as CategoryType] || detail.category.type}
+                    {categoryTypeLabel(detail.category.type)}
                   </span>
                 )}
               </div>
@@ -245,8 +245,7 @@ const ProductDetail = ({ product, handleClose }: ProductDetailProps) => {
                     <span className="font-medium">Size & số lượng:</span>
                     <div className="flex flex-wrap gap-2 mt-1">
                       {variant.sizes?.map((sz: any) => {
-                        const catType = detail.category?.type as CategoryType | undefined;
-                        const unit = catType ? UNIT_BY_CATEGORY_TYPE[catType] : "cái";
+                        const unit = unitForCategoryType(detail.category?.type);
                         return (
                           <span
                             key={sz.id || sz.size?.id}

@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from "react";
+import { useNavigate } from "react-router-dom";
 import type { Product } from "../../../models/product.model";
 import { FaStar, FaRegStar } from "react-icons/fa";
 import {
@@ -27,6 +28,7 @@ const toFiniteNumber = (v: unknown): number | null => {
  * Thẻ sản phẩm
  */
 const ProductCard: React.FC<ProductCardProps> = ({ product, onClick }) => {
+  const navigate = useNavigate();
   const [imageLoaded, setImageLoaded] = useState(false);
 
   const [currentImageIndex, setCurrentImageIndex] = useState(0);
@@ -230,6 +232,18 @@ const ProductCard: React.FC<ProductCardProps> = ({ product, onClick }) => {
         <div className="mt-auto pt-2">
           {renderPrice()}
           {renderRating()}
+          {product.slug && product.category?.type ? (
+            <button
+              type="button"
+              onClick={(event) => {
+                event.stopPropagation();
+                navigate(`/product/${product.slug}?compare=1`);
+              }}
+              className="mt-3 text-sm font-medium text-slate-700 underline-offset-2 hover:underline"
+            >
+              So sánh
+            </button>
+          ) : null}
         </div>
       </div>
     </div>

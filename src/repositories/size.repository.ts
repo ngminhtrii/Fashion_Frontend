@@ -1,7 +1,5 @@
 import { axiosInstanceAuth } from "../utils/axiosIntance";
 
-type CategoryType = "clothing" | "footwear" | "headwear" | "bag" | "belt";
-
 const SIZE = "/api/v1/sizes";
 
 export const sizeApi = {
@@ -13,7 +11,7 @@ export const sizeApi = {
   getAll: async (params?: {
     page?: number;
     limit?: number;
-    type?: CategoryType;
+    type?: string;
   }) => {
     const res = await axiosInstanceAuth.get(SIZE, {
       params: { limit: 100, ...params },

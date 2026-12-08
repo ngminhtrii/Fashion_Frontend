@@ -1,28 +1,17 @@
 import React, { useState } from "react";
 import { sizeApi } from "../../../repositories/size.repository";
-import { CATEGORY_TYPE_LABELS, type CategoryType } from "../../../repositories/mock-admin-data.repository";
 
 interface AddSizeProps {
   handleClose: () => void;
   onSuccess?: () => void;
 }
 
-const TYPE_OPTIONS: { value: CategoryType; label: string; placeholder: string }[] = [
-  { value: "clothing", label: "Quần áo",   placeholder: "VD: 38 (EU M)" },
-  { value: "footwear", label: "Giày dép",  placeholder: "VD: 42 (EU 42)" },
-  { value: "headwear", label: "Nón / Mũ", placeholder: "VD: 58 (chu vi 58cm)" },
-  { value: "belt",     label: "Thắt lưng", placeholder: "VD: 95 (chiều dài 95cm)" },
-  { value: "bag",      label: "Túi xách",  placeholder: "VD: 0 (One Size)" },
-];
-
 const AddSize: React.FC<AddSizeProps> = ({ handleClose, onSuccess }) => {
-  const [sizeType, setSizeType] = useState<CategoryType>("clothing");
+  const [sizeType, setSizeType] = useState("");
   const [value, setValue] = useState<number | "">("");
   const [description, setDescription] = useState("");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
-
-  const selectedOpt = TYPE_OPTIONS.find((o) => o.value === sizeType)!;
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -47,21 +36,23 @@ const AddSize: React.FC<AddSizeProps> = ({ handleClose, onSuccess }) => {
         <form onSubmit={handleSubmit} className="space-y-4">
           <div>
             <label className="block text-sm font-bold text-gray-600">Loại sản phẩm</label>
-            <select value={sizeType} onChange={(e) => setSizeType(e.target.value as CategoryType)}
-              className="mt-2 block w-full px-4 py-2 border border-gray-300 rounded-md" required>
-              {TYPE_OPTIONS.map((opt) => (
-                <option key={opt.value} value={opt.value}>{opt.label}</option>
-              ))}
-            </select>
+            <input
+              type="text"
+              value={sizeType}
+              onChange={(e) => setSizeType(e.target.value)}
+              placeholder="VD: Áo, Quần"
+              className="mt-2 block w-full px-4 py-2 border border-gray-300 rounded-md"
+              required
+            />
             <p className="text-xs text-gray-400 mt-1">
-              Size sẽ chỉ xuất hiện khi tạo biến thể cho danh mục {CATEGORY_TYPE_LABELS[sizeType]}.
+              Size chỉ hiện khi tạo biến thể của danh mục có cùng loại, ví dụ Áo hoặc Quần.
             </p>
           </div>
           <div>
             <label className="block text-sm font-bold text-gray-600">Giá trị size (số)</label>
             <input type="number" step="0.5" value={value}
               onChange={(e) => setValue(e.target.value === "" ? "" : Number(e.target.value))}
-              placeholder={selectedOpt.placeholder}
+              placeholder="VD: 38"
               className="mt-2 block w-full px-4 py-2 border border-gray-300 rounded-md" required />
           </div>
           <div>
