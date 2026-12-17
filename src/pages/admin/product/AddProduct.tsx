@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from "react";
+import { useConfirm } from "../../../components/Admin/ConfirmDialog";
 import { productApi } from "../../../repositories/product.repository";
 import { brandApi } from "../../../repositories/brand.repository";
 import { categoryApi } from "../../../repositories/category.repository";
@@ -28,6 +29,7 @@ const AddProduct: React.FC<AddProductProps> = ({ handleClose }) => {
   const [categories, setCategories] = useState<Category[]>([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const confirm = useConfirm();
 
   useEffect(() => {
     // Lấy danh sách brand
@@ -63,6 +65,12 @@ const AddProduct: React.FC<AddProductProps> = ({ handleClose }) => {
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
+    const ok = await confirm({
+      title: "Xác nhận thêm",
+      message: `Thêm sản phẩm "${formData.name.trim() || "này"}"?`,
+      confirmLabel: "Thêm",
+    });
+    if (!ok) return;
     setLoading(true);
     setError(null);
     try {

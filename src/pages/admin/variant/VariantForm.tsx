@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from "react";
+import { useConfirm } from "../../../components/Admin/ConfirmDialog";
 import { variantApi } from "../../../repositories/variant.repository";
 import { productApi } from "../../../repositories/product.repository";
 import { colorApi } from "../../../repositories/color.repository";
@@ -157,6 +158,7 @@ const VariantForm: React.FC<VariantFormProps> = ({
   );
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const confirm = useConfirm();
   const [sizeLoadError, setSizeLoadError] = useState<string | null>(null);
 
   const price = Number(form.price) || 0;
@@ -356,30 +358,41 @@ const VariantForm: React.FC<VariantFormProps> = ({
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    setLoading(true);
     setError(null);
-    try {
-      if (!form.product) {
-        setError("Vui lòng chọn sản phẩm trước khi thêm biến thể.");
-        return;
-      }
-      if (!form.color) {
-        setError("Vui lòng chọn màu sắc.");
-        return;
-      }
-      const hasInvalidSize = (form.sizes || []).some((s) => !s.size);
-      if (hasInvalidSize) {
-        setError("Vui lòng chọn đầy đủ kích thước cho từng dòng.");
-        return;
-      }
+    if (!form.product) {
+      setError("Vui lòng chọn sản phẩm trước khi thêm biến thể.");
+      return;
+    }
+    if (!form.color) {
+      setError("Vui lòng chọn màu sắc.");
+      return;
+    }
+    const hasInvalidSize = (form.sizes || []).some((s) => !s.size);
+    if (hasInvalidSize) {
+      setError("Vui lòng chọn đầy đủ kích thước cho từng dòng.");
+      return;
+    }
+    if (editingVariant && !editingVariant.id) {
+      setError("Không xác định được biến thể để cập nhật.");
+      return;
+    }
 
+    const ok = await confirm({
+      title: editingVariant ? "Xác nhận cập nhật" : "Xác nhận thêm",
+      message: editingVariant
+        ? "Lưu thay đổi biến thể này?"
+        : "Thêm biến thể này?",
+      confirmLabel: editingVariant ? "Lưu" : "Thêm",
+    });
+    if (!ok) return;
+
+    setLoading(true);
+    try {
       if (editingVariant) {
-        const variantKey = editingVariant.id ?? "";
-        if (!variantKey) {
-          setError("Không xác định được biến thể để cập nhật.");
-          return;
-        }
-        await variantApi.updateVariant(variantKey, mapFormToUpdatePayload(form));
+        await variantApi.updateVariant(
+          editingVariant.id ?? "",
+          mapFormToUpdatePayload(form),
+        );
       } else {
         await variantApi.createVariant(mapFormToCreatePayload(form));
       }

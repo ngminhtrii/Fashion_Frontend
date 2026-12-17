@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useId, useState } from "react";
 import { HiOutlineXMark } from "react-icons/hi2";
+import { useConfirm } from "../../../components/Admin/ConfirmDialog";
 import { adminCouponService } from "../../../repositories/coupon.repository";
 import type { AdminCouponMutationBody } from "../../../models/coupon.model";
 import type { Discount } from "../../../models/discount.model";
@@ -42,6 +43,7 @@ const EditDiscount: React.FC<EditDiscountProps> = ({
   const descId = useId();
   const [form, setForm] = useState<FormState>(() => discountToForm(discount));
   const [loading, setLoading] = useState(false);
+  const confirm = useConfirm();
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
@@ -97,6 +99,12 @@ const EditDiscount: React.FC<EditDiscountProps> = ({
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
+    const ok = await confirm({
+      title: "Xác nhận cập nhật",
+      message: `Lưu thay đổi coupon "${form.code.trim() || discount.code}"?`,
+      confirmLabel: "Lưu",
+    });
+    if (!ok) return;
     setLoading(true);
     setError(null);
     const data: AdminCouponMutationBody = {

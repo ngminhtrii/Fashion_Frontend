@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from "react";
+import { useConfirm } from "../../../components/Admin/ConfirmDialog";
 import { variantApi } from "../../../repositories/variant.repository";
 import type { VariantAdmin } from "../../../models/variant.model";
 import type { VariantFormEditingValue } from "./VariantForm";
@@ -6,6 +7,7 @@ import VariantForm from "./VariantForm";
 import VariantImagesManager from "./VariantImagesManager";
 
 const VariantPage: React.FC = () => {
+  const confirm = useConfirm();
   const [variants, setVariants] = useState<VariantAdmin[]>([]);
   const [deletedVariants, setDeletedVariants] = useState<VariantAdmin[]>([]);
   const [loading, setLoading] = useState(true);
@@ -65,6 +67,13 @@ const VariantPage: React.FC = () => {
 
   // Xóa mềm
   const handleDelete = async (id: string) => {
+    const ok = await confirm({
+      title: "Xác nhận xóa",
+      message: "Bạn có chắc chắn muốn xóa biến thể này?",
+      confirmLabel: "Xóa",
+      tone: "danger",
+    });
+    if (!ok) return;
     await variantApi.deleteVariant(id);
     fetchVariants();
   };
@@ -302,6 +311,14 @@ const VariantPage: React.FC = () => {
                               : "bg-gray-400 text-white"
                           }`}
                           onClick={async () => {
+                            const ok = await confirm({
+                              title: "Xác nhận cập nhật",
+                              message: v.isActive
+                                ? "Ẩn biến thể này?"
+                                : "Bật biến thể này?",
+                              confirmLabel: "Cập nhật",
+                            });
+                            if (!ok) return;
                             await variantApi.updateStatus(v.id, !v.isActive);
                             fetchVariants();
                           }}

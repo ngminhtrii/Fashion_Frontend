@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useState } from "react";
 import { useParams, useNavigate } from "react-router-dom";
+import { useConfirm } from "../../../components/Admin/ConfirmDialog";
 import { productApi } from "../../../repositories/product.repository";
 import { variantApi } from "../../../repositories/variant.repository";
 import { brandApi } from "../../../repositories/brand.repository";
@@ -74,6 +75,7 @@ const stockStatusLabel = (status: string) =>
   })[status] ?? status;
 
 const AdminProductDetailPage: React.FC = () => {
+  const confirm = useConfirm();
   const { productId } = useParams<{ productId: string }>();
   const navigate = useNavigate();
 
@@ -206,6 +208,12 @@ const AdminProductDetailPage: React.FC = () => {
   const handleEditSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!product) return;
+    const ok = await confirm({
+      title: "Xác nhận cập nhật",
+      message: `Lưu thay đổi sản phẩm "${editForm.name.trim() || product.name}"?`,
+      confirmLabel: "Lưu",
+    });
+    if (!ok) return;
     setEditLoading(true);
     setEditError(null);
     try {
@@ -226,6 +234,13 @@ const AdminProductDetailPage: React.FC = () => {
   };
 
   const handleDeleteVariant = async (id: string) => {
+    const ok = await confirm({
+      title: "Xác nhận xóa",
+      message: "Bạn có chắc chắn muốn xóa biến thể này?",
+      confirmLabel: "Xóa",
+      tone: "danger",
+    });
+    if (!ok) return;
     await variantApi.deleteVariant(id);
     fetchVariants();
   };
@@ -237,6 +252,12 @@ const AdminProductDetailPage: React.FC = () => {
   };
 
   const handleToggleVariantStatus = async (v: VariantAdmin) => {
+    const ok = await confirm({
+      title: "Xác nhận cập nhật",
+      message: v.isActive ? "Ẩn biến thể này?" : "Bật biến thể này?",
+      confirmLabel: "Cập nhật",
+    });
+    if (!ok) return;
     await variantApi.updateStatus(v.id, !v.isActive);
     fetchVariants();
   };

@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useState } from "react";
+import { useConfirm } from "../../../components/Admin/ConfirmDialog";
 import { productApi } from "../../../repositories/product.repository";
 import { productSetApi } from "../../../repositories/product-set.repository";
 import { parseApiList } from "../../../utils/apiList";
@@ -35,6 +36,7 @@ const ProductSetFormModal: React.FC<Props> = ({
   const [roleLabel, setRoleLabel] = useState("");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const confirm = useConfirm();
 
   useEffect(() => {
     const loadProducts = async () => {
@@ -139,6 +141,15 @@ const ProductSetFormModal: React.FC<Props> = ({
       setError("Set cần ít nhất 2 sản phẩm");
       return;
     }
+
+    const ok = await confirm({
+      title: currentSet ? "Xác nhận cập nhật" : "Xác nhận thêm",
+      message: currentSet
+        ? `Lưu thay đổi SET đồ "${form.name.trim() || currentSet.name}"?`
+        : `Thêm SET đồ "${form.name.trim() || "này"}"?`,
+      confirmLabel: currentSet ? "Lưu" : "Thêm",
+    });
+    if (!ok) return;
 
     setLoading(true);
     try {

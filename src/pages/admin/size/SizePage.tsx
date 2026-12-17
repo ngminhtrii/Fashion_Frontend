@@ -1,12 +1,14 @@
 import React, { useState, useEffect, useMemo } from "react";
 import { HiOutlineInbox } from "react-icons/hi2";
 import { IoIosSearch } from "react-icons/io";
+import { useConfirm } from "../../../components/Admin/ConfirmDialog";
 import { sizeApi } from "../../../repositories/size.repository";
 import { categoryTypeLabel } from "../../../repositories/mock-admin-data.repository";
 import AddSize from "./AddSixe";
 import AdminRowActionMenu from "../../../components/Admin/AdminRowActionMenu";
 import AdminPagination from "../../../components/Admin/AdminPagination";
 import { useAdminPagination } from "../../../hooks/useAdminPagination";
+import { getApiErrorMessage } from "../../../utils/api-error";
 
 interface Size {
   id: string;
@@ -29,17 +31,24 @@ const EditSizeModal: React.FC<{
   const [description, setDescription] = useState(size.description);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const confirm = useConfirm();
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    const ok = await confirm({
+      title: "Xác nhận cập nhật",
+      message: `Lưu thay đổi kích thước ${value}?`,
+      confirmLabel: "Lưu",
+    });
+    if (!ok) return;
     setLoading(true);
     setError(null);
     try {
       await sizeApi.update(size.id, { value, description, type: sizeType });
       onSuccess();
       onClose();
-    } catch {
-      setError("Cập nhật size thất bại!");
+    } catch (err) {
+      setError(getApiErrorMessage(err, "Cập nhật size thất bại!"));
     } finally {
       setLoading(false);
     }
@@ -138,6 +147,7 @@ const EditSizeModal: React.FC<{
 };
 
 const SizePage: React.FC = () => {
+  const confirm = useConfirm();
   const [isSearchVisible, setIsSearchVisible] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
   const [sizes, setSizes] = useState<Size[]>([]);
@@ -207,6 +217,15 @@ const SizePage: React.FC = () => {
   };
 
   const handleDeleteSize = async (_id: string) => {
+    const size = sourceList.find((item) => item.id === _id);
+    const label = size ? `${size.value}` : "này";
+    const ok = await confirm({
+      title: "Xác nhận xóa",
+      message: `Bạn có chắc chắn muốn xóa kích thước ${label}?`,
+      confirmLabel: "Xóa",
+      tone: "danger",
+    });
+    if (!ok) return;
     try {
       await sizeApi.delete(_id);
       if (showDeleted) fetchDeletedSizes();

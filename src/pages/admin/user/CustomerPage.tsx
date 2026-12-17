@@ -1,6 +1,9 @@
 import React, { useMemo, useState, useEffect } from "react";
+import toast from "react-hot-toast";
+import { useConfirm } from "../../../components/Admin/ConfirmDialog";
 import { HiOutlineInbox } from "react-icons/hi2";
 import { IoIosSearch } from "react-icons/io";
+import { useAuth } from "../../../hooks/useAuth";
 import { sessionUserApi } from "../../../repositories/session-user.repository";
 import AdminRowActionMenu from "../../../components/Admin/AdminRowActionMenu";
 import AdminPagination from "../../../components/Admin/AdminPagination";
@@ -81,7 +84,17 @@ function getSessionUserId(user: Session["user"]): string {
   return String(user ?? "");
 }
 
+const ROLE_OPTIONS = [
+  { value: "user", label: "User" },
+  { value: "shipper", label: "Shipper" },
+  { value: "admin", label: "Admin" },
+] as const;
+
+type AssignableRole = (typeof ROLE_OPTIONS)[number]["value"];
+
 const ListCustomerPage: React.FC = () => {
+  const confirm = useConfirm();
+  const { user: currentUser } = useAuth();
   const [isSearchVisible, setIsSearchVisible] = useState<boolean>(false);
   const [searchQuery, setSearchQuery] = useState<string>("");
   const [customers, setCustomers] = useState<Customer[]>([]);
@@ -186,7 +199,34 @@ const ListCustomerPage: React.FC = () => {
     return "User";
   };
 
+  const handleRoleChange = async (customer: Customer, nextRole: AssignableRole) => {
+    if (nextRole === customer.role) return;
+    const ok = await confirm({
+      title: "Đổi vai trò",
+      message: `Đổi vai trò của "${customer.name}" thành ${getRoleLabel(nextRole)}? Tài khoản này sẽ phải đăng nhập lại.`,
+      confirmLabel: "Đổi vai trò",
+      tone: "primary",
+    });
+    if (!ok) return;
+    setLoadingUserId(customer.customer_id);
+    try {
+      await sessionUserApi.updateUserRole(customer.customer_id, nextRole);
+      toast.success("Đã cập nhật vai trò");
+      await fetchCustomers();
+      await fetchSessions();
+    } finally {
+      setLoadingUserId(null);
+    }
+  };
+
   const handleLogoutUser = async (userId: string) => {
+    const ok = await confirm({
+      title: "Xác nhận đăng xuất",
+      message: "Đăng xuất mọi phiên của người dùng này?",
+      confirmLabel: "Đăng xuất",
+      tone: "danger",
+    });
+    if (!ok) return;
     setLoadingUserId(userId);
     try {
       await sessionUserApi.logoutUser(userId);
@@ -198,6 +238,15 @@ const ListCustomerPage: React.FC = () => {
 
   const handleBlockUser = async (customer: Customer) => {
     const isBlocked = !!customer.blocked_at;
+    const ok = await confirm({
+      title: isBlocked ? "Xác nhận mở khóa" : "Xác nhận khóa",
+      message: isBlocked
+        ? `Mở khóa tài khoản "${customer.name}"?`
+        : `Khóa tài khoản "${customer.name}"?`,
+      confirmLabel: isBlocked ? "Mở khóa" : "Khóa",
+      tone: isBlocked ? "primary" : "danger",
+    });
+    if (!ok) return;
     setLoadingUserId(customer.customer_id);
     try {
       await sessionUserApi.blockUser(customer.customer_id, !isBlocked);
@@ -281,7 +330,7 @@ const ListCustomerPage: React.FC = () => {
                 <th className="w-44 px-3 py-3 text-center align-middle sm:px-4">
                   Trạng thái
                 </th>
-                <th className="w-28 px-3 py-3 align-middle sm:px-4">Vai trò</th>
+                <th className="w-36 px-3 py-3 align-middle sm:px-4">Vai trò</th>
                 <th className="min-w-[180px] px-3 py-3 align-middle sm:px-4">
                   Đăng nhập gần nhất
                 </th>
@@ -338,8 +387,39 @@ const ListCustomerPage: React.FC = () => {
                     <td className="px-3 py-3 align-top text-slate-700 sm:px-4">
                       {getStatusLabel(customer)}
                     </td>
-                    <td className="px-3 py-3 align-top text-slate-700 sm:px-4">
-                      {getRoleLabel(customer.role)}
+                    <td className="px-3 py-3 align-top sm:px-4">
+                      {(() => {
+                        const isSelf = customer.customer_id === currentUser?.id;
+                        const knownRole = ROLE_OPTIONS.some(
+                          (option) => option.value === customer.role,
+                        );
+                        return (
+                          <select
+                            value={knownRole ? customer.role : "user"}
+                            disabled={
+                              isSelf || loadingUserId === customer.customer_id
+                            }
+                            title={
+                              isSelf
+                                ? "Không thể đổi vai trò của chính bạn"
+                                : "Đổi vai trò"
+                            }
+                            onChange={(event) =>
+                              handleRoleChange(
+                                customer,
+                                event.target.value as AssignableRole,
+                              )
+                            }
+                            className="w-full cursor-pointer rounded-lg border border-slate-200 bg-white px-2 py-1.5 text-sm text-slate-800 disabled:cursor-not-allowed disabled:bg-slate-50 disabled:text-slate-400"
+                          >
+                            {ROLE_OPTIONS.map((option) => (
+                              <option key={option.value} value={option.value}>
+                                {option.label}
+                              </option>
+                            ))}
+                          </select>
+                        );
+                      })()}
                     </td>
                     <td className="whitespace-nowrap px-3 py-3 align-top text-xs text-slate-600 sm:px-4">
                       {latestSession ? (

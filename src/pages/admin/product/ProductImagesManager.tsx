@@ -1,4 +1,5 @@
 import { useState, useEffect } from "react";
+import { useConfirm } from "../../../components/Admin/ConfirmDialog";
 import {
   uploadProductImages,
   removeProductImages,
@@ -24,6 +25,7 @@ const ProductImagesManager = ({
   images,
   reloadImages,
 }: ProductImagesManagerProps) => {
+  const confirm = useConfirm();
   const [selectedFiles, setSelectedFiles] = useState<FileList | null>(null);
   const [localImages, setLocalImages] = useState(images);
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -40,6 +42,12 @@ const ProductImagesManager = ({
       alert("Vui lòng chọn ít nhất một ảnh!");
       return;
     }
+    const ok = await confirm({
+      title: "Xác nhận thêm",
+      message: `Tải lên ${selectedFiles.length} ảnh sản phẩm?`,
+      confirmLabel: "Tải lên",
+    });
+    if (!ok) return;
     try {
       setIsSubmitting(true);
       const formData = new FormData();
@@ -57,6 +65,13 @@ const ProductImagesManager = ({
   };
 
   const handleRemove = async (imageId: string) => {
+    const ok = await confirm({
+      title: "Xác nhận xóa",
+      message: "Bạn có chắc chắn muốn xóa ảnh này?",
+      confirmLabel: "Xóa",
+      tone: "danger",
+    });
+    if (!ok) return;
     try {
       setIsSubmitting(true);
       await removeProductImages(productId, [imageId]);
@@ -69,6 +84,12 @@ const ProductImagesManager = ({
   };
 
   const handleSetMain = async (imageId: string) => {
+    const ok = await confirm({
+      title: "Xác nhận cập nhật",
+      message: "Đặt ảnh này làm ảnh chính?",
+      confirmLabel: "Đặt ảnh chính",
+    });
+    if (!ok) return;
     try {
       setIsSubmitting(true);
       await setProductMainImage(productId, imageId);
@@ -90,6 +111,12 @@ const ProductImagesManager = ({
   };
 
   const handleReorder = async () => {
+    const ok = await confirm({
+      title: "Xác nhận cập nhật",
+      message: "Lưu thứ tự ảnh sản phẩm?",
+      confirmLabel: "Lưu",
+    });
+    if (!ok) return;
     const imageOrders = localImages
       .map((img: ProductImageItem, idx: number) => ({
         _id: getImageId(img),

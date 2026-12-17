@@ -1,5 +1,6 @@
 import { useEffect, useState, type FormEvent } from "react";
 import { toast } from "react-hot-toast";
+import { useConfirm } from "../../../components/Admin/ConfirmDialog";
 import AdminPagination from "../../../components/admin/AdminPagination";
 import { productQuestionApi } from "../../../repositories/product-question.repository";
 import type {
@@ -31,6 +32,7 @@ const formatDate = (value: string | null) => {
 };
 
 const ProductQuestionsPage = () => {
+  const confirm = useConfirm();
   const [status, setStatus] = useState<ProductQuestionStatus | "all">("pending");
   const [searchInput, setSearchInput] = useState("");
   const [search, setSearch] = useState("");
@@ -70,7 +72,13 @@ const ProductQuestionsPage = () => {
   }, [status, search, page, reloadKey]);
 
   const hideQuestion = async (item: ProductQuestionAdmin) => {
-    if (!window.confirm("Ẩn câu hỏi này khỏi trang sản phẩm?")) return;
+    const ok = await confirm({
+      title: "Xác nhận ẩn",
+      message: "Ẩn câu hỏi này khỏi trang sản phẩm?",
+      confirmLabel: "Ẩn",
+      tone: "danger",
+    });
+    if (!ok) return;
     setSaving(true);
     try {
       const res = await productQuestionApi.hide(item.id);
@@ -90,6 +98,12 @@ const ProductQuestionsPage = () => {
       toast.error(`Câu trả lời cần ít nhất ${ANSWER_MIN} ký tự`);
       return;
     }
+    const ok = await confirm({
+      title: "Xác nhận trả lời",
+      message: "Gửi câu trả lời này?",
+      confirmLabel: "Gửi",
+    });
+    if (!ok) return;
     setSaving(true);
     try {
       const res = await productQuestionApi.answer(answering.id, answer.trim());

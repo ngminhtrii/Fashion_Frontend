@@ -1,6 +1,5 @@
 import { useState, useEffect } from "react";
-import { toast, ToastContainer } from "react-toastify";
-import "react-toastify/dist/ReactToastify.css";
+import { toast } from "react-hot-toast";
 import { useLocation, useNavigate } from "react-router-dom";
 import { useAuth } from "../../../hooks/useAuth";
 
@@ -61,26 +60,12 @@ const OTPVerificationForm: React.FC = () => {
       setTimeout(() => {
         navigate("/login");
       }, 2000);
-    } catch (error: any) {
-      // Xử lý thông báo lỗi chi tiết từ BE
-      let errorMessage = "Xác thực thất bại!";
-
-      if (
-        error.response?.data?.errors &&
-        error.response.data.errors.length > 0
-      ) {
-        // Hiển thị lỗi cụ thể từ validator của BE
-        errorMessage = error.response.data.errors[0].msg;
-        setError(errorMessage);
-      } else if (error.response?.data?.message) {
-        // Hiển thị thông báo lỗi từ BE
-        errorMessage = error.response.data.message;
-        setError(errorMessage);
-      } else if (error.message) {
-        errorMessage = error.message;
-        setError(errorMessage);
-      }
-
+    } catch (error: unknown) {
+      const errorMessage =
+        error instanceof Error && error.message
+          ? error.message
+          : "Xác thực thất bại";
+      setError(errorMessage);
       toast.error(errorMessage);
     } finally {
       setLoading(false);
@@ -163,7 +148,6 @@ const OTPVerificationForm: React.FC = () => {
           </button>
         </div>
       </div>
-      <ToastContainer position="top-right" autoClose={3000} />
     </div>
   );
 };

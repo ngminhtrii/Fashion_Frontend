@@ -14,6 +14,7 @@ import type { TFunction } from "i18next";
 import type { AuthResponse } from "../models/response/auth-response.model";
 import type { SessionInfo } from "../models/response/session-info-response.model";
 import { clearWhitespace } from "../utils/string";
+import { AppError } from "../exceptions/app-error";
 
 interface User {
   id: string;
@@ -119,12 +120,16 @@ const parseApiError = (
   if (error && typeof error === "object" && "response" in error) {
     const axiosError = error as {
       response: {
-        data?: { message?: string; errors?: Array<{ msg: string }> };
+        data?: {
+          message?: string;
+          errors?: Array<{ msg?: string; message?: string }>;
+        };
       };
     };
 
     return (
       axiosError.response.data?.message ||
+      axiosError.response.data?.errors?.[0]?.message ||
       axiosError.response.data?.errors?.[0]?.msg ||
       t(fallbackKey)
     );

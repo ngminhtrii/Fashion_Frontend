@@ -1,4 +1,5 @@
 import React, { useEffect, useState, useCallback } from "react";
+import { useConfirm } from "../../../components/Admin/ConfirmDialog";
 import { HiOutlineInbox } from "react-icons/hi2";
 import { adminOrderService } from "../../../repositories/order.repository";
 import type { CancelRequest } from "../../../models/order/cancel-request.model";
@@ -14,6 +15,7 @@ interface CancelRequestListProps {
 const CancelRequestList: React.FC<CancelRequestListProps> = ({
   searchQuery = "",
 }) => {
+  const confirm = useConfirm();
   const [requests, setRequests] = useState<CancelRequest[]>([]);
   const [loading, setLoading] = useState(false);
   // const [statusFilter, setStatusFilter] = useState<
@@ -40,6 +42,12 @@ const CancelRequestList: React.FC<CancelRequestListProps> = ({
   }, [fetchRequests]);
 
   const handleApprove = async (id: string) => {
+    const ok = await confirm({
+      title: "Xác nhận duyệt",
+      message: "Chấp nhận yêu cầu hủy đơn này?",
+      confirmLabel: "Duyệt",
+    });
+    if (!ok) return;
     try {
       await adminOrderService.processCancelRequest(id, {
         status: "approved",
@@ -52,6 +60,13 @@ const CancelRequestList: React.FC<CancelRequestListProps> = ({
   };
 
   const handleReject = async (id: string) => {
+    const ok = await confirm({
+      title: "Xác nhận từ chối",
+      message: "Từ chối yêu cầu hủy đơn này?",
+      confirmLabel: "Từ chối",
+      tone: "danger",
+    });
+    if (!ok) return;
     try {
       await adminOrderService.processCancelRequest(id, {
         status: "rejected",

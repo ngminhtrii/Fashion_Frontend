@@ -13,6 +13,23 @@ export type { ProductListApiResponse } from "../models/response/product-list-api
 export type { ProductListQueryParams } from "../models/request/product-list-query-request.model";
 export type { ProductStatusUpdateRequest } from "../models/request/product-status-update-request.model";
 
+export type ProductImportError = {
+  row: number;
+  field: string;
+  message: string;
+};
+
+export type ProductImportResult = {
+  mode: "preview" | "commit";
+  committed: boolean;
+  rowCount: number;
+  productCount: number;
+  variantCount: number;
+  skuCount: number;
+  errorCount: number;
+  errors: ProductImportError[];
+};
+
 const PRODUCT = "/api/v1/admin/products";
 const PRODUCT_USER = "/api/v1/products";
 
@@ -227,6 +244,40 @@ export const productApi = {
       { params },
     );
     return res.data;
+  },
+  downloadImportTemplate: async () => {
+    const res = await axiosInstanceAuth.get(`${PRODUCT}/import/template`, {
+      responseType: "blob",
+      timeout: 60000,
+    });
+    return res.data as Blob;
+  },
+  importFile: async (file: File, mode: "preview" | "commit") => {
+    const form = new FormData();
+    form.append("importFile", file);
+    form.append("mode", mode);
+    const res = await axiosInstanceAuth.post(`${PRODUCT}/import`, form, {
+      timeout: 120000,
+      transformRequest: [
+        (data, headers) => {
+          if (data instanceof FormData && headers) {
+            const headerBag = headers as { delete?: (key: string) => void };
+            if (typeof headerBag.delete === "function") {
+              headerBag.delete("Content-Type");
+            } else {
+              delete (headers as Record<string, unknown>)["Content-Type"];
+              delete (headers as Record<string, unknown>)["content-type"];
+            }
+          }
+          return data;
+        },
+      ],
+    });
+    return res.data as {
+      success: boolean;
+      message: string;
+      data: ProductImportResult;
+    };
   },
   getRelatedProducts: async (
     productId: string,

@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from "react";
+import { useConfirm } from "../../../components/Admin/ConfirmDialog";
 import { productApi } from "../../../repositories/product.repository";
 import { brandApi } from "../../../repositories/brand.repository";
 import { categoryApi } from "../../../repositories/category.repository";
@@ -30,6 +31,7 @@ const EditProduct: React.FC<EditProductProps> = ({ handleClose, product }) => {
   const [categories, setCategories] = useState<Category[]>([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const confirm = useConfirm();
 
   useEffect(() => {
     setFormData({
@@ -74,6 +76,12 @@ const EditProduct: React.FC<EditProductProps> = ({ handleClose, product }) => {
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
+    const ok = await confirm({
+      title: "Xác nhận cập nhật",
+      message: `Lưu thay đổi cho sản phẩm "${formData.name.trim() || product.name}"?`,
+      confirmLabel: "Lưu",
+    });
+    if (!ok) return;
     setLoading(true);
     setError(null);
     try {

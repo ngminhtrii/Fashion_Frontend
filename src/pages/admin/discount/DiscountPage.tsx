@@ -1,4 +1,5 @@
 import { useState, useEffect, useMemo } from "react";
+import { useConfirm } from "../../../components/Admin/ConfirmDialog";
 import { HiOutlineInbox } from "react-icons/hi2";
 import { IoIosSearch } from "react-icons/io";
 import { adminCouponService } from "../../../repositories/coupon.repository";
@@ -34,6 +35,7 @@ function statusLabel(status: string) {
 }
 
 const DiscountPage = () => {
+  const confirm = useConfirm();
   const [discounts, setDiscounts] = useState<Discount[]>([]);
   const [showAdd, setShowAdd] = useState(false);
   const [showEdit, setShowEdit] = useState(false);
@@ -117,7 +119,13 @@ const DiscountPage = () => {
   };
 
   const handleDeleteDiscount = async (discount: Discount) => {
-    if (!window.confirm("Bạn chắc chắn muốn xóa coupon này?")) return;
+    const ok = await confirm({
+      title: "Xác nhận xóa",
+      message: `Bạn có chắc chắn muốn xóa coupon "${discount.code}"?`,
+      confirmLabel: "Xóa",
+      tone: "danger",
+    });
+    if (!ok) return;
     setActionError(null);
     try {
       await adminCouponService.deleteCoupon(discount.id);
@@ -131,6 +139,12 @@ const DiscountPage = () => {
     discount: Discount,
     status: CouponLifecycleStatus,
   ) => {
+    const ok = await confirm({
+      title: "Xác nhận cập nhật",
+      message: `Cập nhật trạng thái coupon "${discount.code}"?`,
+      confirmLabel: "Cập nhật",
+    });
+    if (!ok) return;
     setActionError(null);
     try {
       await adminCouponService.updateCouponStatus(discount.id, status);

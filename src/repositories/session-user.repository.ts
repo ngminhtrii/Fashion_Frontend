@@ -41,4 +41,12 @@ export const sessionUserApi = {
     axiosInstanceAuth.patch(`${USER}/users/${userId}/block`, {
       isBlock,
     }),
+
+  /**
+   * Đổi vai trò người dùng
+   * @param userId - ID người dùng
+   * @param role - user | admin | shipper
+   */
+  updateUserRole: (userId: string, role: "user" | "admin" | "shipper") =>
+    axiosInstanceAuth.patch(`${USER}/users/${userId}/role`, { role }),
 };

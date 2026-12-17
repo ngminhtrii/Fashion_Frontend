@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useId, useRef, useState } from "react";
 import toast from "react-hot-toast";
+import { useConfirm } from "../../../components/Admin/ConfirmDialog";
 import { HiOutlinePhoto } from "react-icons/hi2";
 import { IoClose } from "react-icons/io5";
 import { brandApi } from "../../../repositories/brand.repository";
@@ -49,6 +50,7 @@ const BrandLogoManager = ({
   onClose: () => void;
   onSuccess: () => void;
 }) => {
+  const confirm = useConfirm();
   const titleId = useId();
   const fileInputId = useId();
   const panelRef = useRef<HTMLDivElement>(null);
@@ -114,6 +116,12 @@ const BrandLogoManager = ({
       setError("Vui lòng chọn một ảnh.");
       return;
     }
+    const ok = await confirm({
+      title: "Xác nhận cập nhật",
+      message: `Tải logo cho thương hiệu "${brandName}"?`,
+      confirmLabel: "Tải lên",
+    });
+    if (!ok) return;
     setLoading(true);
     setError(null);
     try {
@@ -137,6 +145,14 @@ const BrandLogoManager = ({
       return;
     }
     if (!logo?.url) return;
+
+    const ok = await confirm({
+      title: "Xác nhận xóa",
+      message: `Xóa logo thương hiệu "${brandName}"?`,
+      confirmLabel: "Xóa",
+      tone: "danger",
+    });
+    if (!ok) return;
 
     setLoading(true);
     setError(null);

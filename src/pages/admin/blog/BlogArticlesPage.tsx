@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
+import { useConfirm } from "../../../components/Admin/ConfirmDialog";
 import toast from "react-hot-toast";
 import { FiEdit2, FiTrash2, FiZap } from "react-icons/fi";
 import { blogAdminApi } from "../../../repositories/blog.repository";
@@ -12,6 +13,7 @@ const statusBadge: Record<string, string> = {
 };
 
 const BlogArticlesPage: React.FC = () => {
+  const confirm = useConfirm();
   const [items, setItems] = useState<BlogArticleListItem[]>([]);
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState("");
@@ -36,7 +38,14 @@ const BlogArticlesPage: React.FC = () => {
   }, []);
 
   const handleDelete = async (id: string) => {
-    if (!window.confirm("Xóa bài viết này?")) return;
+    const title = items.find((item) => item.id === id)?.title ?? "này";
+    const ok = await confirm({
+      title: "Xác nhận xóa",
+      message: `Bạn có chắc chắn muốn xóa bài viết "${title}"?`,
+      confirmLabel: "Xóa",
+      tone: "danger",
+    });
+    if (!ok) return;
     try {
       await blogAdminApi.remove(id);
       toast.success("Đã xóa");

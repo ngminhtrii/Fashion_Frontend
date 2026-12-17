@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useMemo, useState } from "react";
 import toast from "react-hot-toast";
+import { useConfirm } from "../../../components/Admin/ConfirmDialog";
 import { productSetApi } from "../../../repositories/product-set.repository";
 import type {
   ProductSetImage,
@@ -12,6 +13,7 @@ type Props = {
 };
 
 const ProductSetImagesPanel: React.FC<Props> = ({ setId, items }) => {
+  const confirm = useConfirm();
   const [images, setImages] = useState<ProductSetImage[]>([]);
   const [loading, setLoading] = useState(true);
   const [uploading, setUploading] = useState(false);
@@ -68,6 +70,12 @@ const ProductSetImagesPanel: React.FC<Props> = ({ setId, items }) => {
 
   const handleUpload = async (files: FileList | null) => {
     if (!files?.length) return;
+    const ok = await confirm({
+      title: "Xác nhận thêm",
+      message: `Tải lên ${files.length} ảnh SET đồ?`,
+      confirmLabel: "Tải lên",
+    });
+    if (!ok) return;
     setUploading(true);
     try {
       const list = await productSetApi.uploadImages(setId, Array.from(files));
@@ -81,7 +89,13 @@ const ProductSetImagesPanel: React.FC<Props> = ({ setId, items }) => {
   };
 
   const handleDeleteUpload = async (imageId: string) => {
-    if (!window.confirm("Xóa ảnh này?")) return;
+    const ok = await confirm({
+      title: "Xác nhận xóa",
+      message: "Bạn có chắc chắn muốn xóa ảnh này?",
+      confirmLabel: "Xóa",
+      tone: "danger",
+    });
+    if (!ok) return;
     try {
       const list = await productSetApi.deleteUploadImage(setId, imageId);
       setImages(list);
@@ -98,6 +112,12 @@ const ProductSetImagesPanel: React.FC<Props> = ({ setId, items }) => {
   };
 
   const saveVisibility = async () => {
+    const ok = await confirm({
+      title: "Xác nhận cập nhật",
+      message: "Lưu trạng thái hiển thị ảnh?",
+      confirmLabel: "Lưu",
+    });
+    if (!ok) return;
     setSavingVisibility(true);
     try {
       const list = await productSetApi.updateImageVisibility(

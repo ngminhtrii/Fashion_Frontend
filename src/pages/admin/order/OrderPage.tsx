@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useCallback, useMemo } from "react";
+import { useConfirm } from "../../../components/Admin/ConfirmDialog";
 import { debounce } from "lodash";
 import { HiOutlineX } from "react-icons/hi";
 import { HiOutlineInbox } from "react-icons/hi2";
@@ -140,6 +141,7 @@ function extractOrdersListBody(
 }
 
 const ListOrderPage: React.FC = () => {
+  const confirm = useConfirm();
   const [searchInput, setSearchInput] = useState("");
   const [isSearchVisible, setIsSearchVisible] = useState(false);
   const [cancelSearchQuery, setCancelSearchQuery] = useState("");
@@ -265,6 +267,15 @@ const ListOrderPage: React.FC = () => {
     orderId: string,
     status: "confirmed" | "preparing",
   ) => {
+    const ok = await confirm({
+      title: "Xác nhận cập nhật",
+      message:
+        status === "confirmed"
+          ? "Xác nhận đơn hàng này?"
+          : "Chuyển đơn hàng sang chuẩn bị hàng?",
+      confirmLabel: "Xác nhận",
+    });
+    if (!ok) return;
     try {
       await adminOrderService.updateOrderStatus(orderId, { status });
       await fetchOrders();
@@ -286,6 +297,12 @@ const ListOrderPage: React.FC = () => {
 
   const handleAssignShipper = async () => {
     if (!assignOrder || !selectedShipperId) return;
+    const ok = await confirm({
+      title: "Xác nhận phân công",
+      message: "Phân công shipper cho đơn hàng này?",
+      confirmLabel: "Phân công",
+    });
+    if (!ok) return;
     setAssigning(true);
     try {
       await adminOrderService.assignShipper(assignOrder._id, {
@@ -301,6 +318,12 @@ const ListOrderPage: React.FC = () => {
   };
 
   const handleRetryDelivery = async (orderId: string) => {
+    const ok = await confirm({
+      title: "Xác nhận cập nhật",
+      message: "Chuyển đơn hàng sang chờ giao lại?",
+      confirmLabel: "Xác nhận",
+    });
+    if (!ok) return;
     try {
       await adminOrderService.retryDelivery(orderId);
       await fetchOrders();
@@ -310,6 +333,12 @@ const ListOrderPage: React.FC = () => {
   };
 
   const handleAwaitReturn = async (orderId: string) => {
+    const ok = await confirm({
+      title: "Xác nhận cập nhật",
+      message: "Chuyển đơn hàng sang chờ hoàn hàng?",
+      confirmLabel: "Xác nhận",
+    });
+    if (!ok) return;
     try {
       await adminOrderService.awaitReturn(orderId);
       await fetchOrders();
@@ -319,6 +348,13 @@ const ListOrderPage: React.FC = () => {
   };
 
   const handleCompleteReturn = async (orderId: string) => {
+    const ok = await confirm({
+      title: "Xác nhận hoàn hàng",
+      message: "Hoàn tất hoàn hàng cho đơn này?",
+      confirmLabel: "Hoàn tất",
+      tone: "danger",
+    });
+    if (!ok) return;
     try {
       await adminOrderService.completeReturn(orderId);
       await fetchOrders();

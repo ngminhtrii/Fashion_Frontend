@@ -22,6 +22,7 @@ interface User {
   avatarUrl?: string | null;
   name: string;
   email: string;
+  notifyNewProducts: boolean;
   addresses: Address[];
 }
 
@@ -40,6 +41,7 @@ const mapUser = (profile: ProfileResponse, addresses: Address[]): User => ({
   avatarUrl: profile.avatarUrl,
   name: profile.name,
   email: profile.email,
+  notifyNewProducts: profile.notifyNewProducts === true,
   addresses,
 });
 
@@ -94,6 +96,8 @@ const UserForm: React.FC = () => {
   });
   const [editName, setEditName] = useState<string>("");
   const [isEditingName, setIsEditingName] = useState(false);
+  const [savingNotify, setSavingNotify] = useState(false);
+  const [digestWhen, setDigestWhen] = useState("Chủ nhật lúc 9:00");
 
   useEffect(() => {
     const token =
@@ -115,6 +119,9 @@ const UserForm: React.FC = () => {
         const mappedUser = mapUser(profileRes.data.data, mappedAddresses);
         setUser(mappedUser);
         setEditName(mappedUser.name);
+        if (profileRes.data.data.newProductDigestLabel) {
+          setDigestWhen(profileRes.data.data.newProductDigestLabel);
+        }
       } catch (error: unknown) {
         const status =
           error && typeof error === "object" && "response" in error
@@ -178,6 +185,28 @@ const UserForm: React.FC = () => {
       toast.success("Đã cập nhật tên hiển thị");
     } catch {
       toast.error("Không thể cập nhật tên hiển thị");
+    }
+  };
+
+  const handleToggleNewProducts = async (enabled: boolean) => {
+    if (!user || savingNotify) return;
+    const previous = user.notifyNewProducts;
+    setUser({ ...user, notifyNewProducts: enabled });
+    setSavingNotify(true);
+    try {
+      await inforApi.updateProfile({ notifyNewProducts: enabled });
+      toast.success(
+        enabled
+          ? `Đã bật email sản phẩm mới mỗi ${digestWhen}`
+          : "Đã tắt email sản phẩm mới",
+      );
+    } catch {
+      setUser((prev) =>
+        prev ? { ...prev, notifyNewProducts: previous } : prev,
+      );
+      toast.error("Không thể cập nhật thông báo email");
+    } finally {
+      setSavingNotify(false);
     }
   };
 
@@ -401,6 +430,29 @@ const UserForm: React.FC = () => {
             )}
           </div>
         </div>
+      </section>
+
+      <section className="mt-6 rounded-lg bg-white p-6 shadow-md">
+        <h2 className="text-lg font-semibold text-gray-900">Thông báo email</h2>
+        <label className="mt-4 flex cursor-pointer items-start gap-3">
+          <input
+            type="checkbox"
+            className="mt-1 h-4 w-4 cursor-pointer accent-blue-600"
+            checked={user.notifyNewProducts}
+            disabled={savingNotify}
+            onChange={(e) => handleToggleNewProducts(e.target.checked)}
+          />
+          <span>
+            <span className="block text-sm font-medium text-gray-900">
+              Nhận email khi shop có sản phẩm mới
+            </span>
+            <span className="mt-1 block text-sm leading-relaxed text-gray-600">
+              Mặc định tắt. Khi bật, mỗi {digestWhen} bạn nhận một email tổng
+              hợp sản phẩm mới trong tuần. Tuần không có sản phẩm mới thì không
+              gửi.
+            </span>
+          </span>
+        </label>
       </section>
 
       <section className="mt-6 rounded-lg bg-white p-6 shadow-md">

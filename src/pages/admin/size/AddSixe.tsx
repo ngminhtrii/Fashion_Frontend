@@ -1,5 +1,7 @@
 import React, { useState } from "react";
+import { useConfirm } from "../../../components/Admin/ConfirmDialog";
 import { sizeApi } from "../../../repositories/size.repository";
+import { getApiErrorMessage } from "../../../utils/api-error";
 
 interface AddSizeProps {
   handleClose: () => void;
@@ -12,17 +14,24 @@ const AddSize: React.FC<AddSizeProps> = ({ handleClose, onSuccess }) => {
   const [description, setDescription] = useState("");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const confirm = useConfirm();
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    const ok = await confirm({
+      title: "Xác nhận thêm",
+      message: `Thêm kích thước ${value === "" ? "này" : value}?`,
+      confirmLabel: "Thêm",
+    });
+    if (!ok) return;
     setLoading(true);
     setError(null);
     try {
       await sizeApi.create({ value: Number(value), description, type: sizeType });
       if (onSuccess) onSuccess();
       handleClose();
-    } catch {
-      setError("Thêm size thất bại!");
+    } catch (err) {
+      setError(getApiErrorMessage(err, "Thêm size thất bại!"));
     } finally {
       setLoading(false);
     }

@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from "react";
 import { useParams, useNavigate } from "react-router-dom";
+import { useConfirm } from "../../../components/Admin/ConfirmDialog";
 import { productApi } from "../../../repositories/product.repository";
 import { variantApi } from "../../../repositories/variant.repository";
 import {
@@ -39,6 +40,7 @@ const ColorSwatch: React.FC<{ color: VariantAdmin["color"] }> = ({ color }) => {
 };
 
 const ProductVariantManager: React.FC = () => {
+  const confirm = useConfirm();
   const { productId } = useParams<{ productId: string }>();
   const navigate = useNavigate();
 
@@ -155,6 +157,13 @@ const ProductVariantManager: React.FC = () => {
   };
 
   const handleDelete = async (id: string) => {
+    const ok = await confirm({
+      title: "Xác nhận xóa",
+      message: "Bạn có chắc chắn muốn xóa biến thể này?",
+      confirmLabel: "Xóa",
+      tone: "danger",
+    });
+    if (!ok) return;
     await variantApi.deleteVariant(id);
     fetchVariants();
   };
@@ -166,6 +175,12 @@ const ProductVariantManager: React.FC = () => {
   };
 
   const handleToggleStatus = async (v: VariantAdmin) => {
+    const ok = await confirm({
+      title: "Xác nhận cập nhật",
+      message: v.isActive ? "Ẩn biến thể này?" : "Bật biến thể này?",
+      confirmLabel: "Cập nhật",
+    });
+    if (!ok) return;
     await variantApi.updateStatus(v.id, !v.isActive);
     fetchVariants();
   };

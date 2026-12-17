@@ -1,10 +1,11 @@
 import { Outlet } from "react-router-dom";
 import AdminSidebar from "../../components/sidebar/AdminSidebar";
 import AdminNavbar from "../../components/navbar/AdminNavbar";
+import { ConfirmProvider } from "../../components/Admin/ConfirmDialog";
 
 const AdminLayout = () => {
   return (
-    <>
+    <ConfirmProvider>
       <div className="flex min-h-screen min-w-0 flex-row bg-background text-foreground">
         <div className="shrink-0">
           <AdminSidebar />
@@ -16,7 +17,7 @@ const AdminLayout = () => {
           </div>
         </div>
       </div>
-    </>
+    </ConfirmProvider>
   );
 };
 

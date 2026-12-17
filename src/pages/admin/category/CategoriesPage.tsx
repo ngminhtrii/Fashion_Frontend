@@ -5,6 +5,7 @@ import { categoryApi } from "../../../repositories/category.repository";
 import { uploadBannerFile } from "../../../repositories/homepage-settings.repository";
 import { categoryPublicApi } from "../../../repositories/category-public.repository";
 import { categoryTypeLabel } from "../../../repositories/mock-admin-data.repository";
+import { useConfirm } from "../../../components/Admin/ConfirmDialog";
 import AddCategoryPage from "./AddCategories";
 import AdminRowActionMenu from "../../../components/admin/AdminRowActionMenu";
 import AdminPagination from "../../../components/admin/AdminPagination";
@@ -39,6 +40,7 @@ const CategoryBannerModal: React.FC<{
   const [loading, setLoading] = useState(false);
   const [uploadingBanner, setUploadingBanner] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const confirm = useConfirm();
 
   const handleChange = (
     e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>,
@@ -49,6 +51,12 @@ const CategoryBannerModal: React.FC<{
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
+    const ok = await confirm({
+      title: "Xác nhận cập nhật",
+      message: `Lưu banner danh mục "${category.name}"?`,
+      confirmLabel: "Lưu",
+    });
+    if (!ok) return;
     setLoading(true);
     setError(null);
     try {
@@ -207,6 +215,7 @@ const EditCategoryModal: React.FC<{
   });
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const confirm = useConfirm();
 
   const handleChange = (
     e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>,
@@ -217,6 +226,12 @@ const EditCategoryModal: React.FC<{
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
+    const ok = await confirm({
+      title: "Xác nhận cập nhật",
+      message: `Lưu thay đổi danh mục "${formData.name.trim() || category.name}"?`,
+      confirmLabel: "Lưu",
+    });
+    if (!ok) return;
     setLoading(true);
     setError(null);
     try {
@@ -334,6 +349,7 @@ const ListCategoriesPage: React.FC = () => {
   const [editingCategory, setEditingCategory] = useState<Category | null>(null);
   const [bannerCategory, setBannerCategory] = useState<Category | null>(null);
   const [actionError, setActionError] = useState<string | null>(null);
+  const confirm = useConfirm();
 
   const fetchCategories = async () => {
     try {
@@ -396,6 +412,14 @@ const ListCategoriesPage: React.FC = () => {
   };
 
   const handleDeleteCategory = async (id: string) => {
+    const name = sourceList.find((item) => item.id === id)?.name ?? "này";
+    const ok = await confirm({
+      title: "Xác nhận xóa",
+      message: `Bạn có chắc chắn muốn xóa danh mục "${name}"?`,
+      confirmLabel: "Xóa",
+      tone: "danger",
+    });
+    if (!ok) return;
     setActionError(null);
     try {
       await categoryApi.delete(id);
@@ -418,6 +442,15 @@ const ListCategoriesPage: React.FC = () => {
   };
 
   const handleUpdateStatus = async (id: string, isActive: boolean) => {
+    const name = categories.find((item) => item.id === id)?.name ?? "này";
+    const ok = await confirm({
+      title: "Xác nhận cập nhật",
+      message: isActive
+        ? `Bật danh mục "${name}"?`
+        : `Ẩn danh mục "${name}"?`,
+      confirmLabel: "Cập nhật",
+    });
+    if (!ok) return;
     setActionError(null);
     try {
       await categoryApi.updateStatus(id, { is_active: isActive });

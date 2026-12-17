@@ -1,6 +1,7 @@
 import React, { useEffect, useId, useRef, useState } from "react";
 import { HiOutlineTag } from "react-icons/hi2";
 import { IoClose } from "react-icons/io5";
+import { useConfirm } from "../../../components/Admin/ConfirmDialog";
 import { brandApi } from "../../../repositories/brand.repository";
 
 interface AddBrandProps {
@@ -16,6 +17,7 @@ const AddBrand: React.FC<AddBrandProps> = ({ handleClose, onSuccess }) => {
     description: "",
   });
   const [loading, setLoading] = useState(false);
+  const confirm = useConfirm();
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -42,6 +44,12 @@ const AddBrand: React.FC<AddBrandProps> = ({ handleClose, onSuccess }) => {
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
+    const ok = await confirm({
+      title: "Xác nhận thêm",
+      message: `Thêm thương hiệu "${formData.name.trim() || "này"}"?`,
+      confirmLabel: "Thêm",
+    });
+    if (!ok) return;
     setLoading(true);
     try {
       await brandApi.create(formData);

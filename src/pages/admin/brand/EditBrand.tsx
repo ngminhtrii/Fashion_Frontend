@@ -1,6 +1,7 @@
 import React, { useEffect, useId, useRef, useState } from "react";
 import { HiOutlinePencilSquare } from "react-icons/hi2";
 import { IoClose } from "react-icons/io5";
+import { useConfirm } from "../../../components/Admin/ConfirmDialog";
 import { brandApi } from "../../../repositories/brand.repository";
 
 export interface EditBrandModel {
@@ -23,6 +24,7 @@ const EditBrand: React.FC<EditBrandProps> = ({ brand, onClose, onSuccess }) => {
     description: brand.description,
   });
   const [loading, setLoading] = useState(false);
+  const confirm = useConfirm();
 
   useEffect(() => {
     setFormData({ name: brand.name, description: brand.description });
@@ -53,6 +55,12 @@ const EditBrand: React.FC<EditBrandProps> = ({ brand, onClose, onSuccess }) => {
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
+    const ok = await confirm({
+      title: "Xác nhận cập nhật",
+      message: `Lưu thay đổi thương hiệu "${formData.name.trim() || brand.name}"?`,
+      confirmLabel: "Lưu",
+    });
+    if (!ok) return;
     setLoading(true);
     try {
       await brandApi.update(brand.id, formData);

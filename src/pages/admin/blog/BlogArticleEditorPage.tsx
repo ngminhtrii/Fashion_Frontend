@@ -1,3 +1,4 @@
+import { useConfirm } from "../../../components/Admin/ConfirmDialog";
 import React, {
   useCallback,
   useEffect,
@@ -38,6 +39,7 @@ const inputCls =
   "mt-1 w-full rounded-xl border border-stone-200 bg-white px-3 py-2 text-sm text-stone-900 focus:border-stone-400 focus:outline-none focus:ring-2 focus:ring-stone-900/10";
 
 const BlogArticleEditorPage: React.FC = () => {
+  const confirm = useConfirm();
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
   const isNew = !id || id === "new";
@@ -180,6 +182,16 @@ const BlogArticleEditorPage: React.FC = () => {
   };
 
   const handleSave = async (silent = false) => {
+    if (!silent) {
+      const ok = await confirm({
+        title: isNew ? "Xác nhận thêm" : "Xác nhận cập nhật",
+        message: isNew
+          ? `Lưu bản nháp "${form.title.trim() || "bài viết này"}"?`
+          : `Lưu thay đổi bài viết "${form.title.trim() || "này"}"?`,
+        confirmLabel: "Lưu",
+      });
+      if (!ok) return;
+    }
     try {
       setSaving(true);
       if (isNew) {
@@ -198,6 +210,12 @@ const BlogArticleEditorPage: React.FC = () => {
   };
 
   const handlePublish = async () => {
+    const ok = await confirm({
+      title: "Xác nhận xuất bản",
+      message: `Xuất bản bài viết "${form.title.trim() || "này"}"?`,
+      confirmLabel: "Xuất bản",
+    });
+    if (!ok) return;
     setForm((f) => ({ ...f, status: "published" }));
     try {
       setSaving(true);
@@ -223,6 +241,12 @@ const BlogArticleEditorPage: React.FC = () => {
       toast.error("Generate trước hoặc nhập chủ đề");
       return;
     }
+    const ok = await confirm({
+      title: "Xác nhận thêm",
+      message: `Tạo bản nháp từ AI với chủ đề "${aiInput.topic.trim()}"?`,
+      confirmLabel: "Tạo",
+    });
+    if (!ok) return;
     try {
       setSaving(true);
       const created = await blogAdminApi.createDraftFromAi(aiInput);

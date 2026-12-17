@@ -7,6 +7,8 @@ export interface ProfileResponse {
   isVerified: boolean;
   isActive: boolean;
   avatarUrl?: string | null;
+  notifyNewProducts?: boolean;
+  newProductDigestLabel?: string;
   createdAt?: string;
   updatedAt?: string;
 }

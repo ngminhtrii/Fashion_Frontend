@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useMemo } from "react";
 import { HiOutlineInbox } from "react-icons/hi2";
 import { IoIosSearch } from "react-icons/io";
+import { useConfirm } from "../../../components/Admin/ConfirmDialog";
 import { colorApi } from "../../../repositories/color.repository";
 import AddColor from "./AddColor";
 import AdminRowActionMenu from "../../../components/admin/AdminRowActionMenu";
@@ -58,9 +59,16 @@ const EditColorModal: React.FC<{
   const [color2, setColor2] = useState(color.colors[1] || "");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const confirm = useConfirm();
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    const ok = await confirm({
+      title: "Xác nhận cập nhật",
+      message: `Lưu thay đổi màu "${name.trim() || color.name}"?`,
+      confirmLabel: "Lưu",
+    });
+    if (!ok) return;
     setLoading(true);
     setError(null);
     try {
@@ -201,6 +209,7 @@ const EditColorModal: React.FC<{
 };
 
 const ColorPage: React.FC = () => {
+  const confirm = useConfirm();
   const [isSearchVisible, setIsSearchVisible] = useState<boolean>(false);
   const [searchQuery, setSearchQuery] = useState<string>("");
   const [colors, setColors] = useState<Color[]>([]);
@@ -274,6 +283,14 @@ const ColorPage: React.FC = () => {
   };
 
   const handleDeleteColor = async (id: string) => {
+    const name = sourceList.find((item) => item.id === id)?.name ?? "này";
+    const ok = await confirm({
+      title: "Xác nhận xóa",
+      message: `Bạn có chắc chắn muốn xóa màu "${name}"?`,
+      confirmLabel: "Xóa",
+      tone: "danger",
+    });
+    if (!ok) return;
     try {
       await colorApi.delete(id);
       if (showDeleted) {

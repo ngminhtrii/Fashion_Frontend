@@ -1,4 +1,5 @@
 import React, { useState } from "react";
+import { useConfirm } from "../../../components/Admin/ConfirmDialog";
 import { categoryApi } from "../../../repositories/category.repository";
 
 interface AddCategoryProps {
@@ -15,9 +16,16 @@ const AddCategoryPage: React.FC<AddCategoryProps> = ({
   const [categoryDescription, setCategoryDescription] = useState("");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const confirm = useConfirm();
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    const ok = await confirm({
+      title: "Xác nhận thêm",
+      message: `Thêm danh mục "${categoryName.trim() || "này"}"?`,
+      confirmLabel: "Thêm",
+    });
+    if (!ok) return;
     setLoading(true);
     setError(null);
     try {

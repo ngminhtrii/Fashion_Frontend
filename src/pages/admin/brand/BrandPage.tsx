@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useMemo } from "react";
 import { HiOutlineInbox, HiOutlinePhoto } from "react-icons/hi2";
 import { IoIosSearch } from "react-icons/io";
+import { useConfirm } from "../../../components/Admin/ConfirmDialog";
 import { brandApi } from "../../../repositories/brand.repository";
 import AddBrand from "./AddBrand";
 import EditBrand from "./EditBrand";
@@ -81,6 +82,7 @@ const normalizeBrand = (brand: BrandApiItem): Brand => {
 };
 
 const ListBrandsPage: React.FC = () => {
+  const confirm = useConfirm();
   const [isSearchVisible, setIsSearchVisible] = useState<boolean>(false);
   const [searchQuery, setSearchQuery] = useState<string>("");
   const [brands, setBrands] = useState<Brand[]>([]);
@@ -151,6 +153,14 @@ const ListBrandsPage: React.FC = () => {
   };
 
   const handleDeleteBrand = async (id: string) => {
+    const name = sourceList.find((item) => item.id === id)?.name ?? "này";
+    const ok = await confirm({
+      title: "Xác nhận xóa",
+      message: `Bạn có chắc chắn muốn xóa thương hiệu "${name}"?`,
+      confirmLabel: "Xóa",
+      tone: "danger",
+    });
+    if (!ok) return;
     try {
       await brandApi.delete(id);
       if (showDeleted) {
@@ -174,6 +184,15 @@ const ListBrandsPage: React.FC = () => {
   };
 
   const handleUpdateStatus = async (id: string, isActive: boolean) => {
+    const name = brands.find((item) => item.id === id)?.name ?? "này";
+    const ok = await confirm({
+      title: "Xác nhận cập nhật",
+      message: isActive
+        ? `Bật thương hiệu "${name}"?`
+        : `Ẩn thương hiệu "${name}"?`,
+      confirmLabel: "Cập nhật",
+    });
+    if (!ok) return;
     try {
       await brandApi.updateStatus(id, { isActive });
       fetchBrands();

@@ -145,7 +145,7 @@ const VnpayReturnPage: React.FC = () => {
 
   const handleRepay = () => {
     if (view.orderId) {
-      navigate(`/user-order-detail/${view.orderId}`);
+      navigate(`/user-order/${view.orderId}`);
       return;
     }
     navigate("/user-manage-order");
@@ -240,7 +240,7 @@ const VnpayReturnPage: React.FC = () => {
               <div className="mt-8 flex flex-col sm:flex-row gap-3">
                 {view.orderId ? (
                   <Link
-                    to={`/user-order-detail/${view.orderId}`}
+                    to={`/user-order/${view.orderId}`}
                     className="inline-flex flex-1 items-center justify-center gap-2 rounded-xl bg-slate-900 px-5 py-3 text-sm font-semibold text-white hover:bg-slate-800 transition-colors"
                   >
                     <FaReceipt />

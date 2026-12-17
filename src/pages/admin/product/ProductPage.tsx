@@ -2,23 +2,27 @@ import { useState, useEffect, useMemo, useCallback } from "react";
 import { useNavigate } from "react-router-dom";
 import { HiOutlineInbox } from "react-icons/hi2";
 import { IoIosSearch } from "react-icons/io";
+import { useConfirm } from "../../../components/Admin/ConfirmDialog";
 import { productApi } from "../../../repositories/product.repository";
 import { brandApi } from "../../../repositories/brand.repository";
 import { categoryApi } from "../../../repositories/category.repository";
 import { Product } from "../../../models/product.model";
 import AddProduct from "./AddProduct";
+import ImportProductsModal from "./ImportProductsModal";
 import EditProduct from "./EditProduct";
 import AdminRowActionMenu from "../../../components/admin/AdminRowActionMenu";
 import AdminPagination from "../../../components/admin/AdminPagination";
 import { useAdminPagination } from "../../../hooks/useAdminPagination";
 
 const ProductPage = () => {
+  const confirm = useConfirm();
   const getProductId = (product: Product) => product.id;
   const navigate = useNavigate();
   const [products, setProducts] = useState<Product[]>([]);
   const [loading, setLoading] = useState(true);
   const [selectedProduct, setSelectedProduct] = useState<Product | null>(null);
   const [showAdd, setShowAdd] = useState(false);
+  const [showImport, setShowImport] = useState(false);
   const [showEdit, setShowEdit] = useState(false);
   const [showDelete, setShowDelete] = useState(false);
   const [showDeleted, setShowDeleted] = useState(false);
@@ -161,6 +165,12 @@ const ProductPage = () => {
   };
 
   const handleUpdateStockStatus = async (product: Product) => {
+    const ok = await confirm({
+      title: "Xác nhận cập nhật",
+      message: `Cập nhật tồn kho cho "${product.name}"?`,
+      confirmLabel: "Cập nhật",
+    });
+    if (!ok) return;
     await productApi.updateStockStatus(getProductId(product));
     fetchProducts();
   };
@@ -209,13 +219,22 @@ const ProductPage = () => {
           </div>
           <div className="flex w-full flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-center sm:justify-end lg:max-w-2xl lg:shrink-0">
             {!showDeleted && (
-              <button
-                type="button"
-                className="inline-flex shrink-0 cursor-pointer items-center justify-center rounded-xl border border-slate-800/80 bg-slate-900 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition-colors duration-200 hover:border-slate-700 hover:bg-slate-800 focus:outline-none focus-visible:ring-2 focus-visible:ring-slate-900 focus-visible:ring-offset-2 active:bg-slate-950 sm:ml-0"
-                onClick={() => openModal("add")}
-              >
-                Thêm sản phẩm
-              </button>
+              <>
+                <button
+                  type="button"
+                  className="inline-flex shrink-0 cursor-pointer items-center justify-center rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-semibold text-slate-800 shadow-sm transition-colors duration-200 hover:bg-slate-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-slate-400 focus-visible:ring-offset-2"
+                  onClick={() => setShowImport(true)}
+                >
+                  Nhập từ file
+                </button>
+                <button
+                  type="button"
+                  className="inline-flex shrink-0 cursor-pointer items-center justify-center rounded-xl border border-slate-800/80 bg-slate-900 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition-colors duration-200 hover:border-slate-700 hover:bg-slate-800 focus:outline-none focus-visible:ring-2 focus-visible:ring-slate-900 focus-visible:ring-offset-2 active:bg-slate-950 sm:ml-0"
+                  onClick={() => openModal("add")}
+                >
+                  Thêm sản phẩm
+                </button>
+              </>
             )}
           </div>
         </div>
@@ -309,7 +328,7 @@ const ProductPage = () => {
             <div className="overflow-x-auto">
             <table className="panel-data-table min-w-full text-[13px] text-slate-800">
               <colgroup>
-                <col className="w-[56px]" />
+                <col className="w-[72px]" />
                 <col className="w-[24%]" />
                 <col className="w-[13%]" />
                 <col className="w-[13%]" />
@@ -365,10 +384,14 @@ const ProductPage = () => {
                     >
                       <td className="px-3 py-3 font-mono text-xs tabular-nums text-slate-500">
                         <span
-                          className="block max-w-8 truncate"
-                          title={productId || undefined}
+                          className="block truncate"
+                          title={
+                            product.productCode
+                              ? String(product.productCode)
+                              : undefined
+                          }
                         >
-                          {productId || "-"}
+                          {product.productCode ?? "—"}
                         </span>
                       </td>
                       <td className="px-4 py-3 text-sm font-medium text-slate-900">
@@ -545,6 +568,15 @@ const ProductPage = () => {
       </div>
 
       {showAdd && <AddProduct handleClose={handleAddSuccess} />}
+
+      {showImport && (
+        <ImportProductsModal
+          onClose={() => setShowImport(false)}
+          onImported={() => {
+            fetchProducts();
+          }}
+        />
+      )}
 
       {showEdit && selectedProduct && (
         <EditProduct product={selectedProduct} handleClose={handleEditClose} />

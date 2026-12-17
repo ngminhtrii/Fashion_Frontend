@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from "react";
 import toast from "react-hot-toast";
+import { useConfirm } from "../../../components/Admin/ConfirmDialog";
 import {
   homepageSettingsApi,
   uploadBannerFile,
@@ -95,6 +96,7 @@ const SettingsImageField: React.FC<SettingsImageFieldProps> = ({
 );
 
 const HomepageSettingsPage: React.FC = () => {
+  const confirm = useConfirm();
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [form, setForm] = useState(emptyForm);
@@ -178,6 +180,12 @@ const HomepageSettingsPage: React.FC = () => {
 
   const handleSave = async (e: React.FormEvent) => {
     e.preventDefault();
+    const ok = await confirm({
+      title: "Xác nhận cập nhật",
+      message: "Lưu cấu hình trang chủ?",
+      confirmLabel: "Lưu",
+    });
+    if (!ok) return;
     setSaving(true);
     setSaveError(null);
     try {
