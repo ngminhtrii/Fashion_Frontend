@@ -4,6 +4,7 @@ import { useConfirm } from "../../../components/Admin/ConfirmDialog";
 import { adminCouponService } from "../../../repositories/coupon.repository";
 import type { AdminCouponMutationBody } from "../../../models/coupon.model";
 import type { Discount } from "../../../models/discount.model";
+import CouponImageField from "./CouponImageField";
 
 interface EditDiscountProps {
   discount: Discount;
@@ -37,12 +38,14 @@ const EditDiscount: React.FC<EditDiscountProps> = ({
   handleClose,
 }) => {
   const [form, setForm] = useState<FormState>(() => discountToForm(discount));
+  const [imageFile, setImageFile] = useState<File | null>(null);
   const [loading, setLoading] = useState(false);
   const confirm = useConfirm();
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
     setForm(discountToForm(discount));
+    setImageFile(null);
     setError(null);
   }, [discount]);
 
@@ -112,6 +115,7 @@ const EditDiscount: React.FC<EditDiscountProps> = ({
       endDate: form.endDate,
       maxUses: form.maxUses,
       isPublic: form.isPublic,
+      image: imageFile,
       ...(form.type === "percent" ? { maxDiscount: form.maxDiscount } : {}),
     };
     try {
@@ -182,6 +186,12 @@ const EditDiscount: React.FC<EditDiscountProps> = ({
                 spellCheck={false}
               />
             </div>
+            <CouponImageField
+              id="edit-coupon-image"
+              currentUrl={discount.imageUrl}
+              file={imageFile}
+              onChange={setImageFile}
+            />
             <div>
               <label className={labelClass} htmlFor="edit-coupon-desc">
                 Mô tả

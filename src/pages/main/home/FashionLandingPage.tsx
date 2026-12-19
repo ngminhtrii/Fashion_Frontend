@@ -3,7 +3,6 @@ import { Link, useNavigate } from "react-router-dom";
 import {
   FiArrowRight,
   FiChevronRight,
-  FiClock,
   FiTruck,
   FiRefreshCw,
   FiCreditCard,
@@ -18,6 +17,8 @@ import { normalizeListProducts } from "../../../utils/normalize-ai-product";
 import { fashionHomeMockData } from "../../../mocks/fashionHomeMockData";
 import { publicCouponService } from "../../../repositories/coupon.repository";
 import type { Coupon } from "../../../models/coupon.model";
+import CouponTicketCard from "../Coupons/CouponTicketCard";
+import { useSavedCoupons } from "../../../hooks/useSavedCoupons";
 import type { HomepageSettings } from "../../../models/homepage-settings.model";
 import { homepageSettingsApi } from "../../../repositories/homepage-settings.repository";
 import OptimizedBannerImg from "../../../components/media/OptimizedBannerImg";
@@ -26,6 +27,7 @@ import type { BlogNewsCard } from "../../../models/blog.model";
 
 const FashionLandingPage: React.FC = () => {
   const navigate = useNavigate();
+  const { savedCoupons, savingCode, saveCoupon, isSaved } = useSavedCoupons();
   const [newArrivals, setNewArrivals] = useState<Product[]>([]);
   const [bestSellers, setBestSellers] = useState<Product[]>([]);
   const [featuredProducts, setFeaturedProducts] = useState<Product[]>([]);
@@ -56,23 +58,6 @@ const FashionLandingPage: React.FC = () => {
     if (!date) return "";
     return new Date(date).toLocaleDateString("vi-VN");
   };
-  /**
-   * Định dạng giảm giá coupon
-   */
-  const formatCouponDiscount = (coupon: Coupon) => {
-    if (coupon.type === "percent") {
-      return `${coupon.value}%`;
-    }
-    return `${coupon.value.toLocaleString("vi-VN")}₫`;
-  };
-  /**
-   * Định dạng ngày kết thúc coupon
-   */
-  const formatCouponEnd = (iso: string) => {
-    if (!iso) return "";
-    return new Date(iso).toLocaleDateString("vi-VN");
-  };
-
   /**
    * Tải dữ liệu trang chủ
    */
@@ -493,39 +478,19 @@ const FashionLandingPage: React.FC = () => {
             </div>
           ) : (
             featuredCoupons.map((coupon) => (
-              <div
+              <CouponTicketCard
                 key={coupon.id}
-                className="bg-white border border-stone-200 rounded-xl p-5 transition-colors duration-200 hover:border-amber-500"
-              >
-                <div className="inline-flex items-center gap-2 rounded-full border border-amber-300 bg-amber-50 px-3 py-1 text-xs font-medium text-amber-800">
-                  <FiClock />
-                  Ưu đãi giới hạn
-                </div>
-                {/* <p className="text-sm text-stone-600 mt-3 line-clamp-3">
-                  {coupon.description}
-                </p> */}
-                <p className="text-xs text-stone-500 mt-2">
-                  Hết hạn: {formatCouponEnd(coupon.endDate)}
-                  {coupon.minOrderValue > 0
-                    ? ` · Đơn tối thiểu ${coupon.minOrderValue.toLocaleString("vi-VN")}₫`
-                    : ""}
-                </p>
-                <div className="mt-3 flex items-center justify-between gap-3">
-                  <span className="font-mono font-semibold text-stone-900 truncate">
-                    {coupon.code}
-                  </span>
-                  <span className="text-sm text-amber-700 font-semibold shrink-0">
-                    {formatCouponDiscount(coupon)}
-                  </span>
-                </div>
-                <button
-                  type="button"
-                  onClick={() => navigate("/coupons")}
-                  className="mt-4 inline-flex items-center gap-1.5 text-sm font-semibold text-stone-800 hover:text-stone-950 cursor-pointer transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-stone-900 rounded-full px-2 py-1"
-                >
-                  Dùng mã ngay <FiArrowRight />
-                </button>
-              </div>
+                coupon={coupon}
+                variant="compact"
+                saved={isSaved(coupon.code)}
+                used={savedCoupons.some(
+                  (item) =>
+                    item.coupon.code.toUpperCase() ===
+                      coupon.code.toUpperCase() && item.isUsed,
+                )}
+                saving={savingCode === coupon.code.toUpperCase()}
+                onSave={saveCoupon}
+              />
             ))
           )}
         </div>

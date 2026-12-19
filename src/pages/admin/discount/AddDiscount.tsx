@@ -3,6 +3,7 @@ import { HiOutlineXMark } from "react-icons/hi2";
 import { useConfirm } from "../../../components/Admin/ConfirmDialog";
 import { adminCouponService } from "../../../repositories/coupon.repository";
 import type { AdminCouponMutationBody } from "../../../models/coupon.model";
+import CouponImageField from "./CouponImageField";
 
 interface AddDiscountProps {
   handleClose: () => void;
@@ -28,6 +29,7 @@ const labelClass = "mb-1.5 block text-sm font-medium text-slate-700";
 
 const AddDiscount: React.FC<AddDiscountProps> = ({ handleClose }) => {
   const [form, setForm] = useState(initialForm);
+  const [imageFile, setImageFile] = useState<File | null>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const confirm = useConfirm();
@@ -98,6 +100,7 @@ const AddDiscount: React.FC<AddDiscountProps> = ({ handleClose }) => {
       endDate: form.endDate,
       maxUses: form.maxUses,
       isPublic: form.isPublic,
+      image: imageFile,
       ...(form.type === "percent" ? { maxDiscount: form.maxDiscount } : {}),
     };
     try {
@@ -163,6 +166,11 @@ const AddDiscount: React.FC<AddDiscountProps> = ({ handleClose }) => {
                 spellCheck={false}
               />
             </div>
+            <CouponImageField
+              id="add-coupon-image"
+              file={imageFile}
+              onChange={setImageFile}
+            />
             <div>
               <label className={labelClass} htmlFor="add-coupon-desc">
                 Mô tả

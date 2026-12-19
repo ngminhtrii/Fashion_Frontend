@@ -4,156 +4,25 @@ import { publicCouponService } from "../../../repositories/coupon.repository";
 import type { Coupon } from "../../../models/coupon.model";
 import { toast } from "react-hot-toast";
 import {
-  FiPercent,
-  FiTag,
-  FiCopy,
-  FiCalendar,
   FiSearch,
   FiLoader,
   FiShoppingCart,
   FiArrowLeft,
-  FiCheck,
   FiChevronLeft,
   FiChevronRight,
   FiGift,
+  FiBookmark,
+  FiTag,
 } from "react-icons/fi";
-
-const formatDate = (dateString: string) =>
-  new Date(dateString).toLocaleDateString("vi-VN", {
-    day: "2-digit",
-    month: "2-digit",
-    year: "numeric",
-  });
-
-const formatCurrency = (amount: number) => amount.toLocaleString("vi-VN") + "₫";
-
-const formatDiscount = (coupon: Coupon) =>
-  coupon.type === "percent" ? `${coupon.value}%` : formatCurrency(coupon.value);
+import CouponTicketCard from "./CouponTicketCard";
+import { useSavedCoupons } from "../../../hooks/useSavedCoupons";
+import { useAuth } from "../../../hooks/useAuth";
 
 const FILTER_OPTIONS: { id: "all" | "percent" | "fixed"; label: string }[] = [
   { id: "all", label: "Tất cả" },
   { id: "percent", label: "Giảm %" },
   { id: "fixed", label: "Giảm tiền" },
 ];
-
-function CouponCard({
-  coupon,
-  copiedCode,
-  onCopy,
-}: {
-  coupon: Coupon;
-  copiedCode: string | null;
-  onCopy: (code: string) => void;
-}) {
-  const isCopied = copiedCode === coupon.code;
-  const isPercent = coupon.type === "percent";
-
-  return (
-    <article className="group relative flex overflow-hidden rounded-2xl border border-stone-200 bg-white shadow-sm transition-all duration-200 hover:border-amber-400/80 hover:shadow-md">
-      <div
-        className={`relative flex w-[38%] min-w-[7.5rem] shrink-0 flex-col items-center justify-center px-3 py-5 text-center ${
-          isPercent
-            ? "bg-gradient-to-br from-amber-50 to-amber-100/90"
-            : "bg-gradient-to-br from-stone-100 to-stone-50"
-        }`}
-      >
-        <span
-          className={`mb-1 inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider ${
-            isPercent
-              ? "border-amber-300/80 bg-white/60 text-amber-900"
-              : "border-stone-300 bg-white/60 text-stone-700"
-          }`}
-        >
-          {isPercent ? (
-            <>
-              <FiPercent className="h-3 w-3" aria-hidden />
-              Giảm %
-            </>
-          ) : (
-            <>
-              <FiTag className="h-3 w-3" aria-hidden />
-              Giảm tiền
-            </>
-          )}
-        </span>
-        <p
-          className={`text-2xl font-bold tracking-tight sm:text-3xl ${
-            isPercent ? "text-amber-900" : "text-stone-900"
-          }`}
-        >
-          {formatDiscount(coupon)}
-        </p>
-        {coupon.maxDiscount && isPercent && (
-          <p className="mt-1 text-[11px] font-medium text-amber-800/80">
-            Tối đa {formatCurrency(coupon.maxDiscount)}
-          </p>
-        )}
-        <span
-          className="pointer-events-none absolute -right-1 top-1/2 z-10 h-3 w-3 -translate-y-1/2 rounded-full bg-stone-50 ring-4 ring-stone-50"
-          aria-hidden
-        />
-      </div>
-
-      <div
-        className="relative w-0 shrink-0 border-l border-dashed border-stone-300"
-        aria-hidden
-      />
-
-      <div className="flex min-w-0 flex-1 flex-col p-4 sm:p-5">
-        <p className="line-clamp-2 text-sm leading-relaxed text-stone-700">
-          {coupon.description}
-        </p>
-
-        <ul className="mt-3 space-y-1.5 text-xs text-stone-500">
-          <li className="flex items-center gap-1.5">
-            <FiTag
-              className="h-3.5 w-3.5 shrink-0 text-stone-400"
-              aria-hidden
-            />
-            <span>
-              Đơn tối thiểu{" "}
-              <span className="font-medium text-stone-700">
-                {formatCurrency(coupon.minOrderValue)}
-              </span>
-            </span>
-          </li>
-          <li className="flex items-center gap-1.5">
-            <FiCalendar
-              className="h-3.5 w-3.5 shrink-0 text-stone-400"
-              aria-hidden
-            />
-            <span>
-              HSD:{" "}
-              <span className="font-medium text-stone-700">
-                {formatDate(coupon.endDate)}
-              </span>
-            </span>
-          </li>
-        </ul>
-
-        <button
-          type="button"
-          onClick={() => onCopy(coupon.code)}
-          className={`mt-4 flex w-full cursor-pointer items-center justify-center gap-2 rounded-xl px-3 py-2.5 text-sm font-semibold transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-stone-900 focus-visible:ring-offset-2 ${
-            isCopied
-              ? "bg-emerald-600 text-white hover:bg-emerald-700"
-              : "bg-stone-900 text-white hover:bg-stone-800"
-          }`}
-          aria-label={`Sao chép mã ${coupon.code}`}
-        >
-          <span className="truncate font-mono tracking-wide">
-            {coupon.code}
-          </span>
-          {isCopied ? (
-            <FiCheck className="h-4 w-4 shrink-0" aria-hidden />
-          ) : (
-            <FiCopy className="h-4 w-4 shrink-0" aria-hidden />
-          )}
-        </button>
-      </div>
-    </article>
-  );
-}
 
 const CouponsPage: React.FC = () => {
   const navigate = useNavigate();
@@ -166,7 +35,8 @@ const CouponsPage: React.FC = () => {
   const [filterType, setFilterType] = useState<"all" | "percent" | "fixed">(
     "all",
   );
-  const [copiedCode, setCopiedCode] = useState<string | null>(null);
+  const { isAuthenticated } = useAuth();
+  const { savedCoupons, savingCode, saveCoupon, isSaved } = useSavedCoupons();
   const limit = 12;
 
   const fetchCoupons = useCallback(async () => {
@@ -206,17 +76,6 @@ const CouponsPage: React.FC = () => {
     setCurrentPage(1);
   }, [filterType]);
 
-  const copyCouponCode = async (code: string) => {
-    try {
-      await navigator.clipboard.writeText(code);
-      setCopiedCode(code);
-      toast.success(`Đã sao chép mã: ${code}`);
-      window.setTimeout(() => setCopiedCode(null), 2000);
-    } catch {
-      toast.error("Không thể sao chép mã giảm giá");
-    }
-  };
-
   const filteredCoupons = coupons.filter(
     (coupon) =>
       coupon.code.toLowerCase().includes(searchTerm.toLowerCase()) ||
@@ -245,18 +104,29 @@ const CouponsPage: React.FC = () => {
                 Mã giảm giá
               </h1> */}
               <p className="mt-3 max-w-xl text-sm leading-relaxed text-stone-600 md:text-base">
-                Sao chép mã và áp dụng tại giỏ hàng để nhận ưu đãi cho đơn hàng
-                thời trang của bạn.
+                Lưu mã vào tài khoản, rồi chọn mã đã lưu khi thanh toán để nhận
+                ưu đãi cho đơn hàng thời trang của bạn.
               </p>
             </div>
 
-            <Link
-              to="/cart"
-              className="inline-flex shrink-0 cursor-pointer items-center justify-center gap-2 rounded-full border border-stone-300 bg-white px-5 py-2.5 text-sm font-semibold text-stone-800 shadow-sm transition-colors duration-200 hover:border-stone-400 hover:bg-stone-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-stone-900"
-            >
-              <FiShoppingCart className="h-4 w-4" aria-hidden />
-              Đến giỏ hàng
-            </Link>
+            <div className="flex flex-wrap items-center gap-2">
+              {isAuthenticated ? (
+                <Link
+                  to="/user-coupons"
+                  className="inline-flex shrink-0 cursor-pointer items-center justify-center gap-2 rounded-full border border-stone-300 bg-white px-5 py-2.5 text-sm font-semibold text-stone-800 shadow-sm transition-colors duration-200 hover:border-stone-400 hover:bg-stone-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-stone-900"
+                >
+                  <FiBookmark className="h-4 w-4" aria-hidden />
+                  Mã đã lưu
+                </Link>
+              ) : null}
+              <Link
+                to="/cart"
+                className="inline-flex shrink-0 cursor-pointer items-center justify-center gap-2 rounded-full border border-stone-300 bg-white px-5 py-2.5 text-sm font-semibold text-stone-800 shadow-sm transition-colors duration-200 hover:border-stone-400 hover:bg-stone-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-stone-900"
+              >
+                <FiShoppingCart className="h-4 w-4" aria-hidden />
+                Đến giỏ hàng
+              </Link>
+            </div>
           </div>
         </div>
       </header>
@@ -347,11 +217,17 @@ const CouponsPage: React.FC = () => {
             </p>
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
               {filteredCoupons.map((coupon) => (
-                <CouponCard
+                <CouponTicketCard
                   key={coupon.id}
                   coupon={coupon}
-                  copiedCode={copiedCode}
-                  onCopy={copyCouponCode}
+                  saved={isSaved(coupon.code)}
+                  used={savedCoupons.some(
+                    (item) =>
+                      item.coupon.code.toUpperCase() ===
+                        coupon.code.toUpperCase() && item.isUsed,
+                  )}
+                  saving={savingCode === coupon.code.toUpperCase()}
+                  onSave={saveCoupon}
                 />
               ))}
             </div>
@@ -429,9 +305,9 @@ const CouponsPage: React.FC = () => {
             {[
               {
                 step: "01",
-                icon: FiCopy,
-                title: "Sao chép mã",
-                desc: "Nhấn nút trên thẻ voucher để lưu mã vào clipboard.",
+                icon: FiBookmark,
+                title: "Lưu mã",
+                desc: "Nhấn mã kèm biểu tượng lưu trên thẻ voucher để giữ mã trong tài khoản.",
               },
               {
                 step: "02",
@@ -443,7 +319,7 @@ const CouponsPage: React.FC = () => {
                 step: "03",
                 icon: FiTag,
                 title: "Áp dụng tại giỏ",
-                desc: "Dán mã vào ô khuyến mãi và xác nhận để xem giảm giá.",
+                desc: "Chọn mã đã lưu hoặc nhập mã để xem số tiền được giảm.",
               },
             ].map((item) => (
               <li

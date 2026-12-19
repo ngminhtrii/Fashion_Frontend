@@ -13,4 +13,5 @@ export interface Discount {
   currentUses: number;
   status: string;
   isPublic: boolean;
+  imageUrl?: string | null;
 }

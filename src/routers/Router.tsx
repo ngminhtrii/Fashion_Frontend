@@ -29,6 +29,7 @@ import UserOrderDetailPage from "../pages/main/user/UserOrderDetailPage";
 import UserCancelRequestsPage from "../pages/main/user/UserCancelRequestsPage";
 import UserReviewPage from "../pages/main/user/UserReviewPage";
 import LikePage from "../pages/main/wishlist/WishList";
+import UserCouponsPage from "../pages/main/user/UserCouponsPage";
 import ViewedProductsPage from "../pages/main/recently-viewed/ViewedProductsPage";
 import ProductPage from "../pages/admin/product/ProductPage";
 import DiscountPage from "../pages/admin/discount/DiscountPage";
@@ -193,6 +194,14 @@ const AppRouter = () => {
           element={
             <AuthGuard>
               <LikePage />
+            </AuthGuard>
+          }
+        />
+        <Route
+          path="user-coupons"
+          element={
+            <AuthGuard>
+              <UserCouponsPage />
             </AuthGuard>
           }
         />

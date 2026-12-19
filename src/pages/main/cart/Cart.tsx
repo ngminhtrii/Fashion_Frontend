@@ -30,6 +30,7 @@ import {
   extractOrderPreview,
 } from "../../../utils/normalize-cart-api";
 import { calcShippingFee } from "../../../utils/shipping-fee";
+import { useSavedCoupons } from "../../../hooks/useSavedCoupons";
 
 const Cart: React.FC = () => {
   const [cart, setCart] = useState<Cart | null>(null);
@@ -52,6 +53,11 @@ const Cart: React.FC = () => {
 
   const navigate = useNavigate();
   const { isAuthenticated } = useAuth();
+  const { savedCoupons } = useSavedCoupons();
+  const unusedSavedCoupons = useMemo(
+    () => savedCoupons.filter((item) => !item.isUsed),
+    [savedCoupons],
+  );
 
   const selectedItems = useMemo(() => {
     if (!cart?.cartItems) return [];
@@ -428,15 +434,17 @@ const Cart: React.FC = () => {
     }
   }, [selectedItems, navigate, fetchCart]);
 
-  const applyCoupon = useCallback(async () => {
-    if (!couponCode.trim()) {
+  const applyCoupon = useCallback(async (codeOverride?: string) => {
+    const code = (codeOverride ?? couponCode).trim();
+    if (!code) {
       toast.error("Vui lòng nhập mã giảm giá");
       return;
     }
 
+    setCouponCode(code);
     setCouponLoading(true);
     try {
-      const response = await cartApi.previewBeforeOrder({ couponCode });
+      const response = await cartApi.previewBeforeOrder({ couponCode: code });
 
       if (response.data.success) {
         const preview = extractOrderPreview(response.data);
@@ -781,25 +789,54 @@ const Cart: React.FC = () => {
                         </button>
                       </div>
                     ) : (
-                      <div className="flex space-x-2">
-                        <input
-                          type="text"
-                          value={couponCode}
-                          onChange={(e) => setCouponCode(e.target.value)}
-                          placeholder="Nhập mã giảm giá"
-                          className="flex-1 px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-                        />
-                        <button
-                          onClick={applyCoupon}
-                          disabled={couponLoading}
-                          className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 disabled:opacity-50 transition-colors"
-                        >
-                          {couponLoading ? (
-                            <FiLoader className="animate-spin" />
-                          ) : (
-                            "Áp dụng"
-                          )}
-                        </button>
+                      <div className="space-y-3">
+                        {unusedSavedCoupons.length > 0 ? (
+                          <div className="space-y-2">
+                            <p className="text-xs font-medium text-gray-600">
+                              Mã đã lưu
+                            </p>
+                            <div className="flex flex-col gap-2">
+                              {unusedSavedCoupons.map((item) => (
+                                <button
+                                  key={item.id}
+                                  type="button"
+                                  onClick={() => applyCoupon(item.coupon.code)}
+                                  disabled={couponLoading}
+                                  className="flex items-center justify-between rounded-lg border border-gray-200 bg-white px-3 py-2 text-left text-sm hover:border-blue-300 disabled:opacity-50"
+                                >
+                                  <span className="font-mono font-semibold text-gray-900">
+                                    {item.coupon.code}
+                                  </span>
+                                  <span className="text-xs text-gray-500">
+                                    {item.coupon.type === "percent"
+                                      ? `Giảm ${item.coupon.value}%`
+                                      : `Giảm ${item.coupon.value.toLocaleString("vi-VN")}đ`}
+                                  </span>
+                                </button>
+                              ))}
+                            </div>
+                          </div>
+                        ) : null}
+                        <div className="flex space-x-2">
+                          <input
+                            type="text"
+                            value={couponCode}
+                            onChange={(e) => setCouponCode(e.target.value)}
+                            placeholder="Nhập mã giảm giá"
+                            className="flex-1 px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                          />
+                          <button
+                            onClick={() => applyCoupon()}
+                            disabled={couponLoading}
+                            className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 disabled:opacity-50 transition-colors"
+                          >
+                            {couponLoading ? (
+                              <FiLoader className="animate-spin" />
+                            ) : (
+                              "Áp dụng"
+                            )}
+                          </button>
+                        </div>
                       </div>
                     )}
                   </div>

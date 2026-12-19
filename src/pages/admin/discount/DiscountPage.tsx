@@ -73,6 +73,7 @@ const DiscountPage = () => {
             currentUses: row.currentUses ?? 0,
             status: row.status,
             isPublic: Boolean(row.isPublic),
+            imageUrl: row.imageUrl ?? null,
           };
         }),
       );
@@ -217,6 +218,7 @@ const DiscountPage = () => {
           <table className="panel-data-table min-w-full text-[13px] text-slate-800">
             <thead className="border-b border-slate-200 bg-slate-50/90 text-left text-xs font-semibold uppercase tracking-wide text-slate-600">
               <tr>
+                <th className="w-20 px-3 py-3 align-middle sm:px-4">Ảnh</th>
                 <th className="min-w-[180px] px-3 py-3 align-middle sm:px-4">
                   Mã coupon
                 </th>
@@ -246,6 +248,19 @@ const DiscountPage = () => {
                   key={discount.id}
                   className="transition-colors duration-150 hover:bg-slate-50/90"
                 >
+                  <td className="px-3 py-3 align-top sm:px-4">
+                    {discount.imageUrl ? (
+                      <img
+                        src={discount.imageUrl}
+                        alt={`Ảnh mã ${discount.code}`}
+                        className="h-12 w-12 rounded-lg object-cover"
+                      />
+                    ) : (
+                      <div className="flex h-12 w-12 items-center justify-center rounded-lg border border-dashed border-slate-300 bg-slate-50 text-[10px] text-slate-400">
+                        Trống
+                      </div>
+                    )}
+                  </td>
                   <td className="px-3 py-3 align-top sm:px-4">
                     <p className="font-medium text-slate-900">{discount.code}</p>
                     {discount.description ? (
@@ -331,7 +346,7 @@ const DiscountPage = () => {
               ))}
               {filteredDiscounts.length === 0 && (
                 <tr>
-                  <td colSpan={7} className="px-4 py-14 sm:px-6">
+                  <td colSpan={8} className="px-4 py-14 sm:px-6">
                     <div className="mx-auto flex max-w-md flex-col items-center text-center">
                       <span className="mb-3 flex h-12 w-12 items-center justify-center rounded-2xl border border-slate-200 bg-slate-50 text-slate-500">
                         <HiOutlineInbox className="h-6 w-6" aria-hidden />
