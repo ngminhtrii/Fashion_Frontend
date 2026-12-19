@@ -7,6 +7,10 @@ import type {
   FilterAttributesPriceRange,
 } from "../models/response/filter-attributes-response.model";
 import type { Coupon } from "../models/coupon.model";
+import { FREE_SHIPPING_MIN_ORDER } from "../utils/shipping-fee";
+
+const freeShippingMinOrderLabel = `${FREE_SHIPPING_MIN_ORDER.toLocaleString("vi-VN")}đ`;
+const freeShippingMinOrderShortLabel = `${Math.round(FREE_SHIPPING_MIN_ORDER / 1000)}K`;
 
 const now = new Date().toISOString();
 
@@ -538,7 +542,7 @@ export const fashionHomeMockData = {
     promoBar: [
       "DIEN MAT DON HE - Uu dai 20%",
       "Voucher online giam den 150K",
-      "Freeship don tu 399K",
+      `Freeship don tu ${freeShippingMinOrderShortLabel}`,
     ],
     quickMenu: [
       "Tat ca san pham",
@@ -551,7 +555,7 @@ export const fashionHomeMockData = {
     policies: [
       {
         title: "Miễn phí vận chuyển",
-        description: "Cho đơn hàng từ 399.000đ",
+        description: `Cho đơn hàng từ ${freeShippingMinOrderLabel}`,
       },
       {
         title: "Đổi hàng tận nhà",

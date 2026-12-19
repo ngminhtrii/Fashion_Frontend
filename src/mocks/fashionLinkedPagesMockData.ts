@@ -1,7 +1,11 @@
+import { FREE_SHIPPING_MIN_ORDER } from "../utils/shipping-fee";
+
 export interface LinkedPageSection {
   title: string;
   content: string;
 }
+
+const freeShippingMinOrderLabel = `${FREE_SHIPPING_MIN_ORDER.toLocaleString("vi-VN")}đ`;
 
 export interface LinkedPageContent {
   title: string;
@@ -58,7 +62,7 @@ export const fashionLinkedPagesMockData: Record<string, LinkedPageContent> = {
       {
         title: "Phí vận chuyển",
         content:
-          "Miễn phí cho đơn từ 799.000đ. Đơn dưới mức này áp dụng phí theo khu vực giao nhận.",
+          `Miễn phí cho đơn từ ${freeShippingMinOrderLabel}. Đơn dưới mức này áp dụng phí theo khu vực giao nhận.`,
       },
     ],
   },

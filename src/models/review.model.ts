@@ -20,6 +20,12 @@ export interface ReviewProductRef {
   }>;
 }
 
+export interface ReviewImage {
+  id: string;
+  url: string;
+  publicId: string;
+}
+
 export interface Review {
   id: string;
   user: ReviewUserRef;
@@ -27,6 +33,7 @@ export interface Review {
   orderItem: string;
   rating: number;
   content: string;
+  images?: ReviewImage[];
   numberOfLikes: number;
   isActive: boolean;
   deletedAt: string | null;
@@ -75,6 +82,4 @@ export interface ReviewableProduct {
   quantity: number;
   image?: string;
   deliveredAt: string;
-  reviewExpiresAt?: string;
-  daysLeftToReview: number;
 }

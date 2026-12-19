@@ -6,6 +6,7 @@ import { FaHeart, FaRegHeart, FaStar, FaRegStar, FaUser } from "react-icons/fa";
 import { useAuth } from "../../../hooks/useAuth";
 import { toast } from "react-hot-toast";
 import { useNavigate } from "react-router-dom";
+import ReviewImageGallery from "./ReviewImageGallery";
 
 interface ProductCommentsProps {
   productId: string;
@@ -175,6 +176,7 @@ const ProductComments: React.FC<ProductCommentsProps> = ({ productId }) => {
                   <p className="text-gray-700 whitespace-pre-line">
                     {review.content}
                   </p>
+                  <ReviewImageGallery images={review.images} />
 
                   {/* Like Button */}
                   <div className="mt-3 flex items-center">

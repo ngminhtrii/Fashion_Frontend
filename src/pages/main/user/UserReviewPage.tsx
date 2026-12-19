@@ -11,9 +11,7 @@ import {
   Pagination,
   Skeleton,
   Spin,
-  Badge,
   Tooltip,
-  Progress,
   Divider,
 } from "antd";
 import {
@@ -24,7 +22,6 @@ import {
   ReloadOutlined,
   ClockCircleOutlined,
   CheckCircleOutlined,
-  InfoCircleOutlined,
 } from "@ant-design/icons";
 import { reviewApi } from "../../../repositories/review.repository";
 import type { Review, ReviewableProduct } from "../../../models/review.model";
@@ -35,6 +32,8 @@ import {
 } from "../../../utils/normalize-review-api";
 import { formatDateSafe } from "../../../utils/format-date";
 import Sidebar from "./components/Sidebar";
+import ReviewImageField from "./components/ReviewImageField";
+import ReviewImageGallery from "../product/ReviewImageGallery";
 
 const { TextArea } = Input;
 const { confirm } = Modal;
@@ -59,6 +58,8 @@ const UserReviewPage: React.FC = () => {
   const [selectedReview, setSelectedReview] = useState<Review | null>(null);
   const [rating, setRating] = useState(5);
   const [content, setContent] = useState("");
+  const [reviewFiles, setReviewFiles] = useState<File[]>([]);
+  const [removedImageIds, setRemovedImageIds] = useState<string[]>([]);
   const [submitting, setSubmitting] = useState(false);
   const fetchUserReviews = useCallback(async (page = 1, limit = 10) => {
     try {
@@ -125,6 +126,8 @@ const UserReviewPage: React.FC = () => {
   const resetForm = useCallback(() => {
     setRating(5);
     setContent("");
+    setReviewFiles([]);
+    setRemovedImageIds([]);
     setSelectedProduct(null);
     setSelectedReview(null);
   }, []);
@@ -156,6 +159,7 @@ const UserReviewPage: React.FC = () => {
         orderItemId: selectedProduct.orderItemId,
         rating,
         content: content.trim(),
+        images: reviewFiles,
       };
 
       const response = await reviewApi.createReview(reviewData);
@@ -185,6 +189,7 @@ const UserReviewPage: React.FC = () => {
     validateForm,
     rating,
     content,
+    reviewFiles,
     fetchUserReviews,
     fetchReviewableProducts,
     resetForm,
@@ -199,6 +204,8 @@ const UserReviewPage: React.FC = () => {
       const updateData: UpdateReviewRequest = {
         rating,
         content: content.trim(),
+        images: reviewFiles,
+        removeImageIds: removedImageIds,
       };
 
       const response = await reviewApi.updateReview(
@@ -226,6 +233,8 @@ const UserReviewPage: React.FC = () => {
     validateForm,
     rating,
     content,
+    reviewFiles,
+    removedImageIds,
     fetchUserReviews,
     resetForm,
     pagination,
@@ -267,7 +276,7 @@ const UserReviewPage: React.FC = () => {
 
   const handleModalClose = useCallback(
     (modalType: "create" | "edit") => {
-      if (content.trim()) {
+      if (content.trim() || reviewFiles.length > 0 || removedImageIds.length > 0) {
         confirm({
           title: "Xác nhận đóng",
           icon: <ExclamationCircleOutlined />,
@@ -294,13 +303,15 @@ const UserReviewPage: React.FC = () => {
         resetForm();
       }
     },
-    [content, resetForm],
+    [content, reviewFiles, removedImageIds, resetForm],
   );
 
   const openCreateModal = useCallback((product: ReviewableProduct) => {
     setSelectedProduct(product);
     setRating(5);
     setContent("");
+    setReviewFiles([]);
+    setRemovedImageIds([]);
     setIsCreateModalVisible(true);
   }, []);
 
@@ -308,6 +319,8 @@ const UserReviewPage: React.FC = () => {
     setSelectedReview(review);
     setRating(review.rating);
     setContent(review.content);
+    setReviewFiles([]);
+    setRemovedImageIds([]);
     setIsEditModalVisible(true);
   }, []);
 
@@ -429,12 +442,8 @@ const UserReviewPage: React.FC = () => {
                     ) : (
                       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
                         {reviewableProducts.map((product) => (
-                          <Badge.Ribbon
-                            key={product.orderItemId}
-                            text={`${product.daysLeftToReview} ngày còn lại`}
-                            color="blue"
-                          >
                             <Card
+                              key={product.orderItemId}
                               className="hover:shadow-md transition-shadow overflow-hidden"
                               cover={
                                 <div className="h-48 overflow-hidden relative">
@@ -501,23 +510,11 @@ const UserReviewPage: React.FC = () => {
                                           </span>
                                         </Tooltip>
                                       </div>
-                                      <Tooltip
-                                        title={`Hạn đánh giá: ${
-                                          product.reviewExpiresAt
-                                            ? formatDateSafe(
-                                                product.reviewExpiresAt,
-                                              )
-                                            : "Không giới hạn"
-                                        }`}
-                                      >
-                                        <InfoCircleOutlined className="text-blue-500" />
-                                      </Tooltip>
                                     </div>
                                   </div>
                                 }
                               />
                             </Card>
-                          </Badge.Ribbon>
                         ))}
                       </div>
                     )}
@@ -643,6 +640,7 @@ const UserReviewPage: React.FC = () => {
                                 <p className="text-gray-700 mb-2 break-words">
                                   {review.content}
                                 </p>
+                                <ReviewImageGallery images={review.images} />
 
                                 <div className="flex items-center flex-wrap gap-3 mt-3">
                                   <Tag
@@ -752,30 +750,6 @@ const UserReviewPage: React.FC = () => {
                     </div>
                   </div>
 
-                  <div className="mt-3 border-t border-gray-200 pt-3">
-                    <div className="text-xs text-gray-500 flex items-center justify-between">
-                      <span>
-                        Thời hạn đánh giá còn:{" "}
-                        {selectedProduct.daysLeftToReview} ngày
-                      </span>
-                      <span>
-                        Hạn cuối:{" "}
-                        {selectedProduct.reviewExpiresAt
-                          ? formatDateSafe(selectedProduct.reviewExpiresAt)
-                          : "Không giới hạn"}
-                      </span>
-                    </div>
-                    <Progress
-                      percent={Math.min(
-                        100,
-                        (selectedProduct.daysLeftToReview / 30) * 100,
-                      )}
-                      size="small"
-                      status="active"
-                      showInfo={false}
-                      className="mt-1"
-                    />
-                  </div>
                 </div>
               )}
 
@@ -813,6 +787,14 @@ const UserReviewPage: React.FC = () => {
                     Nội dung đánh giá phải có ít nhất 10 ký tự
                   </div>
                 )}
+              </div>
+
+              <div className="mt-4">
+                <ReviewImageField
+                  files={reviewFiles}
+                  onFilesChange={setReviewFiles}
+                  onError={(errorMessage) => message.error(errorMessage)}
+                />
               </div>
             </Modal>
 
@@ -891,6 +873,21 @@ const UserReviewPage: React.FC = () => {
                     Nội dung đánh giá phải có ít nhất 10 ký tự
                   </div>
                 )}
+              </div>
+
+              <div className="mt-4">
+                <ReviewImageField
+                  existingImages={selectedReview?.images}
+                  removedImageIds={removedImageIds}
+                  files={reviewFiles}
+                  onFilesChange={setReviewFiles}
+                  onRemoveExisting={(imageId) =>
+                    setRemovedImageIds((prev) =>
+                      prev.includes(imageId) ? prev : [...prev, imageId],
+                    )
+                  }
+                  onError={(errorMessage) => message.error(errorMessage)}
+                />
               </div>
             </Modal>
           </div>

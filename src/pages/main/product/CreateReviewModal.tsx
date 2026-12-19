@@ -27,6 +27,7 @@ const CreateReviewModal: React.FC<CreateReviewModalProps> = ({
 }) => {
   const [rating, setRating] = useState(5);
   const [content, setContent] = useState("");
+  const [images, setImages] = useState<File[]>([]);
   const [loading, setLoading] = useState(false);
   const [hoverRating, setHoverRating] = useState(0);
 
@@ -54,6 +55,7 @@ const CreateReviewModal: React.FC<CreateReviewModalProps> = ({
         orderItemId,
         rating,
         content: content.trim(),
+        images,
       };
 
       const response = await reviewApi.createReview(reviewData);
@@ -65,6 +67,7 @@ const CreateReviewModal: React.FC<CreateReviewModalProps> = ({
         toast.success(responseData.message || "Đánh giá sản phẩm thành công");
         setRating(5);
         setContent("");
+        setImages([]);
         onSuccess();
         onClose();
       } else {
@@ -173,6 +176,28 @@ const CreateReviewModal: React.FC<CreateReviewModalProps> = ({
           <div className="text-xs text-gray-500 mt-1">
             {content.length}/500 ký tự
           </div>
+        </div>
+
+        <div>
+          <label className="block text-sm font-medium mb-2">
+            Ảnh sản phẩm{" "}
+            <span className="font-normal text-gray-500">(không bắt buộc)</span>
+          </label>
+          <input
+            type="file"
+            accept="image/jpeg,image/png,image/webp"
+            multiple
+            onChange={(e) => {
+              const selected = Array.from(e.target.files ?? []).slice(0, 5);
+              setImages(selected);
+            }}
+            className="block w-full text-sm text-gray-700"
+          />
+          {images.length > 0 ? (
+            <p className="mt-1 text-xs text-gray-500">
+              Đã chọn {images.length} ảnh
+            </p>
+          ) : null}
         </div>
 
         <div className="flex space-x-2 pt-2">

@@ -23,27 +23,22 @@ function mapProductImages(images: unknown) {
     .filter((img) => img.url);
 }
 
-const REVIEW_WINDOW_DAYS = 30;
-
 function parseValidDate(value: unknown): Date | null {
   if (value == null || value === "") return null;
   const date = new Date(String(value));
   return Number.isNaN(date.getTime()) ? null : date;
 }
 
-function computeReviewWindow(deliveredAt: unknown) {
-  const delivered = parseValidDate(deliveredAt) ?? new Date();
-  const expires = new Date(delivered);
-  expires.setDate(expires.getDate() + REVIEW_WINDOW_DAYS);
-  const daysLeft = Math.max(
-    0,
-    Math.ceil((expires.getTime() - Date.now()) / (1000 * 60 * 60 * 24)),
-  );
-  return {
-    deliveredAt: delivered.toISOString(),
-    reviewExpiresAt: expires.toISOString(),
-    daysLeftToReview: daysLeft,
-  };
+function mapReviewImages(images: unknown) {
+  if (!Array.isArray(images)) return [];
+  return images
+    .filter((img): img is RawRecord => typeof img === "object" && img !== null)
+    .map((img) => ({
+      id: String(img.id ?? img.reviewImageId ?? ""),
+      url: String(img.url ?? ""),
+      publicId: String(img.publicId ?? img.public_id ?? ""),
+    }))
+    .filter((img) => img.url);
 }
 
 /** Map Prisma order item (reviewable) → frontend `ReviewableProduct`. */
@@ -61,7 +56,6 @@ export function normalizeReviewableProduct(raw: unknown): ReviewableProduct | nu
   if (!orderItemId) return null;
 
   const deliveredAt = order.deliveredAt ?? r.deliveredAt;
-  const window = computeReviewWindow(deliveredAt);
   const productImages = mapProductImages(product.images);
   const fallbackImage = String(r.image ?? "");
 
@@ -93,14 +87,7 @@ export function normalizeReviewableProduct(raw: unknown): ReviewableProduct | nu
     price: toNum(r.price),
     quantity: toNum(r.quantity),
     image: fallbackImage,
-    deliveredAt: deliveredAt
-      ? parseValidDate(deliveredAt)?.toISOString() ?? window.deliveredAt
-      : window.deliveredAt,
-    reviewExpiresAt: window.reviewExpiresAt,
-    daysLeftToReview:
-      r.daysLeftToReview != null
-        ? toNum(r.daysLeftToReview)
-        : window.daysLeftToReview,
+    deliveredAt: parseValidDate(deliveredAt)?.toISOString() ?? "",
   };
 }
 
@@ -177,6 +164,7 @@ export function normalizeReview(raw: unknown): Review | null {
           ),
     rating: toNum(r.rating),
     content: String(r.content ?? ""),
+    images: mapReviewImages(r.images),
     numberOfLikes: toNum(r.numberOfLikes ?? r.number_of_likes),
     isActive: r.isActive !== false && r.is_active !== false,
     deletedAt: r.deletedAt != null ? String(r.deletedAt) : null,

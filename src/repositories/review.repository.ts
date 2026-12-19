@@ -24,6 +24,42 @@ export type { ReviewApiResponse } from "../models/response/review-api-response.m
 const REVIEW = "/api/v1/users/reviews";
 const PRODUCT = "/api/v1/products";
 
+const multipartConfig = {
+  transformRequest: [
+    (payload: unknown, headers?: { delete?: (key: string) => void }) => {
+      if (payload instanceof FormData && headers) {
+        if (typeof headers.delete === "function") {
+          headers.delete("Content-Type");
+        } else {
+          delete (headers as Record<string, unknown>)["Content-Type"];
+          delete (headers as Record<string, unknown>)["content-type"];
+        }
+      }
+      return payload;
+    },
+  ],
+};
+
+const toReviewFormData = (data: {
+  orderId?: string;
+  orderItemId?: string;
+  rating?: number;
+  content?: string;
+  images?: File[];
+  removeImageIds?: string[];
+}) => {
+  const form = new FormData();
+  if (data.orderId) form.append("orderId", data.orderId);
+  if (data.orderItemId) form.append("orderItemId", data.orderItemId);
+  if (data.rating != null) form.append("rating", String(data.rating));
+  if (data.content != null) form.append("content", data.content);
+  data.images?.forEach((file) => form.append("images", file));
+  if (data.removeImageIds && data.removeImageIds.length > 0) {
+    form.append("removeImageIds", JSON.stringify(data.removeImageIds));
+  }
+  return form;
+};
+
 export const reviewApi = {
   /**
    * Lấy danh sách đánh giá của người dùng
@@ -55,7 +91,7 @@ export const reviewApi = {
   createReview: (
     data: CreateReviewRequest,
   ): Promise<{ data: ReviewApiResponse<Review> }> =>
-    axiosInstanceAuth.post(REVIEW, data),
+    axiosInstanceAuth.post(REVIEW, toReviewFormData(data), multipartConfig),
 
   /**
    * Cập nhật đánh giá
@@ -67,7 +103,11 @@ export const reviewApi = {
     reviewId: string,
     data: UpdateReviewRequest,
   ): Promise<{ data: ReviewApiResponse<Review> }> =>
-    axiosInstanceAuth.put(`${REVIEW}/${reviewId}`, data),
+    axiosInstanceAuth.put(
+      `${REVIEW}/${reviewId}`,
+      toReviewFormData(data),
+      multipartConfig,
+    ),
 
   /**
    * Xóa đánh giá

@@ -3,4 +3,5 @@ export interface CreateReviewRequest {
   orderItemId: string;
   rating: number;
   content: string;
+  images?: File[];
 }
