@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from "react";
+import { HiOutlineXMark } from "react-icons/hi2";
 import { useConfirm } from "../../../components/Admin/ConfirmDialog";
 import { productApi } from "../../../repositories/product.repository";
 import { brandApi } from "../../../repositories/brand.repository";
@@ -17,6 +18,11 @@ interface Category {
   id: string;
   name: string;
 }
+
+const fieldClass =
+  "block w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm text-slate-800 shadow-none transition-colors focus:border-slate-400 focus:outline-none focus:ring-2 focus:ring-slate-900/10";
+
+const labelClass = "mb-1.5 block text-sm font-medium text-slate-700";
 
 const AddProduct: React.FC<AddProductProps> = ({ handleClose }) => {
   const [formData, setFormData] = useState({
@@ -84,88 +90,133 @@ const AddProduct: React.FC<AddProductProps> = ({ handleClose }) => {
   };
 
   return (
-    <div className="fixed inset-0 bg-gray-300 bg-opacity-75 flex justify-center items-center z-50 p-4">
-      <div className="bg-white p-8 rounded-2xl shadow-lg w-full max-w-2xl relative text-black max-h-[90vh] overflow-y-auto">
-        <button
-          type="button"
-          onClick={handleClose}
-          className="absolute top-2 right-2 text-gray-500 hover:text-gray-700 transition duration-300"
+    <div
+      className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/40 p-4"
+      role="presentation"
+      onMouseDown={(e) => {
+        if (e.target === e.currentTarget) handleClose();
+      }}
+    >
+      <div
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="add-product-title"
+        className="flex max-h-[min(92vh,820px)] w-full max-w-2xl min-h-0 flex-col overflow-hidden rounded-xl border border-slate-200 bg-white text-slate-900 shadow-xl"
+      >
+        <header className="flex shrink-0 items-start justify-between gap-3 border-b border-slate-200 px-4 py-3 sm:px-5">
+          <h2
+            id="add-product-title"
+            className="text-sm font-semibold text-slate-800"
+          >
+            Thêm sản phẩm
+          </h2>
+          <button
+            type="button"
+            onClick={handleClose}
+            className="rounded-md p-1 text-slate-500 hover:bg-slate-100 hover:text-slate-800"
+            aria-label="Đóng"
+          >
+            <HiOutlineXMark className="h-5 w-5" aria-hidden />
+          </button>
+        </header>
+
+        <form
+          className="min-h-0 flex-1 overflow-y-auto px-4 py-4 sm:px-5"
+          onSubmit={handleSubmit}
         >
-          &times;
-        </button>
-        <h2 className="text-2xl font-bold mb-8 text-center">Thêm Sản Phẩm</h2>
-        <form className="space-y-4" onSubmit={handleSubmit}>
-          <div className="mb-4">
-            <label className="block text-sm font-medium text-black">
-              Tên Sản Phẩm
-            </label>
-            <input
-              type="text"
-              name="name"
-              value={formData.name}
-              onChange={handleChange}
-              required
-              className="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
-            />
+          <div className="space-y-5">
+            <div>
+              <label className={labelClass} htmlFor="add-product-name">
+                Tên sản phẩm
+              </label>
+              <input
+                id="add-product-name"
+                type="text"
+                name="name"
+                value={formData.name}
+                onChange={handleChange}
+                required
+                className={fieldClass}
+              />
+            </div>
+            <div>
+              <label className={labelClass} htmlFor="add-product-description">
+                Mô tả
+              </label>
+              <textarea
+                id="add-product-description"
+                name="description"
+                value={formData.description}
+                onChange={handleChange}
+                required
+                rows={4}
+                className={`${fieldClass} resize-y`}
+              />
+            </div>
+            <div className="grid gap-3 sm:grid-cols-2">
+              <div>
+                <label className={labelClass} htmlFor="add-product-category">
+                  Danh mục
+                </label>
+                <select
+                  id="add-product-category"
+                  name="categoryId"
+                  value={formData.categoryId}
+                  onChange={handleChange}
+                  required
+                  className={fieldClass}
+                >
+                  <option value="">Chọn danh mục</option>
+                  {categories.map((cat) => (
+                    <option key={cat.id} value={cat.id}>
+                      {cat.name}
+                    </option>
+                  ))}
+                </select>
+              </div>
+              <div>
+                <label className={labelClass} htmlFor="add-product-brand">
+                  Thương hiệu
+                </label>
+                <select
+                  id="add-product-brand"
+                  name="brandId"
+                  value={formData.brandId}
+                  onChange={handleChange}
+                  required
+                  className={fieldClass}
+                >
+                  <option value="">Chọn thương hiệu</option>
+                  {brands.map((brand) => (
+                    <option key={brand.id} value={brand.id}>
+                      {brand.name}
+                    </option>
+                  ))}
+                </select>
+              </div>
+            </div>
+            {error && (
+              <p className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
+                {error}
+              </p>
+            )}
           </div>
-          <div className="mb-4">
-            <label className="block text-sm font-medium text-black">
-              Mô Tả
-            </label>
-            <textarea
-              name="description"
-              value={formData.description}
-              onChange={handleChange}
-              required
-              className="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
-            ></textarea>
-          </div>
-          <div className="mb-4">
-            <label className="block text-sm font-medium text-black">
-              Danh Mục
-            </label>
-            <select
-              name="categoryId"
-              value={formData.categoryId}
-              onChange={handleChange}
-              required
-              className="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
+
+          <div className="mt-5 flex justify-end gap-2 border-t border-slate-200 pt-4">
+            <button
+              type="button"
+              onClick={handleClose}
+              disabled={loading}
+              className="rounded-md border border-slate-300 bg-white px-3 py-1.5 text-sm text-slate-700 hover:bg-slate-50 disabled:opacity-60"
             >
-              <option value="">-- Chọn danh mục --</option>
-              {categories.map((cat) => (
-                <option key={cat.id} value={cat.id}>
-                  {cat.name}
-                </option>
-              ))}
-            </select>
-          </div>
-          <div className="mb-4">
-            <label className="block text-sm font-medium text-black">
-              Thương Hiệu
-            </label>
-            <select
-              name="brandId"
-              value={formData.brandId}
-              onChange={handleChange}
-              required
-              className="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
-            >
-              <option value="">-- Chọn thương hiệu --</option>
-              {brands.map((brand) => (
-                <option key={brand.id} value={brand.id}>
-                  {brand.name}
-                </option>
-              ))}
-            </select>
-          </div>
-          {error && <div className="text-red-500 text-sm">{error}</div>}
-          <div className="flex justify-end">
+              Hủy
+            </button>
             <button
               type="submit"
               disabled={loading}
-              className="bg-blue-500 text-white px-4 py-2 rounded-md hover:bg-blue-600 transition duration-300"
+              className="rounded-md border border-slate-900 bg-slate-900 px-3 py-1.5 text-sm text-white hover:bg-slate-800 disabled:opacity-60"
             >
-              {loading ? "Đang thêm..." : "Thêm"}
+              {loading ? "Đang lưu..." : "Thêm sản phẩm"}
             </button>
           </div>
         </form>

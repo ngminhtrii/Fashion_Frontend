@@ -200,6 +200,10 @@ export function normalizeOrderListApiRow(raw: unknown): Order {
     shippingAt: r.shippingAt != null ? String(r.shippingAt) : undefined,
     assignedAt: r.assignedAt != null ? String(r.assignedAt) : undefined,
     pickedUpAt: r.pickedUpAt != null ? String(r.pickedUpAt) : undefined,
+    pickupProofUrl:
+      r.pickupProofUrl != null ? String(r.pickupProofUrl) : undefined,
+    deliveryProofUrl:
+      r.deliveryProofUrl != null ? String(r.deliveryProofUrl) : undefined,
     deliveryFailedAt:
       r.deliveryFailedAt != null ? String(r.deliveryFailedAt) : undefined,
     deliveryFailReason:

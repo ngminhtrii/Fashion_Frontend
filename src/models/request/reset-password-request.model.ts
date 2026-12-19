@@ -1,5 +1,6 @@
 export interface ResetPasswordRequest {
-  resetToken: string;
+  email: string;
+  otp: string;
   password: string;
   confirmPassword: string;
 }

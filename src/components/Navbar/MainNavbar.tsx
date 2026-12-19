@@ -219,7 +219,7 @@ const MainNavbar = () => {
           </li>
           <li>
             <Link
-              to="/products?sort=rating"
+              to="/products?sort=best_selling"
               className="hover:text-blue-600 transition-colors font-medium"
               onMouseEnter={() => {
                 clearCloseMenuTimeout();

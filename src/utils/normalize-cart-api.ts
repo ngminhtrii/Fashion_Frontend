@@ -1,4 +1,6 @@
 import type { Cart, CartItem } from "../models/cart.model";
+import type { CartOrderPreviewResponse } from "../models/response/cart-order-preview-response.model";
+import { calcShippingFee } from "./shipping-fee";
 
 const toNumber = (value: unknown): number => {
   if (typeof value === "number" && !Number.isNaN(value)) return value;
@@ -103,4 +105,49 @@ export function extractCartFromApiResponse(payload: unknown): Cart | null {
   if (!payload || typeof payload !== "object") return null;
   const body = payload as RawRecord;
   return normalizeCartFromApi(body.cart ?? body.data ?? null);
+}
+
+/** Preview API returns `{ data: { subTotal, shippingFee, discount, total, coupon, items } }`. */
+export function extractOrderPreview(
+  payload: unknown,
+): CartOrderPreviewResponse | null {
+  if (!payload || typeof payload !== "object") return null;
+  const body = payload as RawRecord;
+  const raw = (body.data ?? body.preview) as RawRecord | null | undefined;
+  if (!raw || typeof raw !== "object") return null;
+
+  const items = Array.isArray(raw.items) ? (raw.items as RawRecord[]) : [];
+  const subTotal = toNumber(raw.subTotal);
+  const discount = toNumber(raw.discount);
+  const shippingFee =
+    raw.shippingFee == null ? calcShippingFee(subTotal) : toNumber(raw.shippingFee);
+  const totalQuantity = items.reduce(
+    (sum, item) => sum + toNumber(item.quantity),
+    0,
+  );
+  const coupon = raw.coupon as RawRecord | null | undefined;
+  const couponType = coupon?.type === "fixed" ? "fixed" : "percent";
+
+  return {
+    items: items.length,
+    itemsDetail: [],
+    totalQuantity,
+    subTotal,
+    discount,
+    shippingFee,
+    totalPrice: toNumber(raw.total ?? raw.totalPrice) || subTotal + shippingFee - discount,
+    couponApplied: Boolean(coupon && coupon.code),
+    couponDetail:
+      coupon && coupon.code
+        ? {
+            code: String(coupon.code),
+            type: couponType,
+            value: toNumber(coupon.value),
+            maxDiscount:
+              coupon.maxDiscount == null
+                ? undefined
+                : toNumber(coupon.maxDiscount),
+          }
+        : undefined,
+  };
 }

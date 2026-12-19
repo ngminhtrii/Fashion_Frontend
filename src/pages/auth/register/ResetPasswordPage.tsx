@@ -1,312 +1,294 @@
-import React, { useState, useEffect } from "react";
-import { useParams, useNavigate, Link } from "react-router-dom";
+import React, { useState } from "react";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 import { toast } from "react-hot-toast";
-import { useAuth } from "../../../hooks/useAuth";
-import { FiEye, FiEyeOff, FiLock, FiArrowLeft } from "react-icons/fi";
+import axios from "axios";
+import { FiArrowLeft, FiEye, FiEyeOff } from "react-icons/fi";
+import authService from "../../../repositories/auth.repository";
+import { PASSWORD_RESET_EMAIL_KEY } from "../forgotpassword/ForgotPasswordForm";
+
+const readApiMessage = (error: unknown, fallback: string) => {
+  if (axios.isAxiosError(error)) {
+    const data = error.response?.data as
+      | {
+          message?: string;
+          errors?: Array<{ message?: string; msg?: string; field?: string }>;
+        }
+      | undefined;
+    if (data?.message && data.message !== "Dữ liệu không hợp lệ") {
+      return data.message;
+    }
+    return (
+      data?.errors?.[0]?.message ||
+      data?.errors?.[0]?.msg ||
+      data?.message ||
+      fallback
+    );
+  }
+  if (error instanceof Error && error.message) return error.message;
+  return fallback;
+};
 
 const ResetPasswordPage: React.FC = () => {
-  const { token } = useParams<{ token: string }>();
   const navigate = useNavigate();
-  const { resetPassword } = useAuth();
+  const location = useLocation();
+  const stateEmail =
+    typeof (location.state as { email?: string } | null)?.email === "string"
+      ? (location.state as { email: string }).email
+      : "";
+  const storedEmail = sessionStorage.getItem(PASSWORD_RESET_EMAIL_KEY) || "";
 
-  const [formData, setFormData] = useState({
-    password: "",
-    confirmPassword: "",
-  });
+  const [email, setEmail] = useState(stateEmail || storedEmail);
+  const [otp, setOtp] = useState("");
+  const [password, setPassword] = useState("");
+  const [confirmPassword, setConfirmPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [loading, setLoading] = useState(false);
+  const [resending, setResending] = useState(false);
   const [errors, setErrors] = useState<Record<string, string>>({});
 
-  useEffect(() => {
-    if (!token) {
-      toast.error("Token không hợp lệ");
-      navigate("/login");
-    }
-  }, [token, navigate]);
-
-  const validatePassword = (password: string) => {
-    const minLength = 8;
-    const hasUpperCase = /[A-Z]/.test(password);
-    const hasLowerCase = /[a-z]/.test(password);
-    const hasNumbers = /\d/.test(password);
-    const hasSpecialChar = /[!@#$%^&*(),.?":{}|<>]/.test(password);
-
-    if (password.length < minLength) {
-      return "Mật khẩu phải có ít nhất 8 ký tự";
-    }
-    if (!hasUpperCase) {
-      return "Mật khẩu phải có ít nhất 1 chữ hoa";
-    }
-    if (!hasLowerCase) {
-      return "Mật khẩu phải có ít nhất 1 chữ thường";
-    }
-    if (!hasNumbers) {
-      return "Mật khẩu phải có ít nhất 1 số";
-    }
-    if (!hasSpecialChar) {
-      return "Mật khẩu phải có ít nhất 1 ký tự đặc biệt";
-    }
-    return "";
+  const clearError = (field: string) => {
+    if (!errors[field]) return;
+    setErrors((current) => ({ ...current, [field]: "" }));
   };
 
-  const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const { name, value } = e.target;
-    setFormData((prev) => ({
-      ...prev,
-      [name]: value,
-    }));
+  const validate = () => {
+    const next: Record<string, string> = {};
+    const trimmedEmail = email.trim();
 
-    // Clear errors when user starts typing
-    if (errors[name]) {
-      setErrors((prev) => ({
-        ...prev,
-        [name]: "",
-      }));
+    if (!trimmedEmail) {
+      next.email = "Vui lòng nhập email";
+    } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmedEmail)) {
+      next.email = "Email không hợp lệ";
     }
 
-    // Validate password confirmation in real-time
-    if (name === "confirmPassword" && formData.password && value) {
-      if (formData.password !== value) {
-        setErrors((prev) => ({
-          ...prev,
-          confirmPassword: "Mật khẩu xác nhận không khớp",
-        }));
-      } else {
-        setErrors((prev) => ({
-          ...prev,
-          confirmPassword: "",
-        }));
-      }
+    if (!otp.trim()) {
+      next.otp = "Vui lòng nhập mã OTP";
+    } else if (!/^\d{6}$/.test(otp.trim())) {
+      next.otp = "Mã OTP phải có đúng 6 chữ số";
     }
 
-    // If the password field changes, validate the confirmation field if it has a value
-    if (name === "password" && formData.confirmPassword) {
-      if (value !== formData.confirmPassword) {
-        setErrors((prev) => ({
-          ...prev,
-          confirmPassword: "Mật khẩu xác nhận không khớp",
-        }));
-      } else {
-        setErrors((prev) => ({
-          ...prev,
-          confirmPassword: "",
-        }));
-      }
+    if (!password) {
+      next.password = "Vui lòng nhập mật khẩu mới";
+    } else if (password.length < 8) {
+      next.password = "Mật khẩu phải có ít nhất 8 ký tự";
+    } else if (password.length > 100) {
+      next.password = "Mật khẩu tối đa 100 ký tự";
     }
+
+    if (!confirmPassword) {
+      next.confirmPassword = "Vui lòng xác nhận mật khẩu";
+    } else if (password !== confirmPassword) {
+      next.confirmPassword = "Mật khẩu xác nhận không khớp";
+    }
+
+    setErrors(next);
+    return Object.keys(next).length === 0;
   };
 
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-
-    // Kiểm tra cơ bản ở client
-    const newErrors: Record<string, string> = {};
-
-    // Password validation
-    if (!formData.password) {
-      newErrors.password = "Vui lòng nhập mật khẩu mới";
-    } else {
-      const passwordError = validatePassword(formData.password);
-      if (passwordError) {
-        newErrors.password = passwordError;
-      }
-    }
-
-    // Confirmation validation
-    if (!formData.confirmPassword) {
-      newErrors.confirmPassword = "Vui lòng xác nhận mật khẩu";
-    } else if (formData.password !== formData.confirmPassword) {
-      // Ensure exact string comparison
-      newErrors.confirmPassword = "Mật khẩu xác nhận không khớp";
-    }
-
-    if (Object.keys(newErrors).length > 0) {
-      setErrors(newErrors);
-      return;
-    }
-
-    if (!token) {
-      toast.error("Token không hợp lệ");
-      return;
-    }
+  const handleSubmit = async (event: React.FormEvent) => {
+    event.preventDefault();
+    if (!validate()) return;
 
     setLoading(true);
     try {
-      // Trim passwords to ensure no whitespace issues
-      const trimmedPassword = formData.password.trim();
-      const trimmedConfirmPassword = formData.confirmPassword.trim();
-
-      // Pass both password and confirmPassword to the resetPassword function
-      await resetPassword(token, trimmedPassword, trimmedConfirmPassword);
-      toast.success("Đặt lại mật khẩu thành công!");
-
-      // Chuyển hướng sau khi đặt lại mật khẩu thành công
-      setTimeout(() => {
-        navigate("/login");
-      }, 2000);
-    } catch (error: any) {
-
-      // Xử lý thông báo lỗi chi tiết từ backend
-      let errorMessage = "Đặt lại mật khẩu thất bại";
-
-      if (
-        error.response?.data?.errors &&
-        error.response.data.errors.length > 0
-      ) {
-        // Nếu là lỗi validation từ validator của backend
-        errorMessage = error.response.data.errors[0].msg;
-
-        // Chỉ xử lý lỗi mật khẩu không khớp để hiển thị trên form
-        if (errorMessage.includes("không khớp")) {
-          setErrors({
-            confirmPassword: errorMessage,
-          });
-          // Không show toast cho lỗi này vì đã hiển thị trên form
-          return;
-        }
-      } else if (error.response?.data?.message) {
-        // Nếu là lỗi khác từ API
-        errorMessage = error.response.data.message;
-      } else if (error.message) {
-        errorMessage = error.message;
+      const response = await authService.resetPassword({
+        email: email.trim(),
+        otp: otp.trim(),
+        password,
+        confirmPassword,
+      });
+      sessionStorage.removeItem(PASSWORD_RESET_EMAIL_KEY);
+      toast.success(response.data.message || "Đặt lại mật khẩu thành công");
+      navigate("/login");
+    } catch (error: unknown) {
+      const message = readApiMessage(error, "Đặt lại mật khẩu thất bại");
+      if (message.toLowerCase().includes("otp")) {
+        setErrors((current) => ({ ...current, otp: message }));
+      } else if (message.toLowerCase().includes("email")) {
+        setErrors((current) => ({ ...current, email: message }));
+      } else if (message.toLowerCase().includes("mật khẩu")) {
+        setErrors((current) => ({ ...current, password: message }));
       }
-
-      // Chỉ hiển thị toast, không hiển thị trên form nữa
-      toast.error(errorMessage);
+      toast.error(message);
     } finally {
       setLoading(false);
     }
   };
 
+  const handleResend = async () => {
+    const trimmedEmail = email.trim();
+    if (!trimmedEmail || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmedEmail)) {
+      setErrors((current) => ({
+        ...current,
+        email: "Vui lòng nhập email hợp lệ để gửi lại mã",
+      }));
+      return;
+    }
+
+    setResending(true);
+    try {
+      const response = await authService.forgotPassword({
+        email: trimmedEmail,
+      });
+      sessionStorage.setItem(PASSWORD_RESET_EMAIL_KEY, trimmedEmail);
+      toast.success(
+        response.data.message || "Mã OTP mới đã được gửi đến email",
+      );
+    } catch (error: unknown) {
+      const message = readApiMessage(error, "Không gửi lại được mã OTP");
+      if (message.toLowerCase().includes("email")) {
+        setErrors((current) => ({ ...current, email: message }));
+      }
+      toast.error(message);
+    } finally {
+      setResending(false);
+    }
+  };
+
   return (
-    <div className="min-h-screen bg-gray-50 flex flex-col justify-center py-12 sm:px-6 lg:px-8 font-sans">
-      <div className="sm:mx-auto sm:w-full sm:max-w-md">
-        <div className="flex justify-center">
-          <FiLock className="text-4xl text-gray-600" />
-        </div>
-        <h2 className="mt-6 text-center text-3xl font-extrabold text-gray-900 tracking-tight">
-          Đặt lại mật khẩu
-        </h2>
-        <p className="mt-2 text-center text-sm text-gray-600 leading-relaxed">
-          Vui lòng nhập mật khẩu mới cho tài khoản của bạn
+    <div className="min-h-screen bg-white flex items-center justify-center px-4 py-10">
+      <div className="w-full max-w-md">
+        <h2 className="text-2xl mb-2 text-center">ĐẶT LẠI MẬT KHẨU</h2>
+        <p className="text-sm text-gray-500 text-center mb-6">
+          Nhập mã OTP trong email và mật khẩu mới. Mã có hiệu lực 15 phút.
         </p>
-      </div>
 
-      <div className="mt-8 sm:mx-auto sm:w-full sm:max-w-md">
-        <div className="bg-white py-8 px-4 shadow sm:rounded-lg sm:px-10">
-          <form className="space-y-6" onSubmit={handleSubmit}>
-            {/* New Password */}
-            <div>
-              <label
-                htmlFor="password"
-                className="block text-sm font-medium text-gray-700"
-              >
-                Mật khẩu mới
-              </label>
-              <div className="mt-1 relative">
-                <input
-                  id="password"
-                  name="password"
-                  type={showPassword ? "text" : "password"}
-                  value={formData.password}
-                  onChange={handleInputChange}
-                  className={`appearance-none block w-full px-3 py-2 border ${
-                    errors.password ? "border-red-300" : "border-gray-300"
-                  } rounded-md placeholder-gray-400 focus:outline-none focus:ring-gray-500 focus:border-gray-500 sm:text-sm`}
-                  placeholder="Nhập mật khẩu mới"
-                />
-                <button
-                  type="button"
-                  className="absolute inset-y-0 right-0 pr-3 flex items-center"
-                  onClick={() => setShowPassword(!showPassword)}
-                >
-                  {showPassword ? (
-                    <FiEyeOff className="h-5 w-5 text-gray-400" />
-                  ) : (
-                    <FiEye className="h-5 w-5 text-gray-400" />
-                  )}
-                </button>
-              </div>
-              {errors.password && (
-                <p className="mt-2 text-sm text-red-600">{errors.password}</p>
-              )}
-            </div>
+        <form className="space-y-4" onSubmit={handleSubmit}>
+          <div>
+            <label className="block text-left mb-1 text-base text-gray-500 font-light pl-2">
+              Email
+            </label>
+            <input
+              type="email"
+              className={`border ${
+                errors.email ? "border-red-500" : "border-black"
+              } rounded-md p-2 w-full`}
+              value={email}
+              onChange={(event) => {
+                setEmail(event.target.value);
+                clearError("email");
+              }}
+              disabled={loading}
+            />
+            {errors.email ? (
+              <p className="text-red-500 text-sm mt-1">{errors.email}</p>
+            ) : null}
+          </div>
 
-            {/* Confirm Password */}
-            <div>
-              <label
-                htmlFor="confirmPassword"
-                className="block text-sm font-medium text-gray-700"
-              >
-                Xác nhận mật khẩu
-              </label>
-              <div className="mt-1 relative">
-                <input
-                  id="confirmPassword"
-                  name="confirmPassword"
-                  type={showConfirmPassword ? "text" : "password"}
-                  value={formData.confirmPassword}
-                  onChange={handleInputChange}
-                  className={`appearance-none block w-full px-3 py-2 border ${
-                    errors.confirmPassword
-                      ? "border-red-300"
-                      : "border-gray-300"
-                  } rounded-md placeholder-gray-400 focus:outline-none focus:ring-gray-500 focus:border-gray-500 sm:text-sm`}
-                  placeholder="Nhập lại mật khẩu mới"
-                />
-                <button
-                  type="button"
-                  className="absolute inset-y-0 right-0 pr-3 flex items-center"
-                  onClick={() => setShowConfirmPassword(!showConfirmPassword)}
-                >
-                  {showConfirmPassword ? (
-                    <FiEyeOff className="h-5 w-5 text-gray-400" />
-                  ) : (
-                    <FiEye className="h-5 w-5 text-gray-400" />
-                  )}
-                </button>
-              </div>
-              {errors.confirmPassword && (
-                <p className="mt-2 text-sm text-red-600">
-                  {errors.confirmPassword}
-                </p>
-              )}
-            </div>
+          <div>
+            <label className="block text-left mb-1 text-base text-gray-500 font-light pl-2">
+              Mã OTP
+            </label>
+            <input
+              inputMode="numeric"
+              autoComplete="one-time-code"
+              className={`border ${
+                errors.otp ? "border-red-500" : "border-black"
+              } rounded-md p-2 w-full tracking-[0.3em]`}
+              value={otp}
+              placeholder="6 chữ số"
+              onChange={(event) => {
+                const value = event.target.value.replace(/\D/g, "").slice(0, 6);
+                setOtp(value);
+                clearError("otp");
+              }}
+              disabled={loading}
+            />
+            {errors.otp ? (
+              <p className="text-red-500 text-sm mt-1">{errors.otp}</p>
+            ) : null}
+          </div>
 
-            {/* Password Requirements */}
-            <div className="text-xs text-gray-600 bg-gray-50 p-3 rounded-md">
-              <p className="font-medium mb-1">Mật khẩu phải chứa:</p>
-              <ul className="space-y-1 list-disc list-inside">
-                <li>Ít nhất 8 ký tự</li>
-                <li>Ít nhất 1 chữ hoa</li>
-                <li>Ít nhất 1 chữ thường</li>
-                <li>Ít nhất 1 số</li>
-                <li>Ít nhất 1 ký tự đặc biệt</li>
-              </ul>
-            </div>
-
-            {/* Submit Button */}
-            <div>
-              <button
-                type="submit"
+          <div>
+            <label className="block text-left mb-1 text-base text-gray-500 font-light pl-2">
+              Mật khẩu mới
+            </label>
+            <div className="relative">
+              <input
+                type={showPassword ? "text" : "password"}
+                className={`border ${
+                  errors.password ? "border-red-500" : "border-black"
+                } rounded-md p-2 pr-16 w-full`}
+                value={password}
+                onChange={(event) => {
+                  setPassword(event.target.value);
+                  clearError("password");
+                }}
                 disabled={loading}
-                className="group relative w-full flex justify-center py-2 px-4 border border-transparent text-sm font-medium rounded-md text-white bg-gray-600 hover:bg-gray-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-gray-500 disabled:opacity-50 disabled:cursor-not-allowed"
+              />
+              <button
+                type="button"
+                className="absolute inset-y-0 right-3 text-sm text-gray-500"
+                onClick={() => setShowPassword((current) => !current)}
               >
-                {loading ? "Đang đặt lại..." : "Đặt lại mật khẩu"}
+                {showPassword ? <FiEyeOff /> : <FiEye />}
               </button>
             </div>
-          </form>
-
-          {/* Back to login */}
-          <div className="mt-6">
-            <Link
-              to="/login"
-              className="flex items-center justify-center space-x-2 text-sm text-gray-600 hover:text-gray-500"
-            >
-              <FiArrowLeft />
-              <span>Quay lại đăng nhập</span>
-            </Link>
+            {errors.password ? (
+              <p className="text-red-500 text-sm mt-1">{errors.password}</p>
+            ) : (
+              <p className="text-xs text-gray-500 mt-1">Ít nhất 8 ký tự</p>
+            )}
           </div>
+
+          <div>
+            <label className="block text-left mb-1 text-base text-gray-500 font-light pl-2">
+              Xác nhận mật khẩu
+            </label>
+            <div className="relative">
+              <input
+                type={showConfirmPassword ? "text" : "password"}
+                className={`border ${
+                  errors.confirmPassword ? "border-red-500" : "border-black"
+                } rounded-md p-2 pr-16 w-full`}
+                value={confirmPassword}
+                onChange={(event) => {
+                  setConfirmPassword(event.target.value);
+                  clearError("confirmPassword");
+                }}
+                disabled={loading}
+              />
+              <button
+                type="button"
+                className="absolute inset-y-0 right-3 text-sm text-gray-500"
+                onClick={() => setShowConfirmPassword((current) => !current)}
+              >
+                {showConfirmPassword ? <FiEyeOff /> : <FiEye />}
+              </button>
+            </div>
+            {errors.confirmPassword ? (
+              <p className="text-red-500 text-sm mt-1">
+                {errors.confirmPassword}
+              </p>
+            ) : null}
+          </div>
+
+          <button
+            type="submit"
+            disabled={loading || resending}
+            className="bg-black text-white px-4 py-2 rounded-md w-full disabled:opacity-50"
+          >
+            {loading ? "Đang đặt lại..." : "Đặt lại mật khẩu"}
+          </button>
+        </form>
+
+        <div className="mt-4 flex items-center justify-between text-sm">
+          <button
+            type="button"
+            className="text-gray-700 underline-offset-2 hover:underline disabled:opacity-50"
+            onClick={() => void handleResend()}
+            disabled={loading || resending}
+          >
+            {resending ? "Đang gửi lại..." : "Gửi lại mã OTP"}
+          </button>
+          <Link
+            to="/login"
+            className="inline-flex items-center gap-1 text-gray-700 hover:text-black"
+          >
+            <FiArrowLeft />
+            Đăng nhập
+          </Link>
         </div>
       </div>
     </div>

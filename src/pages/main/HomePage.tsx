@@ -11,7 +11,9 @@ import OptimizedBannerImg from "../../components/media/OptimizedBannerImg";
 const mapSortToApi = (sort: string): string => {
   if (sort === "price-asc") return "price_asc";
   if (sort === "price-desc") return "price_desc";
-  if (sort === "popular" || sort === "rating") return "rating";
+  if (sort === "popular" || sort === "best_selling" || sort === "best-selling")
+    return "best_selling";
+  if (sort === "rating") return "rating";
   if (sort === "newest") return "newest";
   return "newest";
 };
@@ -36,7 +38,10 @@ const ProductListPage: React.FC = () => {
     .trim()
     .toLowerCase();
   const sortParam = searchParams.get("sort") || "newest";
-  const sort = sortParam === "popular" ? "rating" : sortParam;
+  const sort =
+    sortParam === "popular" || sortParam === "best-selling"
+      ? "best_selling"
+      : sortParam;
   const page = Number(searchParams.get("page") || "1");
   const limit = 12;
 
@@ -49,7 +54,9 @@ const ProductListPage: React.FC = () => {
     if (categorySlug && category) {
       return category.name;
     }
-    if (sort === "rating") return "Hàng bán chạy";
+    if (sort === "best_selling" || sort === "best-selling")
+      return "Hàng bán chạy";
+    if (sort === "rating") return "Đánh giá cao";
     if (sort === "newest") return "Hàng mới";
     return "Tất cả sản phẩm";
   }, [categorySlug, category, sort]);
@@ -215,13 +222,17 @@ const ProductListPage: React.FC = () => {
             <h1 className="text-3xl md:text-5xl font-black tracking-tight text-blue-900 leading-none">
               {displayTitle}
             </h1>
-            {sort === "rating" ? (
+            {sort === "best_selling" || sort === "best-selling" ? (
               <p className="text-lg md:text-2xl font-semibold text-blue-700 mt-3 tracking-[0.08em]">
                 BEST SELLERS
               </p>
             ) : sort === "newest" ? (
               <p className="text-lg md:text-2xl font-semibold text-blue-700 mt-3 tracking-[0.08em]">
                 NEW ARRIVALS
+              </p>
+            ) : sort === "rating" ? (
+              <p className="text-lg md:text-2xl font-semibold text-blue-700 mt-3 tracking-[0.08em]">
+                TOP RATED
               </p>
             ) : null}
           </div>
@@ -241,6 +252,7 @@ const ProductListPage: React.FC = () => {
             className="border border-gray-300 rounded-lg px-3.5 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-200"
           >
             <option value="newest">Mới nhất</option>
+            <option value="best_selling">Bán chạy</option>
             <option value="price-asc">Giá thấp đến cao</option>
             <option value="price-desc">Giá cao đến thấp</option>
             <option value="rating">Đánh giá cao</option>

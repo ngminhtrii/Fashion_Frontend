@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useMemo } from "react";
-import { HiOutlineInbox } from "react-icons/hi2";
+import { HiOutlineInbox, HiOutlineXMark } from "react-icons/hi2";
 import { IoIosSearch } from "react-icons/io";
 import { useConfirm } from "../../../components/Admin/ConfirmDialog";
 import { sizeApi } from "../../../repositories/size.repository";
@@ -55,89 +55,117 @@ const EditSizeModal: React.FC<{
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4 backdrop-blur-[1px]">
-      <div className="relative w-full max-w-md rounded-2xl border border-slate-200 bg-white p-6 shadow-xl sm:p-8">
-        <button
-          type="button"
-          onClick={onClose}
-          className="absolute right-3 top-3 cursor-pointer rounded-lg p-1.5 text-slate-500 transition-colors duration-200 hover:bg-slate-100 hover:text-slate-800 focus:outline-none focus-visible:ring-2 focus-visible:ring-slate-400"
-          aria-label="Đóng"
-        >
-          ×
-        </button>
-        <h2 className="mb-6 text-center text-xl font-bold tracking-tight text-slate-900">
-          Cập nhật kích thước
-        </h2>
-        <form onSubmit={handleSubmit} className="space-y-4">
-          <div>
-            <label
-              htmlFor="edit-size-type"
-              className="block text-sm font-medium text-slate-700"
+    <div
+      className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/40 p-4"
+      role="presentation"
+      onMouseDown={(e) => {
+        if (e.target === e.currentTarget) onClose();
+      }}
+    >
+      <div
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="edit-size-title"
+        className="flex max-h-[min(92vh,820px)] w-full max-w-lg min-h-0 flex-col overflow-hidden rounded-xl border border-slate-200 bg-white text-slate-900 shadow-xl"
+      >
+        <header className="flex shrink-0 items-start justify-between gap-3 border-b border-slate-200 px-4 py-3 sm:px-5">
+          <div className="min-w-0">
+            <h2
+              id="edit-size-title"
+              className="text-sm font-semibold text-slate-800"
             >
-              Loại sản phẩm
-            </label>
-            <input
-              id="edit-size-type"
-              type="text"
-              value={sizeType}
-              onChange={(e) => setSizeType(e.target.value)}
-              placeholder="VD: Áo, Quần"
-              className="mt-2 block w-full rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm text-slate-900 shadow-sm transition-colors duration-200 focus:border-slate-300 focus:outline-none focus:ring-2 focus:ring-slate-900/10"
-              required
-            />
-            <p className="mt-1.5 text-xs leading-relaxed text-slate-500">
-              Trùng chuỗi loại của danh mục, ví dụ Áo hoặc Quần.
+              Cập nhật kích thước
+            </h2>
+            <p className="mt-0.5 truncate text-sm text-slate-500">
+              {size.value}
             </p>
           </div>
-          <div>
-            <label
-              htmlFor="edit-size-value"
-              className="block text-sm font-medium text-slate-700"
-            >
-              Giá trị size (số)
-            </label>
-            <input
-              id="edit-size-value"
-              type="number"
-              step="0.5"
-              value={value}
-              onChange={(e) => setValue(Number(e.target.value))}
-              className="mt-2 block w-full rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm text-slate-900 shadow-sm transition-colors duration-200 focus:border-slate-300 focus:outline-none focus:ring-2 focus:ring-slate-900/10"
-              required
-            />
+          <button
+            type="button"
+            onClick={onClose}
+            className="rounded-md p-1 text-slate-500 hover:bg-slate-100 hover:text-slate-800"
+            aria-label="Đóng"
+          >
+            <HiOutlineXMark className="h-5 w-5" aria-hidden />
+          </button>
+        </header>
+        <form
+          onSubmit={handleSubmit}
+          className="min-h-0 flex-1 overflow-y-auto px-4 py-4 sm:px-5"
+        >
+          <div className="space-y-5">
+            <div>
+              <label
+                htmlFor="edit-size-type"
+                className="mb-1.5 block text-sm font-medium text-slate-700"
+              >
+                Loại sản phẩm
+              </label>
+              <input
+                id="edit-size-type"
+                type="text"
+                value={sizeType}
+                onChange={(e) => setSizeType(e.target.value)}
+                placeholder="VD: Áo, Quần"
+                className="block w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm text-slate-800 shadow-none transition-colors focus:border-slate-400 focus:outline-none focus:ring-2 focus:ring-slate-900/10"
+                required
+              />
+            </div>
+            <div>
+              <label
+                htmlFor="edit-size-value"
+                className="mb-1.5 block text-sm font-medium text-slate-700"
+              >
+                Giá trị size
+              </label>
+              <input
+                id="edit-size-value"
+                type="number"
+                step="0.5"
+                value={value}
+                onChange={(e) => setValue(Number(e.target.value))}
+                className="block w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm text-slate-800 shadow-none transition-colors focus:border-slate-400 focus:outline-none focus:ring-2 focus:ring-slate-900/10"
+                required
+              />
+            </div>
+            <div>
+              <label
+                htmlFor="edit-size-desc"
+                className="mb-1.5 block text-sm font-medium text-slate-700"
+              >
+                Mô tả
+              </label>
+              <input
+                id="edit-size-desc"
+                type="text"
+                value={description}
+                onChange={(e) => setDescription(e.target.value)}
+                placeholder="VD: M – Ngực 92-96cm, Eo 74-78cm"
+                className="block w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm text-slate-800 shadow-none transition-colors focus:border-slate-400 focus:outline-none focus:ring-2 focus:ring-slate-900/10"
+                required
+              />
+            </div>
+            {error ? (
+              <p className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
+                {error}
+              </p>
+            ) : null}
           </div>
-          <div>
-            <label
-              htmlFor="edit-size-desc"
-              className="block text-sm font-medium text-slate-700"
-            >
-              Mô tả đầy đủ
-            </label>
-            <input
-              id="edit-size-desc"
-              type="text"
-              value={description}
-              onChange={(e) => setDescription(e.target.value)}
-              placeholder="VD: M – Ngực 92-96cm, Eo 74-78cm"
-              className="mt-2 block w-full rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 shadow-sm transition-colors duration-200 focus:border-slate-300 focus:outline-none focus:ring-2 focus:ring-slate-900/10"
-              required
-            />
-          </div>
-          {error && <div className="text-sm text-red-600">{error}</div>}
-          <div className="flex flex-wrap justify-end gap-3 pt-2">
+          <div className="mt-5 flex justify-end gap-2 border-t border-slate-200 pt-4">
             <button
               type="button"
               onClick={onClose}
-              className="cursor-pointer rounded-xl border border-slate-200 bg-white px-5 py-2.5 text-sm font-medium text-slate-700 transition-colors duration-200 hover:bg-slate-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-slate-400"
+              disabled={loading}
+              className="rounded-md border border-slate-300 bg-white px-3 py-1.5 text-sm text-slate-700 hover:bg-slate-50 disabled:opacity-60"
             >
               Hủy
             </button>
             <button
               type="submit"
               disabled={loading}
-              className="cursor-pointer rounded-xl border border-slate-800/80 bg-slate-900 px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition-colors duration-200 hover:bg-slate-800 focus:outline-none focus-visible:ring-2 focus-visible:ring-slate-900 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60"
+              className="rounded-md border border-slate-900 bg-slate-900 px-3 py-1.5 text-sm text-white hover:bg-slate-800 disabled:opacity-60"
             >
-              {loading ? "Đang cập nhật..." : "Cập nhật"}
+              {loading ? "Đang lưu..." : "Lưu thay đổi"}
             </button>
           </div>
         </form>
@@ -382,7 +410,7 @@ const SizePage: React.FC = () => {
                           !showDeleted
                             ? [
                                 {
-                                  label: "Sửa",
+                                  label: "Cập nhật",
                                   onClick: () => setEditingSize(size),
                                 },
                                 {

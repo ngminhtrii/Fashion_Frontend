@@ -37,6 +37,8 @@ export type ShipperDeliveryOrder = {
   itemCount: number;
   codAmount: number;
   note?: string;
+  pickupProofUrl?: string;
+  deliveryProofUrl?: string;
   deliveryFailReason?: string;
   shipperName?: string;
   items: Array<{
@@ -69,6 +71,8 @@ export function mapOrderToShipperDelivery(order: Order): ShipperDeliveryOrder {
     itemCount: order.orderItems.reduce((sum, i) => sum + i.quantity, 0),
     codAmount: isCod ? Number(order.totalAfterDiscountAndShipping ?? 0) : 0,
     note: order.note || undefined,
+    pickupProofUrl: order.pickupProofUrl,
+    deliveryProofUrl: order.deliveryProofUrl,
     deliveryFailReason: order.deliveryFailReason,
     shipperName: order.shipper?.name,
     items: order.orderItems.map((item) => ({

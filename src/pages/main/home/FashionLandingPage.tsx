@@ -21,7 +21,6 @@ import type { Coupon } from "../../../models/coupon.model";
 import type { HomepageSettings } from "../../../models/homepage-settings.model";
 import { homepageSettingsApi } from "../../../repositories/homepage-settings.repository";
 import OptimizedBannerImg from "../../../components/media/OptimizedBannerImg";
-import AiRecommendationsSection from "../../../components/ai/AiRecommendationsSection";
 import { blogPublicApi } from "../../../repositories/blog.repository";
 import type { BlogNewsCard } from "../../../models/blog.model";
 
@@ -184,8 +183,11 @@ const FashionLandingPage: React.FC = () => {
         const [newRes, bestRes, featuredRes, couponsRes, statsRes] =
           await Promise.all([
             productPublicService.getProducts({ limit: 10, sort: "newest" }),
-            productPublicService.getProducts({ limit: 10, sort: "rating" }),
-            productPublicService.getProducts({ limit: 6, sort: "newest" }),
+            productPublicService.getProducts({
+              limit: 10,
+              sort: "best_selling",
+            }),
+            productPublicService.getProducts({ limit: 6, sort: "rating" }),
             publicCouponService
               .getPublicCoupons({ page: 1, limit: 6 })
               .catch(() => ({
@@ -407,7 +409,7 @@ const FashionLandingPage: React.FC = () => {
             </h2>
           </div>
           <Link
-            to="/products?sort=rating"
+            to="/products?sort=best_selling"
             className="text-sm font-semibold text-stone-700 inline-flex items-center gap-1 transition-colors duration-200 hover:text-stone-950 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-stone-900 rounded-full px-3 py-1.5"
           >
             Xem tất cả <FiChevronRight />
@@ -424,13 +426,7 @@ const FashionLandingPage: React.FC = () => {
         )}
       </section>
 
-      <section className="container mx-auto px-4 md:px-6 py-10 md:py-12 border-t border-stone-200/80">
-        <AiRecommendationsSection
-          limit={8}
-          // title="Gợi ý dành cho bạn"
-          subtitle="Trợ lý AI chọn sản phẩm phù hợp với gu của bạn"
-        />
-      </section>
+      {/* Tạm ẩn gợi ý AI (AiRecommendationsSection) */}
 
       <section className="bg-gradient-to-b from-stone-100/70 to-stone-50 py-12 md:py-14">
         <div className="container mx-auto px-4 md:px-6">

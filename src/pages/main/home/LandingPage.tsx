@@ -381,7 +381,7 @@ const LandingPage: React.FC = () => {
       <section className="container mx-auto px-4 py-16 bg-white">
         <SectionTitle
           title={fashionHomeMockData.sections.bestSellers}
-          linkTo="/products?sort=popular"
+            linkTo="/products?sort=best_selling"
           linkText={fashionHomeMockData.sections.viewAll}
         />
         <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-4 md:gap-6">

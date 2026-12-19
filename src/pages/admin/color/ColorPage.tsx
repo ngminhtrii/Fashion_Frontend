@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useMemo } from "react";
-import { HiOutlineInbox } from "react-icons/hi2";
+import { HiOutlineInbox, HiOutlineXMark } from "react-icons/hi2";
 import { IoIosSearch } from "react-icons/io";
 import { useConfirm } from "../../../components/Admin/ConfirmDialog";
 import { colorApi } from "../../../repositories/color.repository";
@@ -91,115 +91,162 @@ const EditColorModal: React.FC<{
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4 backdrop-blur-[1px]">
-      <div className="relative w-full max-w-md rounded-2xl border border-slate-200 bg-white p-6 shadow-xl sm:p-8">
-        <button
-          type="button"
-          onClick={onClose}
-          className="absolute right-3 top-3 rounded-lg p-1.5 text-slate-500 transition-colors duration-200 hover:bg-slate-100 hover:text-slate-800 focus:outline-none focus-visible:ring-2 focus-visible:ring-slate-400 cursor-pointer"
-          aria-label="Đóng"
-        >
-          ×
-        </button>
-        <h2 className="mb-6 text-center text-xl font-bold text-slate-900">
-          Cập nhật màu
-        </h2>
-        <form onSubmit={handleSubmit}>
-          <div className="mb-4">
-            <label className="block text-sm font-semibold text-slate-700">
-              Tên màu
-            </label>
-            <input
-              type="text"
-              value={name}
-              onChange={(e) => setName(e.target.value)}
-              placeholder="Nhập tên màu"
-              className="mt-2 block w-full rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm text-slate-900 shadow-sm transition-colors focus:border-slate-300 focus:outline-none focus:ring-2 focus:ring-slate-900/10"
-              required
-            />
-          </div>
-          <div className="mb-4">
-            <label className="block text-sm font-semibold text-slate-700">
-              Loại màu
-            </label>
-            <select
-              value={type}
-              onChange={(e) => setType(e.target.value as "solid" | "half")}
-              className="mt-2 block w-full rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm text-slate-900 shadow-sm focus:border-slate-300 focus:outline-none focus:ring-2 focus:ring-slate-900/10"
+    <div
+      className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/40 p-4"
+      role="presentation"
+      onMouseDown={(e) => {
+        if (e.target === e.currentTarget) onClose();
+      }}
+    >
+      <div
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="edit-color-title"
+        className="flex max-h-[min(92vh,820px)] w-full max-w-lg min-h-0 flex-col overflow-hidden rounded-xl border border-slate-200 bg-white text-slate-900 shadow-xl"
+      >
+        <header className="flex shrink-0 items-start justify-between gap-3 border-b border-slate-200 px-4 py-3 sm:px-5">
+          <div className="min-w-0">
+            <h2
+              id="edit-color-title"
+              className="text-sm font-semibold text-slate-800"
             >
-              <option value="solid">Solid</option>
-              <option value="half">Half</option>
-            </select>
+              Cập nhật màu
+            </h2>
+            <p className="mt-0.5 truncate text-sm text-slate-500">{color.name}</p>
           </div>
-          {type === "solid" ? (
-            <div className="mb-4">
-              <label className="block text-sm font-semibold text-slate-700">
-                Mã màu (HEX)
+          <button
+            type="button"
+            onClick={onClose}
+            className="rounded-md p-1 text-slate-500 hover:bg-slate-100 hover:text-slate-800"
+            aria-label="Đóng"
+          >
+            <HiOutlineXMark className="h-5 w-5" aria-hidden />
+          </button>
+        </header>
+        <form
+          onSubmit={handleSubmit}
+          className="min-h-0 flex-1 overflow-y-auto px-4 py-4 sm:px-5"
+        >
+          <div className="space-y-5">
+            <div>
+              <label
+                className="mb-1.5 block text-sm font-medium text-slate-700"
+                htmlFor="edit-color-name"
+              >
+                Tên màu
               </label>
-              <div className="mt-2 flex items-center gap-2">
-                <input
-                  type="color"
-                  value={code}
-                  onChange={(e) => setCode(e.target.value)}
-                  className="h-10 w-16 cursor-pointer rounded-lg border border-slate-200"
-                  required
-                />
-                <span className="text-sm text-slate-600">{code}</span>
-              </div>
+              <input
+                id="edit-color-name"
+                type="text"
+                value={name}
+                onChange={(e) => setName(e.target.value)}
+                className="block w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm text-slate-800 shadow-none transition-colors focus:border-slate-400 focus:outline-none focus:ring-2 focus:ring-slate-900/10"
+                required
+              />
             </div>
-          ) : (
-            <div className="mb-4 flex flex-wrap gap-4">
+            <div>
+              <label
+                className="mb-1.5 block text-sm font-medium text-slate-700"
+                htmlFor="edit-color-type"
+              >
+                Loại màu
+              </label>
+              <select
+                id="edit-color-type"
+                value={type}
+                onChange={(e) => setType(e.target.value as "solid" | "half")}
+                className="block w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm text-slate-800 shadow-none transition-colors focus:border-slate-400 focus:outline-none focus:ring-2 focus:ring-slate-900/10"
+              >
+                <option value="solid">Solid</option>
+                <option value="half">Half</option>
+              </select>
+            </div>
+            {type === "solid" ? (
               <div>
-                <label className="block text-sm font-semibold text-slate-700">
-                  Màu 1 (HEX)
+                <label
+                  className="mb-1.5 block text-sm font-medium text-slate-700"
+                  htmlFor="edit-color-code"
+                >
+                  Mã màu
                 </label>
-                <div className="mt-2 flex items-center gap-2">
+                <div className="flex items-center gap-3">
                   <input
+                    id="edit-color-code"
                     type="color"
-                    value={color1}
-                    onChange={(e) => setColor1(e.target.value)}
-                    className="h-10 w-16 cursor-pointer rounded-lg border border-slate-200"
+                    value={code}
+                    onChange={(e) => setCode(e.target.value)}
+                    className="h-9 w-12 cursor-pointer rounded-md border border-slate-200 bg-white p-1"
                     required
                   />
-                  <span className="text-sm text-slate-600">{color1}</span>
+                  <span className="text-sm text-slate-600">{code}</span>
                 </div>
               </div>
-              <div>
-                <label className="block text-sm font-semibold text-slate-700">
-                  Màu 2 (HEX)
-                </label>
-                <div className="mt-2 flex items-center gap-2">
-                  <input
-                    type="color"
-                    value={color2}
-                    onChange={(e) => setColor2(e.target.value)}
-                    className="h-10 w-16 cursor-pointer rounded-lg border border-slate-200"
-                    required
-                  />
-                  <span className="text-sm text-slate-600">{color2}</span>
+            ) : (
+              <div className="grid gap-3 sm:grid-cols-2">
+                <div>
+                  <label
+                    className="mb-1.5 block text-sm font-medium text-slate-700"
+                    htmlFor="edit-color-1"
+                  >
+                    Màu 1
+                  </label>
+                  <div className="flex items-center gap-3">
+                    <input
+                      id="edit-color-1"
+                      type="color"
+                      value={color1}
+                      onChange={(e) => setColor1(e.target.value)}
+                      className="h-9 w-12 cursor-pointer rounded-md border border-slate-200 bg-white p-1"
+                      required
+                    />
+                    <span className="text-sm text-slate-600">{color1}</span>
+                  </div>
+                </div>
+                <div>
+                  <label
+                    className="mb-1.5 block text-sm font-medium text-slate-700"
+                    htmlFor="edit-color-2"
+                  >
+                    Màu 2
+                  </label>
+                  <div className="flex items-center gap-3">
+                    <input
+                      id="edit-color-2"
+                      type="color"
+                      value={color2}
+                      onChange={(e) => setColor2(e.target.value)}
+                      className="h-9 w-12 cursor-pointer rounded-md border border-slate-200 bg-white p-1"
+                      required
+                    />
+                    <span className="text-sm text-slate-600">{color2}</span>
+                  </div>
                 </div>
               </div>
-            </div>
-          )}
-          {error && (
-            <div className="mb-3 text-sm text-red-600" role="alert">
-              {error}
-            </div>
-          )}
-          <div className="flex justify-end gap-3 pt-2">
+            )}
+            {error ? (
+              <p
+                className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700"
+                role="alert"
+              >
+                {error}
+              </p>
+            ) : null}
+          </div>
+          <div className="mt-5 flex justify-end gap-2 border-t border-slate-200 pt-4">
             <button
               type="button"
               onClick={onClose}
-              className="cursor-pointer rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-medium text-slate-700 transition-colors hover:bg-slate-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-slate-400"
+              disabled={loading}
+              className="rounded-md border border-slate-300 bg-white px-3 py-1.5 text-sm text-slate-700 hover:bg-slate-50 disabled:opacity-60"
             >
               Hủy
             </button>
             <button
               type="submit"
               disabled={loading}
-              className="cursor-pointer rounded-xl border border-slate-800/80 bg-slate-900 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-slate-800 disabled:opacity-60 focus:outline-none focus-visible:ring-2 focus-visible:ring-slate-900 focus-visible:ring-offset-2"
+              className="rounded-md border border-slate-900 bg-slate-900 px-3 py-1.5 text-sm text-white hover:bg-slate-800 disabled:opacity-60"
             >
-              {loading ? "Đang cập nhật..." : "Cập nhật"}
+              {loading ? "Đang lưu..." : "Lưu thay đổi"}
             </button>
           </div>
         </form>
@@ -474,7 +521,7 @@ const ColorPage: React.FC = () => {
                           !showDeleted
                             ? [
                                 {
-                                  label: "Sửa",
+                                  label: "Cập nhật",
                                   onClick: () => setShowEditColor(color),
                                 },
                                 {

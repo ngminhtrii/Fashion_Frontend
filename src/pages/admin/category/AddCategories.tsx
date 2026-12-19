@@ -1,6 +1,12 @@
 import React, { useState } from "react";
+import { HiOutlineXMark } from "react-icons/hi2";
 import { useConfirm } from "../../../components/Admin/ConfirmDialog";
 import { categoryApi } from "../../../repositories/category.repository";
+
+const fieldClass =
+  "block w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm text-slate-800 shadow-none transition-colors focus:border-slate-400 focus:outline-none focus:ring-2 focus:ring-slate-900/10";
+
+const labelClass = "mb-1.5 block text-sm font-medium text-slate-700";
 
 interface AddCategoryProps {
   handleClose: () => void;
@@ -44,74 +50,101 @@ const AddCategoryPage: React.FC<AddCategoryProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 bg-gray-300 bg-opacity-75 flex justify-center items-center z-50">
-      <div className="bg-white p-8 rounded-2xl shadow-lg w-full max-w-md relative text-black">
-        <button
-          type="button"
-          onClick={handleClose}
-          className="absolute top-2 right-2 text-gray-500 hover:text-gray-700 text-2xl"
+    <div
+      className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/40 p-4"
+      role="presentation"
+      onMouseDown={(e) => {
+        if (e.target === e.currentTarget) handleClose();
+      }}
+    >
+      <div
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="add-category-title"
+        className="flex max-h-[min(92vh,820px)] w-full max-w-lg min-h-0 flex-col overflow-hidden rounded-xl border border-slate-200 bg-white text-slate-900 shadow-xl"
+      >
+        <header className="flex shrink-0 items-start justify-between gap-3 border-b border-slate-200 px-4 py-3 sm:px-5">
+          <h2
+            id="add-category-title"
+            className="text-sm font-semibold text-slate-800"
+          >
+            Thêm danh mục
+          </h2>
+          <button
+            type="button"
+            onClick={handleClose}
+            className="rounded-md p-1 text-slate-500 hover:bg-slate-100 hover:text-slate-800"
+            aria-label="Đóng"
+          >
+            <HiOutlineXMark className="h-5 w-5" aria-hidden />
+          </button>
+        </header>
+        <form
+          onSubmit={handleSubmit}
+          className="min-h-0 flex-1 overflow-y-auto px-4 py-4 sm:px-5"
         >
-          &times;
-        </button>
-        <h2 className="text-xl font-bold mb-6 text-center">Thêm Danh Mục</h2>
-        <form onSubmit={handleSubmit} className="space-y-4">
-          <div>
-            <label className="block text-sm font-bold text-gray-600">
-              Tên Danh Mục
-            </label>
-            <input
-              type="text"
-              value={categoryName}
-              onChange={(e) => setCategoryName(e.target.value)}
-              // placeholder="VD: Áo Sơ Mi, Giày Lười, Nón Bucket..."
-              className="mt-2 block w-full px-4 py-2 border border-gray-300 rounded-md"
-              required
-            />
+          <div className="space-y-5">
+            <div>
+              <label className={labelClass} htmlFor="add-category-name">
+                Tên danh mục
+              </label>
+              <input
+                id="add-category-name"
+                type="text"
+                value={categoryName}
+                onChange={(e) => setCategoryName(e.target.value)}
+                className={fieldClass}
+                required
+              />
+            </div>
+            <div>
+              <label className={labelClass} htmlFor="add-category-type">
+                Loại danh mục
+              </label>
+              <input
+                id="add-category-type"
+                type="text"
+                value={categoryType}
+                onChange={(e) => setCategoryType(e.target.value)}
+                placeholder="VD: Áo, Quần"
+                className={fieldClass}
+                required
+              />
+            </div>
+            <div>
+              <label className={labelClass} htmlFor="add-category-description">
+                Mô tả
+              </label>
+              <textarea
+                id="add-category-description"
+                value={categoryDescription}
+                onChange={(e) => setCategoryDescription(e.target.value)}
+                rows={4}
+                className={`${fieldClass} resize-y`}
+                required
+              />
+            </div>
+            {error ? (
+              <p className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
+                {error}
+              </p>
+            ) : null}
           </div>
-          <div>
-            <label className="block text-sm font-bold text-gray-600">
-              Loại danh mục
-            </label>
-            <input
-              type="text"
-              value={categoryType}
-              onChange={(e) => setCategoryType(e.target.value)}
-              placeholder="VD: Áo, Quần"
-              className="mt-2 block w-full px-4 py-2 border border-gray-300 rounded-md"
-              required
-            />
-            {/* <p className="text-xs text-gray-400 mt-1">
-              Giá trị lưu nguyên vào DB; khi thêm biến thể hệ thống lọc size có
-              cùng <code className="text-xs">type</code>.
-            </p> */}
-          </div>
-          <div>
-            <label className="block text-sm font-bold text-gray-600">
-              Mô tả
-            </label>
-            <textarea
-              value={categoryDescription}
-              onChange={(e) => setCategoryDescription(e.target.value)}
-              placeholder="Mô tả ngắn về danh mục..."
-              className="mt-2 block w-full px-4 py-2 border border-gray-300 rounded-md"
-              required
-            />
-          </div>
-          {error && <div className="text-red-500 text-sm">{error}</div>}
-          <div className="flex justify-end gap-4">
-            <button
-              type="submit"
-              disabled={loading}
-              className="bg-purple-500 hover:bg-purple-600 text-white px-6 py-2 rounded-md"
-            >
-              {loading ? "Đang thêm..." : "Thêm Danh Mục"}
-            </button>
+          <div className="mt-5 flex justify-end gap-2 border-t border-slate-200 pt-4">
             <button
               type="button"
               onClick={handleClose}
-              className="bg-gray-200 hover:bg-gray-300 text-gray-700 px-6 py-2 rounded-md"
+              disabled={loading}
+              className="rounded-md border border-slate-300 bg-white px-3 py-1.5 text-sm text-slate-700 hover:bg-slate-50 disabled:opacity-60"
             >
               Hủy
+            </button>
+            <button
+              type="submit"
+              disabled={loading}
+              className="rounded-md border border-slate-900 bg-slate-900 px-3 py-1.5 text-sm text-white hover:bg-slate-800 disabled:opacity-60"
+            >
+              {loading ? "Đang lưu..." : "Thêm danh mục"}
             </button>
           </div>
         </form>

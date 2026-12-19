@@ -37,6 +37,8 @@ interface Order {
   shipperId?: string;
   shipperName?: string;
   deliveryFailReason?: string;
+  pickupProofUrl?: string;
+  deliveryProofUrl?: string;
 }
 
 function canAdminConfirmOrder(order: Order): boolean {
@@ -129,6 +131,8 @@ function mapNormalizedOrderToRow(o: OrderModel): Order {
     shipperId: o.shipper?.id,
     shipperName: o.shipper?.name,
     deliveryFailReason: o.deliveryFailReason,
+    pickupProofUrl: o.pickupProofUrl,
+    deliveryProofUrl: o.deliveryProofUrl,
   };
 }
 
@@ -782,6 +786,38 @@ const ListOrderPage: React.FC = () => {
                   {selectedOrder.shipperName || "Chưa phân công"}
                 </dd>
               </div>
+              {selectedOrder.pickupProofUrl || selectedOrder.deliveryProofUrl ? (
+                <div className="grid gap-3 sm:grid-cols-2">
+                  {selectedOrder.pickupProofUrl ? (
+                    <figure>
+                      <figcaption className="mb-1 text-xs font-medium text-slate-500">
+                        Ảnh lấy hàng
+                      </figcaption>
+                      <a href={selectedOrder.pickupProofUrl} target="_blank" rel="noreferrer">
+                        <img
+                          src={selectedOrder.pickupProofUrl}
+                          alt="Ảnh lấy hàng"
+                          className="h-32 w-full rounded-lg border border-slate-200 object-cover"
+                        />
+                      </a>
+                    </figure>
+                  ) : null}
+                  {selectedOrder.deliveryProofUrl ? (
+                    <figure>
+                      <figcaption className="mb-1 text-xs font-medium text-slate-500">
+                        Ảnh giao hàng
+                      </figcaption>
+                      <a href={selectedOrder.deliveryProofUrl} target="_blank" rel="noreferrer">
+                        <img
+                          src={selectedOrder.deliveryProofUrl}
+                          alt="Ảnh giao hàng"
+                          className="h-32 w-full rounded-lg border border-slate-200 object-cover"
+                        />
+                      </a>
+                    </figure>
+                  ) : null}
+                </div>
+              ) : null}
               {selectedOrder.deliveryFailReason ? (
                 <div className="flex justify-between gap-4">
                   <dt className="shrink-0 font-medium text-slate-500">

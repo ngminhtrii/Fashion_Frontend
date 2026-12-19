@@ -1,7 +1,13 @@
 import React, { useState } from "react";
+import { HiOutlineXMark } from "react-icons/hi2";
 import { useConfirm } from "../../../components/Admin/ConfirmDialog";
 import { sizeApi } from "../../../repositories/size.repository";
 import { getApiErrorMessage } from "../../../utils/api-error";
+
+const fieldClass =
+  "block w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm text-slate-800 shadow-none transition-colors focus:border-slate-400 focus:outline-none focus:ring-2 focus:ring-slate-900/10";
+
+const labelClass = "mb-1.5 block text-sm font-medium text-slate-700";
 
 interface AddSizeProps {
   handleClose: () => void;
@@ -38,47 +44,103 @@ const AddSize: React.FC<AddSizeProps> = ({ handleClose, onSuccess }) => {
   };
 
   return (
-    <div className="fixed inset-0 bg-gray-300 bg-opacity-75 flex justify-center items-center z-50">
-      <div className="bg-white p-8 rounded-2xl shadow-lg w-full max-w-md relative text-black">
-        <button type="button" onClick={handleClose} className="absolute top-2 right-2 text-gray-500 hover:text-gray-700 text-2xl">&times;</button>
-        <h2 className="text-xl font-bold mb-6 text-center">Thêm Kích Thước</h2>
-        <form onSubmit={handleSubmit} className="space-y-4">
-          <div>
-            <label className="block text-sm font-bold text-gray-600">Loại sản phẩm</label>
-            <input
-              type="text"
-              value={sizeType}
-              onChange={(e) => setSizeType(e.target.value)}
-              placeholder="VD: Áo, Quần"
-              className="mt-2 block w-full px-4 py-2 border border-gray-300 rounded-md"
-              required
-            />
-            <p className="text-xs text-gray-400 mt-1">
-              Size chỉ hiện khi tạo biến thể của danh mục có cùng loại, ví dụ Áo hoặc Quần.
-            </p>
+    <div
+      className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/40 p-4"
+      role="presentation"
+      onMouseDown={(e) => {
+        if (e.target === e.currentTarget) handleClose();
+      }}
+    >
+      <div
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="add-size-title"
+        className="flex max-h-[min(92vh,820px)] w-full max-w-lg min-h-0 flex-col overflow-hidden rounded-xl border border-slate-200 bg-white text-slate-900 shadow-xl"
+      >
+        <header className="flex shrink-0 items-start justify-between gap-3 border-b border-slate-200 px-4 py-3 sm:px-5">
+          <h2 id="add-size-title" className="text-sm font-semibold text-slate-800">
+            Thêm kích thước
+          </h2>
+          <button
+            type="button"
+            onClick={handleClose}
+            className="rounded-md p-1 text-slate-500 hover:bg-slate-100 hover:text-slate-800"
+            aria-label="Đóng"
+          >
+            <HiOutlineXMark className="h-5 w-5" aria-hidden />
+          </button>
+        </header>
+        <form
+          onSubmit={handleSubmit}
+          className="min-h-0 flex-1 overflow-y-auto px-4 py-4 sm:px-5"
+        >
+          <div className="space-y-5">
+            <div>
+              <label className={labelClass} htmlFor="add-size-type">
+                Loại sản phẩm
+              </label>
+              <input
+                id="add-size-type"
+                type="text"
+                value={sizeType}
+                onChange={(e) => setSizeType(e.target.value)}
+                placeholder="VD: Áo, Quần"
+                className={fieldClass}
+                required
+              />
+            </div>
+            <div>
+              <label className={labelClass} htmlFor="add-size-value">
+                Giá trị size
+              </label>
+              <input
+                id="add-size-value"
+                type="number"
+                step="0.5"
+                value={value}
+                onChange={(e) =>
+                  setValue(e.target.value === "" ? "" : Number(e.target.value))
+                }
+                placeholder="VD: 38"
+                className={fieldClass}
+                required
+              />
+            </div>
+            <div>
+              <label className={labelClass} htmlFor="add-size-description">
+                Mô tả
+              </label>
+              <input
+                id="add-size-description"
+                type="text"
+                value={description}
+                onChange={(e) => setDescription(e.target.value)}
+                placeholder="VD: M – Ngực 92-96cm, Eo 74-78cm"
+                className={fieldClass}
+                required
+              />
+            </div>
+            {error ? (
+              <p className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
+                {error}
+              </p>
+            ) : null}
           </div>
-          <div>
-            <label className="block text-sm font-bold text-gray-600">Giá trị size (số)</label>
-            <input type="number" step="0.5" value={value}
-              onChange={(e) => setValue(e.target.value === "" ? "" : Number(e.target.value))}
-              placeholder="VD: 38"
-              className="mt-2 block w-full px-4 py-2 border border-gray-300 rounded-md" required />
-          </div>
-          <div>
-            <label className="block text-sm font-bold text-gray-600">Mô tả đầy đủ</label>
-            <input type="text" value={description} onChange={(e) => setDescription(e.target.value)}
-              placeholder="VD: M – Ngực 92-96cm, Eo 74-78cm"
-              className="mt-2 block w-full px-4 py-2 border border-gray-300 rounded-md" required />
-          </div>
-          {error && <div className="text-red-500 text-sm">{error}</div>}
-          <div className="flex justify-end gap-4">
-            <button type="submit" disabled={loading}
-              className="bg-green-500 hover:bg-green-600 text-white px-6 py-2 rounded-md">
-              {loading ? "Đang thêm..." : "Thêm Size"}
-            </button>
-            <button type="button" onClick={handleClose}
-              className="bg-gray-200 hover:bg-gray-300 text-gray-700 px-6 py-2 rounded-md">
+          <div className="mt-5 flex justify-end gap-2 border-t border-slate-200 pt-4">
+            <button
+              type="button"
+              onClick={handleClose}
+              disabled={loading}
+              className="rounded-md border border-slate-300 bg-white px-3 py-1.5 text-sm text-slate-700 hover:bg-slate-50 disabled:opacity-60"
+            >
               Hủy
+            </button>
+            <button
+              type="submit"
+              disabled={loading}
+              className="rounded-md border border-slate-900 bg-slate-900 px-3 py-1.5 text-sm text-white hover:bg-slate-800 disabled:opacity-60"
+            >
+              {loading ? "Đang lưu..." : "Thêm kích thước"}
             </button>
           </div>
         </form>

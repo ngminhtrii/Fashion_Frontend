@@ -45,11 +45,12 @@ interface AuthContextType {
     password: string,
   ) => Promise<AuthResponse>;
   verifyOTP: (email: string, otp: string) => Promise<AuthResponse>;
-  resetPassword: (
-    token: string,
-    password: string,
-    confirmPassword: string,
-  ) => Promise<AuthResponse>;
+  resetPassword: (data: {
+    email: string;
+    otp: string;
+    password: string;
+    confirmPassword: string;
+  }) => Promise<AuthResponse>;
   changePassword: (
     currentPassword: string,
     newPassword: string,
@@ -404,20 +405,14 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({
     );
   };
 
-  /**
-   * Đặt lại mật khẩu
-   * @param token - Token của người dùng
-   * @param password - Mật khẩu mới
-   * @param confirmPassword - Xác nhận mật khẩu mới
-   * @returns Promise<AuthResponse>
-   */
-  const resetPassword = async (
-    token: string,
-    password: string,
-    confirmPassword: string,
-  ) => {
+  const resetPassword = async (data: {
+    email: string;
+    otp: string;
+    password: string;
+    confirmPassword: string;
+  }) => {
     return executeApiCall(
-      () => authService.resetPassword(token, password, confirmPassword),
+      () => authService.resetPassword(data),
       "auth.error.resetPassword.default",
     );
   };

@@ -8,6 +8,7 @@ import {
   SHIPPER_STATUS_LABEL,
   type ShipperDeliveryOrder,
 } from "../mock-shipper-data";
+import ShipperProofCameraDialog from "./ShipperProofCameraDialog";
 
 const formatVnd = (n: number) =>
   new Intl.NumberFormat("vi-VN", {
@@ -33,6 +34,9 @@ const ShipperOrderDetailPage = () => {
   const [acting, setActing] = useState(false);
   const [failOpen, setFailOpen] = useState(false);
   const [failNote, setFailNote] = useState("");
+  const [proofAction, setProofAction] = useState<"pickup" | "delivery" | null>(
+    null,
+  );
 
   const loadOrder = async () => {
     if (!orderId) return;
@@ -198,6 +202,34 @@ const ShipperOrderDetailPage = () => {
                 <strong>Kết quả giao hàng:</strong> {order.deliveryFailReason}
               </p>
             ) : null}
+            {order.pickupProofUrl || order.deliveryProofUrl ? (
+              <div className="mt-4 grid gap-3 sm:grid-cols-2">
+                {order.pickupProofUrl ? (
+                  <figure>
+                    <figcaption className="mb-2 text-xs font-semibold uppercase tracking-wide text-slate-500">
+                      Ảnh lấy hàng
+                    </figcaption>
+                    <img
+                      src={order.pickupProofUrl}
+                      alt="Ảnh xác nhận lấy hàng"
+                      className="h-40 w-full rounded-xl border border-slate-200 object-cover"
+                    />
+                  </figure>
+                ) : null}
+                {order.deliveryProofUrl ? (
+                  <figure>
+                    <figcaption className="mb-2 text-xs font-semibold uppercase tracking-wide text-slate-500">
+                      Ảnh giao hàng
+                    </figcaption>
+                    <img
+                      src={order.deliveryProofUrl}
+                      alt="Ảnh xác nhận giao hàng"
+                      className="h-40 w-full rounded-xl border border-slate-200 object-cover"
+                    />
+                  </figure>
+                ) : null}
+              </div>
+            ) : null}
           </div>
 
           <div className="flex flex-col-reverse gap-2 px-5 py-4 sm:flex-row sm:justify-end">
@@ -215,11 +247,7 @@ const ShipperOrderDetailPage = () => {
               <button
                 type="button"
                 disabled={acting}
-                onClick={() =>
-                  void runAction(() =>
-                    shipperOrderService.acceptOrder(order.id),
-                  )
-                }
+                onClick={() => setProofAction("pickup")}
                 className="cursor-pointer rounded-xl border border-slate-800/80 bg-slate-900 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition-colors duration-200 hover:bg-slate-800 disabled:opacity-50"
               >
                 Xác nhận nhận hàng
@@ -243,11 +271,7 @@ const ShipperOrderDetailPage = () => {
               <button
                 type="button"
                 disabled={acting}
-                onClick={() =>
-                  void runAction(() =>
-                    shipperOrderService.completeDelivery(order.id),
-                  )
-                }
+                onClick={() => setProofAction("delivery")}
                 className="cursor-pointer rounded-xl border border-slate-800/80 bg-slate-900 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition-colors duration-200 hover:bg-slate-800 disabled:opacity-50"
               >
                 Giao thành công
@@ -256,6 +280,35 @@ const ShipperOrderDetailPage = () => {
           </div>
         </div>
       </div>
+
+      <ShipperProofCameraDialog
+        open={proofAction !== null}
+        acting={acting}
+        title={
+          proofAction === "delivery"
+            ? "Chụp ảnh giao hàng thành công"
+            : "Chụp ảnh lấy hàng"
+        }
+        description="Bắt buộc có ảnh. Không có ảnh thì không thể xác nhận."
+        confirmLabel={
+          proofAction === "delivery" ? "Xác nhận giao thành công" : "Xác nhận lấy hàng"
+        }
+        onClose={() => {
+          if (!acting) setProofAction(null);
+        }}
+        onConfirm={(file) => {
+          if (!proofAction) return;
+          const action = proofAction;
+          void runAction(async () => {
+            if (action === "pickup") {
+              await shipperOrderService.acceptOrder(order.id, file);
+            } else {
+              await shipperOrderService.completeDelivery(order.id, file);
+            }
+            setProofAction(null);
+          });
+        }}
+      />
 
       {failOpen ? (
         <div

@@ -24,7 +24,7 @@ const ProductSetImagesPanel: React.FC<Props> = ({ setId, items }) => {
     for (const item of items) {
       map.set(
         item.productId,
-        item.product?.name || item.roleLabel || item.productId,
+        item.product?.name || item.productId,
       );
     }
     return map;
@@ -148,14 +148,14 @@ const ProductSetImagesPanel: React.FC<Props> = ({ setId, items }) => {
   }
 
   return (
-    <div className="space-y-5 rounded-xl border border-slate-200 p-4">
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <h3 className="text-sm font-semibold text-slate-900">Ảnh</h3>
+    <section className="rounded-xl border border-slate-200">
+      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 px-4 py-3">
+        <h3 className="text-sm font-semibold text-slate-800">Ảnh</h3>
         <div className="flex gap-2">
           <button
             type="button"
             onClick={() => void syncFromProducts()}
-            className="rounded-lg border border-slate-200 px-3 py-1.5 text-xs"
+            className="rounded-md border border-slate-300 bg-white px-3 py-1.5 text-sm text-slate-700 hover:bg-slate-50"
           >
             Đồng bộ ảnh SP
           </button>
@@ -163,28 +163,33 @@ const ProductSetImagesPanel: React.FC<Props> = ({ setId, items }) => {
             type="button"
             disabled={savingVisibility}
             onClick={() => void saveVisibility()}
-            className="rounded-lg bg-slate-900 px-3 py-1.5 text-xs font-medium text-white disabled:opacity-50"
+            className="rounded-md border border-slate-900 bg-slate-900 px-3 py-1.5 text-sm text-white hover:bg-slate-800 disabled:opacity-60"
           >
-            {savingVisibility ? "Đang lưu..." : "Lưu"}
+            {savingVisibility ? "Đang lưu..." : "Lưu hiển thị"}
           </button>
         </div>
       </div>
 
+      <div className="space-y-5 p-4">
       <div>
-        <p className="mb-2 text-xs font-semibold text-slate-700">Ảnh upload</p>
-        <label className="mb-3 flex cursor-pointer items-center justify-center rounded-xl border border-dashed border-slate-300 px-4 py-6 text-sm text-slate-700 hover:bg-slate-50">
+        <p className="mb-2 text-xs font-medium text-slate-500">Ảnh upload</p>
+        <label className="mb-3 block cursor-pointer">
           <input
             type="file"
             accept="image/jpeg,image/png,image/webp"
             multiple
-            className="hidden"
             disabled={uploading}
             onChange={(e) => {
               void handleUpload(e.target.files);
               e.target.value = "";
             }}
+            className="block w-full cursor-pointer rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm text-slate-800 file:mr-3 file:cursor-pointer file:rounded-md file:border-0 file:bg-slate-100 file:px-3 file:py-1.5 file:text-sm file:text-slate-700 hover:border-slate-300 disabled:opacity-60"
           />
-          {uploading ? "Đang tải lên..." : "Chọn ảnh"}
+          {uploading ? (
+            <span className="mt-1 block text-xs text-slate-500">
+              Đang tải lên...
+            </span>
+          ) : null}
         </label>
 
         {uploads.length > 0 ? (
@@ -192,28 +197,31 @@ const ProductSetImagesPanel: React.FC<Props> = ({ setId, items }) => {
             {uploads.map((img) => (
               <div
                 key={img.id}
-                className="relative overflow-hidden rounded-xl border border-slate-200"
+                className="overflow-hidden rounded-lg border border-slate-200 bg-white"
               >
                 <img
                   src={img.url}
                   alt=""
                   className="aspect-square w-full object-cover"
                 />
-                <label className="absolute left-2 top-2 flex items-center gap-1 rounded bg-white/90 px-1.5 py-0.5 text-[10px]">
-                  <input
-                    type="checkbox"
-                    checked={img.isVisible}
-                    onChange={(e) => toggleVisible(img.id, e.target.checked)}
-                  />
-                  Hiện
-                </label>
-                <button
-                  type="button"
-                  onClick={() => void handleDeleteUpload(img.id)}
-                  className="absolute right-2 top-2 rounded bg-red-600 px-1.5 py-0.5 text-[10px] text-white"
-                >
-                  Xóa
-                </button>
+                <div className="flex items-center justify-between gap-2 px-2 py-1.5">
+                  <label className="flex items-center gap-1.5 text-xs text-slate-600">
+                    <input
+                      type="checkbox"
+                      checked={img.isVisible}
+                      onChange={(e) => toggleVisible(img.id, e.target.checked)}
+                      className="h-3.5 w-3.5 rounded border-slate-300 text-slate-900"
+                    />
+                    Hiện
+                  </label>
+                  <button
+                    type="button"
+                    onClick={() => void handleDeleteUpload(img.id)}
+                    className="text-xs text-slate-500 hover:text-slate-900"
+                  >
+                    Xóa
+                  </button>
+                </div>
               </div>
             ))}
           </div>
@@ -221,7 +229,7 @@ const ProductSetImagesPanel: React.FC<Props> = ({ setId, items }) => {
       </div>
 
       <div>
-        <p className="mb-2 text-xs font-semibold text-slate-700">
+        <p className="mb-2 text-xs font-medium text-slate-500">
           Ảnh từ sản phẩm
         </p>
         {linkedByProduct.size > 0 ? (
@@ -235,9 +243,9 @@ const ProductSetImagesPanel: React.FC<Props> = ({ setId, items }) => {
                   {list.map((img) => (
                     <label
                       key={img.id}
-                      className={`relative cursor-pointer overflow-hidden rounded-xl border ${
+                      className={`cursor-pointer overflow-hidden rounded-lg border bg-white ${
                         img.isVisible
-                          ? "border-slate-900 ring-2 ring-slate-900/20"
+                          ? "border-slate-400"
                           : "border-slate-200 opacity-70"
                       }`}
                     >
@@ -246,13 +254,14 @@ const ProductSetImagesPanel: React.FC<Props> = ({ setId, items }) => {
                         alt=""
                         className="aspect-square w-full object-cover"
                       />
-                      <span className="absolute left-2 top-2 flex items-center gap-1 rounded bg-white/90 px-1.5 py-0.5 text-[10px]">
+                      <span className="flex items-center gap-1.5 px-2 py-1.5 text-xs text-slate-600">
                         <input
                           type="checkbox"
                           checked={img.isVisible}
                           onChange={(e) =>
                             toggleVisible(img.id, e.target.checked)
                           }
+                          className="h-3.5 w-3.5 rounded border-slate-300 text-slate-900"
                         />
                         Hiện
                       </span>
@@ -264,7 +273,8 @@ const ProductSetImagesPanel: React.FC<Props> = ({ setId, items }) => {
           </div>
         ) : null}
       </div>
-    </div>
+      </div>
+    </section>
   );
 };
 

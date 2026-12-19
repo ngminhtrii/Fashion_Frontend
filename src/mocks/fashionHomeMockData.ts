@@ -420,7 +420,7 @@ export const fashionHomeMockData = {
               title: "TẤT CẢ SẢN PHẨM",
               links: [
                 { label: "Sản Phẩm Mới", to: "/products?sort=newest" },
-                { label: "Bán Chạy Nhất", to: "/products?sort=rating" },
+                { label: "Bán Chạy Nhất", to: "/products?sort=best_selling" },
                 { label: "SET đồ", to: "/sets" },
                 // { label: "OUTLET - Sale Up To 50%", to: "/products" },
               ],

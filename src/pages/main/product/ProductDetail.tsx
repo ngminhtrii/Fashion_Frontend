@@ -21,7 +21,6 @@ import ProductInfo from "./ProductInfo";
 import ProductComments from "./ProductComments";
 import ProductQuestions from "./ProductQuestions";
 import ProductCard from "./ProductCard";
-import AiRecommendationsSection from "../../../components/ai/AiRecommendationsSection";
 import ProductSetsOnProduct from "../product-set/ProductSetsOnProduct";
 import ComparePickerModal from "./ComparePickerModal";
 import toast from "react-hot-toast";
@@ -236,6 +235,7 @@ const ProductDetail: React.FC<ProductDetailProps> = ({
         (item): item is Record<string, unknown> =>
           typeof item === "object" && item !== null,
       )
+      .filter((item) => !item.deletedAt && item.isActive !== false)
       .map((item) => {
         const colorRaw =
           typeof item.color === "object" && item.color !== null
@@ -399,7 +399,10 @@ const ProductDetail: React.FC<ProductDetailProps> = ({
   }, [selectedColorId, selectedSizeId, variantByColor]);
 
   useEffect(() => {
-    if (!selectedColorId && normalizedVariants.length > 0) {
+    const stillVisible = normalizedVariants.some(
+      (variant) => variant.colorId === selectedColorId,
+    );
+    if (normalizedVariants.length > 0 && (!selectedColorId || !stillVisible)) {
       setSelectedColorId(normalizedVariants[0].colorId);
     }
   }, [normalizedVariants, selectedColorId]);
@@ -501,6 +504,9 @@ const ProductDetail: React.FC<ProductDetailProps> = ({
     typeof displayPrice === "number" &&
     basePrice > displayPrice;
   const selectionReady = Boolean(selectedColorId && selectedSizeId);
+  const hasPurchasableSize = normalizedVariants.some((variant) =>
+    variant.sizes.some((size) => size.quantity > 0),
+  );
   const canPurchase =
     selectionReady && availableStock >= selectedQuantity && availableStock > 0;
 
@@ -555,16 +561,10 @@ const ProductDetail: React.FC<ProductDetailProps> = ({
       }
     } catch (error: unknown) {
       const apiError = error as ApiError;
-
       if (apiError.response?.status === 401) {
         return;
-      } else {
-        const errorMessage =
-          apiError?.response?.data?.message ||
-          apiError?.response?.data?.error ||
-          "Có lỗi xảy ra khi thêm vào giỏ hàng";
-        toast.error(errorMessage);
       }
+      /* toast từ axios interceptor */
     } finally {
       setLoadingAdd(false);
     }
@@ -612,14 +612,10 @@ const ProductDetail: React.FC<ProductDetailProps> = ({
       }
     } catch (error: unknown) {
       const apiError = error as ApiError;
-
       if (apiError.response?.status === 401) {
         toast.error("Phiên đăng nhập đã hết hạn, vui lòng đăng nhập lại");
-      } else {
-        const errorMessage =
-          apiError?.response?.data?.message || "Có lỗi xảy ra khi mua ngay";
-        toast.error(errorMessage);
       }
+      /* lỗi khác: toast từ axios interceptor */
     } finally {
       setLoadingBuyNow(false);
     }
@@ -890,8 +886,9 @@ const ProductDetail: React.FC<ProductDetailProps> = ({
 
           {normalizedVariants.length === 0 && (
             <div className="rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-800">
-              Sản phẩm này chưa có biến thể màu/size hoặc dữ liệu biến thể chưa
-              đúng định dạng.
+              {product.stockStatus === "out_of_stock"
+                ? "Sản phẩm hiện đang hết hàng."
+                : "Sản phẩm này chưa có biến thể màu/size hoặc dữ liệu biến thể chưa đúng định dạng."}
             </div>
           )}
 
@@ -1029,11 +1026,13 @@ const ProductDetail: React.FC<ProductDetailProps> = ({
           {/* Add to cart & buy now buttons */}
           <div className="space-y-3 rounded-2xl border border-gray-200 bg-gray-50 p-4">
             <p className="text-sm text-gray-600">
-              {!selectionReady
-                ? "Chọn màu và size để tiếp tục."
-                : availableStock > 0
-                  ? `Sẵn sàng đặt hàng - còn ${availableStock} sản phẩm.`
-                  : "Sản phẩm đã chọn hiện đang hết hàng."}
+              {!hasPurchasableSize
+                ? "Sản phẩm hiện đang hết hàng."
+                : !selectionReady
+                  ? "Chọn màu và size để tiếp tục."
+                  : availableStock > 0
+                    ? `Sẵn sàng đặt hàng - còn ${availableStock} sản phẩm.`
+                    : "Sản phẩm đã chọn hiện đang hết hàng."}
             </p>
             <div className="flex flex-wrap gap-4 pt-1">
               <button
@@ -1143,14 +1142,7 @@ const ProductDetail: React.FC<ProductDetailProps> = ({
         </div>
       </div>
 
-      <div className="mt-16 border-t pt-12">
-        <AiRecommendationsSection
-          productId={product.id}
-          limit={8}
-          title="Gợi ý AI cho bạn"
-          subtitle="Dựa trên sản phẩm bạn đang xem và lịch sử mua sắm"
-        />
-      </div>
+      {/* Tạm ẩn gợi ý AI (AiRecommendationsSection) */}
 
       {product.id ? <ProductSetsOnProduct productId={product.id} /> : null}
 

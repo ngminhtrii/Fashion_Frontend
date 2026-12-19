@@ -256,6 +256,21 @@ export const adminOrderService = {
 
 const SHIPPER = "/api/v1/shipper";
 
+const multipartTransform = (
+  data: unknown,
+  headers?: { delete?: (key: string) => void },
+) => {
+  if (data instanceof FormData && headers) {
+    if (typeof headers.delete === "function") {
+      headers.delete("Content-Type");
+    } else {
+      delete (headers as Record<string, unknown>)["Content-Type"];
+      delete (headers as Record<string, unknown>)["content-type"];
+    }
+  }
+  return data;
+};
+
 export const shipperOrderService = {
   getDashboard: () =>
     axiosInstanceAuth.get(`${SHIPPER}/dashboard`),
@@ -266,14 +281,26 @@ export const shipperOrderService = {
   getOrderById: (orderId: string) =>
     axiosInstanceAuth.get(`${SHIPPER}/orders/${orderId}`),
 
-  acceptOrder: (orderId: string, data?: { note?: string }) =>
-    axiosInstanceAuth.post(`${SHIPPER}/orders/${orderId}/accept`, data ?? {}),
+  acceptOrder: (orderId: string, proof: File, data?: { note?: string }) => {
+    const form = new FormData();
+    form.append("proof", proof);
+    if (data?.note) form.append("note", data.note);
+    return axiosInstanceAuth.post(`${SHIPPER}/orders/${orderId}/accept`, form, {
+      transformRequest: [multipartTransform],
+    });
+  },
 
   startDelivery: (orderId: string, data?: { note?: string }) =>
     axiosInstanceAuth.post(`${SHIPPER}/orders/${orderId}/start`, data ?? {}),
 
-  completeDelivery: (orderId: string, data?: { note?: string }) =>
-    axiosInstanceAuth.post(`${SHIPPER}/orders/${orderId}/complete`, data ?? {}),
+  completeDelivery: (orderId: string, proof: File, data?: { note?: string }) => {
+    const form = new FormData();
+    form.append("proof", proof);
+    if (data?.note) form.append("note", data.note);
+    return axiosInstanceAuth.post(`${SHIPPER}/orders/${orderId}/complete`, form, {
+      transformRequest: [multipartTransform],
+    });
+  },
 
   failDelivery: (orderId: string, data: { note: string }) =>
     axiosInstanceAuth.post(`${SHIPPER}/orders/${orderId}/fail`, data),

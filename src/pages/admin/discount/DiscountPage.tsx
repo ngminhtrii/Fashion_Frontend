@@ -297,7 +297,7 @@ const DiscountPage = () => {
                       <AdminRowActionMenu
                         items={[
                           {
-                            label: "Sửa",
+                            label: "Cập nhật",
                             onClick: () => handleEditDiscount(discount),
                           },
                           ...(discount.status === "expired" ||

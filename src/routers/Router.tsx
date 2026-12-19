@@ -56,7 +56,7 @@ const AppRouter = () => {
       <Route path="/register" element={<RegisterPage />} />
       <Route path="/otp-verification" element={<OTPVerificationPage />} />
       <Route path="/forgotpassword" element={<ForgotPasswordPage />} />
-      <Route path="/reset-password/:token" element={<ResetPasswordPage />} />
+      <Route path="/reset-password" element={<ResetPasswordPage />} />
       <Route path="/payment/vnpay-return" element={<VnpayReturnPage />} />
       <Route
         path="/payment/status"

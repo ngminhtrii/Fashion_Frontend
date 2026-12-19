@@ -52,7 +52,7 @@ const buildInitialSelections = (
     map[item.id] = {
       itemId: item.id,
       productId: item.productId,
-      productName: item.product?.name || item.roleLabel || item.productId,
+      productName: item.product?.name || item.productId,
       selected: true,
       variantId: variant?.id || "",
       sizeId: pickDefaultSizeId(variant),

@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useState } from "react";
-import { HiOutlineInbox } from "react-icons/hi2";
+import { HiOutlineInbox, HiOutlineXMark } from "react-icons/hi2";
 import { IoIosSearch } from "react-icons/io";
 import AdminRowActionMenu from "../../../components/admin/AdminRowActionMenu";
 import AdminPagination from "../../../components/admin/AdminPagination";
@@ -261,7 +261,7 @@ const ProductSetPage: React.FC = () => {
                             <AdminRowActionMenu
                               items={[
                                 {
-                                  label: "Chỉnh sửa",
+                                  label: "Cập nhật",
                                   onClick: () => void openEdit(set.id),
                                 },
                                 {
@@ -340,49 +340,108 @@ const ProductSetPage: React.FC = () => {
       ) : null}
 
       {showDelete && selectedSet ? (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4 backdrop-blur-[1px]">
-          <div className="relative w-full max-w-md rounded-2xl border border-slate-200 bg-white p-6 text-slate-900 shadow-xl sm:p-8">
-            <h2 className="mb-3 text-center text-xl font-bold text-slate-900">
-              Xác nhận xóa
-            </h2>
-            <p className="mb-6 text-center text-sm leading-relaxed text-slate-600">
-              Bạn có chắc chắn muốn xóa SET đồ "{selectedSet.name}"?
-            </p>
-            <div className="flex justify-center gap-3">
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/40 p-4"
+          role="presentation"
+          onMouseDown={(e) => {
+            if (e.target === e.currentTarget) {
+              setShowDelete(false);
+              setSelectedSet(null);
+            }
+          }}
+        >
+          <div
+            role="dialog"
+            aria-modal="true"
+            className="w-full max-w-md overflow-hidden rounded-xl border border-slate-200 bg-white text-slate-900 shadow-xl"
+          >
+            <header className="flex items-start justify-between gap-3 border-b border-slate-200 px-4 py-3">
+              <h2 className="text-sm font-semibold text-slate-800">
+                Xác nhận xóa
+              </h2>
               <button
                 type="button"
                 onClick={() => {
                   setShowDelete(false);
                   setSelectedSet(null);
                 }}
-                className="cursor-pointer rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-medium text-slate-700 transition-colors duration-200 hover:bg-slate-50"
+                className="rounded-md p-1 text-slate-500 hover:bg-slate-100 hover:text-slate-800"
+                aria-label="Đóng"
               >
-                Hủy
+                <HiOutlineXMark className="h-5 w-5" aria-hidden />
               </button>
-              <button
-                type="button"
-                onClick={() => void handleDelete()}
-                className="cursor-pointer rounded-xl border border-red-600 bg-red-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition-colors duration-200 hover:bg-red-700"
-              >
-                Xóa
-              </button>
+            </header>
+            <div className="px-4 py-4">
+              <p className="text-sm leading-relaxed text-slate-600">
+                Bạn có chắc chắn muốn xóa SET đồ "{selectedSet.name}"?
+              </p>
+              <div className="mt-5 flex justify-end gap-2 border-t border-slate-200 pt-4">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setShowDelete(false);
+                    setSelectedSet(null);
+                  }}
+                  className="rounded-md border border-slate-300 bg-white px-3 py-1.5 text-sm text-slate-700 hover:bg-slate-50"
+                >
+                  Hủy
+                </button>
+                <button
+                  type="button"
+                  onClick={() => void handleDelete()}
+                  className="rounded-md border border-red-600 bg-red-600 px-3 py-1.5 text-sm text-white hover:bg-red-700"
+                >
+                  Xóa
+                </button>
+              </div>
             </div>
           </div>
         </div>
       ) : null}
 
       {showStatusModal && selectedSet ? (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4 backdrop-blur-[1px]">
-          <div className="relative w-full max-w-md rounded-2xl border border-slate-200 bg-white p-6 text-slate-900 shadow-xl">
-            <h2 className="mb-5 text-xl font-bold text-slate-900">
-              Cập nhật trạng thái SET đồ
-            </h2>
-            <form onSubmit={handleStatusSubmit} className="space-y-4">
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/40 p-4"
+          role="presentation"
+          onMouseDown={(e) => {
+            if (e.target === e.currentTarget) {
+              setShowStatusModal(false);
+              setSelectedSet(null);
+            }
+          }}
+        >
+          <div
+            role="dialog"
+            aria-modal="true"
+            className="w-full max-w-md overflow-hidden rounded-xl border border-slate-200 bg-white text-slate-900 shadow-xl"
+          >
+            <header className="flex items-start justify-between gap-3 border-b border-slate-200 px-4 py-3">
+              <div className="min-w-0">
+                <h2 className="text-sm font-semibold text-slate-800">
+                  Cập nhật trạng thái
+                </h2>
+                <p className="mt-0.5 truncate text-sm text-slate-500">
+                  {selectedSet.name}
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => {
+                  setShowStatusModal(false);
+                  setSelectedSet(null);
+                }}
+                className="rounded-md p-1 text-slate-500 hover:bg-slate-100 hover:text-slate-800"
+                aria-label="Đóng"
+              >
+                <HiOutlineXMark className="h-5 w-5" aria-hidden />
+              </button>
+            </header>
+            <form onSubmit={handleStatusSubmit} className="px-4 py-4">
               <div className="space-y-2">
                 {PRODUCT_SET_SALE_STATUS_OPTIONS.map((opt) => (
                   <label
                     key={opt.value}
-                    className="flex cursor-pointer items-center gap-3 rounded-xl border border-slate-200 bg-slate-50/80 p-3"
+                    className="flex cursor-pointer items-center gap-3 rounded-lg border border-slate-200 px-3 py-2"
                   >
                     <input
                       type="radio"
@@ -392,16 +451,14 @@ const ProductSetPage: React.FC = () => {
                       onChange={() => setStatusForm(opt.value)}
                       className="h-4 w-4 border-slate-300 text-slate-900 focus:ring-slate-900/20"
                     />
-                    <span className="text-sm font-medium text-slate-700">
-                      {opt.label}
-                    </span>
+                    <span className="text-sm text-slate-700">{opt.label}</span>
                   </label>
                 ))}
               </div>
-              <div className="flex justify-end gap-3 pt-2">
+              <div className="mt-5 flex justify-end gap-2 border-t border-slate-200 pt-4">
                 <button
                   type="button"
-                  className="cursor-pointer rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-medium text-slate-700 transition-colors duration-200 hover:bg-slate-50"
+                  className="rounded-md border border-slate-300 bg-white px-3 py-1.5 text-sm text-slate-700 hover:bg-slate-50"
                   onClick={() => {
                     setShowStatusModal(false);
                     setSelectedSet(null);
@@ -412,9 +469,9 @@ const ProductSetPage: React.FC = () => {
                 <button
                   type="submit"
                   disabled={statusSaving}
-                  className="cursor-pointer rounded-xl border border-slate-800/80 bg-slate-900 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition-colors duration-200 hover:bg-slate-800 disabled:opacity-50"
+                  className="rounded-md border border-slate-900 bg-slate-900 px-3 py-1.5 text-sm text-white hover:bg-slate-800 disabled:opacity-60"
                 >
-                  {statusSaving ? "Đang lưu..." : "Lưu"}
+                  {statusSaving ? "Đang lưu..." : "Lưu thay đổi"}
                 </button>
               </div>
             </form>

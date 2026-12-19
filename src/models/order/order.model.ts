@@ -78,6 +78,8 @@ export interface Order {
   shippingAt?: string;
   assignedAt?: string;
   pickedUpAt?: string;
+  pickupProofUrl?: string;
+  deliveryProofUrl?: string;
   deliveryFailedAt?: string;
   deliveryFailReason?: string;
   shipper?: {

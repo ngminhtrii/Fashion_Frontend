@@ -2,6 +2,30 @@ import { useNavigate } from "react-router-dom";
 import { useState } from "react";
 import axios from "axios";
 import toast from "react-hot-toast";
+import authService from "../../../repositories/auth.repository";
+
+export const PASSWORD_RESET_EMAIL_KEY = "passwordResetEmail";
+
+const readApiMessage = (error: unknown, fallback: string) => {
+  if (axios.isAxiosError(error)) {
+    const data = error.response?.data as
+      | {
+          message?: string;
+          errors?: Array<{ message?: string; msg?: string }>;
+        }
+      | undefined;
+    if (data?.message && data.message !== "Dữ liệu không hợp lệ") {
+      return data.message;
+    }
+    return (
+      data?.errors?.[0]?.message ||
+      data?.errors?.[0]?.msg ||
+      data?.message ||
+      fallback
+    );
+  }
+  return fallback;
+};
 
 const ForgotPasswordForm = () => {
   const navigate = useNavigate();
@@ -9,21 +33,22 @@ const ForgotPasswordForm = () => {
   const [isHuman, setIsHuman] = useState(false);
   const [loading, setLoading] = useState(false);
   const [errors, setErrors] = useState<{ email?: string; captcha?: string }>(
-    {}
+    {},
   );
 
-  const isValidEmail = (email: string) => {
-    return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+  const isValidEmail = (value: string) => {
+    return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value);
   };
 
   const validateForm = () => {
     const newErrors: { email?: string; captcha?: string } = {};
     let isValid = true;
+    const trimmed = email.trim();
 
-    if (!email) {
+    if (!trimmed) {
       newErrors.email = "Vui lòng cung cấp email";
       isValid = false;
-    } else if (!isValidEmail(email)) {
+    } else if (!isValidEmail(trimmed)) {
       newErrors.email = "Email không hợp lệ";
       isValid = false;
     }
@@ -42,68 +67,25 @@ const ForgotPasswordForm = () => {
       return;
     }
 
+    const trimmedEmail = email.trim();
     setLoading(true);
     try {
-      console.log("Đang gửi yêu cầu quên mật khẩu với email:", email);
+      const response = await authService.forgotPassword({
+        email: trimmedEmail,
+      });
+      const message =
+        response.data.message ||
+        "Mã OTP đặt lại mật khẩu đã được gửi đến email";
 
-      const response = await axios.post(
-        "http://localhost:5005/api/v1/auth/forgot-password",
-        { email }
+      sessionStorage.setItem(PASSWORD_RESET_EMAIL_KEY, trimmedEmail);
+      toast.success(message);
+      navigate("/reset-password", { state: { email: trimmedEmail } });
+    } catch (error: unknown) {
+      const errorMessage = readApiMessage(
+        error,
+        "Không thể gửi yêu cầu đặt lại mật khẩu",
       );
-
-      console.log("Response từ server:", response.data);
-
-      if (response.status === 200 || response.data.success) {
-        const message =
-          response.data.message ||
-          "Link đặt lại mật khẩu đã được gửi đến email của bạn!";
-        console.log("Hiển thị thông báo thành công:", message);
-
-        toast.success(message);
-
-        setTimeout(() => {
-          navigate("/login");
-        }, 3000);
-      } else {
-        const errorMessage =
-          response.data.message || "Có lỗi xảy ra khi gửi yêu cầu";
-        console.log("Response không thành công:", errorMessage);
-        toast.error(errorMessage);
-      }
-    } catch (error: any) {
-
-      let errorMessage = "Không thể gửi yêu cầu đặt lại mật khẩu!";
-      let fieldErrors: { email?: string; captcha?: string } = {};
-
-      if (
-        error.response?.data?.errors &&
-        error.response.data.errors.length > 0
-      ) {
-        const backendErrors = error.response.data.errors;
-        backendErrors.forEach((err: any) => {
-          if (err.path === "email") {
-            fieldErrors.email = err.msg;
-          }
-        });
-
-        errorMessage = backendErrors[0].msg;
-      } else if (error.response?.data?.message) {
-        errorMessage = error.response.data.message;
-      } else if (error.message) {
-        if (
-          error.message.includes("Network AppError") ||
-          error.code === "ERR_NETWORK"
-        ) {
-          errorMessage =
-            "Không thể kết nối đến server. Vui lòng kiểm tra kết nối mạng!";
-        } else {
-          errorMessage = error.message;
-        }
-      }
-
-      console.log("Hiển thị thông báo lỗi:", errorMessage);
-
-      setErrors({ ...errors, ...fieldErrors });
+      setErrors((current) => ({ ...current, email: errorMessage }));
       toast.error(errorMessage);
     } finally {
       setLoading(false);
@@ -112,8 +94,12 @@ const ForgotPasswordForm = () => {
 
   return (
     <div className="w-[100%] flex items-center justify-center h-screen bg-white">
-      <div className="w-[35%] p-8 bg-white rounded-lg flex flex-col items-center justify-center h-auto">
-        <h2 className="text-2xl mb-6 text-center">LẤY LẠI MẬT KHẨU</h2>
+      <div className="w-full max-w-md p-8 bg-white rounded-lg flex flex-col items-center justify-center h-auto">
+        <h2 className="text-2xl mb-2 text-center">LẤY LẠI MẬT KHẨU</h2>
+        <p className="text-sm text-gray-500 text-center mb-6">
+          Nhập email đã đăng ký. Hệ thống sẽ gửi mã OTP để bạn tự đặt mật khẩu
+          mới.
+        </p>
 
         <div className="w-full mb-4">
           <label className="block text-left mb-1 text-base text-gray-500 font-light pl-2">
@@ -136,7 +122,7 @@ const ForgotPasswordForm = () => {
           )}
         </div>
 
-        <div className="w-[40%] mb-2 flex items-center border border-black rounded-md p-2 bg-gray-100 justify-start self-start">
+        <div className="w-full mb-2 flex items-center border border-black rounded-md p-2 bg-gray-100 justify-start">
           <input
             type="checkbox"
             id="notRobot"
@@ -162,16 +148,16 @@ const ForgotPasswordForm = () => {
           </div>
         )}
 
-        <div className="flex items-center justify-start w-full mt-6">
+        <div className="flex items-center justify-between w-full mt-6 gap-4">
           <button
-            className="bg-black text-white px-4 py-2 rounded-md w-[48%] transition-all duration-300 hover:bg-opacity-90 hover:shadow-lg disabled:opacity-50"
+            className="bg-black text-white px-4 py-2 rounded-md flex-1 transition-all duration-300 hover:bg-opacity-90 hover:shadow-lg disabled:opacity-50"
             onClick={handleForgotPassword}
             disabled={loading}
           >
             {loading ? "Đang xử lý..." : "Lấy lại mật khẩu"}
           </button>
           <button
-            className="text-black text-base ml-[5cm] transition-all duration-300 hover:text-gray-600 hover:scale-105"
+            className="text-black text-base transition-all duration-300 hover:text-gray-600"
             onClick={() => navigate("/login")}
             disabled={loading}
           >

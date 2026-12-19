@@ -70,14 +70,6 @@ const SetItemCard: React.FC<Props> = ({
         </div>
 
         <div className="min-w-0 flex-1">
-          <div className="mb-1 flex flex-wrap items-center gap-2">
-            {item.roleLabel ? (
-              <span className="rounded bg-slate-100 px-2 py-0.5 text-xs font-medium text-slate-600">
-                {item.roleLabel}
-              </span>
-            ) : null}
-          </div>
-
           {item.product?.brand?.name ? (
             <p className="mb-1 text-sm font-medium text-slate-500">
               {item.product.brand.name}

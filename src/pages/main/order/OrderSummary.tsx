@@ -9,7 +9,11 @@ import type { AddressResponse } from "../../../models/response/address-response.
 import { inforApi } from "../../../repositories/infor.repository";
 import { cartApi } from "../../../repositories/cart.repository";
 import type { CartItem } from "../../../models/cart.model";
-import { extractCartFromApiResponse } from "../../../utils/normalize-cart-api";
+import type { CartOrderPreviewResponse } from "../../../models/response/cart-order-preview-response.model";
+import {
+  extractCartFromApiResponse,
+  extractOrderPreview,
+} from "../../../utils/normalize-cart-api";
 import {
   FaPlus,
   FaMapMarkerAlt,
@@ -32,31 +36,6 @@ interface Address {
   ward: string;
   addressDetail: string;
   isDefault: boolean;
-}
-
-interface PreviewData {
-  items: number;
-  itemsDetail: Array<{
-    productName: string;
-    color: { name: string; code: string };
-    sizeValue: string | number;
-    price: number;
-    quantity: number;
-    image: string;
-    totalPrice: number;
-  }>;
-  totalQuantity: number;
-  subTotal: number;
-  discount: number;
-  shippingFee: number;
-  totalPrice: number;
-  couponApplied: boolean;
-  couponDetail?: {
-    code: string;
-    type: "percent" | "fixed";
-    value: number;
-    maxDiscount?: number;
-  };
 }
 
 const mapApiAddressToCheckout = (address: AddressResponse): Address => ({
@@ -93,7 +72,8 @@ const OrderSummary: React.FC = () => {
   const [loading, setLoading] = useState(false);
   const [couponApplying, setCouponApplying] = useState(false);
   const [cartLoading, setCartLoading] = useState(true);
-  const [previewData, setPreviewData] = useState<PreviewData | null>(null);
+  const [previewData, setPreviewData] =
+    useState<CartOrderPreviewResponse | null>(null);
   const [selectedItems, setSelectedItems] = useState<CartItem[]>([]);
   const navigate = useNavigate();
 
@@ -130,7 +110,7 @@ const OrderSummary: React.FC = () => {
         const previewRes = await cartApi.previewBeforeOrder({});
 
         if (previewRes.data.success) {
-          setPreviewData(previewRes.data.preview);
+          setPreviewData(extractOrderPreview(previewRes.data));
         }
       } catch (error: unknown) {
         toast.error("Không thể tải thông tin giỏ hàng");
@@ -176,8 +156,9 @@ const OrderSummary: React.FC = () => {
       });
 
       if (previewRes.data.success) {
-        setPreviewData(previewRes.data.preview);
-        if (previewRes.data.preview.couponApplied) {
+        const preview = extractOrderPreview(previewRes.data);
+        setPreviewData(preview);
+        if (preview?.couponApplied) {
           toast.success("Áp dụng mã giảm giá thành công!");
         } else {
           toast.error(previewRes.data.message || "Mã giảm giá không hợp lệ");

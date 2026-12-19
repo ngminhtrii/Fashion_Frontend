@@ -1,12 +1,12 @@
 import React, { useCallback, useEffect, useState } from "react";
 import { useParams, useNavigate } from "react-router-dom";
+import { HiOutlineXMark } from "react-icons/hi2";
 import { useConfirm } from "../../../components/Admin/ConfirmDialog";
 import { productApi } from "../../../repositories/product.repository";
 import { variantApi } from "../../../repositories/variant.repository";
 import { brandApi } from "../../../repositories/brand.repository";
 import { categoryApi } from "../../../repositories/category.repository";
 import {
-  categoryTypeLabel,
   unitForCategoryType,
 } from "../../../repositories/mock-admin-data.repository";
 import VariantForm, {
@@ -33,6 +33,7 @@ interface ProductDetail {
   stockStatus: "in_stock" | "low_stock" | "out_of_stock";
   isActive: boolean;
   totalQuantity: number;
+  productCode?: number | null;
   rating: number;
   numReviews: number;
   variantSummary?: {
@@ -66,6 +67,9 @@ const ColorSwatch: React.FC<{ color: VariantAdmin["color"] }> = ({ color }) => {
     </div>
   );
 };
+
+const editableFieldClass =
+  "w-full border-0 bg-transparent p-0 text-sm text-slate-800 shadow-none outline-none focus:outline-none focus:ring-0";
 
 const stockStatusLabel = (status: string) =>
   ({
@@ -268,9 +272,7 @@ const AdminProductDetailPage: React.FC = () => {
   };
 
   const unit = unitForCategoryType(product?.category?.type);
-  const catType = product?.category?.type;
-  const catTypeLabel = categoryTypeLabel(catType);
-  const categoryName = product?.category?.name || catTypeLabel;
+  const categoryName = product?.category?.name || "";
   const productImage =
     product?.images?.find((i) => i.isMain)?.url || product?.images?.[0]?.url;
   const displayedVariants = showDeletedVariants ? deletedVariants : variants;
@@ -278,68 +280,75 @@ const AdminProductDetailPage: React.FC = () => {
     (acc, v) => acc + v.sizes.reduce((a, s) => a + s.quantity, 0),
     0,
   );
+  const priceRange = product?.variantSummary?.priceRange;
+  const priceLabel =
+    priceRange?.min != null
+      ? priceRange.min === priceRange.max
+        ? `${priceRange.min.toLocaleString("vi-VN")}đ`
+        : `${priceRange.min.toLocaleString("vi-VN")}đ – ${priceRange.max!.toLocaleString("vi-VN")}đ`
+      : "—";
+  const lockedHead = `w-36 whitespace-nowrap px-3 py-2.5 text-left text-sm font-medium ${
+    showEditForm ? "bg-slate-100 text-slate-400" : "bg-slate-50 text-slate-500"
+  }`;
+  const lockedCell = `px-3 py-2.5 ${
+    showEditForm ? "bg-slate-100 text-slate-400" : "text-slate-800"
+  }`;
+  const editHead =
+    "w-36 whitespace-nowrap bg-slate-50 px-3 py-2.5 text-left text-sm font-medium text-slate-500";
 
   if (!productId) return null;
 
   return (
-    <div className="p-6 w-full font-sans max-w-6xl mx-auto">
-      {/* Back button */}
+    <div className="min-h-0 w-full min-w-0 max-w-full font-sans">
+      <div className="w-full min-w-0 py-2 sm:py-4">
       <button
         onClick={() => navigate("/admin/products")}
-        className="flex items-center gap-1 text-sm text-gray-500 hover:text-gray-800 transition mb-5"
+        className="mb-4 text-sm font-medium text-slate-500 hover:text-slate-900"
       >
         ← Danh sách sản phẩm
       </button>
 
       {/* Product header card */}
       {loadingProduct ? (
-        <div className="text-center py-16 text-gray-400">Đang tải...</div>
+        <div className="py-16 text-sm text-slate-400">Đang tải...</div>
       ) : product ? (
         <>
-          <div className="flex items-center gap-4 bg-white border border-gray-200 rounded-xl p-5 mb-6 shadow-sm">
-            {productImage ? (
-              <img
-                src={productImage}
-                alt={product.name}
-                className="w-20 h-20 object-cover rounded-xl border border-gray-200 flex-shrink-0"
-              />
-            ) : (
-              <div className="w-20 h-20 rounded-xl bg-gray-100 border border-gray-200 flex items-center justify-center text-gray-300 text-xs flex-shrink-0">
-                Ảnh
-              </div>
-            )}
-            <div className="flex-1 min-w-0">
-              <div className="flex items-center gap-2 flex-wrap">
-                <h1 className="text-xl font-bold text-gray-900 truncate">
-                  {product.name}
-                </h1>
-                {!product.isActive && (
-                  <span className="text-xs text-gray-500">Ẩn</span>
-                )}
-              </div>
-              <div className="flex items-center gap-3 mt-1.5 flex-wrap text-sm text-gray-500">
-                <span className="font-medium text-gray-700">
-                  {product.brand?.name}
-                </span>
-                <span>·</span>
-                {/* <span className="text-blue-600 font-medium">
-                  {categoryName}
-                </span> */}
-                {catType && catTypeLabel && catTypeLabel !== categoryName && (
-                  <span className="text-xs text-gray-600">{catTypeLabel}</span>
-                )}
-                <span>·</span>
-                <span>{stockStatusLabel(product.stockStatus)}</span>
-                <span>·</span>
-                <span>
-                  {product.variantSummary?.active ?? variants.length} biến thể
-                </span>
+          <div className="mb-5 flex flex-col gap-4 border-b border-slate-200 pb-5 sm:flex-row sm:items-start sm:justify-between">
+            <div className="flex min-w-0 items-start gap-3">
+              {productImage ? (
+                <img
+                  src={productImage}
+                  alt={product.name}
+                  className="h-16 w-16 shrink-0 rounded-lg border border-slate-200 object-cover"
+                />
+              ) : (
+                <div className="flex h-16 w-16 shrink-0 items-center justify-center rounded-lg border border-slate-200 bg-white text-xs text-slate-400">
+                  Ảnh
+                </div>
+              )}
+              <div className="min-w-0">
+                <div className="flex flex-wrap items-center gap-2">
+                  <h1 className="text-2xl font-bold tracking-tight text-slate-900">
+                    {product.name}
+                  </h1>
+                  {!product.isActive && (
+                    <span className="text-xs text-slate-500">Ẩn</span>
+                  )}
+                </div>
+                <p className="mt-1 text-sm text-slate-500">
+                  {[
+                    product.brand?.name,
+                    stockStatusLabel(product.stockStatus),
+                    `${product.variantSummary?.active ?? variants.length} biến thể`,
+                  ]
+                    .filter(Boolean)
+                    .join(" · ")}
+                </p>
               </div>
             </div>
           </div>
 
-          {/* Tabs */}
-          <div className="flex border-b mb-6">
+          <div className="mb-5 flex gap-6 border-b border-slate-200">
             {(
               [
                 { key: "info", label: "Thông tin" },
@@ -356,10 +365,10 @@ const AdminProductDetailPage: React.FC = () => {
               <button
                 key={key}
                 onClick={() => setTab(key)}
-                className={`px-5 py-2.5 font-medium text-sm transition border-b-2 -mb-px ${
+                className={`-mb-px border-b-2 py-2.5 text-sm font-medium ${
                   tab === key
-                    ? "text-blue-600 border-blue-600"
-                    : "text-gray-500 border-transparent hover:text-blue-600"
+                    ? "border-slate-900 text-slate-900"
+                    : "border-transparent text-slate-500 hover:text-slate-800"
                 }`}
               >
                 {label}
@@ -369,154 +378,237 @@ const AdminProductDetailPage: React.FC = () => {
 
           {/* ── Tab: Thông tin ────────────────────────────────────────────── */}
           {tab === "info" && (
-            <div className="bg-white border border-gray-200 rounded-xl shadow-sm">
-              <div className="flex items-center justify-between px-6 py-4 border-b border-gray-100">
-                <h2 className="font-semibold text-gray-800">
+            <form
+              onSubmit={handleEditSubmit}
+              className="overflow-hidden rounded-xl border border-slate-200 bg-white"
+            >
+              <div className="flex items-center justify-between border-b border-slate-200 px-4 py-3">
+                <h2 className="text-sm font-semibold text-slate-800">
                   Thông tin sản phẩm
                 </h2>
-                <button
-                  onClick={openEditForm}
-                  className="px-4 py-1.5 text-sm bg-gray-800 hover:bg-gray-900 text-white rounded-lg transition font-medium"
-                >
-                  Chỉnh sửa
-                </button>
-              </div>
-              <dl className="divide-y divide-gray-50 text-sm">
-                {[
-                  { label: "Tên sản phẩm", value: product.name },
-                  {
-                    label: "Slug",
-                    value: (
-                      <span className="text-gray-400 font-mono text-xs">
-                        {product.slug}
-                      </span>
-                    ),
-                  },
-                  {
-                    label: "Danh mục",
-                    value: (
-                      <span className="flex items-center gap-2">
-                        {product.category?.name}
-                        {catType &&
-                          catTypeLabel &&
-                          catTypeLabel !== categoryName && (
-                            <span className="text-gray-600">{catTypeLabel}</span>
-                          )}
-                      </span>
-                    ),
-                  },
-                  {
-                    label: "Thương hiệu",
-                    value: (
-                      <span className="flex items-center gap-2">
-                        {product.brand?.logo?.url && (
-                          <img
-                            src={product.brand.logo.url}
-                            alt=""
-                            className="h-5 w-auto"
-                          />
-                        )}
-                        {product.brand?.name}
-                      </span>
-                    ),
-                  },
-                  {
-                    label: "Tồn kho",
-                    value: `${product.totalQuantity ?? totalStock} ${unit}`,
-                  },
-                  {
-                    label: "Trạng thái",
-                    value: product.isActive ? "Đang bán" : "Đang ẩn",
-                  },
-                  {
-                    label: "Kho hàng",
-                    value: stockStatusLabel(product.stockStatus),
-                  },
-                  {
-                    label: "Khoảng giá",
-                    value:
-                      product.variantSummary?.priceRange?.min != null
-                        ? product.variantSummary.priceRange.min ===
-                          product.variantSummary.priceRange.max
-                          ? `${product.variantSummary.priceRange.min.toLocaleString()}đ`
-                          : `${product.variantSummary.priceRange.min.toLocaleString()}đ – ${product.variantSummary.priceRange.max!.toLocaleString()}đ`
-                        : "—",
-                  },
-                  {
-                    label: "Đánh giá",
-                    value:
-                      product.numReviews > 0
-                        ? `${product.rating}/5 (${product.numReviews} đánh giá)`
-                        : "Chưa có đánh giá",
-                  },
-                  {
-                    label: "Ngày tạo",
-                    value: new Date(product.createdAt).toLocaleDateString(
-                      "vi-VN",
-                      {
-                        day: "2-digit",
-                        month: "2-digit",
-                        year: "numeric",
-                        hour: "2-digit",
-                        minute: "2-digit",
-                      },
-                    ),
-                  },
-                  {
-                    label: "Cập nhật lần cuối",
-                    value: new Date(product.updatedAt).toLocaleDateString(
-                      "vi-VN",
-                      {
-                        day: "2-digit",
-                        month: "2-digit",
-                        year: "numeric",
-                        hour: "2-digit",
-                        minute: "2-digit",
-                      },
-                    ),
-                  },
-                ].map(({ label, value }) => (
-                  <div key={label} className="px-6 py-3 flex gap-4">
-                    <dt className="w-44 text-gray-500 flex-shrink-0">
-                      {label}
-                    </dt>
-                    <dd className="text-gray-800 flex-1">{value}</dd>
+                {showEditForm ? (
+                  <div className="flex gap-2">
+                    <button
+                      type="button"
+                      onClick={() => setShowEditForm(false)}
+                      className="rounded-md border border-slate-300 bg-white px-3 py-1.5 text-sm text-slate-700 hover:bg-slate-50"
+                    >
+                      Hủy
+                    </button>
+                    <button
+                      type="submit"
+                      disabled={editLoading}
+                      className="rounded-md border border-slate-300 bg-white px-3 py-1.5 text-sm text-slate-800 hover:bg-slate-50 disabled:opacity-60"
+                    >
+                      {editLoading ? "Đang lưu..." : "Lưu"}
+                    </button>
                   </div>
-                ))}
-                {product.description && (
-                  <div className="px-6 py-3 flex gap-4">
-                    <dt className="w-44 text-gray-500 flex-shrink-0">Mô tả</dt>
-                    <dd className="text-gray-700 flex-1 whitespace-pre-line leading-relaxed">
-                      {product.description}
-                    </dd>
-                  </div>
+                ) : (
+                  <button
+                    type="button"
+                    onClick={openEditForm}
+                    className="rounded-md border border-slate-300 bg-white px-3 py-1.5 text-sm text-slate-700 hover:bg-slate-50"
+                  >
+                    Cập nhật
+                  </button>
                 )}
-              </dl>
-            </div>
+              </div>
+              <table className="panel-data-table table-fixed text-sm">
+                <colgroup>
+                  <col className="w-36" />
+                  <col />
+                  <col className="w-36" />
+                  <col />
+                </colgroup>
+                <tbody>
+                  <tr>
+                    <th className={lockedHead}>Mã sản phẩm</th>
+                    <td className={lockedCell}>{product.productCode ?? "—"}</td>
+                    <th className={lockedHead}>Slug</th>
+                    <td className={`${lockedCell} font-mono text-xs`}>
+                      {product.slug}
+                    </td>
+                  </tr>
+                  <tr>
+                    <th className={editHead}>Tên sản phẩm</th>
+                    <td className="px-3 py-2.5 text-slate-800" colSpan={3}>
+                      {showEditForm ? (
+                        <input
+                          type="text"
+                          value={editForm.name}
+                          onChange={(e) =>
+                            setEditForm((f) => ({ ...f, name: e.target.value }))
+                          }
+                          className={editableFieldClass}
+                          required
+                        />
+                      ) : (
+                        product.name
+                      )}
+                    </td>
+                  </tr>
+                  <tr>
+                    <th className={editHead}>Danh mục</th>
+                    <td className="px-3 py-2.5 text-slate-800">
+                      {showEditForm ? (
+                        <select
+                          value={editForm.category}
+                          onChange={(e) =>
+                            setEditForm((f) => ({
+                              ...f,
+                              category: e.target.value,
+                            }))
+                          }
+                          className={editableFieldClass}
+                          required
+                        >
+                          <option value="">Chọn danh mục</option>
+                          {categories.map((c) => (
+                            <option key={c.id} value={c.id}>
+                              {c.name}
+                            </option>
+                          ))}
+                        </select>
+                      ) : (
+                        product.category?.name || "—"
+                      )}
+                    </td>
+                    <th className={editHead}>Thương hiệu</th>
+                    <td className="px-3 py-2.5 text-slate-800">
+                      {showEditForm ? (
+                        <select
+                          value={editForm.brand}
+                          onChange={(e) =>
+                            setEditForm((f) => ({ ...f, brand: e.target.value }))
+                          }
+                          className={editableFieldClass}
+                          required
+                        >
+                          <option value="">Chọn thương hiệu</option>
+                          {brands.map((b) => (
+                            <option key={b.id} value={b.id}>
+                              {b.name}
+                            </option>
+                          ))}
+                        </select>
+                      ) : (
+                        <span className="inline-flex items-center gap-2">
+                          {product.brand?.logo?.url ? (
+                            <img
+                              src={product.brand.logo.url}
+                              alt=""
+                              className="h-5 w-auto"
+                            />
+                          ) : null}
+                          {product.brand?.name}
+                        </span>
+                      )}
+                    </td>
+                  </tr>
+                  <tr>
+                    <th className={lockedHead}>Tồn kho</th>
+                    <td className={lockedCell}>
+                      {product.totalQuantity ?? totalStock} {unit}
+                    </td>
+                    <th className={lockedHead}>Trạng thái</th>
+                    <td className={lockedCell}>
+                      {product.isActive ? "Đang bán" : "Đang ẩn"}
+                    </td>
+                  </tr>
+                  <tr>
+                    <th className={lockedHead}>Kho hàng</th>
+                    <td className={lockedCell}>
+                      {stockStatusLabel(product.stockStatus)}
+                    </td>
+                    <th className={lockedHead}>Khoảng giá</th>
+                    <td className={lockedCell}>{priceLabel}</td>
+                  </tr>
+                  <tr>
+                    <th className={lockedHead}>Đánh giá</th>
+                    <td className={lockedCell}>
+                      {product.numReviews > 0
+                        ? `${product.rating}/5 (${product.numReviews} đánh giá)`
+                        : "Chưa có đánh giá"}
+                    </td>
+                    <th className={lockedHead}>Ngày tạo</th>
+                    <td className={lockedCell}>
+                      {new Date(product.createdAt).toLocaleString("vi-VN", {
+                        day: "2-digit",
+                        month: "2-digit",
+                        year: "numeric",
+                        hour: "2-digit",
+                        minute: "2-digit",
+                      })}
+                    </td>
+                  </tr>
+                  <tr>
+                    <th className={lockedHead}>Cập nhật</th>
+                    <td className={lockedCell} colSpan={3}>
+                      {new Date(product.updatedAt).toLocaleString("vi-VN", {
+                        day: "2-digit",
+                        month: "2-digit",
+                        year: "numeric",
+                        hour: "2-digit",
+                        minute: "2-digit",
+                      })}
+                    </td>
+                  </tr>
+                  <tr>
+                    <th className={`${editHead} align-top`}>Mô tả</th>
+                    <td className="px-3 py-2.5 text-slate-800" colSpan={3}>
+                      {showEditForm ? (
+                        <textarea
+                          value={editForm.description}
+                          onChange={(e) =>
+                            setEditForm((f) => ({
+                              ...f,
+                              description: e.target.value,
+                            }))
+                          }
+                          rows={Math.max(
+                            1,
+                            editForm.description.split("\n").length,
+                          )}
+                          className={`${editableFieldClass} resize-none`}
+                          required
+                        />
+                      ) : (
+                        <span className="whitespace-pre-line">
+                          {product.description || "—"}
+                        </span>
+                      )}
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+              {showEditForm && editError ? (
+                <p className="px-4 py-2 text-sm text-red-600">{editError}</p>
+              ) : null}
+            </form>
           )}
-
           {/* ── Tab: Biến thể ─────────────────────────────────────────────── */}
           {tab === "variants" && (
             <div>
-              {/* Variants header */}
-              <div className="flex items-center justify-between mb-4">
-                <div className="flex border-b border-gray-200 flex-1">
+              <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
+                <div className="flex gap-2">
                   <button
+                    type="button"
                     onClick={() => setShowDeletedVariants(false)}
-                    className={`px-4 py-2 text-sm font-medium transition border-b-2 -mb-px ${
+                    className={`rounded-md border px-3 py-1.5 text-sm ${
                       !showDeletedVariants
-                        ? "text-blue-600 border-blue-600"
-                        : "text-gray-500 border-transparent hover:text-blue-600"
+                        ? "border-slate-400 bg-slate-100 text-slate-800"
+                        : "border-slate-200 bg-white text-slate-600 hover:bg-slate-50"
                     }`}
                   >
                     Đang hoạt động ({variants.length})
                   </button>
                   <button
+                    type="button"
                     onClick={() => setShowDeletedVariants(true)}
-                    className={`px-4 py-2 text-sm font-medium transition border-b-2 -mb-px ${
+                    className={`rounded-md border px-3 py-1.5 text-sm ${
                       showDeletedVariants
-                        ? "text-blue-600 border-blue-600"
-                        : "text-gray-500 border-transparent hover:text-blue-600"
+                        ? "border-slate-400 bg-slate-100 text-slate-800"
+                        : "border-slate-200 bg-white text-slate-600 hover:bg-slate-50"
                     }`}
                   >
                     Đã xóa ({deletedVariants.length})
@@ -524,24 +616,25 @@ const AdminProductDetailPage: React.FC = () => {
                 </div>
                 {!showDeletedVariants && (
                   <button
+                    type="button"
                     onClick={() => {
                       setEditingVariant(null);
                       setShowVariantForm(true);
                     }}
-                    className="ml-4 px-4 py-2 bg-gray-800 hover:bg-gray-900 text-white text-sm rounded-lg font-medium transition flex-shrink-0"
+                    className="rounded-md border border-slate-300 bg-white px-3 py-1.5 text-sm text-slate-700 hover:bg-slate-50"
                   >
-                    + Thêm biến thể
+                    Thêm biến thể
                   </button>
                 )}
               </div>
 
               {loadingVariants ? (
-                <div className="text-center text-gray-400 py-12">
+                <div className="py-12 text-sm text-slate-400">
                   Đang tải biến thể...
                 </div>
               ) : displayedVariants.length === 0 ? (
-                <div className="text-center py-16">
-                  <p className="text-gray-400 text-sm mb-4">
+                <div className="rounded-xl border border-slate-200 bg-white px-4 py-10">
+                  <p className="text-sm text-slate-500">
                     {showDeletedVariants
                       ? "Không có biến thể đã xóa"
                       : "Chưa có biến thể nào"}
@@ -552,167 +645,142 @@ const AdminProductDetailPage: React.FC = () => {
                         setEditingVariant(null);
                         setShowVariantForm(true);
                       }}
-                      className="px-4 py-2 bg-gray-800 text-white text-sm rounded-lg hover:bg-gray-900 transition"
+                      className="mt-3 rounded-xl border border-slate-200 bg-white px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50"
                     >
-                      + Thêm biến thể đầu tiên
+                      Thêm biến thể đầu tiên
                     </button>
                   )}
                 </div>
               ) : (
-                <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-                  {displayedVariants.map((v) => {
-                    const totalQty = v.sizes.reduce(
-                      (acc, s) => acc + s.quantity,
-                      0,
-                    );
-                    const mainImg =
-                      v.images?.find((i) => i.isMain) || v.images?.[0];
-                    return (
-                      <div
-                        key={v.id}
-                        className={`bg-white border rounded-xl p-4 shadow-sm flex flex-col gap-3 ${
-                          v.deletedAt
-                            ? "opacity-60 border-red-200"
-                            : "border-gray-200"
-                        }`}
-                      >
-                        <div className="flex items-start gap-3">
-                          {mainImg ? (
-                            <img
-                              src={mainImg.url}
-                              alt="variant"
-                              className="w-14 h-14 object-cover rounded-lg border border-gray-200 flex-shrink-0"
-                            />
-                          ) : (
-                            <div className="w-14 h-14 rounded-lg bg-gray-100 border border-gray-200 flex items-center justify-center text-gray-300 text-xs flex-shrink-0">
-                              Ảnh
-                            </div>
-                          )}
-                          <div className="flex-1 min-w-0">
-                            <ColorSwatch color={v.color} />
-                            <div className="flex items-center gap-2 mt-1 flex-wrap">
-                              {v.isActive && !v.deletedAt ? (
-                                <span className="text-xs text-gray-600">
-                                  Đang bán
-                                </span>
-                              ) : v.deletedAt ? (
-                                <span className="text-xs text-gray-600">
-                                  Đã xóa
-                                </span>
-                              ) : (
-                                <span className="text-xs text-gray-600">Ẩn</span>
-                              )}
-                              <span className="text-xs text-gray-400">
-                                {totalQty} {unit}
-                              </span>
-                            </div>
-                          </div>
-                        </div>
-
-                        <div className="flex flex-wrap gap-4 text-xs text-gray-600 bg-gray-50 rounded-lg px-3 py-2">
-                          <div>
-                            Niêm yết:{" "}
-                            <span className="font-semibold text-gray-800">
-                              {v.price?.toLocaleString()}đ
-                            </span>
-                          </div>
-                          {(v.percentDiscount ?? 0) > 0 && (
-                            <div>
-                              Giảm:{" "}
-                              <span className="text-red-500 font-semibold">
-                                -{v.percentDiscount}%
-                              </span>
-                            </div>
-                          )}
-                          {v.priceFinal !== undefined && (
-                            <div>
-                              Bán:{" "}
-                              <span className="text-blue-600 font-semibold">
-                                {v.priceFinal.toLocaleString()}đ
-                              </span>
-                            </div>
-                          )}
-                          {v.profit !== undefined && (
-                            <div>
-                              Lợi nhuận:{" "}
-                              <span
-                                className={`font-semibold ${v.profit >= 0 ? "text-green-600" : "text-red-500"}`}
-                              >
-                                {v.profit.toLocaleString()}đ
-                              </span>
-                            </div>
-                          )}
-                        </div>
-
-                        <div>
-                          <p className="text-xs text-gray-500 mb-1">
-                            Size & số lượng
-                          </p>
-                          <div className="flex flex-wrap gap-1.5">
-                            {v.sizes.map((s, i) => {
+                <div className="overflow-x-auto rounded-xl border border-slate-200 bg-white">
+                  <table className="panel-data-table min-w-[880px] text-sm text-slate-800">
+                    <thead>
+                      <tr className="text-left text-xs font-medium uppercase tracking-wide text-slate-500">
+                        <th className="w-16 px-3 py-2">Ảnh</th>
+                        <th className="px-3 py-2">Màu</th>
+                        <th className="px-3 py-2">Trạng thái</th>
+                        <th className="px-3 py-2">Tồn kho</th>
+                        <th className="px-3 py-2">Niêm yết</th>
+                        <th className="px-3 py-2">Giảm</th>
+                        <th className="px-3 py-2">Giá bán</th>
+                        <th className="px-3 py-2">Lợi nhuận</th>
+                        <th className="px-3 py-2">Size</th>
+                        <th className="w-64 px-3 py-2">Thao tác</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {displayedVariants.map((v) => {
+                        const totalQty = v.sizes.reduce(
+                          (acc, s) => acc + s.quantity,
+                          0,
+                        );
+                        const mainImg =
+                          v.images?.find((i) => i.isMain) || v.images?.[0];
+                        const sizeText =
+                          v.sizes
+                            .map((s) => {
                               const sObj =
                                 typeof s.size === "object" ? s.size : null;
                               const label =
                                 sObj?.value ?? sObj?.description ?? s.size;
-                              return (
-                                <span
-                                  key={s.id || i}
-                                  className="text-xs bg-gray-100 border border-gray-200 px-2 py-1 rounded-md font-medium"
-                                >
-                                  {String(label)}: {s.quantity} {unit}
+                              return `${String(label)}: ${s.quantity}`;
+                            })
+                            .join(", ") || "—";
+                        const money = (value?: number) =>
+                          value == null ? "—" : `${value.toLocaleString("vi-VN")}đ`;
+                        const actionClass =
+                          "text-sm text-slate-700 underline-offset-2 hover:underline";
+                        return (
+                          <tr key={v.id}>
+                            <td className="px-3 py-2">
+                              {mainImg ? (
+                                <img
+                                  src={mainImg.url}
+                                  alt=""
+                                  className="h-10 w-10 rounded border border-slate-200 object-cover"
+                                />
+                              ) : (
+                                <span className="text-xs text-slate-400">—</span>
+                              )}
+                            </td>
+                            <td className="px-3 py-2">
+                              <ColorSwatch color={v.color} />
+                            </td>
+                            <td className="whitespace-nowrap px-3 py-2">
+                              {v.deletedAt
+                                ? "Đã xóa"
+                                : v.isActive
+                                  ? "Đang bán"
+                                  : "Ẩn"}
+                            </td>
+                            <td className="whitespace-nowrap px-3 py-2">
+                              {totalQty} {unit}
+                            </td>
+                            <td className="whitespace-nowrap px-3 py-2">
+                              {money(v.price)}
+                            </td>
+                            <td className="whitespace-nowrap px-3 py-2">
+                              {(v.percentDiscount ?? 0) > 0
+                                ? `${v.percentDiscount}%`
+                                : "—"}
+                            </td>
+                            <td className="whitespace-nowrap px-3 py-2">
+                              {money(v.priceFinal)}
+                            </td>
+                            <td className="whitespace-nowrap px-3 py-2">
+                              {money(v.profit)}
+                            </td>
+                            <td className="px-3 py-2">{sizeText}</td>
+                            <td className="w-64 whitespace-nowrap px-3 py-2">
+                              {!v.deletedAt ? (
+                                <span className="flex w-full items-center justify-between">
+                                  <button
+                                    type="button"
+                                    onClick={() => {
+                                      setEditingVariant(v);
+                                      setShowVariantForm(true);
+                                    }}
+                                    className={actionClass}
+                                  >
+                                    Cập nhật
+                                  </button>
+                                  <button
+                                    type="button"
+                                    onClick={() => handleToggleVariantStatus(v)}
+                                    className={actionClass}
+                                  >
+                                    {v.isActive ? "Tắt" : "Bật"}
+                                  </button>
+                                  <button
+                                    type="button"
+                                    onClick={() => handleOpenImages(v)}
+                                    className={actionClass}
+                                  >
+                                    Ảnh ({v.images?.length || 0})
+                                  </button>
+                                  <button
+                                    type="button"
+                                    onClick={() => handleDeleteVariant(v.id)}
+                                    className={actionClass}
+                                  >
+                                    Xóa
+                                  </button>
                                 </span>
-                              );
-                            })}
-                          </div>
-                        </div>
-
-                        <div className="flex gap-2 flex-wrap pt-1 border-t border-gray-100">
-                          {!v.deletedAt ? (
-                            <>
-                              <button
-                                onClick={() => {
-                                  setEditingVariant(v);
-                                  setShowVariantForm(true);
-                                }}
-                                className="px-3 py-1 text-xs bg-blue-50 hover:bg-blue-100 text-blue-700 rounded-md font-medium transition"
-                              >
-                                Sửa
-                              </button>
-                              <button
-                                onClick={() => handleToggleVariantStatus(v)}
-                                className={`px-3 py-1 text-xs rounded-md font-medium transition ${
-                                  v.isActive
-                                    ? "bg-yellow-50 hover:bg-yellow-100 text-yellow-700"
-                                    : "bg-green-50 hover:bg-green-100 text-green-700"
-                                }`}
-                              >
-                                {v.isActive ? "Tắt" : "Kích hoạt"}
-                              </button>
-                              <button
-                                onClick={() => handleOpenImages(v)}
-                                className="px-3 py-1 text-xs bg-purple-50 hover:bg-purple-100 text-purple-700 rounded-md font-medium transition"
-                              >
-                                Ảnh ({v.images?.length || 0})
-                              </button>
-                              <button
-                                onClick={() => handleDeleteVariant(v.id)}
-                                className="px-3 py-1 text-xs bg-red-50 hover:bg-red-100 text-red-700 rounded-md font-medium transition ml-auto"
-                              >
-                                Xóa
-                              </button>
-                            </>
-                          ) : (
-                            <button
-                              onClick={() => handleRestoreVariant(v.id)}
-                              className="px-3 py-1 text-xs bg-green-50 hover:bg-green-100 text-green-700 rounded-md font-medium transition"
-                            >
-                              Khôi phục
-                            </button>
-                          )}
-                        </div>
-                      </div>
-                    );
-                  })}
+                              ) : (
+                                <button
+                                  type="button"
+                                  onClick={() => handleRestoreVariant(v.id)}
+                                  className={actionClass}
+                                >
+                                  Khôi phục
+                                </button>
+                              )}
+                            </td>
+                          </tr>
+                        );
+                      })}
+                    </tbody>
+                  </table>
                 </div>
               )}
             </div>
@@ -730,144 +798,65 @@ const AdminProductDetailPage: React.FC = () => {
           )}
         </>
       ) : (
-        <div className="text-center py-16 text-gray-400">
+        <div className="py-16 text-sm text-slate-400">
           Không tìm thấy sản phẩm.
         </div>
       )}
 
-      {/* ── Edit product modal ────────────────────────────────────────────── */}
-      {showEditForm && (
-        <div className="fixed inset-0 bg-black bg-opacity-40 flex items-center justify-center z-50">
-          <div className="bg-white rounded-2xl p-8 w-full max-w-lg relative shadow-xl">
-            <button
-              className="absolute top-3 right-4 text-gray-400 hover:text-red-500 text-2xl leading-none"
-              onClick={() => setShowEditForm(false)}
-            >
-              ×
-            </button>
-            <h3 className="text-xl font-bold text-gray-800 mb-6">
-              Chỉnh sửa sản phẩm
-            </h3>
-            <form onSubmit={handleEditSubmit} className="space-y-4">
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">
-                  Tên sản phẩm
-                </label>
-                <input
-                  type="text"
-                  value={editForm.name}
-                  onChange={(e) =>
-                    setEditForm((f) => ({ ...f, name: e.target.value }))
-                  }
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-300"
-                  required
-                />
-              </div>
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">
-                  Mô tả
-                </label>
-                <textarea
-                  value={editForm.description}
-                  onChange={(e) =>
-                    setEditForm((f) => ({ ...f, description: e.target.value }))
-                  }
-                  rows={3}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-300"
-                  required
-                />
-              </div>
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">
-                  Danh mục
-                </label>
-                <select
-                  value={editForm.category}
-                  onChange={(e) =>
-                    setEditForm((f) => ({ ...f, category: e.target.value }))
-                  }
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm"
-                  required
-                >
-                  <option value="">Chọn danh mục</option>
-                  {categories.map((c) => (
-                    <option key={c.id} value={c.id}>
-                      {c.name}
-                    </option>
-                  ))}
-                </select>
-              </div>
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">
-                  Thương hiệu
-                </label>
-                <select
-                  value={editForm.brand}
-                  onChange={(e) =>
-                    setEditForm((f) => ({ ...f, brand: e.target.value }))
-                  }
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm"
-                  required
-                >
-                  <option value="">Chọn thương hiệu</option>
-                  {brands.map((b) => (
-                    <option key={b.id} value={b.id}>
-                      {b.name}
-                    </option>
-                  ))}
-                </select>
-              </div>
-              {editError && <p className="text-red-500 text-sm">{editError}</p>}
-              <div className="flex justify-end gap-3 pt-2">
-                <button
-                  type="button"
-                  onClick={() => setShowEditForm(false)}
-                  className="px-5 py-2 bg-gray-100 hover:bg-gray-200 text-gray-700 rounded-lg text-sm font-medium transition"
-                >
-                  Hủy
-                </button>
-                <button
-                  type="submit"
-                  disabled={editLoading}
-                  className="px-5 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg text-sm font-medium transition"
-                >
-                  {editLoading ? "Đang lưu..." : "Lưu thay đổi"}
-                </button>
-              </div>
-            </form>
-          </div>
-        </div>
-      )}
-
-      {/* ── Add/Edit variant modal ────────────────────────────────────────── */}
       {showVariantForm && (
-        <div className="fixed inset-0 bg-black bg-opacity-40 flex items-center justify-center z-50">
-          <div className="bg-white rounded-xl p-6 w-full max-w-2xl relative shadow-xl max-h-[90vh] overflow-y-auto">
-            <button
-              className="absolute top-3 right-3 text-gray-400 hover:text-red-500 text-xl"
-              onClick={() => {
-                setShowVariantForm(false);
-                setEditingVariant(null);
-              }}
-            >
-              ×
-            </button>
-            <h3 className="text-lg font-bold text-gray-800 mb-4">
-              {editingVariant ? "Cập nhật biến thể" : "Thêm biến thể mới"}
-            </h3>
-            {product && (
-              <div className="flex items-center gap-2 bg-blue-50 rounded-lg px-3 py-2 mb-4 text-sm text-blue-700">
-                <span className="font-medium">{product.name}</span>
-                <span className="text-blue-400">·</span>
-                <span>{categoryName}</span>
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/40 p-4"
+          role="presentation"
+          onMouseDown={(e) => {
+            if (e.target !== e.currentTarget) return;
+            setShowVariantForm(false);
+            setEditingVariant(null);
+          }}
+        >
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="variant-form-title"
+            className="flex max-h-[min(92vh,820px)] w-full max-w-2xl min-h-0 flex-col overflow-hidden rounded-xl border border-slate-200 bg-white text-slate-900 shadow-xl"
+          >
+            <header className="flex shrink-0 items-start justify-between gap-3 border-b border-slate-200 px-4 py-3 sm:px-5">
+              <div className="min-w-0">
+                <h3
+                  id="variant-form-title"
+                  className="text-sm font-semibold text-slate-800"
+                >
+                  {editingVariant ? "Cập nhật biến thể" : "Thêm biến thể mới"}
+                </h3>
+                {product && (
+                  <p className="mt-0.5 truncate text-sm text-slate-500">
+                    {[product.name, categoryName].filter(Boolean).join(" · ")}
+                  </p>
+                )}
               </div>
-            )}
-            <VariantForm
-              editingVariant={toFormEditingValue(editingVariant)}
-              onSuccess={handleVariantFormSuccess}
-              fixedProductId={productId}
-              fixedCategoryType={product?.category?.type ?? null}
-            />
+              <button
+                type="button"
+                onClick={() => {
+                  setShowVariantForm(false);
+                  setEditingVariant(null);
+                }}
+                className="rounded-md p-1 text-slate-500 hover:bg-slate-100 hover:text-slate-800"
+                aria-label="Đóng"
+              >
+                <HiOutlineXMark className="h-5 w-5" aria-hidden />
+              </button>
+            </header>
+            <div className="min-h-0 flex-1 overflow-y-auto px-4 py-4 sm:px-5">
+              <VariantForm
+                editingVariant={toFormEditingValue(editingVariant)}
+                onSuccess={handleVariantFormSuccess}
+                onCancel={() => {
+                  setShowVariantForm(false);
+                  setEditingVariant(null);
+                }}
+                fixedProductId={productId}
+                fixedCategoryType={product?.category?.type ?? null}
+              />
+            </div>
           </div>
         </div>
       )}
@@ -899,6 +888,7 @@ const AdminProductDetailPage: React.FC = () => {
           </div>
         </div>
       )}
+      </div>
     </div>
   );
 };

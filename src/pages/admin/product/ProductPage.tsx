@@ -480,7 +480,7 @@ const ProductPage = () => {
                                         ),
                                     },
                                     {
-                                      label: "Chỉnh sửa",
+                                      label: "Cập nhật",
                                       onClick: () => openModal("edit", product),
                                     },
                                     {

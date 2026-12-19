@@ -362,7 +362,7 @@ const ListBrandsPage: React.FC = () => {
                           !showDeleted
                             ? [
                                 {
-                                  label: "Sửa",
+                                  label: "Cập nhật",
                                   onClick: () => setEditingBrand(brand),
                                 },
                                 {

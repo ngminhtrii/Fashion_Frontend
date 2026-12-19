@@ -8,6 +8,7 @@ import React, {
 } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import toast from "react-hot-toast";
+import axios from "axios";
 import { FiArrowLeft, FiSave, FiZap, FiRefreshCw } from "react-icons/fi";
 import { blogAdminApi } from "../../../repositories/blog.repository";
 import BlogMarkdown from "../../../components/blog/BlogMarkdown";
@@ -174,8 +175,15 @@ const BlogArticleEditorPage: React.FC = () => {
         productIds: result.suggestedProductIds,
       }));
       toast.success("AI đã tạo nội dung — xem preview bên phải");
-    } catch {
-      toast.error("AI generate thất bại — kiểm tra GEMINI_API_KEY");
+    } catch (err) {
+      const message = axios.isAxiosError(err)
+        ? err.response?.data?.message
+        : undefined;
+      toast.error(
+        typeof message === "string" && message.trim()
+          ? message
+          : "AI generate thất bại",
+      );
     } finally {
       setGenerating(false);
     }

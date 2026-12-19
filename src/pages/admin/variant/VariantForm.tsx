@@ -43,6 +43,7 @@ export interface VariantFormEditingValue {
 interface VariantFormProps {
   editingVariant: VariantFormEditingValue | null;
   onSuccess: () => void;
+  onCancel?: () => void;
   fixedProductId?: string;
   fixedCategoryType?: string | null;
 }
@@ -140,9 +141,25 @@ function findProductOption(
   );
 }
 
+const fieldClass =
+  "block w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm text-slate-800 shadow-none transition-colors placeholder:text-slate-400 focus:border-slate-400 focus:outline-none focus:ring-2 focus:ring-slate-900/10 disabled:cursor-not-allowed disabled:bg-slate-50 disabled:text-slate-400";
+
+const plainNumberClass =
+  `${fieldClass} [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none`;
+
+const labelClass = "mb-1.5 block text-sm font-medium text-slate-700";
+
+function colorBackground(color: ColorOption) {
+  if (color.type === "solid") return color.code || "#e5e7eb";
+  const stops = color.colors?.filter(Boolean);
+  if (!stops?.length) return "#e5e7eb";
+  return `linear-gradient(90deg, ${stops.join(", ")})`;
+}
+
 const VariantForm: React.FC<VariantFormProps> = ({
   editingVariant,
   onSuccess,
+  onCancel,
   fixedProductId,
   fixedCategoryType,
 }) => {
@@ -410,232 +427,270 @@ const VariantForm: React.FC<VariantFormProps> = ({
   };
 
   const unitLabel = unitForCategoryType(selectedCategoryType);
+  const selectedColor = colors.find((color) => color.id === form.color);
+  const money = (value: number) => `${value.toLocaleString("vi-VN")}đ`;
+  const margin =
+    priceFinal > 0 ? ((profit / priceFinal) * 100).toFixed(1) : null;
 
   return (
-    <form onSubmit={handleSubmit} className="space-y-4">
-      {/* Sản phẩm */}
+    <form onSubmit={handleSubmit} className="space-y-5">
       {!fixedProductId && (
         <div>
-          <label className="block text-sm font-medium text-black">
+          <label className={labelClass} htmlFor="variant-product">
             Sản phẩm
           </label>
           <select
+            id="variant-product"
             name="product"
             value={form.product}
             onChange={handleProductChange}
             required
-            className="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm sm:text-sm"
+            className={fieldClass}
           >
-            <option value="">-- Chọn sản phẩm --</option>
+            <option value="">Chọn sản phẩm</option>
             {products.map((p) => (
               <option key={p.id} value={p.id}>
                 {p.name} ({categoryTypeLabel(p.category.type)})
               </option>
             ))}
           </select>
-          {selectedCategoryType && (
-            <p className="text-xs text-blue-600 mt-1">
-              Danh mục:{" "}
-              <strong>{categoryTypeLabel(selectedCategoryType)}</strong> —
-              chỉ hiển thị size phù hợp ({filteredSizes.length} size)
-            </p>
-          )}
         </div>
       )}
-      {fixedProductId && selectedCategoryType && (
-        <p className="text-xs text-blue-600 bg-blue-50 px-3 py-2 rounded-md">
-          Danh mục:{" "}
-          <strong>{categoryTypeLabel(selectedCategoryType)}</strong> — chỉ
-          hiển thị {filteredSizes.length} size phù hợp
-        </p>
-      )}
 
-      {/* Màu sắc */}
       <div>
-        <label className="block text-sm font-medium text-black">Màu sắc</label>
-        <div className="flex items-center gap-3 mt-1">
+        <label className={labelClass} htmlFor="variant-color">
+          Màu sắc
+        </label>
+        <div className="flex items-center gap-3 rounded-lg border border-slate-200 bg-white px-3 py-1.5">
+          <span
+            className="h-7 w-7 shrink-0 rounded-full border border-slate-200"
+            style={{
+              background: selectedColor
+                ? colorBackground(selectedColor)
+                : "#f8fafc",
+            }}
+            aria-hidden
+          />
           <select
+            id="variant-color"
             name="color"
             value={form.color}
             onChange={handleChange}
             required
-            className="flex-1 px-3 py-2 border border-gray-300 rounded-md shadow-sm sm:text-sm"
+            className="min-w-0 flex-1 border-0 bg-transparent py-1 text-sm text-slate-800 outline-none focus:ring-0"
           >
-            <option value="">-- Chọn màu --</option>
+            <option value="">Chọn màu</option>
             {colors.map((c) => (
               <option key={c.id} value={c.id}>
                 {c.name}
               </option>
             ))}
           </select>
-          {form.color &&
-            (() => {
-              const c = colors.find((x) => x.id === form.color);
-              if (!c) return null;
-              const bg =
-                c.type === "solid"
-                  ? c.code
-                  : `linear-gradient(90deg, ${(c.colors || []).join(", ")})`;
-              return (
-                <span
-                  className="w-7 h-7 rounded-full border border-gray-300 flex-shrink-0"
-                  style={{ background: bg }}
-                  title={c.name}
-                />
-              );
-            })()}
         </div>
       </div>
 
-      {/* Giá */}
-      <div className="grid grid-cols-3 gap-3">
-        <div>
-          <label className="block text-sm font-medium text-black">
-            Giá niêm yết
-          </label>
-          <input
-            name="price"
-            value={form.price}
-            onChange={handleChange}
-            type="number"
-            required
-            placeholder="VD: 299000"
-            className="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm sm:text-sm"
-          />
+      <section className="rounded-xl border border-slate-200">
+        <div className="border-b border-slate-200 px-4 py-3">
+          <h4 className="text-sm font-semibold text-slate-800">Giá</h4>
         </div>
-        <div>
-          <label className="block text-sm font-medium text-black">
-            Giá vốn
-          </label>
-          <input
-            name="costPrice"
-            value={form.costPrice}
-            onChange={handleChange}
-            type="number"
-            placeholder="VD: 150000"
-            className="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm sm:text-sm"
-          />
-        </div>
-        <div>
-          <label className="block text-sm font-medium text-black">
-            % Giảm giá
-          </label>
-          <input
-            name="percentDiscount"
-            value={form.percentDiscount}
-            onChange={handleChange}
-            type="number"
-            min="0"
-            max="100"
-            placeholder="VD: 10"
-            className="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm sm:text-sm"
-          />
-        </div>
-      </div>
-
-      {/* Preview giá */}
-      {price > 0 && (
-        <div className="bg-gray-50 rounded-md px-4 py-2 text-sm flex gap-6 flex-wrap">
-          <span>
-            Giá bán:{" "}
-            <strong className="text-blue-600">
-              {priceFinal.toLocaleString()}đ
-            </strong>
-          </span>
-          <span>
-            Lợi nhuận:{" "}
-            <strong className={profit >= 0 ? "text-green-600" : "text-red-600"}>
-              {profit.toLocaleString()}đ
-            </strong>
-          </span>
-          {costPrice > 0 && price > 0 && (
-            <span>
-              Biên lợi nhuận:{" "}
-              <strong>{((profit / priceFinal) * 100).toFixed(1)}%</strong>
-            </span>
-          )}
-        </div>
-      )}
-
-      {/* Sizes */}
-      <div>
-        <label className="block text-sm font-medium text-black mb-1">
-          Size & Số lượng ({unitLabel})
-          {!form.product && (
-            <span className="text-gray-400 ml-1">— chọn sản phẩm trước</span>
-          )}
-        </label>
-        {form.product && sizeLoadError && (
-          <p className="text-xs text-orange-500 mb-2">{sizeLoadError}</p>
-        )}
-        {form.product && !sizeLoadError && filteredSizes.length === 0 && (
-          <p className="text-xs text-orange-500 mb-2">
-            Chưa có size nào cho loại sản phẩm này. Hãy thêm size tại trang Kích
-            Thước trước.
-          </p>
-        )}
-        <div className="space-y-2">
-          {form.sizes.map((s, idx) => (
-            <div key={idx} className="flex gap-2">
-              <select
-                name="sizes.size"
-                value={s.size}
-                onChange={(e) => handleChange(e, idx)}
-                className="block w-1/2 px-3 py-2 border border-gray-300 rounded-md shadow-sm sm:text-sm"
-                required
-                disabled={!form.product}
-              >
-                <option value="">Chọn size</option>
-                {filteredSizes.map((sz) => (
-                  <option key={sz.id} value={sz.id}>
-                    {sz.value}
-                  </option>
-                ))}
-              </select>
+        <div className="grid gap-3 p-4 sm:grid-cols-3">
+          <div>
+            <label className={labelClass} htmlFor="variant-price">
+              Giá niêm yết
+            </label>
+            <div className="flex items-center gap-2">
               <input
-                name="sizes.quantity"
-                value={s.quantity}
-                onChange={(e) => handleChange(e, idx)}
-                placeholder={`Số lượng (${unitLabel})`}
+                id="variant-price"
+                name="price"
+                value={form.price}
+                onChange={handleChange}
                 type="number"
                 min="0"
-                className="block w-1/2 px-3 py-2 border border-gray-300 rounded-md shadow-sm sm:text-sm"
                 required
+                className={plainNumberClass}
               />
-              {form.sizes.length > 1 && (
-                <button
-                  type="button"
-                  onClick={() => handleRemoveSize(idx)}
-                  className="bg-red-400 hover:bg-red-500 text-white px-2 rounded text-sm"
-                  title="Xóa size"
-                >
-                  ×
-                </button>
-              )}
+              <span className="shrink-0 text-xs text-slate-400">đ</span>
             </div>
-          ))}
+          </div>
+          <div>
+            <label className={labelClass} htmlFor="variant-cost">
+              Giá vốn
+            </label>
+            <div className="flex items-center gap-2">
+              <input
+                id="variant-cost"
+                name="costPrice"
+                value={form.costPrice}
+                onChange={handleChange}
+                type="number"
+                min="0"
+                className={plainNumberClass}
+              />
+              <span className="shrink-0 text-xs text-slate-400">đ</span>
+            </div>
+          </div>
+          <div>
+            <label className={labelClass} htmlFor="variant-discount">
+              Giảm giá
+            </label>
+            <div className="flex items-center gap-2">
+              <input
+                id="variant-discount"
+                name="percentDiscount"
+                value={form.percentDiscount}
+                onChange={handleChange}
+                type="number"
+                min="0"
+                max="100"
+                className={plainNumberClass}
+              />
+              <span className="shrink-0 text-xs text-slate-400">%</span>
+            </div>
+          </div>
+        </div>
+        {price > 0 && (
+          <div className="grid grid-cols-1 gap-px border-t border-slate-200 bg-slate-200 text-sm sm:grid-cols-3">
+            <div className="bg-slate-50 px-4 py-3">
+              <p className="text-xs text-slate-500">Giá bán</p>
+              <p className="mt-0.5 font-medium text-slate-900">
+                {money(priceFinal)}
+              </p>
+            </div>
+            <div className="bg-slate-50 px-4 py-3">
+              <p className="text-xs text-slate-500">Lợi nhuận</p>
+              <p
+                className={`mt-0.5 font-medium ${
+                  profit >= 0 ? "text-slate-900" : "text-red-600"
+                }`}
+              >
+                {money(profit)}
+              </p>
+            </div>
+            <div className="bg-slate-50 px-4 py-3">
+              <p className="text-xs text-slate-500">Biên</p>
+              <p className="mt-0.5 font-medium text-slate-900">
+                {costPrice > 0 && margin != null ? `${margin}%` : "—"}
+              </p>
+            </div>
+          </div>
+        )}
+      </section>
+
+      <section className="rounded-xl border border-slate-200">
+        <div className="flex items-center justify-between gap-3 border-b border-slate-200 px-4 py-3">
+          <div>
+            <h4 className="text-sm font-semibold text-slate-800">
+              Size và số lượng
+            </h4>
+          </div>
           <button
             type="button"
             onClick={handleAddSize}
-            className="mt-1 bg-blue-500 hover:bg-blue-600 text-white px-3 py-1 rounded text-sm transition"
+            className="shrink-0 rounded-md border border-slate-300 bg-white px-3 py-1.5 text-sm text-slate-700 hover:bg-slate-50"
           >
-            + Thêm size
+            Thêm size
           </button>
         </div>
-      </div>
 
-      {error && <div className="text-red-500 text-sm">{error}</div>}
-      <div className="flex justify-end">
+        <div className="space-y-3 p-4">
+          {form.product && sizeLoadError && (
+            <p className="rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-800">
+              {sizeLoadError}
+            </p>
+          )}
+          {form.product && !sizeLoadError && filteredSizes.length === 0 && (
+            <p className="rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-800">
+              Chưa có size cho loại sản phẩm này. Thêm size cùng loại tại trang
+              Kích thước.
+            </p>
+          )}
+
+          {form.sizes.map((s, idx) => (
+            <div
+              key={idx}
+              className="grid grid-cols-1 gap-2 sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto] sm:items-end"
+            >
+              <div>
+                <label
+                  className="mb-1 block text-xs font-medium text-slate-500"
+                  htmlFor={`variant-size-${idx}`}
+                >
+                  Size
+                </label>
+                <select
+                  id={`variant-size-${idx}`}
+                  name="sizes.size"
+                  value={s.size}
+                  onChange={(e) => handleChange(e, idx)}
+                  className={fieldClass}
+                  required
+                  disabled={!form.product}
+                >
+                  <option value="">Chọn size</option>
+                  {filteredSizes.map((sz) => (
+                    <option key={sz.id} value={sz.id}>
+                      {sz.value}
+                    </option>
+                  ))}
+                </select>
+              </div>
+              <div>
+                <label
+                  className="mb-1 block text-xs font-medium text-slate-500"
+                  htmlFor={`variant-qty-${idx}`}
+                >
+                  Số lượng ({unitLabel})
+                </label>
+                <input
+                  id={`variant-qty-${idx}`}
+                  name="sizes.quantity"
+                  value={s.quantity}
+                  onChange={(e) => handleChange(e, idx)}
+                  type="number"
+                  min="0"
+                  className={fieldClass}
+                  required
+                />
+              </div>
+              {form.sizes.length > 1 ? (
+                <button
+                  type="button"
+                  onClick={() => handleRemoveSize(idx)}
+                  className="h-[38px] rounded-md px-2 text-sm text-slate-500 hover:text-slate-900"
+                >
+                  Xóa
+                </button>
+              ) : (
+                <span className="hidden h-[38px] sm:block" aria-hidden />
+              )}
+            </div>
+          ))}
+        </div>
+      </section>
+
+      {error && (
+        <p className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
+          {error}
+        </p>
+      )}
+
+      <div className="flex justify-end gap-2 border-t border-slate-200 pt-4">
+        {onCancel && (
+          <button
+            type="button"
+            onClick={onCancel}
+            disabled={loading}
+            className="rounded-md border border-slate-300 bg-white px-3 py-1.5 text-sm text-slate-700 hover:bg-slate-50 disabled:opacity-60"
+          >
+            Hủy
+          </button>
+        )}
         <button
           type="submit"
           disabled={loading}
-          className="bg-blue-500 text-white px-4 py-2 rounded-md hover:bg-blue-600 transition duration-300"
+          className="rounded-md border border-slate-900 bg-slate-900 px-3 py-1.5 text-sm text-white hover:bg-slate-800 disabled:opacity-60"
         >
-          {loading
-            ? "Đang lưu..."
-            : editingVariant
-              ? "Cập nhật"
-              : "Thêm Biến Thể"}
+          {loading ? "Đang lưu..." : editingVariant ? "Lưu thay đổi" : "Thêm biến thể"}
         </button>
       </div>
     </form>

@@ -1,6 +1,5 @@
-import React, { useEffect, useId, useRef, useState } from "react";
-import { HiOutlineTag } from "react-icons/hi2";
-import { IoClose } from "react-icons/io5";
+import React, { useEffect, useRef, useState } from "react";
+import { HiOutlineXMark } from "react-icons/hi2";
 import { useConfirm } from "../../../components/Admin/ConfirmDialog";
 import { brandApi } from "../../../repositories/brand.repository";
 
@@ -9,8 +8,12 @@ interface AddBrandProps {
   onSuccess?: () => void;
 }
 
+const fieldClass =
+  "block w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm text-slate-800 shadow-none transition-colors focus:border-slate-400 focus:outline-none focus:ring-2 focus:ring-slate-900/10";
+
+const labelClass = "mb-1.5 block text-sm font-medium text-slate-700";
+
 const AddBrand: React.FC<AddBrandProps> = ({ handleClose, onSuccess }) => {
-  const titleId = useId();
   const panelRef = useRef<HTMLDivElement>(null);
   const [formData, setFormData] = useState({
     name: "",
@@ -64,58 +67,43 @@ const AddBrand: React.FC<AddBrandProps> = ({ handleClose, onSuccess }) => {
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/40 p-4"
       role="presentation"
-      onClick={handleClose}
+      onMouseDown={(e) => {
+        if (e.target === e.currentTarget) handleClose();
+      }}
     >
-      <div
-        className="absolute inset-0 bg-slate-900/55 backdrop-blur-[2px] transition-opacity duration-200"
-        aria-hidden
-      />
       <div
         ref={panelRef}
         role="dialog"
         aria-modal="true"
-        aria-labelledby={titleId}
-        className="relative w-full max-w-lg overflow-hidden rounded-2xl border border-slate-200/90 bg-white text-slate-900 shadow-2xl shadow-slate-900/10 transition-transform duration-200"
-        onClick={(e) => e.stopPropagation()}
+        aria-labelledby="add-brand-title"
+        className="flex max-h-[min(92vh,820px)] w-full max-w-lg min-h-0 flex-col overflow-hidden rounded-xl border border-slate-200 bg-white text-slate-900 shadow-xl"
       >
-        <div className="border-b border-slate-100 bg-gradient-to-b from-slate-50 to-white px-6 pb-5 pt-6">
-          <div className="flex items-start justify-between gap-4">
-            <div className="flex min-w-0 flex-1 gap-3">
-              <span className="mt-0.5 flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-700 shadow-sm">
-                <HiOutlineTag className="h-5 w-5" aria-hidden />
-              </span>
-              <div className="min-w-0">
-                <h2
-                  id={titleId}
-                  className="text-lg font-semibold tracking-tight text-slate-900 sm:text-xl"
-                >
-                  Thêm thương hiệu
-                </h2>
-                <p className="mt-1 text-sm leading-relaxed text-slate-600">
-                  Nhập tên và mô tả ngắn về thương hiệu
-                </p>
-              </div>
-            </div>
-            <button
-              type="button"
-              onClick={handleClose}
-              className="-m-1 shrink-0 rounded-full p-2 text-slate-500 transition-colors duration-200 hover:bg-slate-100 hover:text-slate-800 focus:outline-none focus-visible:ring-2 focus-visible:ring-slate-400 cursor-pointer"
-              aria-label="Đóng"
-            >
-              <IoClose className="h-6 w-6" aria-hidden />
-            </button>
-          </div>
-        </div>
+        <header className="flex shrink-0 items-start justify-between gap-3 border-b border-slate-200 px-4 py-3 sm:px-5">
+          <h2
+            id="add-brand-title"
+            className="text-sm font-semibold text-slate-800"
+          >
+            Thêm thương hiệu
+          </h2>
+          <button
+            type="button"
+            onClick={handleClose}
+            className="rounded-md p-1 text-slate-500 hover:bg-slate-100 hover:text-slate-800"
+            aria-label="Đóng"
+          >
+            <HiOutlineXMark className="h-5 w-5" aria-hidden />
+          </button>
+        </header>
 
-        <form onSubmit={handleSubmit} className="px-6 py-6">
+        <form
+          onSubmit={handleSubmit}
+          className="min-h-0 flex-1 overflow-y-auto px-4 py-4 sm:px-5"
+        >
           <div className="space-y-5">
             <div>
-              <label
-                htmlFor="add-brand-name"
-                className="mb-1.5 block text-sm font-medium text-slate-700"
-              >
+              <label className={labelClass} htmlFor="add-brand-name">
                 Tên thương hiệu
               </label>
               <input
@@ -125,14 +113,11 @@ const AddBrand: React.FC<AddBrandProps> = ({ handleClose, onSuccess }) => {
                 value={formData.name}
                 onChange={handleChange}
                 autoComplete="organization"
-                className="block w-full rounded-xl border border-slate-200 bg-slate-50/80 px-4 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 transition-all duration-200 focus:border-slate-300 focus:bg-white focus:outline-none focus:ring-2 focus:ring-slate-900/10"
+                className={fieldClass}
               />
             </div>
             <div>
-              <label
-                htmlFor="add-brand-description"
-                className="mb-1.5 block text-sm font-medium text-slate-700"
-              >
+              <label className={labelClass} htmlFor="add-brand-description">
                 Mô tả
               </label>
               <textarea
@@ -141,26 +126,26 @@ const AddBrand: React.FC<AddBrandProps> = ({ handleClose, onSuccess }) => {
                 value={formData.description}
                 onChange={handleChange}
                 rows={4}
-                className="block w-full resize-y rounded-xl border border-slate-200 bg-slate-50/80 px-4 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 transition-all duration-200 focus:border-slate-300 focus:bg-white focus:outline-none focus:ring-2 focus:ring-slate-900/10 min-h-[100px]"
+                className={`${fieldClass} resize-y`}
               />
             </div>
           </div>
 
-          <div className="mt-8 flex flex-col-reverse gap-2 border-t border-slate-100 pt-6 sm:flex-row sm:justify-end sm:gap-3">
+          <div className="mt-5 flex justify-end gap-2 border-t border-slate-200 pt-4">
             <button
               type="button"
               onClick={handleClose}
               disabled={loading}
-              className="inline-flex cursor-pointer items-center justify-center rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-medium text-slate-700 transition-colors duration-200 hover:bg-slate-50 hover:border-slate-300 focus:outline-none focus-visible:ring-2 focus-visible:ring-slate-400 disabled:pointer-events-none disabled:opacity-50"
+              className="rounded-md border border-slate-300 bg-white px-3 py-1.5 text-sm text-slate-700 hover:bg-slate-50 disabled:opacity-60"
             >
               Hủy
             </button>
             <button
               type="submit"
               disabled={loading}
-              className="inline-flex cursor-pointer items-center justify-center rounded-xl bg-slate-900 px-5 py-2.5 text-sm font-medium text-white shadow-sm transition-colors duration-200 hover:bg-slate-800 focus:outline-none focus-visible:ring-2 focus-visible:ring-slate-900 focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-60"
+              className="rounded-md border border-slate-900 bg-slate-900 px-3 py-1.5 text-sm text-white hover:bg-slate-800 disabled:opacity-60"
             >
-              {loading ? "Đang thêm…" : "Thêm thương hiệu"}
+              {loading ? "Đang lưu..." : "Thêm thương hiệu"}
             </button>
           </div>
         </form>

@@ -5,7 +5,7 @@ import {
   GrClipboard,
   GrCart,
   GrSettingsOption,
-  // GrArticle,
+  GrArticle,
 } from "react-icons/gr";
 import {
   FaRulerCombined,
@@ -70,7 +70,7 @@ const AdminSidebar = () => {
     // { name: "Shipper", href: "/shipper", icon: FaTruck },
     { name: "Coupon", href: "/admin/products/discount", icon: FaGift },
     { name: "Homepage", href: "/admin/homepage", icon: GrSettingsOption },
-    // { name: "Blog AI", href: "/admin/blog", icon: GrArticle },
+    { name: "Blog AI", href: "/admin/blog", icon: GrArticle },
   ];
 
   const { pathname } = useLocation();

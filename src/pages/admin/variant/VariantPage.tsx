@@ -302,7 +302,7 @@ const VariantPage: React.FC = () => {
                           className="bg-gray-500 hover:bg-gray-600 text-white px-2 py-1 rounded text-xs"
                           onClick={() => handleEdit(v)}
                         >
-                          Sửa
+                          Cập nhật
                         </button>
                         <button
                           className={`px-2 py-1 rounded text-xs ${

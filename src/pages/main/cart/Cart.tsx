@@ -25,7 +25,11 @@ import type { AxiosError } from "axios";
 import type { Cart, CartItem } from "../../../models/cart.model";
 import type { CartOrderPreviewResponse } from "../../../models/response/cart-order-preview-response.model";
 import { getCartItemCount, notifyCartUpdated } from "../../../utils/cartEvents";
-import { extractCartFromApiResponse } from "../../../utils/normalize-cart-api";
+import {
+  extractCartFromApiResponse,
+  extractOrderPreview,
+} from "../../../utils/normalize-cart-api";
+import { calcShippingFee } from "../../../utils/shipping-fee";
 
 const Cart: React.FC = () => {
   const [cart, setCart] = useState<Cart | null>(null);
@@ -90,6 +94,11 @@ const Cart: React.FC = () => {
     [calculateOptimisticTotal],
   );
 
+  const shippingFee =
+    selectedItems.length > 0
+      ? calcShippingFee(optimisticTotals.subTotal)
+      : 0;
+
   const fetchCart = useCallback(async () => {
     try {
       setLoading(true);
@@ -122,18 +131,19 @@ const Cart: React.FC = () => {
         );
 
         if (response.data.success) {
-          let preview = response.data.preview;
+          let preview = extractOrderPreview(response.data);
+          if (!preview) return;
 
           if (optimisticQuantities.size > 0) {
             const optimisticTotals = calculateOptimisticTotal();
+            const shippingFee = calcShippingFee(optimisticTotals.subTotal);
             preview = {
               ...preview,
               subTotal: optimisticTotals.subTotal,
               totalQuantity: optimisticTotals.totalQuantity,
+              shippingFee,
               totalPrice:
-                optimisticTotals.subTotal +
-                (preview.shippingFee || 0) -
-                (preview.discount || 0),
+                optimisticTotals.subTotal + shippingFee - (preview.discount || 0),
             };
           }
 
@@ -429,9 +439,10 @@ const Cart: React.FC = () => {
       const response = await cartApi.previewBeforeOrder({ couponCode });
 
       if (response.data.success) {
-        if (response.data.preview?.couponApplied) {
-          setPreviewData(response.data.preview);
-          setAppliedCoupon(response.data.preview.couponDetail);
+        const preview = extractOrderPreview(response.data);
+        if (preview?.couponApplied) {
+          setPreviewData(preview);
+          setAppliedCoupon(preview.couponDetail);
           toast.success("Đã áp dụng mã giảm giá thành công");
         } else {
           toast.error("Mã giảm giá không hợp lệ hoặc không áp dụng được");
@@ -818,11 +829,11 @@ const Cart: React.FC = () => {
                         <span>Phí vận chuyển</span>
                       </span>
                       <span>
-                        {(selectedItems.length > 0
-                          ? previewData?.shippingFee || 0
-                          : 0
-                        ).toLocaleString()}
-                        đ
+                        {selectedItems.length === 0
+                          ? "0đ"
+                          : shippingFee > 0
+                            ? `${shippingFee.toLocaleString()}đ`
+                            : "Miễn phí"}
                       </span>
                     </div>
                   </div>
@@ -835,7 +846,7 @@ const Cart: React.FC = () => {
                         {selectedItems.length > 0
                           ? (
                               optimisticTotals.subTotal +
-                              (previewData?.shippingFee || 0) -
+                              shippingFee -
                               (previewData?.discount || 0)
                             ).toLocaleString()
                           : "0"}

@@ -89,25 +89,12 @@ const authService = {
   },
 
   /**
-   * Reset mật khẩu
-   * @param resetToken - Token reset mật khẩu
-   * @param password - Mật khẩu mới
-   * @param confirmPassword - Xác nhận mật khẩu mới
-   * @returns AuthResponse
+   * Đặt lại mật khẩu bằng OTP đã gửi email
    */
-  resetPassword: async (
-    resetToken: string,
-    password: string,
-    confirmPassword: string,
-  ) => {
-    const payload: ResetPasswordRequest = {
-      resetToken,
-      password,
-      confirmPassword,
-    };
+  resetPassword: async (data: ResetPasswordRequest) => {
     return axiosInstance.post<AuthResponse>(
       `${AUTHENTICATION}/reset-password`,
-      payload,
+      data,
     );
   },
 
