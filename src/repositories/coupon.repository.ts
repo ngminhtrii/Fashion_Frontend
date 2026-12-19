@@ -181,6 +181,16 @@ export const adminCouponService = {
     axiosInstanceAuth.delete(`${COUPONS_BASE}/${id}`),
 
   /**
+   * Khôi phục mã giảm giá đã lưu trữ
+   * @param id - ID của mã giảm giá
+   * @returns Mã giảm giá
+   */
+  restoreCoupon: (
+    id: string,
+  ): Promise<{ data: CouponApiResponse<Coupon> }> =>
+    axiosInstanceAuth.post(`${COUPONS_BASE}/${id}/restore`),
+
+  /**
    * Cập nhật trạng thái của mã giảm giá
    * @param id - ID của mã giảm giá
    * @param status - Trạng thái của mã giảm giá

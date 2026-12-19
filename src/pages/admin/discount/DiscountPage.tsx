@@ -10,7 +10,10 @@ import AdminPagination from "../../../components/Admin/AdminPagination";
 import { useAdminPagination } from "../../../hooks/useAdminPagination";
 import type { Coupon } from "../../../models/coupon.model";
 import type { Discount } from "../../../models/discount.model";
-import type { CouponLifecycleStatus } from "../../../models/request/coupon-list-query-request.model";
+import {
+  couponDisplayStatusLabel,
+  resolveCouponDisplayStatus,
+} from "../../../utils/coupon-display-status";
 
 function formatDate(value: string) {
   if (!value) return "—";
@@ -25,13 +28,6 @@ function formatDate(value: string) {
 
 function formatVnd(value: number) {
   return `${value.toLocaleString("vi-VN")}đ`;
-}
-
-function statusLabel(status: string) {
-  if (status === "active") return "Đang hoạt động";
-  if (status === "expired") return "Hết hạn";
-  if (status === "archived") return "Lưu trữ";
-  return "Ngừng hoạt động";
 }
 
 const DiscountPage = () => {
@@ -72,6 +68,11 @@ const DiscountPage = () => {
             maxUses: row.maxUses ?? 0,
             currentUses: row.currentUses ?? 0,
             status: row.status,
+            displayStatus: resolveCouponDisplayStatus({
+              status: row.status,
+              startDate: row.startDate,
+              endDate: row.endDate,
+            }),
             isPublic: Boolean(row.isPublic),
             imageUrl: row.imageUrl ?? null,
           };
@@ -122,7 +123,7 @@ const DiscountPage = () => {
   const handleDeleteDiscount = async (discount: Discount) => {
     const ok = await confirm({
       title: "Xác nhận xóa",
-      message: `Bạn có chắc chắn muốn xóa coupon "${discount.code}"?`,
+      message: `Xóa coupon "${discount.code}"? Mã sẽ chuyển sang lưu trữ và có thể khôi phục sau.`,
       confirmLabel: "Xóa",
       tone: "danger",
     });
@@ -136,22 +137,19 @@ const DiscountPage = () => {
     }
   };
 
-  const handleUpdateStatus = async (
-    discount: Discount,
-    status: CouponLifecycleStatus,
-  ) => {
+  const handleRestoreDiscount = async (discount: Discount) => {
     const ok = await confirm({
-      title: "Xác nhận cập nhật",
-      message: `Cập nhật trạng thái coupon "${discount.code}"?`,
-      confirmLabel: "Cập nhật",
+      title: "Xác nhận khôi phục",
+      message: `Khôi phục coupon "${discount.code}"?`,
+      confirmLabel: "Khôi phục",
     });
     if (!ok) return;
     setActionError(null);
     try {
-      await adminCouponService.updateCouponStatus(discount.id, status);
+      await adminCouponService.restoreCoupon(discount.id);
       fetchDiscounts();
     } catch {
-      setActionError("Cập nhật trạng thái thất bại.");
+      setActionError("Khôi phục coupon thất bại.");
     }
   };
 
@@ -299,7 +297,7 @@ const DiscountPage = () => {
                     {discount.currentUses}/{discount.maxUses}
                   </td>
                   <td className="px-3 py-3 align-top text-slate-700 sm:px-4">
-                    <p>{statusLabel(discount.status)}</p>
+                    <p>{couponDisplayStatusLabel(discount.displayStatus)}</p>
                     <p className="mt-0.5 text-xs text-slate-500">
                       {discount.isPublic ? "Công khai" : "Riêng tư"}
                     </p>
@@ -310,35 +308,32 @@ const DiscountPage = () => {
                   >
                     <div className="flex justify-center">
                       <AdminRowActionMenu
-                        items={[
-                          {
-                            label: "Cập nhật",
-                            onClick: () => handleEditDiscount(discount),
-                          },
-                          ...(discount.status === "expired" ||
+                        items={
                           discount.status === "archived"
-                            ? []
+                            ? [
+                                {
+                                  label: "Cập nhật",
+                                  onClick: () => handleEditDiscount(discount),
+                                },
+                                {
+                                  label: "Khôi phục",
+                                  tone: "success",
+                                  onClick: () =>
+                                    handleRestoreDiscount(discount),
+                                },
+                              ]
                             : [
                                 {
-                                  label:
-                                    discount.status === "active"
-                                      ? "Ngừng hoạt động"
-                                      : "Kích hoạt",
-                                  onClick: () =>
-                                    handleUpdateStatus(
-                                      discount,
-                                      discount.status === "active"
-                                        ? "inactive"
-                                        : "active",
-                                    ),
+                                  label: "Cập nhật",
+                                  onClick: () => handleEditDiscount(discount),
                                 },
-                              ]),
-                          {
-                            label: "Xóa",
-                            tone: "danger",
-                            onClick: () => handleDeleteDiscount(discount),
-                          },
-                        ]}
+                                {
+                                  label: "Xóa",
+                                  tone: "danger",
+                                  onClick: () => handleDeleteDiscount(discount),
+                                },
+                              ]
+                        }
                       />
                     </div>
                   </td>
