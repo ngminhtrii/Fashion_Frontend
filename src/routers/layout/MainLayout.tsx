@@ -1,12 +1,16 @@
 import { Outlet } from "react-router-dom";
 import MainNavbar from "../../components/navbar/MainNavbar";
+import MainFooter from "../../components/Footer/MainFooter";
 import AiChatWidget from "../../components/ai/AiChatWidget";
 
 const MainLayout = () => {
   return (
-    <div className="min-h-screen bg-background text-foreground">
+    <div className="flex min-h-screen flex-col bg-background text-foreground">
       <MainNavbar />
-      <Outlet />
+      <main className="flex-1">
+        <Outlet />
+      </main>
+      <MainFooter />
       <AiChatWidget />
     </div>
   );

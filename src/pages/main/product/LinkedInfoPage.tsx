@@ -6,38 +6,87 @@ interface LinkedInfoPageProps {
   pageKey: keyof typeof fashionLinkedPagesMockData;
 }
 
+const policyLinks = [
+  { to: "/privacy-policy", label: "Bảo mật" },
+  { to: "/shipping", label: "Giao hàng" },
+  { to: "/returns", label: "Đổi hàng" },
+  { to: "/refund-policy", label: "Hoàn tiền" },
+  { to: "/payment-policy", label: "Thanh toán" },
+];
+
 const LinkedInfoPage: React.FC<LinkedInfoPageProps> = ({ pageKey }) => {
   const pageData = fashionLinkedPagesMockData[pageKey];
 
   return (
-    <div className="min-h-screen bg-gray-50 py-10">
-      <div className="container mx-auto px-4 max-w-4xl">
-        <div className="bg-white rounded-xl shadow-sm p-6 md:p-8">
-          <h1 className="text-3xl font-bold text-gray-900">{pageData.title}</h1>
-          <p className="text-gray-600 mt-2">{pageData.subtitle}</p>
+    <div className="bg-background py-10 text-foreground">
+      <div className="container mx-auto max-w-4xl px-4">
+        <div className="rounded-xl border border-border bg-card p-6 text-card-foreground shadow-sm md:p-8">
+          <h1 className="text-3xl font-bold">{pageData.title}</h1>
+          <p className="mt-2 text-muted-foreground">{pageData.subtitle}</p>
+
+          <div className="mt-6 flex flex-wrap gap-2">
+            {policyLinks.map((link) => (
+              <Link
+                key={link.to}
+                to={link.to}
+                className="rounded-full border border-border px-3 py-1 text-sm text-muted-foreground transition-colors hover:border-foreground hover:text-foreground"
+              >
+                {link.label}
+              </Link>
+            ))}
+          </div>
+
+          {pageData.relatedLinks?.length ? (
+            <div className="mt-4 flex flex-wrap gap-x-4 gap-y-2 text-sm">
+              {pageData.relatedLinks.map((link) => (
+                <Link
+                  key={link.to}
+                  to={link.to}
+                  className="text-foreground underline underline-offset-2"
+                >
+                  {link.label}
+                </Link>
+              ))}
+            </div>
+          ) : null}
 
           <div className="mt-8 space-y-6">
             {pageData.sections.map((section) => (
               <section key={section.title}>
-                <h2 className="text-xl font-semibold text-gray-800 mb-2">
-                  {section.title}
-                </h2>
-                <p className="text-gray-700 leading-relaxed">
-                  {section.content}
-                </p>
+                <h2 className="mb-2 text-xl font-semibold">{section.title}</h2>
+                {section.paragraphs?.map((paragraph) => (
+                  <p
+                    key={paragraph}
+                    className="mb-2 leading-relaxed text-muted-foreground"
+                  >
+                    {paragraph}
+                  </p>
+                ))}
+                {section.content ? (
+                  <p className="leading-relaxed text-muted-foreground">
+                    {section.content}
+                  </p>
+                ) : null}
+                {section.items ? (
+                  <ul className="mt-2 list-disc space-y-1 pl-5 leading-relaxed text-muted-foreground">
+                    {section.items.map((item) => (
+                      <li key={item}>{item}</li>
+                    ))}
+                  </ul>
+                ) : null}
               </section>
             ))}
           </div>
 
-          <div className="mt-8 pt-6 border-t border-gray-100 flex items-center justify-between">
-            <span className="text-sm text-gray-500">
-              Cap nhat lan cuoi: {pageData.lastUpdated}
+          <div className="mt-8 flex items-center justify-between border-t border-border pt-6">
+            <span className="text-sm text-muted-foreground">
+              Cập nhật lần cuối: {pageData.lastUpdated}
             </span>
             <Link
               to="/"
-              className="inline-flex items-center px-4 py-2 rounded-md bg-gray-800 text-white hover:bg-black transition-colors"
+              className="inline-flex items-center rounded-md bg-foreground px-4 py-2 text-background transition-opacity hover:opacity-90"
             >
-              Quay lai trang chu
+              Quay lại trang chủ
             </Link>
           </div>
         </div>

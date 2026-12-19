@@ -127,8 +127,16 @@ const AppRouter = () => {
         <Route path="contact" element={<LinkedInfoPage pageKey="contact" />} />
         <Route path="returns" element={<LinkedInfoPage pageKey="returns" />} />
         <Route
+          path="refund-policy"
+          element={<LinkedInfoPage pageKey="refund" />}
+        />
+        <Route
           path="shipping"
           element={<LinkedInfoPage pageKey="shipping" />}
+        />
+        <Route
+          path="payment-policy"
+          element={<LinkedInfoPage pageKey="payment" />}
         />
         <Route path="faq" element={<LinkedInfoPage pageKey="faq" />} />
         <Route

@@ -1,4 +1,5 @@
 import React from "react";
+import { Link } from "react-router-dom";
 import { FREE_SHIPPING_MIN_ORDER } from "../../../utils/shipping-fee";
 
 interface Brand {
@@ -246,7 +247,12 @@ const ProductInfo: React.FC<ProductInfoProps> = ({ product, attributes }) => {
           Chính sách bảo hành
         </h3>
         <ul className="list-disc pl-5 space-y-1 text-gray-700">
-          <li>Đổi trả trong vòng 07 ngày nếu sản phẩm còn nguyên tem mác</li>
+          <li>
+            Đổi hàng trong vòng 07 ngày nếu sản phẩm còn nguyên tem mác.{" "}
+            <Link to="/returns" className="underline">
+              Xem chính sách đổi hàng
+            </Link>
+          </li>
           <li>Hỗ trợ đổi size một lần cho quần áo theo chính sách cửa hàng</li>
           <li>
             Miễn phí vận chuyển với đơn hàng từ{" "}

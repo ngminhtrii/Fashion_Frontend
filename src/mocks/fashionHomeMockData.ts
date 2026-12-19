@@ -524,8 +524,10 @@ export const fashionHomeMockData = {
     },
     links: {
       contact: "Liên hệ",
-      returns: "Chính sách đổi trả",
-      shipping: "Thông tin vận chuyển",
+      returns: "Chính sách đổi hàng",
+      shipping: "Chính sách giao hàng",
+      refund: "Chính sách hoàn tiền",
+      payment: "Chính sách thanh toán",
       faq: "Câu hỏi thường gặp",
       privacy: "Chính sách bảo mật",
       terms: "Điều khoản sử dụng",
@@ -558,16 +560,16 @@ export const fashionHomeMockData = {
         description: `Cho đơn hàng từ ${freeShippingMinOrderLabel}`,
       },
       {
-        title: "Đổi hàng tận nhà",
-        description: "Trong vòng 15 ngày",
+        title: "Đổi hàng trong 07 ngày",
+        description: "Khi sản phẩm còn nguyên tem mác",
       },
       {
-        title: "Thanh toán COD",
-        description: "Yên tâm mua sắm",
+        title: "COD hoặc VNPay",
+        description: "Thanh toán khi nhận hàng hoặc online",
       },
       {
         title: "Hotline hỗ trợ",
-        description: "08:30 - 21:00 mỗi ngày",
+        description: "08:30 - 21:30 mỗi ngày",
       },
     ],
     collections: [
