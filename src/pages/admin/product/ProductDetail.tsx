@@ -3,6 +3,7 @@ import { productApi } from "../../../repositories/product.repository";
 import { Product } from "../../../models/product.model";
 import ProductImagesManager from "./ProductImagesManager";
 import { categoryTypeLabel, unitForCategoryType } from "../../../repositories/mock-admin-data.repository";
+import { normalizeVariantPricing } from "../../../utils/variant-pricing";
 
 interface ProductDetailProps {
   product: Product;
@@ -18,7 +19,15 @@ const ProductDetail = ({ product, handleClose }: ProductDetailProps) => {
     setLoading(true);
     productApi
       .getDetailById(product.id)
-      .then((res) => setDetail(res.data.product))
+      .then((res) => {
+        const productDetail = res.data.product;
+        setDetail({
+          ...productDetail,
+          variants: productDetail?.variants?.map((variant: any) =>
+            normalizeVariantPricing(variant),
+          ),
+        });
+      })
       .finally(() => setLoading(false));
   }, [product.id]);
 
@@ -204,6 +213,12 @@ const ProductDetail = ({ product, handleClose }: ProductDetailProps) => {
                       </span>
                     </div>
                     <div>
+                      <span className="font-medium">Giá vốn:</span>{" "}
+                      <span className="text-slate-600 font-semibold">
+                        {variant.costPrice?.toLocaleString()} VND
+                      </span>
+                    </div>
+                    <div>
                       <span className="font-medium">Giá bán:</span>{" "}
                       <span className="text-green-600 font-semibold">
                         {variant.priceFinal?.toLocaleString()} VND
@@ -211,7 +226,9 @@ const ProductDetail = ({ product, handleClose }: ProductDetailProps) => {
                     </div>
                     <div>
                       <span className="font-medium">Giảm giá:</span>{" "}
-                      {variant.percentDiscount}%
+                      {(variant.percentDiscount ?? 0) > 0
+                        ? `${variant.percentDiscount}%`
+                        : "0%"}
                     </div>
                     <div>
                       <span className="font-medium">Lợi nhuận:</span>{" "}

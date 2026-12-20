@@ -74,10 +74,23 @@ export const blogAdminApi = {
     return res.data.data;
   },
 
-  async createDraftFromAi(generation: BlogAiGenerateInput): Promise<BlogArticleDetail> {
+  async uploadCoverImage(file: File): Promise<string> {
+    const formData = new FormData();
+    formData.append("image", file);
+    const res = await axiosInstanceAuth.post<{
+      success: boolean;
+      data: { url: string };
+    }>(`${BASE}/admin/articles/cover-image`, formData);
+    return res.data.data.url;
+  },
+
+  async createDraftFromAi(
+    generation: BlogAiGenerateInput,
+    coverImageUrl?: string,
+  ): Promise<BlogArticleDetail> {
     const res = await axiosInstanceAuth.post<{ success: boolean; data: BlogArticleDetail }>(
       `${BASE}/admin/articles/generate-draft`,
-      { generation },
+      { generation, coverImageUrl },
     );
     return res.data.data;
   },

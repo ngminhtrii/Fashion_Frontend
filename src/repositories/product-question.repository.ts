@@ -65,4 +65,7 @@ export const productQuestionApi = {
 
   hide: (id: string): Promise<{ data: ItemResponse<unknown> }> =>
     axiosInstanceAuth.patch(`${ADMIN}/${id}/hide`),
+
+  unhide: (id: string): Promise<{ data: ItemResponse<unknown> }> =>
+    axiosInstanceAuth.patch(`${ADMIN}/${id}/unhide`),
 };

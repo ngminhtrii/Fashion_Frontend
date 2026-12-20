@@ -1,5 +1,4 @@
 export type BlogContentType =
-  | "seo_article"
   | "fashion_blog"
   | "trend_article"
   | "product_marketing"
@@ -19,16 +18,6 @@ export type BlogNewsCard = {
   category: { name: string; slug: string } | null;
 };
 
-export type BlogSeo = {
-  metaTitle: string;
-  metaDescription: string;
-  keywords: string[];
-  ogImageUrl?: string | null;
-  canonicalUrl?: string | null;
-  seoScore?: number | null;
-  internalLinks: string[];
-};
-
 export type BlogArticleDetail = {
   id: string;
   title: string;
@@ -36,7 +25,7 @@ export type BlogArticleDetail = {
   excerpt: string;
   content: string;
   coverImageUrl: string | null;
-  contentType: BlogContentType;
+  contentType: string;
   tone: string | null;
   audience: string | null;
   language: string;
@@ -53,7 +42,6 @@ export type BlogArticleDetail = {
   regenerateCount: number;
   categoryId: string | null;
   category: { id: string; name: string; slug: string } | null;
-  seo: BlogSeo | null;
   productIds: string[];
   products: {
     id: string;
@@ -73,12 +61,13 @@ export type BlogAiGenerateInput = {
   topic: string;
   tone: string;
   audience: string;
-  contentType: BlogContentType;
+  contentType: string;
   language?: string;
   season?: string;
   gender?: string;
   style?: string;
   length?: "short" | "medium" | "long";
+  productIds?: string[];
 };
 
 export type BlogAiGenerated = {
@@ -90,7 +79,6 @@ export type BlogAiGenerated = {
   ctaText: string;
   ctaLink: string;
   readTimeMinutes: number;
-  seo: BlogSeo & { ogImageSuggestion?: string };
   suggestedProductIds: string[];
   suggestedProductSlugs: string[];
   imageSuggestions: string[];
@@ -108,7 +96,6 @@ export type BlogArticleListItem = {
   publishedAt: string | null;
   updatedAt: string;
   category: { name: string; slug: string } | null;
-  seoScore: number | null;
   productCount: number;
   isFeatured: boolean;
 };

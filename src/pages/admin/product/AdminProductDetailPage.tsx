@@ -15,6 +15,7 @@ import VariantForm, {
 import VariantImagesManager from "../variant/VariantImagesManager";
 import ProductImagesManager from "./ProductImagesManager";
 import type { VariantAdmin } from "../../../models/variant.model";
+import { normalizeVariantPricing } from "../../../utils/variant-pricing";
 
 interface ProductDetail {
   id: string;
@@ -158,7 +159,9 @@ const AdminProductDetailPage: React.FC = () => {
         variants?: VariantAdmin[];
         data?: VariantAdmin[];
       };
-      setVariants(payload.variants ?? payload.data ?? []);
+      setVariants(
+        (payload.variants ?? payload.data ?? []).map(normalizeVariantPricing),
+      );
     } finally {
       setLoadingVariants(false);
     }
@@ -174,7 +177,9 @@ const AdminProductDetailPage: React.FC = () => {
         data?: VariantAdmin[];
       };
       const raw = payload.variants ?? payload.data ?? [];
-      const forProduct = raw.filter((v) => v.productId === productId);
+      const forProduct = raw
+        .map(normalizeVariantPricing)
+        .filter((v) => v.productId === productId);
       setDeletedVariants(forProduct.filter((v) => !!v.deletedAt));
     } finally {
       setLoadingVariants(false);
@@ -722,7 +727,7 @@ const AdminProductDetailPage: React.FC = () => {
                             <td className="whitespace-nowrap px-3 py-2">
                               {(v.percentDiscount ?? 0) > 0
                                 ? `${v.percentDiscount}%`
-                                : "—"}
+                                : "0%"}
                             </td>
                             <td className="whitespace-nowrap px-3 py-2">
                               {money(v.priceFinal)}

@@ -7,7 +7,7 @@ import {
   FaStar,
   FaTimesCircle,
   FaKey,
-  FaLaptopCode,
+  // FaLaptopCode,
   FaEye,
   FaTicketAlt,
 } from "react-icons/fa";
@@ -69,11 +69,11 @@ const Sidebar: React.FC = () => {
       icon: <FaKey className="text-xl" />,
       label: "Đổi mật khẩu",
     },
-    {
-      path: "/user-sessions",
-      icon: <FaLaptopCode className="text-xl" />,
-      label: "Phiên đăng nhập",
-    },
+    // {
+    //   path: "/user-sessions",
+    //   icon: <FaLaptopCode className="text-xl" />,
+    //   label: "Phiên đăng nhập",
+    // },
     {
       path: "/logout",
       icon: <FaSignOutAlt className="text-xl" />,

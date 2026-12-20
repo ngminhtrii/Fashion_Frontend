@@ -5,6 +5,7 @@ import type { VariantAdmin } from "../../../models/variant.model";
 import type { VariantFormEditingValue } from "./VariantForm";
 import VariantForm from "./VariantForm";
 import VariantImagesManager from "./VariantImagesManager";
+import { normalizeVariantPricing } from "../../../utils/variant-pricing";
 
 const VariantPage: React.FC = () => {
   const confirm = useConfirm();
@@ -32,7 +33,9 @@ const VariantPage: React.FC = () => {
         variants?: VariantAdmin[];
         data?: VariantAdmin[];
       };
-      setVariants(body.variants ?? body.data ?? []);
+      setVariants(
+        (body.variants ?? body.data ?? []).map(normalizeVariantPricing),
+      );
     } catch {
       setVariants([]);
     } finally {
@@ -49,7 +52,9 @@ const VariantPage: React.FC = () => {
         variants?: VariantAdmin[];
         data?: VariantAdmin[];
       };
-      setDeletedVariants(body.variants ?? body.data ?? []);
+      setDeletedVariants(
+        (body.variants ?? body.data ?? []).map(normalizeVariantPricing),
+      );
     } catch {
       setDeletedVariants([]);
     } finally {

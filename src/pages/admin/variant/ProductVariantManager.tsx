@@ -10,6 +10,7 @@ import {
 import type { VariantAdmin } from "../../../models/variant.model";
 import VariantForm, { type VariantFormEditingValue } from "./VariantForm";
 import VariantImagesManager from "./VariantImagesManager";
+import { normalizeVariantPricing } from "../../../utils/variant-pricing";
 
 interface ProductInfo {
   id: string;
@@ -118,7 +119,9 @@ const ProductVariantManager: React.FC = () => {
         variants?: VariantAdmin[];
         data?: VariantAdmin[];
       };
-      setVariants(body.variants ?? body.data ?? []);
+      setVariants(
+        (body.variants ?? body.data ?? []).map(normalizeVariantPricing),
+      );
     } finally {
       setLoadingVariants(false);
     }
@@ -133,7 +136,9 @@ const ProductVariantManager: React.FC = () => {
         data?: VariantAdmin[];
       };
       const raw = body.variants ?? body.data ?? [];
-      const forProduct = raw.filter((v) => v.productId === productId);
+      const forProduct = raw
+        .map(normalizeVariantPricing)
+        .filter((v) => v.productId === productId);
       setDeletedVariants(forProduct.filter((v) => !!v.deletedAt));
     } finally {
       setLoadingVariants(false);
@@ -326,11 +331,12 @@ const ProductVariantManager: React.FC = () => {
                   <div>
                     Niêm yết: <span className="font-semibold text-gray-800">{v.price?.toLocaleString()}đ</span>
                   </div>
-                  {(v.percentDiscount ?? 0) > 0 && (
-                    <div>
-                      Giảm: <span className="text-red-500 font-semibold">-{v.percentDiscount}%</span>
-                    </div>
-                  )}
+                  <div>
+                    Giảm:{" "}
+                    <span className={(v.percentDiscount ?? 0) > 0 ? "text-red-500 font-semibold" : "font-semibold text-gray-800"}>
+                      {(v.percentDiscount ?? 0) > 0 ? `-${v.percentDiscount}%` : "0%"}
+                    </span>
+                  </div>
                   {v.priceFinal !== undefined && (
                     <div>
                       Bán: <span className="text-blue-600 font-semibold">{v.priceFinal.toLocaleString()}đ</span>
