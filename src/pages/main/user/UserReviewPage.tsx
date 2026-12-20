@@ -351,14 +351,14 @@ const UserReviewPage: React.FC = () => {
   }, []);
 
   return (
-    <div className="flex flex-col min-h-screen bg-gray-50">
+    <div className="flex flex-col min-h-screen bg-gray-100">
       <div className="flex flex-1">
         <Sidebar />
-        <div className="flex-1 p-6">
-          <div className="max-w-6xl mx-auto">
+        <div className="min-w-0 flex-1 p-6 sm:p-8 lg:p-10">
+          <div className="w-full">
             {/* Header */}
-            <div className="mb-8">
-              <div className="flex justify-between items-center mb-2">
+            <header className="mb-8">
+              <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                 <h1 className="text-3xl font-bold text-gray-900">
                   Đánh giá của tôi
                 </h1>
@@ -366,15 +366,15 @@ const UserReviewPage: React.FC = () => {
                   icon={<ReloadOutlined />}
                   onClick={handleRefreshAll}
                   loading={loading || loadingReviewable}
-                  className="flex items-center gap-2"
+                  className="flex w-fit items-center gap-2"
                 >
                   Làm mới tất cả
                 </Button>
               </div>
-              <p className="text-gray-600">
-                Quản lý và viết đánh giá cho các sản phẩm bạn đã mua
+              <p className="mt-2 text-gray-600">
+                Quản lý và viết đánh giá cho các sản phẩm bạn đã mua.
               </p>
-            </div>
+            </header>
 
             {/* Initial Loading Overlay */}
             {initialLoading ? (
@@ -388,8 +388,8 @@ const UserReviewPage: React.FC = () => {
               <>
                 {/* Reviewable Products Section */}
                 <div className="mb-8">
-                  <div className="bg-white p-6 rounded-xl shadow-sm border border-gray-100">
-                    <div className="flex justify-between items-center mb-4">
+                  <div className="rounded-lg border border-gray-100 bg-white p-4 shadow-sm sm:p-6">
+                    <div className="mb-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                       <h2 className="text-xl font-semibold flex items-center">
                         <span className="bg-blue-500 text-white rounded-full w-7 h-7 inline-flex items-center justify-center mr-2">
                           <CheckCircleOutlined />
@@ -408,7 +408,7 @@ const UserReviewPage: React.FC = () => {
                     </div>
 
                     {loadingReviewable ? (
-                      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                      <div className="grid grid-cols-1 gap-4 md:grid-cols-2 2xl:grid-cols-3">
                         {[...Array(3)].map((_, index) => (
                           <Card
                             key={index}
@@ -523,8 +523,8 @@ const UserReviewPage: React.FC = () => {
 
                 {/* Reviews List */}
                 <div className="mb-6">
-                  <div className="bg-white p-6 rounded-xl shadow-sm border border-gray-100">
-                    <div className="flex justify-between items-center mb-4">
+                  <div className="rounded-lg border border-gray-100 bg-white p-4 shadow-sm sm:p-6">
+                    <div className="mb-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                       <h2 className="text-xl font-semibold flex items-center">
                         <span className="bg-green-500 text-white rounded-full w-7 h-7 inline-flex items-center justify-center mr-2">
                           <StarFilled />

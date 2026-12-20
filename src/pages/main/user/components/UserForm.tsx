@@ -45,6 +45,9 @@ const mapUser = (profile: ProfileResponse, addresses: Address[]): User => ({
   addresses,
 });
 
+const getDigestWeekday = (label?: string) =>
+  label?.replace(/\s+lúc\s+\d{1,2}:\d{2}$/i, "").trim() || "Chủ nhật";
+
 type AddressFieldKey =
   | "fullName"
   | "phone"
@@ -97,7 +100,7 @@ const UserForm: React.FC = () => {
   const [editName, setEditName] = useState<string>("");
   const [isEditingName, setIsEditingName] = useState(false);
   const [savingNotify, setSavingNotify] = useState(false);
-  const [digestWhen, setDigestWhen] = useState("Chủ nhật lúc 9:00");
+  const [digestWhen, setDigestWhen] = useState("Chủ nhật");
 
   useEffect(() => {
     const token =
@@ -120,7 +123,9 @@ const UserForm: React.FC = () => {
         setUser(mappedUser);
         setEditName(mappedUser.name);
         if (profileRes.data.data.newProductDigestLabel) {
-          setDigestWhen(profileRes.data.data.newProductDigestLabel);
+          setDigestWhen(
+            getDigestWeekday(profileRes.data.data.newProductDigestLabel),
+          );
         }
       } catch (error: unknown) {
         const status =
@@ -448,8 +453,8 @@ const UserForm: React.FC = () => {
             </span>
             <span className="mt-1 block text-sm leading-relaxed text-gray-600">
               Mặc định tắt. Khi bật, mỗi {digestWhen} bạn nhận một email tổng
-              hợp sản phẩm mới trong tuần. Tuần không có sản phẩm mới thì không
-              gửi.
+              hợp sản phẩm mới trong tuần. Thời điểm gửi có thể thay đổi. Tuần
+              không có sản phẩm mới thì không gửi.
             </span>
           </span>
         </label>

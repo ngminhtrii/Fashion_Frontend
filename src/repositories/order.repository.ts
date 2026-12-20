@@ -275,6 +275,21 @@ export const shipperOrderService = {
   getDashboard: () =>
     axiosInstanceAuth.get(`${SHIPPER}/dashboard`),
 
+  getCodReconciliation: (params: { from: string; to: string }) =>
+    axiosInstanceAuth.get<{
+      data: {
+        totalOrders: number;
+        totalAmount: number;
+        orders: Array<{
+          id: string;
+          code: string;
+          customerName: string;
+          deliveredAt: string;
+          amount: number;
+        }>;
+      };
+    }>(`${SHIPPER}/cod-reconciliation`, { params }),
+
   getOrders: (params: { page?: number; limit?: number; status?: string; search?: string } = {}) =>
     axiosInstanceAuth.get(`${SHIPPER}/orders`, { params }),
 
@@ -289,6 +304,9 @@ export const shipperOrderService = {
       transformRequest: [multipartTransform],
     });
   },
+
+  declineOrder: (orderId: string, data?: { note?: string }) =>
+    axiosInstanceAuth.post(`${SHIPPER}/orders/${orderId}/decline`, data ?? {}),
 
   startDelivery: (orderId: string, data?: { note?: string }) =>
     axiosInstanceAuth.post(`${SHIPPER}/orders/${orderId}/start`, data ?? {}),

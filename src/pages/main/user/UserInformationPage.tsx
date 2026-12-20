@@ -7,15 +7,12 @@ const UserInformation: React.FC = () => {
     <div className="flex min-h-screen flex-col bg-gray-100">
       <div className="flex flex-1">
         <Sidebar />
-        <div className="flex-1 p-6 sm:p-8">
-          <div className="mx-auto max-w-4xl">
+        <div className="min-w-0 flex-1 p-6 sm:p-8 lg:p-10">
+          <div className="w-full">
             <header className="mb-6">
-              <h1 className="flex items-center gap-2 text-2xl font-bold text-gray-900 sm:text-3xl">
+              <h1 className="text-3xl font-bold text-gray-900">
                 Thông tin tài khoản
               </h1>
-              {/* <p className="mt-1 text-sm text-gray-600 sm:text-base">
-                Quản lý ảnh đại diện, tên hiển thị và địa chỉ giao hàng của bạn.
-              </p> */}
             </header>
             <UserForm />
           </div>

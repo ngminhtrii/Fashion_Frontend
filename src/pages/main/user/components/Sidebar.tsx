@@ -1,4 +1,5 @@
 import React from "react";
+import { Popconfirm } from "antd";
 import {
   FaUser,
   FaClipboardList,
@@ -93,21 +94,43 @@ const Sidebar: React.FC = () => {
 
       <nav>
         <ul className="space-y-2">
-          {menuItems.map((item) => (
-            <li key={item.path}>
+          {menuItems.map((item) => {
+            const button = (
               <button
+                type="button"
                 className={`flex w-full cursor-pointer items-center rounded-lg p-3 text-left transition-colors duration-200 ${
                   location.pathname === item.path
                     ? "bg-blue-600 font-medium text-white shadow-sm"
                     : "text-gray-700 hover:bg-blue-50 hover:text-blue-700"
                 }`}
-                onClick={item.onClick || (() => navigate(item.path))}
+                onClick={
+                  item.onClick ? undefined : () => navigate(item.path)
+                }
               >
                 <div className="mr-3">{item.icon}</div>
                 <span>{item.label}</span>
               </button>
-            </li>
-          ))}
+            );
+
+            return (
+              <li key={item.path}>
+                {item.onClick ? (
+                  <Popconfirm
+                    title="Xác nhận đăng xuất"
+                    description="Bạn có chắc muốn đăng xuất khỏi tài khoản này không?"
+                    onConfirm={item.onClick}
+                    okText="Đăng xuất"
+                    cancelText="Hủy"
+                    okButtonProps={{ danger: true }}
+                  >
+                    {button}
+                  </Popconfirm>
+                ) : (
+                  button
+                )}
+              </li>
+            );
+          })}
         </ul>
       </nav>
     </div>

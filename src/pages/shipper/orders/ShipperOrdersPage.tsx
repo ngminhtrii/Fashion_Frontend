@@ -169,7 +169,9 @@ const ShipperOrdersPage = () => {
                   <th className="whitespace-nowrap px-3 py-3 text-center sm:px-4">
                     SP
                   </th>
-                  <th className="whitespace-nowrap px-3 py-3 sm:px-4">COD</th>
+                  <th className="whitespace-nowrap px-3 py-3 sm:px-4">
+                    Tiền thu hộ
+                  </th>
                   <th className="min-w-[140px] px-3 py-3 sm:px-4">
                     Trạng thái
                   </th>
@@ -241,7 +243,7 @@ const ShipperOrdersPage = () => {
                         {order.itemCount}
                       </td>
                       <td className="whitespace-nowrap px-3 py-3 tabular-nums text-slate-700 sm:px-4">
-                        {order.codAmount > 0 ? formatVnd(order.codAmount) : "—"}
+                        {formatVnd(order.codAmount)}
                       </td>
                       <td className="px-3 py-3 text-slate-700 sm:px-4">
                         {SHIPPER_STATUS_LABEL[order.status] || order.status}

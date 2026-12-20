@@ -121,15 +121,20 @@ const UserChangePasswordPage: React.FC = () => {
     <div className="flex flex-col min-h-screen bg-gray-100">
       <div className="flex flex-1">
         <Sidebar />
-        <div className="flex-1 p-8">
-          <div className="max-w-2xl mx-auto">
-            <h1 className="text-3xl font-bold mb-6 flex items-center gap-2">
-              {/* <FaKey className="text-blue-600" /> */}
-              Đổi mật khẩu
-            </h1>
+        <div className="min-w-0 flex-1 p-6 sm:p-8 lg:p-10">
+          <div className="w-full">
+            <div className="max-w-3xl">
+              <header className="mb-6">
+                <h1 className="text-3xl font-bold text-gray-900">
+                  Đổi mật khẩu
+                </h1>
+                <p className="mt-2 text-sm text-gray-600 sm:text-base">
+                  Cập nhật mật khẩu để bảo vệ tài khoản của bạn.
+                </p>
+              </header>
 
-            <div className="bg-white rounded-lg shadow-md p-6">
-              <form onSubmit={handleSubmit} className="space-y-6">
+              <div className="rounded-lg border border-gray-100 bg-white p-5 shadow-md sm:p-6">
+                <form onSubmit={handleSubmit} className="space-y-6">
                 {/* Mật khẩu hiện tại */}
                 <div>
                   <label
@@ -289,7 +294,8 @@ const UserChangePasswordPage: React.FC = () => {
                     lại.
                   </p>
                 </div>
-              </form>
+                </form>
+              </div>
             </div>
           </div>
         </div>

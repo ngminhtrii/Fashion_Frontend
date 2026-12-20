@@ -13,15 +13,15 @@ const UserCouponsPage: React.FC = () => {
     <div className="flex min-h-screen flex-col bg-gray-100">
       <div className="flex flex-1">
         <Sidebar />
-        <div className="flex-1 p-6 sm:p-8">
-          <div className="mx-auto max-w-5xl">
-            <header className="mb-6 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+        <div className="min-w-0 flex-1 p-6 sm:p-8 lg:p-10">
+          <div className="w-full">
+            <header className="mb-6 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
               <div>
-                <h1 className="flex items-center gap-2 text-2xl font-bold text-gray-900 sm:text-3xl">
+                <h1 className="flex items-center gap-2 text-3xl font-bold text-gray-900">
                   <FiBookmark className="h-7 w-7" aria-hidden />
                   Mã giảm giá đã lưu
                 </h1>
-                <p className="mt-1 text-sm text-gray-600">
+                <p className="mt-2 text-sm text-gray-600 sm:text-base">
                   Các mã bạn đã lưu sẽ hiện ở đây và có thể chọn khi thanh toán.
                 </p>
               </div>
@@ -44,11 +44,11 @@ const UserCouponsPage: React.FC = () => {
             </header>
 
             {loadingSaved ? (
-              <div className="rounded-xl bg-white px-6 py-16 text-center text-sm text-stone-500 shadow-sm">
+              <div className="rounded-lg border border-gray-100 bg-white px-6 py-16 text-center text-sm text-stone-500 shadow-sm">
                 Đang tải mã đã lưu...
               </div>
             ) : savedCoupons.length === 0 ? (
-              <div className="rounded-xl border border-dashed border-stone-300 bg-white px-6 py-16 text-center shadow-sm">
+              <div className="rounded-lg border border-dashed border-stone-300 bg-white px-6 py-16 text-center shadow-sm">
                 <p className="text-base font-medium text-stone-800">
                   Bạn chưa lưu mã giảm giá nào
                 </p>

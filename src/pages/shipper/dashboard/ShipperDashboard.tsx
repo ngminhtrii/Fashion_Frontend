@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import {
   FaClipboardList,
@@ -23,6 +23,22 @@ const formatVnd = (n: number) =>
     maximumFractionDigits: 0,
   }).format(n);
 
+const getToday = () => {
+  const date = new Date();
+  const year = date.getFullYear();
+  const month = String(date.getMonth() + 1).padStart(2, "0");
+  const day = String(date.getDate()).padStart(2, "0");
+  return `${year}-${month}-${day}`;
+};
+
+type CodReconciliationOrder = {
+  id: string;
+  code: string;
+  customerName: string;
+  deliveredAt: string;
+  amount: number;
+};
+
 const ShipperDashboard = () => {
   const [loading, setLoading] = useState(true);
   const [stats, setStats] = useState({
@@ -34,6 +50,33 @@ const ShipperDashboard = () => {
     codPending: 0,
   });
   const [recent, setRecent] = useState<ShipperDeliveryOrder[]>([]);
+  const [dateFrom, setDateFrom] = useState(getToday);
+  const [dateTo, setDateTo] = useState(getToday);
+  const [codReport, setCodReport] = useState<{
+    totalOrders: number;
+    totalAmount: number;
+    orders: CodReconciliationOrder[];
+  }>({ totalOrders: 0, totalAmount: 0, orders: [] });
+  const [codReportLoading, setCodReportLoading] = useState(true);
+  const [codReportError, setCodReportError] = useState("");
+
+  const loadCodReport = useCallback(async (from: string, to: string) => {
+    setCodReportLoading(true);
+    setCodReportError("");
+    try {
+      const res = await shipperOrderService.getCodReconciliation({ from, to });
+      setCodReport({
+        totalOrders: Number(res.data.data.totalOrders),
+        totalAmount: Number(res.data.data.totalAmount),
+        orders: res.data.data.orders,
+      });
+    } catch {
+      setCodReport({ totalOrders: 0, totalAmount: 0, orders: [] });
+      setCodReportError("Không thể tải báo cáo đối soát. Vui lòng thử lại.");
+    } finally {
+      setCodReportLoading(false);
+    }
+  }, []);
 
   useEffect(() => {
     const load = async () => {
@@ -69,6 +112,11 @@ const ShipperDashboard = () => {
     void load();
   }, []);
 
+  useEffect(() => {
+    const today = getToday();
+    void loadCodReport(today, today);
+  }, [loadCodReport]);
+
   const cards = [
     {
       label: "Chờ nhận đơn",
@@ -96,7 +144,7 @@ const ShipperDashboard = () => {
       icon: FaTimesCircle,
     },
     {
-      label: "COD cần thu",
+      label: "Tiền cần thu hộ",
       value: formatVnd(stats.codPending),
       icon: FaMoneyBillWave,
       isMoney: true,
@@ -147,6 +195,135 @@ const ShipperDashboard = () => {
           ))}
         </div>
 
+        <section className="mb-6 overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
+          <div className="border-b border-slate-200 px-4 py-4 sm:px-5">
+            <h2 className="text-base font-semibold text-slate-900">
+              Đối soát tiền thu hộ
+            </h2>
+            <p className="mt-1 text-sm text-slate-600">
+              Chỉ tính đơn thu hộ đã giao thành công trong khoảng ngày đã chọn.
+            </p>
+            <form
+              className="mt-4 flex flex-col gap-3 sm:flex-row sm:items-end"
+              onSubmit={(event) => {
+                event.preventDefault();
+                void loadCodReport(dateFrom, dateTo);
+              }}
+            >
+              <label className="flex flex-col gap-1 text-sm font-medium text-slate-700">
+                Từ ngày
+                <input
+                  type="date"
+                  value={dateFrom}
+                  max={dateTo}
+                  onChange={(event) => setDateFrom(event.target.value)}
+                  required
+                  className="rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm text-slate-900 outline-none focus:border-slate-400 focus:ring-2 focus:ring-slate-900/10"
+                />
+              </label>
+              <label className="flex flex-col gap-1 text-sm font-medium text-slate-700">
+                Đến ngày
+                <input
+                  type="date"
+                  value={dateTo}
+                  min={dateFrom}
+                  onChange={(event) => setDateTo(event.target.value)}
+                  required
+                  className="rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm text-slate-900 outline-none focus:border-slate-400 focus:ring-2 focus:ring-slate-900/10"
+                />
+              </label>
+              <button
+                type="submit"
+                disabled={
+                  codReportLoading ||
+                  !dateFrom ||
+                  !dateTo ||
+                  dateFrom > dateTo
+                }
+                className="cursor-pointer rounded-lg bg-slate-900 px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-slate-800 disabled:cursor-not-allowed disabled:opacity-50"
+              >
+                {codReportLoading ? "Đang tải..." : "Xem báo cáo"}
+              </button>
+            </form>
+          </div>
+
+          <div className="grid gap-3 border-b border-slate-200 p-4 sm:grid-cols-2 sm:px-5">
+            <div className="rounded-lg bg-slate-50 p-4">
+              <p className="text-sm font-medium text-slate-600">
+                Số đơn thu hộ đã giao
+              </p>
+              <p className="mt-1 text-2xl font-semibold text-slate-900">
+                {codReportLoading ? "—" : codReport.totalOrders}
+              </p>
+            </div>
+            <div className="rounded-lg bg-emerald-50 p-4">
+              <p className="text-sm font-medium text-emerald-800">
+                Tổng tiền cần đối soát
+              </p>
+              <p className="mt-1 text-2xl font-semibold text-emerald-900">
+                {codReportLoading ? "—" : formatVnd(codReport.totalAmount)}
+              </p>
+            </div>
+          </div>
+
+          {codReportError ? (
+            <p className="px-4 py-3 text-sm text-rose-700" role="alert">
+              {codReportError}
+            </p>
+          ) : (
+            <div className="overflow-x-auto">
+              <table className="panel-data-table min-w-full text-[13px] text-slate-800">
+                <thead className="border-b border-slate-200 bg-slate-50/90 text-left text-xs font-semibold uppercase tracking-wide text-slate-600">
+                  <tr>
+                    <th className="px-3 py-3 sm:px-4">Mã đơn</th>
+                    <th className="px-3 py-3 sm:px-4">Khách hàng</th>
+                    <th className="px-3 py-3 sm:px-4">Thời điểm giao</th>
+                    <th className="px-3 py-3 text-right sm:px-4">Tiền thu</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {codReportLoading ? (
+                    <tr>
+                      <td
+                        colSpan={4}
+                        className="px-4 py-8 text-center text-sm text-slate-600"
+                      >
+                        Đang tải báo cáo...
+                      </td>
+                    </tr>
+                  ) : codReport.orders.length === 0 ? (
+                    <tr>
+                      <td
+                        colSpan={4}
+                        className="px-4 py-8 text-center text-sm text-slate-600"
+                      >
+                        Không có đơn thu hộ giao thành công trong khoảng ngày này.
+                      </td>
+                    </tr>
+                  ) : (
+                    codReport.orders.map((order) => (
+                      <tr key={order.id}>
+                        <td className="whitespace-nowrap px-3 py-3 font-mono text-xs text-slate-600 sm:px-4">
+                          {order.code}
+                        </td>
+                        <td className="px-3 py-3 text-slate-800 sm:px-4">
+                          {order.customerName || "—"}
+                        </td>
+                        <td className="whitespace-nowrap px-3 py-3 text-slate-600 sm:px-4">
+                          {new Date(order.deliveredAt).toLocaleString("vi-VN")}
+                        </td>
+                        <td className="whitespace-nowrap px-3 py-3 text-right font-medium tabular-nums text-slate-900 sm:px-4">
+                          {formatVnd(order.amount)}
+                        </td>
+                      </tr>
+                    ))
+                  )}
+                </tbody>
+              </table>
+            </div>
+          )}
+        </section>
+
         <div className="w-full overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
           <div className="border-b border-slate-200 px-4 py-3">
             <h2 className="text-sm font-semibold text-slate-900">
@@ -160,7 +337,7 @@ const ShipperDashboard = () => {
                   <th className="px-3 py-3 sm:px-4">Mã đơn</th>
                   <th className="px-3 py-3 sm:px-4">Khách / Địa chỉ</th>
                   <th className="px-3 py-3 sm:px-4">Trạng thái</th>
-                  <th className="px-3 py-3 sm:px-4">COD</th>
+                  <th className="px-3 py-3 sm:px-4">Tiền thu hộ</th>
                 </tr>
               </thead>
               <tbody>
@@ -194,9 +371,7 @@ const ShipperDashboard = () => {
                         {SHIPPER_STATUS_LABEL[order.status] || order.status}
                       </td>
                       <td className="whitespace-nowrap px-3 py-3 tabular-nums text-slate-700 sm:px-4">
-                        {order.codAmount > 0
-                          ? formatVnd(order.codAmount)
-                          : "Đã TT"}
+                        {formatVnd(order.codAmount)}
                       </td>
                     </tr>
                   ))

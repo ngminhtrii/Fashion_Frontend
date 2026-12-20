@@ -34,6 +34,8 @@ const ShipperOrderDetailPage = () => {
   const [acting, setActing] = useState(false);
   const [failOpen, setFailOpen] = useState(false);
   const [failNote, setFailNote] = useState("");
+  const [declineOpen, setDeclineOpen] = useState(false);
+  const [declineNote, setDeclineNote] = useState("");
   const [proofAction, setProofAction] = useState<"pickup" | "delivery" | null>(
     null,
   );
@@ -63,6 +65,21 @@ const ShipperOrderDetailPage = () => {
     try {
       await fn();
       await loadOrder();
+    } finally {
+      setActing(false);
+    }
+  };
+
+  const handleDeclineOrder = async () => {
+    if (!order) return;
+    setActing(true);
+    try {
+      await shipperOrderService.declineOrder(order.id, {
+        note: declineNote.trim() || undefined,
+      });
+      setDeclineOpen(false);
+      setDeclineNote("");
+      navigate("/shipper/orders");
     } finally {
       setActing(false);
     }
@@ -156,11 +173,9 @@ const ShipperOrderDetailPage = () => {
                 Sản phẩm ({order.itemCount})
               </h2>
               <p className="text-sm text-slate-600">
-                COD:{" "}
+                Tiền thu hộ:{" "}
                 <span className="font-medium text-slate-900">
-                  {order.codAmount > 0
-                    ? formatVnd(order.codAmount)
-                    : "Đã thanh toán"}
+                  {formatVnd(order.codAmount)}
                 </span>
               </p>
             </div>
@@ -244,14 +259,24 @@ const ShipperOrderDetailPage = () => {
               </button>
             ) : null}
             {canAccept ? (
-              <button
-                type="button"
-                disabled={acting}
-                onClick={() => setProofAction("pickup")}
-                className="cursor-pointer rounded-xl border border-slate-800/80 bg-slate-900 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition-colors duration-200 hover:bg-slate-800 disabled:opacity-50"
-              >
-                Xác nhận nhận hàng
-              </button>
+              <>
+                <button
+                  type="button"
+                  disabled={acting}
+                  onClick={() => setDeclineOpen(true)}
+                  className="cursor-pointer rounded-xl border border-rose-200 bg-white px-4 py-2.5 text-sm font-medium text-rose-700 transition-colors duration-200 hover:bg-rose-50 disabled:opacity-50"
+                >
+                  Từ chối đơn
+                </button>
+                <button
+                  type="button"
+                  disabled={acting}
+                  onClick={() => setProofAction("pickup")}
+                  className="cursor-pointer rounded-xl border border-slate-800/80 bg-slate-900 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition-colors duration-200 hover:bg-slate-800 disabled:opacity-50"
+                >
+                  Xác nhận nhận hàng
+                </button>
+              </>
             ) : null}
             {canStart ? (
               <button
@@ -355,6 +380,66 @@ const ShipperOrderDetailPage = () => {
                 className="cursor-pointer rounded-xl border border-slate-800/80 bg-slate-900 px-4 py-2 text-sm font-semibold text-white disabled:opacity-50"
               >
                 Gửi báo cáo
+              </button>
+            </div>
+          </div>
+        </div>
+      ) : null}
+
+      {declineOpen ? (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4 backdrop-blur-[1px]"
+          onClick={() => setDeclineOpen(false)}
+        >
+          <div
+            className="relative w-full max-w-md rounded-2xl border border-slate-200 bg-white p-6 shadow-xl sm:p-8"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="decline-order-title"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <h2
+              id="decline-order-title"
+              className="text-lg font-semibold text-slate-900"
+            >
+              Từ chối nhận đơn
+            </h2>
+            <p className="mt-1 text-sm text-slate-600">
+              Đơn sẽ được trả về trạng thái chuẩn bị để cửa hàng phân công người giao hàng khác.
+            </p>
+            <label
+              htmlFor="decline-order-note"
+              className="mt-4 block text-sm font-medium text-slate-700"
+            >
+              Lý do (không bắt buộc)
+            </label>
+            <textarea
+              id="decline-order-note"
+              value={declineNote}
+              onChange={(e) => setDeclineNote(e.target.value)}
+              rows={3}
+              maxLength={500}
+              className="mt-2 w-full rounded-xl border border-slate-200 px-3 py-2 text-sm text-slate-900 outline-none transition-colors duration-200 focus:border-slate-300 focus:ring-2 focus:ring-slate-900/10"
+              placeholder="Ví dụ: Không thể nhận đơn trong ca này"
+            />
+            <div className="mt-4 flex justify-end gap-2">
+              <button
+                type="button"
+                disabled={acting}
+                onClick={() => setDeclineOpen(false)}
+                className="cursor-pointer rounded-xl border border-slate-200 px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50 disabled:opacity-50"
+              >
+                Hủy
+              </button>
+              <button
+                type="button"
+                disabled={acting}
+                onClick={() =>
+                  void handleDeclineOrder()
+                }
+                className="cursor-pointer rounded-xl border border-rose-700 bg-rose-700 px-4 py-2 text-sm font-semibold text-white hover:bg-rose-800 disabled:opacity-50"
+              >
+                {acting ? "Đang xử lý..." : "Xác nhận từ chối"}
               </button>
             </div>
           </div>

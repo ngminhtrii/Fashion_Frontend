@@ -301,10 +301,15 @@ const ListOrderPage: React.FC = () => {
 
   const handleAssignShipper = async () => {
     if (!assignOrder || !selectedShipperId) return;
+    const isReassignment = Boolean(assignOrder.shipperId);
     const ok = await confirm({
-      title: "Xác nhận phân công",
-      message: "Phân công shipper cho đơn hàng này?",
-      confirmLabel: "Phân công",
+      title: isReassignment
+        ? "Xác nhận đổi người giao hàng"
+        : "Xác nhận phân công",
+      message: isReassignment
+        ? "Đổi người giao hàng phụ trách đơn hàng này?"
+        : "Phân công người giao hàng cho đơn hàng này?",
+      confirmLabel: isReassignment ? "Đổi người giao hàng" : "Phân công",
     });
     if (!ok) return;
     setAssigning(true);
@@ -393,7 +398,13 @@ const ListOrderPage: React.FC = () => {
       status === ORDER_STATUS.AWAITING_RETRY
     ) {
       items.push({
-        label: "Phân công shipper",
+        label: "Phân công người giao hàng",
+        onClick: () => void openAssignModal(order),
+      });
+    }
+    if (status === ORDER_STATUS.AWAITING_SHIPPER && order.shipperId) {
+      items.push({
+        label: "Đổi người giao hàng",
         onClick: () => void openAssignModal(order),
       });
     }
@@ -586,7 +597,7 @@ const ListOrderPage: React.FC = () => {
                         Trạng thái
                       </th>
                       <th className="min-w-[140px] px-3 py-3 align-middle sm:px-4">
-                        Shipper
+                        Người giao hàng
                       </th>
                       <th className="w-32 px-3 py-3 text-center align-middle sm:px-4">
                         Thao tác
@@ -780,7 +791,7 @@ const ListOrderPage: React.FC = () => {
               </div>
               <div className="flex justify-between gap-4">
                 <dt className="shrink-0 font-medium text-slate-500">
-                  Shipper
+                  Người giao hàng
                 </dt>
                 <dd className="text-right text-slate-900">
                   {selectedOrder.shipperName || "Chưa phân công"}
@@ -859,7 +870,9 @@ const ListOrderPage: React.FC = () => {
               id="assign-shipper-title"
               className="mb-2 text-lg font-semibold text-slate-900"
             >
-              Phân công shipper
+              {assignOrder.shipperId
+                ? "Đổi người giao hàng"
+                : "Phân công người giao hàng"}
             </h2>
             <p className="mb-4 text-sm text-slate-600">
               Đơn {assignOrder.orderCode} · {assignOrder.customerName}
@@ -868,7 +881,7 @@ const ListOrderPage: React.FC = () => {
               htmlFor="assign-shipper"
               className="block text-xs font-semibold uppercase tracking-wide text-slate-500"
             >
-              Shipper
+              Người giao hàng
             </label>
             <select
               id="assign-shipper"
@@ -876,7 +889,7 @@ const ListOrderPage: React.FC = () => {
               value={selectedShipperId}
               onChange={(e) => setSelectedShipperId(e.target.value)}
             >
-              <option value="">Chọn shipper</option>
+              <option value="">Chọn người giao hàng</option>
               {shippers.map((s) => (
                 <option key={s.id} value={s.id}>
                   {s.name}
@@ -886,7 +899,7 @@ const ListOrderPage: React.FC = () => {
             </select>
             {shippers.length === 0 ? (
               <p className="mt-2 text-sm text-amber-700">
-                Chưa có tài khoản shipper đang hoạt động.
+                Chưa có tài khoản người giao hàng đang hoạt động.
               </p>
             ) : null}
             <div className="mt-6 flex justify-end gap-2">
@@ -899,11 +912,19 @@ const ListOrderPage: React.FC = () => {
               </button>
               <button
                 type="button"
-                disabled={!selectedShipperId || assigning}
+                disabled={
+                  !selectedShipperId ||
+                  selectedShipperId === assignOrder.shipperId ||
+                  assigning
+                }
                 onClick={() => void handleAssignShipper()}
                 className="cursor-pointer rounded-lg bg-slate-900 px-4 py-2 text-sm font-medium text-white hover:bg-slate-800 disabled:cursor-not-allowed disabled:opacity-50"
               >
-                {assigning ? "Đang lưu..." : "Phân công"}
+                {assigning
+                  ? "Đang lưu..."
+                  : assignOrder.shipperId
+                    ? "Đổi người giao hàng"
+                    : "Phân công"}
               </button>
             </div>
           </div>

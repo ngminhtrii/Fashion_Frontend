@@ -53,8 +53,7 @@ export type ShipperDeliveryOrder = {
 
 export function mapOrderToShipperDelivery(order: Order): ShipperDeliveryOrder {
   const ship = order.shippingAddress;
-  const isCod =
-    order.payment.method === "COD" && order.payment.paymentStatus !== "paid";
+  const isCod = order.payment.method === "COD";
   return {
     id: order._id ?? order.id,
     code: order.code,
