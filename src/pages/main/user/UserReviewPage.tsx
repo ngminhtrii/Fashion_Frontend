@@ -24,6 +24,7 @@ import {
   CheckCircleOutlined,
 } from "@ant-design/icons";
 import { reviewApi } from "../../../repositories/review.repository";
+import { AppError } from "../../../exceptions/app-error";
 import type { Review, ReviewableProduct } from "../../../models/review.model";
 import type { UpdateReviewRequest } from "../../../models/request/update-review-request.model";
 import {

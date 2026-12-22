@@ -57,7 +57,7 @@ const ProductImagesManager = ({
       await uploadProductImages(productId, formData);
       setSelectedFiles(null);
       reloadImages();
-    } catch (error) {
+    } catch {
       alert("Tải ảnh thất bại, vui lòng thử lại.");
     } finally {
       setIsSubmitting(false);
@@ -76,7 +76,7 @@ const ProductImagesManager = ({
       setIsSubmitting(true);
       await removeProductImages(productId, [imageId]);
       reloadImages();
-    } catch (error) {
+    } catch {
       alert("Xóa ảnh thất bại, vui lòng thử lại.");
     } finally {
       setIsSubmitting(false);
@@ -94,7 +94,7 @@ const ProductImagesManager = ({
       setIsSubmitting(true);
       await setProductMainImage(productId, imageId);
       reloadImages();
-    } catch (error) {
+    } catch {
       alert("Đặt ảnh chính thất bại, vui lòng thử lại.");
     } finally {
       setIsSubmitting(false);
@@ -127,7 +127,7 @@ const ProductImagesManager = ({
       setIsSubmitting(true);
       await reorderProductImages(productId, imageOrders);
       reloadImages();
-    } catch (error) {
+    } catch {
       alert("Lưu thứ tự ảnh thất bại, vui lòng thử lại.");
     } finally {
       setIsSubmitting(false);

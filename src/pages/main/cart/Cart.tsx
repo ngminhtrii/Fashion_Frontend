@@ -155,7 +155,7 @@ const Cart: React.FC = () => {
 
           setPreviewData(preview);
           if (couponCode && preview?.couponApplied) {
-            setAppliedCoupon(preview.couponDetail);
+            setAppliedCoupon(preview.couponDetail ?? null);
           }
         }
       } catch (error: unknown) {
@@ -450,7 +450,7 @@ const Cart: React.FC = () => {
         const preview = extractOrderPreview(response.data);
         if (preview?.couponApplied) {
           setPreviewData(preview);
-          setAppliedCoupon(preview.couponDetail);
+          setAppliedCoupon(preview.couponDetail ?? null);
           toast.success("Đã áp dụng mã giảm giá thành công");
         } else {
           toast.error("Mã giảm giá không hợp lệ hoặc không áp dụng được");

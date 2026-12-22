@@ -10,6 +10,7 @@ import type { Order } from "../../../models/order/order.model";
 import type { OrderQuery } from "../../../models/request/order-query-request.model";
 import type { OrdersListApiBody } from "../../../models/response/orders-list-api-body.model";
 import type { OrdersResponse } from "../../../models/response/orders-response.model";
+import { getErrorMessage } from "../../../utils/errorHandler";
 import { userOrderService } from "../../../repositories/order.repository";
 import {
   computeOrderListStatsFromOrders,
@@ -94,7 +95,7 @@ const UserManageOrder: React.FC = () => {
             }
           : computeOrderListStatsFromOrders(normalized),
       );
-    } catch (error) {
+    } catch {
       setOrders([]);
       toast.error("Không thể tải danh sách đơn hàng");
     } finally {
@@ -139,10 +140,8 @@ const UserManageOrder: React.FC = () => {
       fetchOrders(activeTab);
       setShowCancelModal(false);
       setSelectedOrderForCancel(null);
-    } catch (error: any) {
-      const errorMessage =
-        error.response?.data?.message || "Không thể hủy đơn hàng";
-      toast.error(errorMessage);
+    } catch (error: unknown) {
+      toast.error(getErrorMessage(error));
     } finally {
       setCancelLoading(null);
     }
@@ -178,10 +177,8 @@ const UserManageOrder: React.FC = () => {
       }
       setShowRepayModal(false);
       setSelectedOrderForRepay(null);
-    } catch (error: any) {
-      const errorMessage =
-        error.response?.data?.message || "Không thể thanh toán lại đơn hàng";
-      toast.error(errorMessage);
+    } catch (error: unknown) {
+      toast.error(getErrorMessage(error));
     } finally {
       setRepayLoading(null);
     }

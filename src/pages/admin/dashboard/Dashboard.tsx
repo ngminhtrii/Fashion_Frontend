@@ -109,7 +109,7 @@ const Dashboard = () => {
       } else {
         toast.error("Không thể tải dữ liệu tổng quan");
       }
-    } catch (error) {
+    } catch {
       toast.error("Không thể tải dữ liệu tổng quan");
     } finally {
       setLoading((prev) => ({ ...prev, dashboard: false }));
@@ -130,7 +130,7 @@ const Dashboard = () => {
       } else {
         toast.error("Không thể tải dữ liệu sản phẩm bán chạy");
       }
-    } catch (error) {
+    } catch {
       toast.error("Không thể tải dữ liệu sản phẩm bán chạy");
     } finally {
       setLoading((prev) => ({ ...prev, topProducts: false }));
@@ -150,7 +150,7 @@ const Dashboard = () => {
       } else {
         toast.error("Không thể tải dữ liệu doanh thu hàng ngày");
       }
-    } catch (error) {
+    } catch {
       toast.error("Không thể tải dữ liệu doanh thu hàng ngày");
     } finally {
       setLoading((prev) => ({ ...prev, dailyRevenue: false }));
@@ -169,7 +169,7 @@ const Dashboard = () => {
       } else {
         toast.error("Không thể tải dữ liệu doanh thu hàng tháng");
       }
-    } catch (error) {
+    } catch {
       toast.error("Không thể tải dữ liệu doanh thu hàng tháng");
     } finally {
       setLoading((prev) => ({ ...prev, monthlyRevenue: false }));

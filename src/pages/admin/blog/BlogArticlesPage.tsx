@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useCallback, useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import toast from "react-hot-toast";
 import { HiOutlineInbox } from "react-icons/hi2";
@@ -6,7 +6,7 @@ import { IoIosSearch } from "react-icons/io";
 import { FiZap } from "react-icons/fi";
 import { useConfirm } from "../../../components/Admin/ConfirmDialog";
 import AdminRowActionMenu from "../../../components/Admin/AdminRowActionMenu";
-import AdminPagination from "../../../components/admin/AdminPagination";
+import AdminPagination from "../../../components/Admin/AdminPagination";
 import { blogAdminApi } from "../../../repositories/blog.repository";
 import type {
   ArticleStatus,
@@ -51,7 +51,7 @@ const BlogArticlesPage: React.FC = () => {
   const [page, setPage] = useState(1);
   const [totalPages, setTotalPages] = useState(1);
 
-  const load = async () => {
+  const load = useCallback(async () => {
     try {
       setLoading(true);
       const res = await blogAdminApi.listArticles({
@@ -68,11 +68,11 @@ const BlogArticlesPage: React.FC = () => {
     } finally {
       setLoading(false);
     }
-  };
+  }, [search, status, page]);
 
   useEffect(() => {
     void load();
-  }, [search, status, page]);
+  }, [load]);
 
   const handleDelete = async (item: BlogArticleListItem) => {
     const ok = await confirm({

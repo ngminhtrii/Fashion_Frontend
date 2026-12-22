@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useCallback, useEffect, useState } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import Sidebar from "./components/Sidebar";
 import OrderCard from "./components/OrderCard";
@@ -9,6 +9,7 @@ import type { OrderDetailResponse } from "../../../models/response/order-detail-
 import { userOrderService } from "../../../repositories/order.repository";
 import { normalizeOrderListApiRow } from "../../../utils/normalize-order-list-api";
 import toast from "react-hot-toast";
+import { getErrorMessage } from "../../../utils/errorHandler";
 import {
   FaArrowLeft,
   FaCalendarAlt,
@@ -32,24 +33,24 @@ const UserOrderDetailPage: React.FC = () => {
   const [repayLoading, setRepayLoading] = useState(false);
   const [showCancelModal, setShowCancelModal] = useState(false);
   const [showRepayModal, setShowRepayModal] = useState(false);
-  const fetchOrderDetail = async () => {
+  const fetchOrderDetail = useCallback(async () => {
     if (!orderId) return;
     setLoading(true);
     try {
       const res = await userOrderService.getOrderById(orderId);
       const payload = res.data as OrderDetailResponse;
       setOrder(normalizeOrderListApiRow(payload.data));
-    } catch (error: any) {
+    } catch {
       toast.error("Không thể tải chi tiết đơn hàng");
       navigate("/user-manage-order");
     } finally {
       setLoading(false);
     }
-  };
+  }, [orderId, navigate]);
 
   useEffect(() => {
     fetchOrderDetail();
-  }, [orderId]);
+  }, [fetchOrderDetail]);
 
   const handleCancelOrder = async () => {
     if (!order) return;
@@ -81,10 +82,8 @@ const UserOrderDetailPage: React.FC = () => {
 
       fetchOrderDetail();
       setShowCancelModal(false);
-    } catch (error: any) {
-      const errorMessage =
-        error.response?.data?.message || "Không thể hủy đơn hàng";
-      toast.error(errorMessage);
+    } catch (error: unknown) {
+      toast.error(getErrorMessage(error));
     } finally {
       setCancelLoading(false);
     }
@@ -113,10 +112,8 @@ const UserOrderDetailPage: React.FC = () => {
         fetchOrderDetail();
       }
       setShowRepayModal(false);
-    } catch (error: any) {
-      const errorMessage =
-        error.response?.data?.message || "Không thể thanh toán lại đơn hàng";
-      toast.error(errorMessage);
+    } catch (error: unknown) {
+      toast.error(getErrorMessage(error));
     } finally {
       setRepayLoading(false);
     }

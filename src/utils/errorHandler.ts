@@ -13,8 +13,16 @@ export interface ApiErrorResponse {
  * @param error - Axios error object
  * @returns Formatted error message
  */
-export const getErrorMessage = (error: any): string => {
-  if (error.response && error.response.data) {
+export const getErrorMessage = (error: unknown): string => {
+  if (
+    error &&
+    typeof error === "object" &&
+    "response" in error &&
+    error.response &&
+    typeof error.response === "object" &&
+    "data" in error.response &&
+    error.response.data
+  ) {
     const data = error.response.data as ApiErrorResponse;
 
     if (data.message) {
@@ -27,5 +35,8 @@ export const getErrorMessage = (error: any): string => {
     }
   }
 
-  return error.message || "Đã xảy ra lỗi, vui lòng thử lại sau";
+  if (error instanceof Error) {
+    return error.message;
+  }
+  return "Đã xảy ra lỗi, vui lòng thử lại sau";
 };

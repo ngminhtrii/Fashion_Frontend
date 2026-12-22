@@ -13,7 +13,7 @@ const UserCancelRequestsPage: React.FC = () => {
   const fetchCancelRequests = async (status?: string) => {
     setLoading(true);
     try {
-      const params: any = {
+      const params: Record<string, string | number> = {
         page: 1,
         limit: 50,
       };
@@ -24,7 +24,7 @@ const UserCancelRequestsPage: React.FC = () => {
 
       const res = await userOrderService.getUserCancelRequests(params);
       setCancelRequests(res.data.data.cancelRequests || []);
-    } catch (error) {
+    } catch {
       setCancelRequests([]);
       toast.error("Không thể tải danh sách yêu cầu hủy đơn");
     } finally {

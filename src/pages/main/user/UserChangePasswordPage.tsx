@@ -3,6 +3,8 @@ import Sidebar from "./components/Sidebar";
 import { useAuth } from "../../../hooks/useAuth";
 import toast from "react-hot-toast";
 import { FaEye, FaEyeSlash } from "react-icons/fa";
+import { getErrorMessage } from "../../../utils/errorHandler";
+import axios from "axios";
 
 const UserChangePasswordPage: React.FC = () => {
   const { changePassword } = useAuth();
@@ -98,19 +100,21 @@ const UserChangePasswordPage: React.FC = () => {
           }, 5000);
         }, 1000);
       }
-    } catch (error: any) {
-      const errorMessage =
-        error.response?.data?.message || "Có lỗi xảy ra khi thay đổi mật khẩu";
-      toast.error(errorMessage);
+    } catch (error: unknown) {
+      toast.error(getErrorMessage(error));
 
-      if (error.response?.data?.errors) {
+      if (axios.isAxiosError(error) && error.response?.data?.errors) {
         const apiErrors: Record<string, string> = {};
-        error.response.data.errors.forEach((err: any) => {
-          if (err.param) {
+        const validationErrors = error.response.data.errors as Array<{
+          param?: string;
+          msg?: string;
+        }>;
+        validationErrors.forEach((err) => {
+          if (err.param && err.msg) {
             apiErrors[err.param] = err.msg;
           }
         });
-        setErrors({ ...errors, ...apiErrors });
+        setErrors((currentErrors) => ({ ...currentErrors, ...apiErrors }));
       }
     } finally {
       setLoading(false);

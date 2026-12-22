@@ -26,7 +26,7 @@ const ProductComments: React.FC<ProductCommentsProps> = ({ productId }) => {
       try {
         const res = await reviewApi.getReviewsByProduct(productId);
         setReviews(normalizeReviews(res.data.data));
-      } catch (error) {
+      } catch {
         setReviews([]);
       } finally {
         setLoading(false);
@@ -59,7 +59,7 @@ const ProductComments: React.FC<ProductCommentsProps> = ({ productId }) => {
           ),
         );
       }
-    } catch (error) {
+    } catch {
       toast.error("Không thể thích đánh giá này");
     } finally {
       setLikeLoading((prev) => ({ ...prev, [reviewId]: false }));

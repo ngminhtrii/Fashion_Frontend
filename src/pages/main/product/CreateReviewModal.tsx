@@ -4,6 +4,7 @@ import { FaStar, FaRegStar } from "react-icons/fa";
 import { toast } from "react-hot-toast";
 import { reviewApi } from "../../../repositories/review.repository";
 import type { CreateReviewRequest } from "../../../models/request/create-review-request.model";
+import { getErrorMessage } from "../../../utils/errorHandler";
 Modal.setAppElement("#root");
 
 interface CreateReviewModalProps {
@@ -74,20 +75,8 @@ const CreateReviewModal: React.FC<CreateReviewModalProps> = ({
         const errorMessage = responseData.message || "Không thể tạo đánh giá";
         toast.error(errorMessage);
       }
-    } catch (error: any) {
-      let errorMessage = "Không thể tạo đánh giá";
-
-      if (error.response) {
-        const errorData = error.response.data;
-        errorMessage =
-          errorData?.message ||
-          errorData?.error ||
-          `Lỗi server: ${error.response.status}`;
-      } else if (error.request) {
-        errorMessage = "Lỗi kết nối mạng. Vui lòng thử lại.";
-      } else {
-        errorMessage = error.message || "Đã xảy ra lỗi không xác định";
-      }
+    } catch (error: unknown) {
+      const errorMessage = getErrorMessage(error);
 
       toast.error(errorMessage);
     } finally {

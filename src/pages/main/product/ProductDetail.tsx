@@ -463,7 +463,9 @@ const ProductDetail: React.FC<ProductDetailProps> = ({
             setIsLiked(!!foundItem);
             setWishlistItemId(foundItem ? getId(foundItem) : null);
           }
-        } catch (error) {}
+        } catch {
+          // Ignore stale wishlist state failures.
+        }
       }
     };
 
@@ -679,7 +681,9 @@ const ProductDetail: React.FC<ProductDetailProps> = ({
             if (newItem) {
               setWishlistItemId(getId(newItem));
             }
-          } catch (fetchError) {}
+          } catch {
+            // Ignore prefetch failures while loading the remaining product data.
+          }
 
           setIsLiked(true);
         }

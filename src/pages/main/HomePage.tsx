@@ -126,7 +126,7 @@ const ProductListPage: React.FC = () => {
             typeof totalItems === "number" ? totalItems : productList.length,
           );
         }
-      } catch (fetchError) {
+      } catch {
         if (!cancelled) {
           setProducts([]);
           setTotal(0);

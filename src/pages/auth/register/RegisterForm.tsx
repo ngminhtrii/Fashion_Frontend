@@ -2,6 +2,7 @@ import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { toast } from "react-hot-toast";
 import { registerUser } from "../../../repositories/auth.repository";
+import { getErrorMessage } from "../../../utils/errorHandler";
 
 const RegisterForm: React.FC = () => {
   const navigate = useNavigate();
@@ -19,14 +20,8 @@ const RegisterForm: React.FC = () => {
       navigate("/otp-verification", {
         state: { email: registerEmail },
       });
-    } catch (error: any) {
-      let errorMessage = "Đăng ký thất bại!";
-      if (error.response?.data?.message) {
-        errorMessage = error.response.data.message;
-      } else if (error.message) {
-        errorMessage = error.message;
-      }
-      toast.error(errorMessage);
+    } catch (error: unknown) {
+      toast.error(getErrorMessage(error));
     } finally {
       setLoading(false);
     }

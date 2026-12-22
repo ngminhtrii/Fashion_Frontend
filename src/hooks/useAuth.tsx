@@ -366,7 +366,7 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({
       await new Promise((resolve) => setTimeout(resolve, 100));
       await authService.logout();
       handleLogoutSuccess();
-    } catch (error) {
+    } catch {
       handleLogoutSuccess();
     }
   }, [handleLogoutSuccess]);

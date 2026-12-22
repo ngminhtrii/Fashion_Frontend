@@ -204,7 +204,7 @@ const FashionLandingPage: React.FC = () => {
         } else {
           setFeaturedCoupons([]);
         }
-      } catch (error) {
+      } catch {
         setProductsError("Không thể tải sản phẩm trang chủ");
         setNewArrivals([]);
         setBestSellers([]);

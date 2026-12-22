@@ -1,4 +1,5 @@
 import { axiosInstanceAuth } from "../utils/axiosIntance";
+import { AppError } from "../exceptions/app-error";
 
 const PRODUCTS = "/api/v1/admin/products";
 const VARIANTS = "/api/v1/variants";

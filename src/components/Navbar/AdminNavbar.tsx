@@ -24,7 +24,7 @@ const AdminNavbar = () => {
       setTimeout(() => {
         navigate("/login");
       }, 500);
-    } catch (error) {
+    } catch {
       setTimeout(() => {
         navigate("/login");
       }, 500);

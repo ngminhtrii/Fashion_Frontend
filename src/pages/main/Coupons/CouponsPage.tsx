@@ -6,6 +6,7 @@ import {
 } from "../../../repositories/coupon.repository";
 import type { Coupon } from "../../../models/coupon.model";
 import { useAuth } from "../../../hooks/useAuth";
+import { getErrorMessage } from "../../../utils/errorHandler";
 
 const CouponsPage: React.FC = () => {
   const [coupons, setCoupons] = useState<Coupon[]>([]);
@@ -34,7 +35,7 @@ const CouponsPage: React.FC = () => {
       } else {
         toast.error("Không thể tải danh sách mã giảm giá");
       }
-    } catch (error: any) {
+    } catch {
       toast.error("Có lỗi xảy ra khi tải mã giảm giá");
     } finally {
       setLoading(false);
@@ -54,10 +55,8 @@ const CouponsPage: React.FC = () => {
       if (response.data.success) {
         toast.success("Thu thập mã giảm giá thành công!");
       }
-    } catch (error: any) {
-      const errorMessage =
-        error.response?.data?.message || "Không thể thu thập mã giảm giá";
-      toast.error(errorMessage);
+    } catch (error: unknown) {
+      toast.error(getErrorMessage(error));
     } finally {
       setCollectingCouponId(null);
     }

@@ -1,17 +1,26 @@
 import { useEffect, useState } from "react";
 import { productApi } from "../../../repositories/product.repository";
-import { Product } from "../../../models/product.model";
+import type { Product, ProductImage } from "../../../models/product.model";
 import ProductImagesManager from "./ProductImagesManager";
 import { categoryTypeLabel, unitForCategoryType } from "../../../repositories/mock-admin-data.repository";
 import { normalizeVariantPricing } from "../../../utils/variant-pricing";
+import type { VariantAdmin, VariantSizeRowDto } from "../../../models/variant.model";
 
 interface ProductDetailProps {
   product: Product;
   handleClose: () => void;
 }
 
+type ProductDetailData = Omit<Product, "variants" | "images"> & {
+  variants?: VariantAdmin[];
+  images?: (ProductImage & { id?: string; _id?: string })[];
+};
+
 const ProductDetail = ({ product, handleClose }: ProductDetailProps) => {
-  const [detail, setDetail] = useState<any>(product);
+  const [detail, setDetail] = useState<ProductDetailData>(() => ({
+    ...product,
+    variants: undefined,
+  }));
   const [loading, setLoading] = useState(false);
   const [showImageManager, setShowImageManager] = useState(false);
 
@@ -20,10 +29,10 @@ const ProductDetail = ({ product, handleClose }: ProductDetailProps) => {
     productApi
       .getDetailById(product.id)
       .then((res) => {
-        const productDetail = res.data.product;
+        const rawDetail = res.data.product as ProductDetailData;
         setDetail({
-          ...productDetail,
-          variants: productDetail?.variants?.map((variant: any) =>
+          ...rawDetail,
+          variants: rawDetail.variants?.map((variant) =>
             normalizeVariantPricing(variant),
           ),
         });
@@ -126,8 +135,8 @@ const ProductDetail = ({ product, handleClose }: ProductDetailProps) => {
             <div>
               <span className="font-semibold">Ảnh sản phẩm:</span>
               <div className="grid grid-cols-4 gap-2 mt-2">
-                {detail.images?.length > 0 ? (
-                  detail.images.map((img: any) => (
+                {detail.images && detail.images.length > 0 ? (
+                  detail.images.map((img) => (
                     <img
                       key={img._id}
                       src={img.url}
@@ -157,7 +166,10 @@ const ProductDetail = ({ product, handleClose }: ProductDetailProps) => {
               </div>
             )}
             <div className="space-y-4 mt-2">
-              {detail.variants?.map((variant: any) => (
+              {detail.variants?.map((variant) => {
+                const color =
+                  typeof variant.color === "string" ? null : variant.color;
+                return (
                 <div
                   key={variant.id}
                   className="border rounded-lg p-4 bg-gray-50 shadow-sm space-y-2"
@@ -165,31 +177,32 @@ const ProductDetail = ({ product, handleClose }: ProductDetailProps) => {
                   <div className="flex flex-wrap gap-4 text-sm">
                     <div>
                       <span className="font-medium">Màu:</span>{" "}
-                      {variant.color?.name}
-                      {variant.color?.colors?.length > 0 && (
+                      {color?.name ??
+                        (typeof variant.color === "string" ? variant.color : "")}
+                      {color?.colors && color.colors.length > 0 && (
                         <span className="ml-2 flex gap-1">
-                          {variant.color.colors.length === 1 ? (
+                          {color.colors.length === 1 ? (
                             // Màu đơn
                             <span
                               className="inline-block w-6 h-6 rounded-full border"
-                              style={{ background: variant.color.colors[0] }}
-                              title={variant.color.colors[0]}
+                              style={{ background: color.colors[0] }}
+                              title={color.colors[0]}
                             ></span>
-                          ) : variant.color.colors.length === 2 ? (
+                          ) : color.colors.length === 2 ? (
                             // 2 màu: mỗi nửa hình tròn 1 màu
                             <span
                               className="inline-block w-6 h-6 rounded-full border"
                               style={{
-                                background: `linear-gradient(90deg, ${variant.color.colors[0]} 50%, ${variant.color.colors[1]} 50%)`,
+                                background: `linear-gradient(90deg, ${color.colors[0]} 50%, ${color.colors[1]} 50%)`,
                               }}
-                              title={variant.color.colors.join(" / ")}
+                              title={color.colors.join(" / ")}
                             ></span>
                           ) : (
                             // Nhiều màu: chia đều các phần
                             <span
                               className="inline-block w-6 h-6 rounded-full border"
                               style={{
-                                background: `linear-gradient(90deg, ${variant.color.colors
+                                background: `linear-gradient(90deg, ${color.colors
                                   .map(
                                     (c: string, i: number, arr: string[]) => {
                                       const percent = Math.round(
@@ -200,7 +213,7 @@ const ProductDetail = ({ product, handleClose }: ProductDetailProps) => {
                                   )
                                   .join(", ")})`,
                               }}
-                              title={variant.color.colors.join(" / ")}
+                              title={color.colors.join(" / ")}
                             ></span>
                           )}
                         </span>
@@ -261,7 +274,7 @@ const ProductDetail = ({ product, handleClose }: ProductDetailProps) => {
                   <div>
                     <span className="font-medium">Size & số lượng:</span>
                     <div className="flex flex-wrap gap-2 mt-1">
-                      {variant.sizes?.map((sz: any) => {
+                      {variant.sizes?.map((sz: VariantSizeRowDto) => {
                         const unit = unitForCategoryType(detail.category?.type);
                         return (
                           <span
@@ -276,7 +289,8 @@ const ProductDetail = ({ product, handleClose }: ProductDetailProps) => {
                     </div>
                   </div>
                 </div>
-              ))}
+                );
+              })}
             </div>
           </div>
         </div>
@@ -284,8 +298,18 @@ const ProductDetail = ({ product, handleClose }: ProductDetailProps) => {
         <div className="text-xs text-gray-500 mt-6 border-t pt-4 flex flex-wrap gap-6">
           <div>ID: {detail.id}</div>
           <div>Slug: {detail.slug}</div>
-          <div>Ngày tạo: {new Date(detail.createdAt).toLocaleString()}</div>
-          <div>Cập nhật: {new Date(detail.updatedAt).toLocaleString()}</div>
+          <div>
+            Ngày tạo:{" "}
+            {detail.createdAt
+              ? new Date(detail.createdAt).toLocaleString()
+              : "-"}
+          </div>
+          <div>
+            Cập nhật:{" "}
+            {detail.updatedAt
+              ? new Date(detail.updatedAt).toLocaleString()
+              : "-"}
+          </div>
         </div>
 
         {/* Modal quản lý ảnh */}
@@ -300,10 +324,16 @@ const ProductDetail = ({ product, handleClose }: ProductDetailProps) => {
               </button>
               <ProductImagesManager
                 productId={detail.id}
-                images={detail.images}
+                images={detail.images ?? []}
                 reloadImages={async () => {
                   const res = await productApi.getDetailById(detail.id);
-                  setDetail(res.data.product);
+                  const rawDetail = res.data.product as ProductDetailData;
+                  setDetail({
+                    ...rawDetail,
+                    variants: rawDetail.variants?.map((variant) =>
+                      normalizeVariantPricing(variant),
+                    ),
+                  });
                 }}
               />
             </div>

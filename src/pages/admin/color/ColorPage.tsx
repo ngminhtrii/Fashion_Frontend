@@ -4,8 +4,8 @@ import { IoIosSearch } from "react-icons/io";
 import { useConfirm } from "../../../components/Admin/ConfirmDialog";
 import { colorApi } from "../../../repositories/color.repository";
 import AddColor from "./AddColor";
-import AdminRowActionMenu from "../../../components/admin/AdminRowActionMenu";
-import AdminPagination from "../../../components/admin/AdminPagination";
+import AdminRowActionMenu from "../../../components/Admin/AdminRowActionMenu";
+import AdminPagination from "../../../components/Admin/AdminPagination";
 import { useAdminPagination } from "../../../hooks/useAdminPagination";
 
 interface Color {

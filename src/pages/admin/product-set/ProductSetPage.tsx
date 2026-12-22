@@ -1,8 +1,8 @@
 import React, { useCallback, useEffect, useMemo, useState } from "react";
 import { HiOutlineInbox, HiOutlineXMark } from "react-icons/hi2";
 import { IoIosSearch } from "react-icons/io";
-import AdminRowActionMenu from "../../../components/admin/AdminRowActionMenu";
-import AdminPagination from "../../../components/admin/AdminPagination";
+import AdminRowActionMenu from "../../../components/Admin/AdminRowActionMenu";
+import AdminPagination from "../../../components/Admin/AdminPagination";
 import { useAdminPagination } from "../../../hooks/useAdminPagination";
 import { productSetApi } from "../../../repositories/product-set.repository";
 import type {

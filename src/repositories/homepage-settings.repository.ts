@@ -1,4 +1,5 @@
 import { axiosInstance, axiosInstanceAuth } from "../utils/axiosIntance";
+import { AppError } from "../exceptions/app-error";
 import type { HomepageSettings } from "../models/homepage-settings.model";
 
 const BASE = "/api/v1/homepage-settings";

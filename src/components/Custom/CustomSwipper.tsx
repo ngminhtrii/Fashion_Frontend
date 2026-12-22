@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 interface images {
   url:string,
@@ -26,6 +26,12 @@ const CustomSwipper = ({
 }: CustomSwipperProps) => {
   const [currentIndex, setCurrentIndex] = useState(0);
 
+  const handleNext = useCallback(() => {
+    setCurrentIndex((prevIndex) =>
+      prevIndex === images.length - 1 ? 0 : prevIndex + 1
+    );
+  }, [images.length]);
+
   useEffect(() => {
     if (autoPlay) {
       const autoSlide = setInterval(() => {
@@ -33,13 +39,7 @@ const CustomSwipper = ({
       }, interval);
       return () => clearInterval(autoSlide);
     }
-  }, [currentIndex, autoPlay, interval]);
-
-  const handleNext = () => {
-    setCurrentIndex((prevIndex) =>
-      prevIndex === images.length - 1 ? 0 : prevIndex + 1
-    );
-  };
+  }, [autoPlay, interval, handleNext]);
 
   const handlePrev = () => {
     setCurrentIndex((prevIndex) =>
@@ -67,7 +67,7 @@ const CustomSwipper = ({
             "
             style={{ minWidth: '100%', height: `${height}px` }}
             onClick={()=>{
-              image.link && navigate(image.url)
+              if (image.link) navigate(image.link)
             }}
           />
         ))}

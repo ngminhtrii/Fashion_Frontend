@@ -58,7 +58,7 @@ const VariantImagesManager = ({
       await uploadVariantImages(variantId, formData);
       setSelectedFiles(null);
       reloadImages();
-    } catch (error) {
+    } catch {
       alert("Tải ảnh thất bại, vui lòng thử lại.");
     } finally {
       setIsSubmitting(false);
@@ -77,7 +77,7 @@ const VariantImagesManager = ({
       setIsSubmitting(true);
       await removeVariantImages(variantId, [imageId]);
       reloadImages();
-    } catch (error) {
+    } catch {
       alert("Xóa ảnh thất bại, vui lòng thử lại.");
     } finally {
       setIsSubmitting(false);
@@ -95,7 +95,7 @@ const VariantImagesManager = ({
       setIsSubmitting(true);
       await setVariantMainImage(variantId, imageId);
       reloadImages();
-    } catch (error) {
+    } catch {
       alert("Đặt ảnh chính thất bại, vui lòng thử lại.");
     } finally {
       setIsSubmitting(false);
@@ -129,7 +129,7 @@ const VariantImagesManager = ({
       setIsSubmitting(true);
       await reorderVariantImages(variantId, imageOrders);
       reloadImages();
-    } catch (error) {
+    } catch {
       alert("Lưu thứ tự ảnh thất bại, vui lòng thử lại.");
     } finally {
       setIsSubmitting(false);

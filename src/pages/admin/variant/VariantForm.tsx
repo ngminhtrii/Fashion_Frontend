@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useCallback, useEffect, useState } from "react";
 import { useConfirm } from "../../../components/Admin/ConfirmDialog";
 import { variantApi } from "../../../repositories/variant.repository";
 import { productApi } from "../../../repositories/product.repository";
@@ -193,7 +193,7 @@ const VariantForm: React.FC<VariantFormProps> = ({
       .then((res) => setColors(readListPayload<ColorOption>(res.data)));
   }, []);
 
-  const fetchSizesForCategory = async (
+  const fetchSizesForCategory = useCallback(async (
     categoryType: string,
   ): Promise<SizeOption[]> => {
     try {
@@ -212,9 +212,9 @@ const VariantForm: React.FC<VariantFormProps> = ({
     } catch {
       return [];
     }
-  };
+  }, []);
 
-  const applyCategoryTypeForSizes = (rawType: string | null | undefined) => {
+  const applyCategoryTypeForSizes = useCallback((rawType: string | null | undefined) => {
     const trimmed = rawType?.trim();
     if (!trimmed) {
       setSelectedCategoryType(null);
@@ -239,7 +239,7 @@ const VariantForm: React.FC<VariantFormProps> = ({
     });
 
     return trimmed;
-  };
+  }, [fetchSizesForCategory]);
 
   useEffect(() => {
     if (!fixedProductId || editingVariant) return;
@@ -266,7 +266,7 @@ const VariantForm: React.FC<VariantFormProps> = ({
     return () => {
       cancelled = true;
     };
-  }, [fixedProductId, products, editingVariant, fixedCategoryType]);
+  }, [fixedProductId, products, editingVariant, fixedCategoryType, applyCategoryTypeForSizes]);
 
   useEffect(() => {
     if (editingVariant) {
@@ -316,7 +316,7 @@ const VariantForm: React.FC<VariantFormProps> = ({
       }
     }
     setError(null);
-  }, [editingVariant, products, fixedProductId, fixedCategoryType]);
+  }, [editingVariant, products, fixedProductId, fixedCategoryType, applyCategoryTypeForSizes]);
 
   const handleProductChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
     const productId = e.target.value;

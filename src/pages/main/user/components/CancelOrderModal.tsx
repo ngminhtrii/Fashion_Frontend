@@ -2,6 +2,7 @@ import React, { useState } from "react";
 import { FaTimes, FaExclamationTriangle } from "react-icons/fa";
 // Thay đổi từ react-toastify sang react-hot-toast
 import toast from "react-hot-toast";
+import { getErrorMessage } from "../../../../utils/errorHandler";
 
 interface CancelOrderModalProps {
   isOpen: boolean;
@@ -48,13 +49,8 @@ const CancelOrderModal: React.FC<CancelOrderModalProps> = ({
       setReason("");
       setError("");
       // Không cần toast ở đây vì đã được xử lý trong component cha (UserOrderDetailPage)
-    } catch (error: any) {
-      // Đã có xử lý lỗi ở component cha, nhưng thêm xử lý ở đây để đảm bảo
-      const errorMessage =
-        error?.response?.data?.message ||
-        error?.message ||
-        "Có lỗi xảy ra khi hủy đơn hàng";
-      toast.error(errorMessage);
+    } catch (error: unknown) {
+      toast.error(getErrorMessage(error));
     }
   };
 

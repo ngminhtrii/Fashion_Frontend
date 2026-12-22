@@ -7,8 +7,8 @@ import { categoryPublicApi } from "../../../repositories/category-public.reposit
 import { categoryTypeLabel } from "../../../repositories/mock-admin-data.repository";
 import { useConfirm } from "../../../components/Admin/ConfirmDialog";
 import AddCategoryPage from "./AddCategories";
-import AdminRowActionMenu from "../../../components/admin/AdminRowActionMenu";
-import AdminPagination from "../../../components/admin/AdminPagination";
+import AdminRowActionMenu from "../../../components/Admin/AdminRowActionMenu";
+import AdminPagination from "../../../components/Admin/AdminPagination";
 import { useAdminPagination } from "../../../hooks/useAdminPagination";
 
 interface Category {

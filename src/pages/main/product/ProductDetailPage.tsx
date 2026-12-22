@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from "react";
 import { useParams, useLocation } from "react-router-dom";
 import { toast } from "react-hot-toast";
+import { AppError } from "../../../exceptions/app-error";
 import ProductDetail from "./ProductDetail";
 import type { Product } from "../../../models/product.model";
 import type { ProductListApiResponse } from "../../../models/response/product-list-api-response.model";

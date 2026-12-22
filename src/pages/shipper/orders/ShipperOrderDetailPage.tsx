@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { shipperOrderService } from "../../../repositories/order.repository";
 import { normalizeOrderListApiRow } from "../../../utils/normalize-order-list-api";
@@ -40,7 +40,7 @@ const ShipperOrderDetailPage = () => {
     null,
   );
 
-  const loadOrder = async () => {
+  const loadOrder = useCallback(async () => {
     if (!orderId) return;
     setLoading(true);
     try {
@@ -54,11 +54,11 @@ const ShipperOrderDetailPage = () => {
     } finally {
       setLoading(false);
     }
-  };
+  }, [orderId]);
 
   useEffect(() => {
     void loadOrder();
-  }, [orderId]);
+  }, [loadOrder]);
 
   const runAction = async (fn: () => Promise<unknown>) => {
     setActing(true);

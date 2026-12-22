@@ -112,7 +112,7 @@ const OrderSummary: React.FC = () => {
         if (previewRes.data.success) {
           setPreviewData(extractOrderPreview(previewRes.data));
         }
-      } catch (error: unknown) {
+      } catch {
         toast.error("Không thể tải thông tin giỏ hàng");
         navigate("/cart");
       } finally {
@@ -135,7 +135,7 @@ const OrderSummary: React.FC = () => {
         // Chọn địa chỉ mặc định hoặc địa chỉ đầu tiên
         const defaultAddr = userAddresses.find((a) => a.isDefault);
         setAddressId(defaultAddr?._id || userAddresses[0]?._id || "");
-      } catch (error: unknown) {
+      } catch {
         setAddresses([]);
       }
     };

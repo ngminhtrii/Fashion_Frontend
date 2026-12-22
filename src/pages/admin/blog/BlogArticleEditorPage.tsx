@@ -315,7 +315,7 @@ const BlogArticleEditorPage: React.FC = () => {
     }
   };
 
-  const useProductImageAsCover = (product: Product) => {
+  const handleUseProductImageAsCover = (product: Product) => {
     const image =
       product.mainImage ||
       product.images?.find((item) => item.isMain)?.url ||
@@ -849,7 +849,7 @@ const BlogArticleEditorPage: React.FC = () => {
                       {image && (
                         <button
                           type="button"
-                          onClick={() => useProductImageAsCover(product)}
+                          onClick={() => handleUseProductImageAsCover(product)}
                           className="shrink-0 rounded-md border border-slate-200 px-2 py-1 text-xs text-slate-600 hover:bg-white"
                         >
                           Dùng ảnh bìa

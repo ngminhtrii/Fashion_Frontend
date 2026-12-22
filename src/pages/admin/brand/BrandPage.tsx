@@ -6,8 +6,8 @@ import { brandApi } from "../../../repositories/brand.repository";
 import AddBrand from "./AddBrand";
 import EditBrand from "./EditBrand";
 import BrandLogoManager from "./BrandLogoManager";
-import AdminRowActionMenu from "../../../components/admin/AdminRowActionMenu";
-import AdminPagination from "../../../components/admin/AdminPagination";
+import AdminRowActionMenu from "../../../components/Admin/AdminRowActionMenu";
+import AdminPagination from "../../../components/Admin/AdminPagination";
 import { useAdminPagination } from "../../../hooks/useAdminPagination";
 
 interface Brand {

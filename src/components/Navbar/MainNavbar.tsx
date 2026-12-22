@@ -94,7 +94,7 @@ const MainNavbar = () => {
             setSuggestions(response.data.suggestions);
             setShowSuggestions(true);
           }
-        } catch (error) {
+        } catch {
           setSuggestions([]);
         } finally {
           setLoading(false);

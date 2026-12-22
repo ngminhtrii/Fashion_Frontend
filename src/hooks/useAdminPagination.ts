@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import { ADMIN_PAGE_SIZE } from "../components/admin/AdminPagination";
+import { ADMIN_PAGE_SIZE } from "../components/Admin/AdminPagination";
 
 export function useAdminPagination<T>(
   items: T[],

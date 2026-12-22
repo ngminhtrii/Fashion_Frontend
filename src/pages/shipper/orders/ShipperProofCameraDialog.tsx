@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { toast } from "react-hot-toast";
 
 type ShipperProofCameraDialogProps = {
@@ -31,13 +31,13 @@ const ShipperProofCameraDialog = ({
   const [cameraError, setCameraError] = useState("");
   const [starting, setStarting] = useState(false);
 
-  const releaseCamera = () => {
+  const releaseCamera = useCallback(() => {
     stopStream(streamRef.current);
     streamRef.current = null;
     if (videoRef.current) videoRef.current.srcObject = null;
-  };
+  }, []);
 
-  const startCamera = async () => {
+  const startCamera = useCallback(async () => {
     setCameraError("");
     setStarting(true);
     releaseCamera();
@@ -71,7 +71,7 @@ const ShipperProofCameraDialog = ({
     } finally {
       setStarting(false);
     }
-  };
+  }, [releaseCamera]);
 
   useEffect(() => {
     if (!open) return;
@@ -88,7 +88,7 @@ const ShipperProofCameraDialog = ({
         return null;
       });
     };
-  }, [open]);
+  }, [open, releaseCamera, startCamera]);
 
   if (!open) return null;
 

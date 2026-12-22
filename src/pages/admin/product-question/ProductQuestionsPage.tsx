@@ -3,7 +3,7 @@ import { HiOutlineInbox, HiOutlineXMark } from "react-icons/hi2";
 import { IoIosSearch } from "react-icons/io";
 import { toast } from "react-hot-toast";
 import { useConfirm } from "../../../components/Admin/ConfirmDialog";
-import AdminPagination from "../../../components/admin/AdminPagination";
+import AdminPagination from "../../../components/Admin/AdminPagination";
 import AdminRowActionMenu from "../../../components/Admin/AdminRowActionMenu";
 import { productQuestionApi } from "../../../repositories/product-question.repository";
 import type {

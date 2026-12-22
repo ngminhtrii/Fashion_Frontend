@@ -1,5 +1,5 @@
 import { Outlet } from "react-router-dom";
-import MainNavbar from "../../components/navbar/MainNavbar";
+import MainNavbar from "../../components/Navbar/MainNavbar";
 import MainFooter from "../../components/Footer/MainFooter";
 import AiChatWidget from "../../components/ai/AiChatWidget";
 

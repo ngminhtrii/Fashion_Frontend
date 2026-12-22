@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import React, { useCallback, useEffect, useState } from "react";
 import { Bar } from "react-chartjs-2";
 import {
   Chart as ChartJS,
@@ -28,11 +28,7 @@ const RevenueChart: React.FC = () => {
   const [loading, setLoading] = useState(true);
   const [year, setYear] = useState(new Date().getFullYear());
 
-  useEffect(() => {
-    fetchMonthlyRevenue();
-  }, [year]);
-
-  const fetchMonthlyRevenue = async () => {
+  const fetchMonthlyRevenue = useCallback(async () => {
     try {
       setLoading(true);
       const response = await dashboardRepository.getMonthlyRevenueSeries({
@@ -41,11 +37,16 @@ const RevenueChart: React.FC = () => {
       if (response.data.success && response.data.data) {
         setMonthlyData(response.data.data);
       }
-    } catch (error) {
+    } catch {
+      // Keep the current chart data when a refresh fails.
     } finally {
       setLoading(false);
     }
-  };
+  }, [year]);
+
+  useEffect(() => {
+    fetchMonthlyRevenue();
+  }, [fetchMonthlyRevenue]);
 
   const getMonthlyDataArray = () => {
     const months = Array(12)

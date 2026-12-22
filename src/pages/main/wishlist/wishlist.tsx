@@ -55,7 +55,7 @@ const LikePage: React.FC = () => {
       } else {
         toast.error("Không thể tải danh sách yêu thích");
       }
-    } catch (error) {
+    } catch {
       toast.error("Không thể tải danh sách yêu thích");
     } finally {
       setLoading(false);
@@ -80,7 +80,7 @@ const LikePage: React.FC = () => {
       } else {
         toast.error("Xóa sản phẩm yêu thích thất bại!");
       }
-    } catch (error) {
+    } catch {
       toast.error("Xóa sản phẩm yêu thích thất bại!");
     } finally {
       setRemovingItems((prev) => {

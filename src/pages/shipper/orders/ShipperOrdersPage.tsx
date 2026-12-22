@@ -5,7 +5,7 @@ import { IoIosSearch } from "react-icons/io";
 import { shipperOrderService } from "../../../repositories/order.repository";
 import { normalizeOrderListApiRow } from "../../../utils/normalize-order-list-api";
 import { ORDER_STATUS } from "../../../constants/order-status";
-import AdminPagination from "../../../components/admin/AdminPagination";
+import AdminPagination from "../../../components/Admin/AdminPagination";
 import { useAdminPagination } from "../../../hooks/useAdminPagination";
 import {
   mapOrderToShipperDelivery,

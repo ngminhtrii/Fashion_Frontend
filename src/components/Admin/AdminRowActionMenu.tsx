@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 
 type MenuTone = "neutral" | "danger" | "success" | "primary";
 
@@ -27,7 +27,7 @@ const AdminRowActionMenu = ({
   const triggerRef = useRef<HTMLButtonElement | null>(null);
   const menuRef = useRef<HTMLDivElement | null>(null);
 
-  const updatePosition = () => {
+  const updatePosition = useCallback(() => {
     const trigger = triggerRef.current;
     if (!trigger) return;
 
@@ -51,7 +51,7 @@ const AdminRowActionMenu = ({
     }
 
     setPosition({ top, left });
-  };
+  }, [items.length]);
 
   useEffect(() => {
     if (!open) return;
@@ -80,7 +80,7 @@ const AdminRowActionMenu = ({
       window.removeEventListener("resize", handleViewportChange);
       window.removeEventListener("scroll", handleViewportChange, true);
     };
-  }, [open, items.length]);
+  }, [open, updatePosition]);
 
   const toneClass = (tone: MenuTone) =>
     ({

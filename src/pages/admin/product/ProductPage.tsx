@@ -10,8 +10,8 @@ import { Product } from "../../../models/product.model";
 import AddProduct from "./AddProduct";
 import ImportProductsModal from "./ImportProductsModal";
 import EditProduct from "./EditProduct";
-import AdminRowActionMenu from "../../../components/admin/AdminRowActionMenu";
-import AdminPagination from "../../../components/admin/AdminPagination";
+import AdminRowActionMenu from "../../../components/Admin/AdminRowActionMenu";
+import AdminPagination from "../../../components/Admin/AdminPagination";
 import { useAdminPagination } from "../../../hooks/useAdminPagination";
 
 const ProductPage = () => {

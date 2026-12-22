@@ -154,7 +154,7 @@ const PaymentStatusPage: React.FC = () => {
           const vnpayParams: Partial<VnpayCallbackParams> = {};
           queryParams.forEach((value, key) => {
             if (key.startsWith("vnp_")) {
-              (vnpayParams as any)[key] = value;
+              (vnpayParams as Record<string, unknown>)[key] = value;
             }
           });
 

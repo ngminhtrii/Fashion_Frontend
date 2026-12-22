@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useCallback, useEffect, useState } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import { useConfirm } from "../../../components/Admin/ConfirmDialog";
 import { productApi } from "../../../repositories/product.repository";
@@ -78,10 +78,14 @@ const ProductVariantManager: React.FC = () => {
     };
   };
 
-  if (!productId) return null;
-
   // Load product info
   useEffect(() => {
+    if (!productId) {
+      setProduct(null);
+      setLoadingProduct(false);
+      return;
+    }
+
     setLoadingProduct(true);
     productApi
       .getDetailById(productId)
@@ -111,7 +115,8 @@ const ProductVariantManager: React.FC = () => {
   }, [productId]);
 
   // Load variants (active or deleted)
-  const fetchVariants = async () => {
+  const fetchVariants = useCallback(async () => {
+    if (!productId) return;
     setLoadingVariants(true);
     try {
       const res = await variantApi.getByProductId(productId);
@@ -125,9 +130,10 @@ const ProductVariantManager: React.FC = () => {
     } finally {
       setLoadingVariants(false);
     }
-  };
+  }, [productId]);
 
-  const fetchDeletedVariants = async () => {
+  const fetchDeletedVariants = useCallback(async () => {
+    if (!productId) return;
     setLoadingVariants(true);
     try {
       const res = await variantApi.getDeletedVariants();
@@ -143,12 +149,14 @@ const ProductVariantManager: React.FC = () => {
     } finally {
       setLoadingVariants(false);
     }
-  };
+  }, [productId]);
 
   useEffect(() => {
     if (showDeleted) fetchDeletedVariants();
     else fetchVariants();
-  }, [productId, showDeleted]);
+  }, [productId, showDeleted, fetchDeletedVariants, fetchVariants]);
+
+  if (!productId) return null;
 
   const handleFormSuccess = () => {
     setShowForm(false);
