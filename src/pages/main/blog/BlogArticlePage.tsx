@@ -94,7 +94,7 @@ const BlogArticlePage: React.FC = () => {
                   className="group rounded-xl border border-stone-200 overflow-hidden hover:border-stone-400 transition-colors"
                 >
                   {p.imageUrl && (
-                    <img src={p.imageUrl} alt={p.name} className="w-full h-36 object-cover" />
+                    <img src={p.imageUrl} alt={p.name} className="w-full h-36 bg-stone-50 object-contain" />
                   )}
                   <p className="p-3 text-sm font-medium text-stone-900 group-hover:text-amber-900">
                     {p.name}

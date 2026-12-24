@@ -699,11 +699,11 @@ const ProductDetail: React.FC<ProductDetailProps> = ({
         {/* Product Images */}
         <div className="space-y-4">
           {/* Main image */}
-          <div className="aspect-square overflow-hidden rounded-lg bg-gray-100">
+          <div className="aspect-[3/4] overflow-hidden rounded-lg bg-gray-100">
             <img
               src={currentImage?.url || "/placeholder.jpg"}
               alt={product.name}
-              className="w-full h-full object-cover object-center"
+              className="w-full h-full object-contain object-center"
               onError={(e) => {
                 const target = e.target as HTMLImageElement;
                 target.onerror = null;
@@ -719,7 +719,7 @@ const ProductDetail: React.FC<ProductDetailProps> = ({
                 <button
                   key={index}
                   onClick={() => setCurrentImageIndex(index)}
-                  className={`aspect-square overflow-hidden rounded-md border-2 ${
+                  className={`aspect-[3/4] overflow-hidden rounded-md border-2 ${
                     currentImageIndex === index
                       ? "border-blue-500"
                       : "border-gray-200"
@@ -728,7 +728,7 @@ const ProductDetail: React.FC<ProductDetailProps> = ({
                   <img
                     src={image.url}
                     alt={`${product.name} ${index + 1}`}
-                    className="w-full h-full object-cover"
+                    className="w-full h-full object-contain"
                     onError={(e) => {
                       const target = e.target as HTMLImageElement;
                       target.onerror = null;

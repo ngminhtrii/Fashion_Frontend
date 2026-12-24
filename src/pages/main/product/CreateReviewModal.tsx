@@ -109,7 +109,7 @@ const CreateReviewModal: React.FC<CreateReviewModalProps> = ({
             <img
               src={productImage}
               alt={productName}
-              className="w-full h-full object-cover"
+              className="w-full h-full object-contain"
             />
           ) : (
             <div className="w-full h-full flex items-center justify-center text-xs text-gray-400">

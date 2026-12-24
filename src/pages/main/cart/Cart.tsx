@@ -635,7 +635,7 @@ const Cart: React.FC = () => {
                           <img
                             src={item.image || "/placeholder.jpg"}
                             alt={item.productName || "Product"}
-                            className="w-20 h-20 rounded-lg object-cover"
+                            className="w-20 h-20 rounded-lg bg-gray-100 object-contain"
                             onError={(e) => {
                               const target = e.target as HTMLImageElement;
                               target.src = "/placeholder.jpg";

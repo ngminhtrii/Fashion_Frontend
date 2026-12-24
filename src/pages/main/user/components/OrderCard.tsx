@@ -52,7 +52,7 @@ const OrderCard: React.FC<OrderCardProps> = ({
     <div className="flex items-center gap-4 p-4 border border-gray-200 rounded-lg hover:shadow-md transition-shadow">
       <div className="w-16 h-16 bg-gray-200 flex items-center justify-center rounded-lg overflow-hidden flex-shrink-0">
         {image ? (
-          <img src={image} alt={name} className="w-full h-full object-cover" />
+          <img src={image} alt={name} className="w-full h-full object-contain" />
         ) : (
           <span className="text-gray-400 text-xs">No image</span>
         )}

@@ -63,7 +63,7 @@ const ComparePickerModal: React.FC<ComparePickerModalProps> = ({
           <img
             src={anchor.imageUrl || "/placeholder.jpg"}
             alt=""
-            className="h-14 w-14 rounded-lg object-cover"
+            className="h-14 w-14 rounded-lg bg-slate-50 object-contain p-1"
           />
           <div>
             <p className="text-sm font-semibold text-slate-900">{anchor.name}</p>

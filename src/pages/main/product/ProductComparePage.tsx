@@ -101,7 +101,7 @@ const ProductComparePage: React.FC = () => {
                 <img
                   src={product.imageUrl || "/placeholder.jpg"}
                   alt={product.name}
-                  className="mb-3 aspect-square w-full rounded-xl object-cover"
+                  className="mb-3 aspect-[3/4] w-full rounded-xl bg-slate-50 object-contain"
                 />
                 <h2 className="line-clamp-2 text-base font-semibold text-slate-900">
                   {product.name}

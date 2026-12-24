@@ -290,7 +290,7 @@ const OrderSummary: React.FC = () => {
                       <img
                         src={item.image}
                         alt={item.productName}
-                        className="h-16 w-16 shrink-0 rounded-lg object-cover ring-1 ring-slate-200/80"
+                        className="h-16 w-16 shrink-0 rounded-lg bg-slate-50 object-contain ring-1 ring-slate-200/80"
                       />
                       <div className="min-w-0 flex-1">
                         <h3 className="truncate text-sm font-medium text-slate-900">

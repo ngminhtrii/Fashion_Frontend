@@ -64,7 +64,7 @@ const SetItemCard: React.FC<Props> = ({
             <img
               src={image}
               alt={selection.productName}
-              className="h-full w-full object-cover"
+              className="h-full w-full object-contain"
             />
           ) : null}
         </div>

@@ -68,7 +68,7 @@ const CompareProductSearch: React.FC<CompareProductSearchProps> = ({
               <img
                 src={product.imageUrl || "/placeholder.jpg"}
                 alt=""
-                className="h-12 w-12 rounded-lg object-cover"
+                className="h-12 w-12 rounded-lg bg-slate-50 object-contain p-1"
               />
               <span className="min-w-0">
                 <span className="block truncate text-sm font-medium text-slate-900">

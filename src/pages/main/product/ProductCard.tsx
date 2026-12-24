@@ -146,7 +146,7 @@ const ProductCard: React.FC<ProductCardProps> = ({ product, onClick }) => {
       onClick={onClick}
     >
       {/* Phần ảnh sản phẩm với hiệu ứng chuyển đổi mềm mại */}
-      <div className="aspect-square w-full overflow-hidden bg-muted relative">
+      <div className="aspect-[3/4] w-full overflow-hidden bg-muted relative">
         <img
           src={imageUrl}
           alt={product.name}

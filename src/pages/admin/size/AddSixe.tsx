@@ -12,9 +12,18 @@ const labelClass = "mb-1.5 block text-sm font-medium text-slate-700";
 interface AddSizeProps {
   handleClose: () => void;
   onSuccess?: () => void;
+  categoryTypes: string[];
+  categoryTypesLoading: boolean;
+  categoryTypesError: string | null;
 }
 
-const AddSize: React.FC<AddSizeProps> = ({ handleClose, onSuccess }) => {
+const AddSize: React.FC<AddSizeProps> = ({
+  handleClose,
+  onSuccess,
+  categoryTypes,
+  categoryTypesLoading,
+  categoryTypesError,
+}) => {
   const [sizeType, setSizeType] = useState("");
   const [value, setValue] = useState("");
   const [description, setDescription] = useState("");
@@ -79,14 +88,34 @@ const AddSize: React.FC<AddSizeProps> = ({ handleClose, onSuccess }) => {
               <label className={labelClass} htmlFor="add-size-type">
                 Loại sản phẩm
               </label>
-              <input
+              <select
                 id="add-size-type"
-                type="text"
                 value={sizeType}
                 onChange={(e) => setSizeType(e.target.value)}
                 className={fieldClass}
                 required
-              />
+                disabled={categoryTypesLoading || categoryTypes.length === 0}
+              >
+                <option value="">
+                  {categoryTypesLoading
+                    ? "Đang tải loại danh mục..."
+                    : "Chọn loại danh mục"}
+                </option>
+                {categoryTypes.map((type) => (
+                  <option key={type} value={type}>
+                    {type}
+                  </option>
+                ))}
+              </select>
+              {categoryTypesError ? (
+                <p className="mt-1 text-sm text-red-600" role="alert">
+                  {categoryTypesError}
+                </p>
+              ) : categoryTypes.length === 0 && !categoryTypesLoading ? (
+                <p className="mt-1 text-sm text-slate-500">
+                  Hãy tạo danh mục trước khi thêm kích thước.
+                </p>
+              ) : null}
             </div>
             <div>
               <label className={labelClass} htmlFor="add-size-value">
@@ -131,7 +160,12 @@ const AddSize: React.FC<AddSizeProps> = ({ handleClose, onSuccess }) => {
             </button>
             <button
               type="submit"
-              disabled={loading}
+              disabled={
+                loading ||
+                categoryTypesLoading ||
+                categoryTypes.length === 0 ||
+                Boolean(categoryTypesError)
+              }
               className="rounded-md border border-slate-900 bg-slate-900 px-3 py-1.5 text-sm text-white hover:bg-slate-800 disabled:opacity-60"
             >
               {loading ? "Đang lưu..." : "Thêm kích thước"}

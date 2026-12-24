@@ -105,7 +105,7 @@ const LikeProduct = () => {
                     <img
                       src={item.product.images[0].url}
                       alt={item.product.name}
-                      className="w-full h-full object-cover rounded-md"
+                      className="w-full h-full object-contain rounded-md"
                     />
                   ) : (
                     <span className="text-gray-400">No Image</span>

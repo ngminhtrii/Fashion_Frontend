@@ -3,6 +3,7 @@ import { HiOutlineInbox, HiOutlineXMark } from "react-icons/hi2";
 import { IoIosSearch } from "react-icons/io";
 import { useConfirm } from "../../../components/Admin/ConfirmDialog";
 import { sizeApi } from "../../../repositories/size.repository";
+import { categoryApi } from "../../../repositories/category.repository";
 import { categoryTypeLabel } from "../../../repositories/mock-admin-data.repository";
 import AddSize from "./AddSixe";
 import AdminRowActionMenu from "../../../components/Admin/AdminRowActionMenu";
@@ -23,15 +24,24 @@ interface Size {
 
 const EditSizeModal: React.FC<{
   size: Size;
+  categoryTypes: string[];
   onClose: () => void;
   onSuccess: () => void;
-}> = ({ size, onClose, onSuccess }) => {
+}> = ({ size, categoryTypes, onClose, onSuccess }) => {
   const [value, setValue] = useState(size.value);
   const [sizeType, setSizeType] = useState(size.type);
   const [description, setDescription] = useState(size.description);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const confirm = useConfirm();
+  const editCategoryTypes = useMemo(() => {
+    const hasCurrentType = categoryTypes.some(
+      (type) => type.toLowerCase() === size.type.trim().toLowerCase(),
+    );
+    return hasCurrentType || !size.type.trim()
+      ? categoryTypes
+      : [size.type, ...categoryTypes];
+  }, [categoryTypes, size.type]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -101,14 +111,25 @@ const EditSizeModal: React.FC<{
               >
                 Loại sản phẩm
               </label>
-              <input
+              <select
                 id="edit-size-type"
-                type="text"
                 value={sizeType}
                 onChange={(e) => setSizeType(e.target.value)}
                 className="block w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm text-slate-800 shadow-none transition-colors focus:border-slate-400 focus:outline-none focus:ring-2 focus:ring-slate-900/10"
                 required
-              />
+              >
+                {editCategoryTypes.map((type) => (
+                  <option key={type} value={type}>
+                    {type === size.type &&
+                    !categoryTypes.some(
+                      (categoryType) =>
+                        categoryType.toLowerCase() === type.toLowerCase(),
+                    )
+                      ? `${type} (hiện tại)`
+                      : type}
+                  </option>
+                ))}
+              </select>
             </div>
             <div>
               <label
@@ -180,6 +201,11 @@ const SizePage: React.FC = () => {
   const [showAddSize, setShowAddSize] = useState(false);
   const [showDeleted, setShowDeleted] = useState(false);
   const [editingSize, setEditingSize] = useState<Size | null>(null);
+  const [categoryTypes, setCategoryTypes] = useState<string[]>([]);
+  const [categoryTypesLoading, setCategoryTypesLoading] = useState(true);
+  const [categoryTypesError, setCategoryTypesError] = useState<string | null>(
+    null,
+  );
 
   const fetchSizes = async () => {
     try {
@@ -203,6 +229,47 @@ const SizePage: React.FC = () => {
     if (showDeleted) fetchDeletedSizes();
     else fetchSizes();
   }, [showDeleted]);
+
+  useEffect(() => {
+    let cancelled = false;
+    const fetchCategoryTypes = async () => {
+      try {
+        const res = await categoryApi.getAll({ limit: 100 });
+        const categories = Array.isArray(res.data.data)
+          ? (res.data.data as { type?: unknown }[])
+          : [];
+        const uniqueTypes = new Map<string, string>();
+        categories.forEach((category) => {
+          if (typeof category.type !== "string") return;
+          const type = category.type.trim();
+          if (type && !uniqueTypes.has(type.toLowerCase())) {
+            uniqueTypes.set(type.toLowerCase(), type);
+          }
+        });
+        if (!cancelled) {
+          setCategoryTypes(
+            Array.from(uniqueTypes.values()).sort((left, right) =>
+              left.localeCompare(right, "vi"),
+            ),
+          );
+          setCategoryTypesError(null);
+        }
+      } catch {
+        if (!cancelled) {
+          setCategoryTypesError(
+            "Không tải được loại danh mục. Hãy tải lại trang rồi thử lại.",
+          );
+        }
+      } finally {
+        if (!cancelled) setCategoryTypesLoading(false);
+      }
+    };
+
+    void fetchCategoryTypes();
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
   const handleBack = () => {
     setIsSearchVisible(false);
@@ -350,11 +417,15 @@ const SizePage: React.FC = () => {
           <AddSize
             handleClose={() => setShowAddSize(false)}
             onSuccess={fetchSizes}
+            categoryTypes={categoryTypes}
+            categoryTypesLoading={categoryTypesLoading}
+            categoryTypesError={categoryTypesError}
           />
         )}
         {editingSize && (
           <EditSizeModal
             size={editingSize}
+            categoryTypes={categoryTypes}
             onClose={() => setEditingSize(null)}
             onSuccess={fetchSizes}
           />
