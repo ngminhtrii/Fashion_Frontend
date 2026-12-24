@@ -10,10 +10,12 @@ import { inforApi } from "../../../repositories/infor.repository";
 import { cartApi } from "../../../repositories/cart.repository";
 import type { CartItem } from "../../../models/cart.model";
 import type { CartOrderPreviewResponse } from "../../../models/response/cart-order-preview-response.model";
+import { useSavedCoupons } from "../../../hooks/useSavedCoupons";
 import {
   extractCartFromApiResponse,
   extractOrderPreview,
 } from "../../../utils/normalize-cart-api";
+import { getAvailableSavedCoupons } from "../../../utils/savedCoupons";
 import {
   FaPlus,
   FaMapMarkerAlt,
@@ -76,6 +78,8 @@ const OrderSummary: React.FC = () => {
     useState<CartOrderPreviewResponse | null>(null);
   const [selectedItems, setSelectedItems] = useState<CartItem[]>([]);
   const navigate = useNavigate();
+  const { savedCoupons, loadingSaved } = useSavedCoupons();
+  const availableSavedCoupons = getAvailableSavedCoupons(savedCoupons);
 
   // Lấy giỏ hàng và preview đơn hàng
   useEffect(() => {
@@ -143,16 +147,18 @@ const OrderSummary: React.FC = () => {
   }, []);
 
   // Áp dụng mã giảm giá
-  const handleApplyCoupon = async () => {
-    if (!couponCode.trim()) {
+  const handleApplyCoupon = async (code = couponCode) => {
+    const normalizedCode = code.trim();
+    if (!normalizedCode) {
       toast.error("Vui lòng nhập mã giảm giá");
       return;
     }
 
+    setCouponCode(normalizedCode);
     setCouponApplying(true);
     try {
       const previewRes = await cartApi.previewBeforeOrder({
-        couponCode: couponCode.trim(),
+        couponCode: normalizedCode,
       });
 
       if (previewRes.data.success) {
@@ -494,6 +500,40 @@ const OrderSummary: React.FC = () => {
                     />
                     Mã giảm giá
                   </h3>
+                  {loadingSaved && (
+                    <p className="mb-2 text-xs text-slate-500">
+                      Đang tải mã đã lưu...
+                    </p>
+                  )}
+                  {availableSavedCoupons.length > 0 && (
+                    <div className="mb-3 space-y-2">
+                      <p className="text-xs font-medium text-slate-600">
+                        Mã đã lưu
+                      </p>
+                      <div className="flex flex-col gap-2">
+                        {availableSavedCoupons.map((item) => (
+                          <button
+                            key={item.id}
+                            type="button"
+                            onClick={() =>
+                              void handleApplyCoupon(item.coupon.code)
+                            }
+                            disabled={couponApplying}
+                            className="flex min-h-[2.5rem] items-center justify-between gap-3 rounded-lg border border-slate-200 bg-white px-3 py-2 text-left text-sm transition-colors hover:border-amber-400 disabled:cursor-not-allowed disabled:opacity-60"
+                          >
+                            <span className="font-mono font-semibold text-slate-900">
+                              {item.coupon.code}
+                            </span>
+                            <span className="text-xs text-slate-500">
+                              {item.coupon.type === "percent"
+                                ? `Giảm ${item.coupon.value}%`
+                                : `Giảm ${item.coupon.value.toLocaleString("vi-VN")}đ`}
+                            </span>
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+                  )}
                   <div className="flex flex-col gap-2 sm:flex-row sm:items-stretch">
                     <input
                       type="text"

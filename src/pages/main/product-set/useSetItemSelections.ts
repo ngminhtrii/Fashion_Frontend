@@ -5,6 +5,7 @@ import type { SetItemSelection } from "./set-item-selection.types";
 type VariantLike = {
   id?: string;
   price?: number;
+  priceFinal?: number;
   percentDiscount?: number;
   color?: { id?: string; name?: string };
   sizes?: Array<{
@@ -37,10 +38,29 @@ const pickDefaultSizeId = (variant: VariantLike | null): string => {
 
 const unitPriceOf = (variant: VariantLike | null): number => {
   if (!variant) return 0;
+  const finalPrice = Number(variant.priceFinal);
+  if (Number.isFinite(finalPrice) && finalPrice > 0) return finalPrice;
   const price = Number(variant.price ?? 0);
   const discount = Number(variant.percentDiscount ?? 0);
   if (discount > 0) return Math.round(price * (1 - discount / 100));
   return price;
+};
+
+const canAddItem = (
+  item: ProductSetItemDetail,
+  selection: SetItemSelection | undefined,
+): boolean => {
+  if (!selection?.variantId || !selection.sizeId || selection.quantity < 1) {
+    return false;
+  }
+
+  const variant = getVariants(item).find(
+    (candidate) => candidate.id === selection.variantId,
+  );
+  const size = variant?.sizes?.find(
+    (candidate) => candidate.size?.id === selection.sizeId,
+  );
+  return Boolean(size && (size.quantity ?? 0) >= selection.quantity);
 };
 
 const buildInitialSelections = (
@@ -90,10 +110,14 @@ export const useSetItemSelections = (set: ProductSetDetail | null) => {
   const changeVariant = (item: ProductSetItemDetail, variantId: string) => {
     const variant =
       getVariants(item).find((v) => v.id === variantId) ?? null;
+    const sizeId = pickDefaultSizeId(variant);
+    const stock =
+      variant?.sizes?.find((size) => size.size?.id === sizeId)?.quantity ?? 1;
     updateItem(item.id, {
       variantId,
-      sizeId: pickDefaultSizeId(variant),
+      sizeId,
       unitPrice: unitPriceOf(variant),
+      quantity: Math.min(selections[item.id]?.quantity ?? 1, Math.max(stock, 1)),
     });
   };
 
@@ -111,18 +135,37 @@ export const useSetItemSelections = (set: ProductSetDetail | null) => {
     [selectedLines],
   );
 
-  const canAddSelected = selectedLines.every(
-    (line) => line.variantId && line.sizeId && line.quantity >= 1,
+  const originalTotalPrice = useMemo(
+    () =>
+      selectedLines.reduce((sum, line) => {
+        const item = set?.items.find((candidate) => candidate.id === line.itemId);
+        const variant = item
+          ? getVariants(item).find(
+              (candidate) => candidate.id === line.variantId,
+            )
+          : null;
+        const originalUnitPrice = Number(variant?.price);
+        return (
+          sum +
+          (Number.isFinite(originalUnitPrice) && originalUnitPrice > 0
+            ? originalUnitPrice
+            : line.unitPrice) *
+            line.quantity
+        );
+      }, 0),
+    [selectedLines, set],
   );
 
-  const requiredMissing = useMemo(() => {
-    if (!set) return false;
-    return set.items.some((item) => {
-      if (!item.isRequired) return false;
-      const sel = selections[item.id];
-      return !sel?.selected || !sel.variantId || !sel.sizeId;
-    });
-  }, [set, selections]);
+  const canAddSelected = selectedLines.every((line) => {
+    const item = set?.items.find((candidate) => candidate.id === line.itemId);
+    return item ? canAddItem(item, line) : false;
+  });
+
+  const canAddFullSet = Boolean(
+    set &&
+      set.items.length > 0 &&
+      set.items.every((item) => canAddItem(item, selections[item.id])),
+  );
 
   return {
     selections,
@@ -130,8 +173,9 @@ export const useSetItemSelections = (set: ProductSetDetail | null) => {
     changeVariant,
     selectedLines,
     totalPrice,
+    originalTotalPrice,
     canAddSelected,
-    requiredMissing,
+    canAddFullSet,
     getVariants,
   };
 };

@@ -1,6 +1,7 @@
 import React from "react";
 import { Link } from "react-router-dom";
 import { FREE_SHIPPING_MIN_ORDER } from "../../../utils/shipping-fee";
+import SizeGuideTable from "./SizeGuideTable";
 
 interface Brand {
   id: string;
@@ -256,118 +257,7 @@ const ProductInfo: React.FC<ProductInfoProps> = ({ product, attributes }) => {
         </ul>
       </div>
 
-      {/* Bảng kích thước */}
-      <div>
-        <h3 className="text-lg font-semibold border-b pb-2 mb-2">
-          Bảng kích thước
-        </h3>
-        <div className="overflow-x-auto">
-          <table className="w-full border-collapse border border-gray-300 text-sm">
-            <thead>
-              <tr className="bg-gray-100">
-                <th className="border border-gray-300 px-2 py-2">Size</th>
-                <th className="border border-gray-300 px-2 py-2">
-                  Vòng ngực (cm)
-                </th>
-                <th className="border border-gray-300 px-2 py-2">
-                  Vòng eo (cm)
-                </th>
-                <th className="border border-gray-300 px-2 py-2">
-                  Vòng mông (cm)
-                </th>
-                <th className="border border-gray-300 px-2 py-2">
-                  Chiều cao gợi ý
-                </th>
-                <th className="border border-gray-300 px-2 py-2">
-                  Cân nặng gợi ý
-                </th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr>
-                <td className="border border-gray-300 px-2 py-2 text-center">
-                  S
-                </td>
-                <td className="border border-gray-300 px-2 py-2 text-center">
-                  82 - 86
-                </td>
-                <td className="border border-gray-300 px-2 py-2 text-center">
-                  62 - 66
-                </td>
-                <td className="border border-gray-300 px-2 py-2 text-center">
-                  86 - 90
-                </td>
-                <td className="border border-gray-300 px-2 py-2 text-center">
-                  155 - 162 cm
-                </td>
-                <td className="border border-gray-300 px-2 py-2 text-center">
-                  42 - 48 kg
-                </td>
-              </tr>
-              <tr>
-                <td className="border border-gray-300 px-2 py-2 text-center">
-                  M
-                </td>
-                <td className="border border-gray-300 px-2 py-2 text-center">
-                  86 - 90
-                </td>
-                <td className="border border-gray-300 px-2 py-2 text-center">
-                  66 - 70
-                </td>
-                <td className="border border-gray-300 px-2 py-2 text-center">
-                  90 - 94
-                </td>
-                <td className="border border-gray-300 px-2 py-2 text-center">
-                  160 - 167 cm
-                </td>
-                <td className="border border-gray-300 px-2 py-2 text-center">
-                  48 - 54 kg
-                </td>
-              </tr>
-              <tr>
-                <td className="border border-gray-300 px-2 py-2 text-center">
-                  L
-                </td>
-                <td className="border border-gray-300 px-2 py-2 text-center">
-                  90 - 95
-                </td>
-                <td className="border border-gray-300 px-2 py-2 text-center">
-                  70 - 76
-                </td>
-                <td className="border border-gray-300 px-2 py-2 text-center">
-                  94 - 100
-                </td>
-                <td className="border border-gray-300 px-2 py-2 text-center">
-                  165 - 172 cm
-                </td>
-                <td className="border border-gray-300 px-2 py-2 text-center">
-                  54 - 62 kg
-                </td>
-              </tr>
-              <tr>
-                <td className="border border-gray-300 px-2 py-2 text-center">
-                  XL
-                </td>
-                <td className="border border-gray-300 px-2 py-2 text-center">
-                  95 - 100
-                </td>
-                <td className="border border-gray-300 px-2 py-2 text-center">
-                  76 - 82
-                </td>
-                <td className="border border-gray-300 px-2 py-2 text-center">
-                  100 - 106
-                </td>
-                <td className="border border-gray-300 px-2 py-2 text-center">
-                  170 - 178 cm
-                </td>
-                <td className="border border-gray-300 px-2 py-2 text-center">
-                  62 - 70 kg
-                </td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
-      </div>
+      <SizeGuideTable />
     </div>
   );
 };

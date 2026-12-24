@@ -59,6 +59,7 @@ const ProductSetFormModal: React.FC<Props> = ({
                 slug: p.slug,
                 mainImage: p.mainImage || p.images?.[0]?.url,
                 brandName: p.brand?.name,
+                categoryName: p.category?.name,
                 price: typeof min === "number" ? min : undefined,
               };
             })
@@ -310,6 +311,7 @@ const ProductSetFormModal: React.FC<Props> = ({
                       <option value="">Chọn sản phẩm</option>
                       {availableProducts.map((p) => (
                         <option key={p.id} value={p.id}>
+                          {p.categoryName ? `${p.categoryName} · ` : ""}
                           {p.name}
                         </option>
                       ))}

@@ -8,7 +8,7 @@ type Props = {
 };
 
 /**
- * Gallery khách: ảnh upload (visible) trước, rồi ảnh product/variant.
+ * Gallery khách: ảnh upload (visible) trước, rồi ảnh variant.
  */
 const ProductSetGallery: React.FC<Props> = ({
   images,
@@ -41,7 +41,7 @@ const ProductSetGallery: React.FC<Props> = ({
 
   if (!gallery.length) {
     return (
-      <div className="flex aspect-[4/5] items-center justify-center rounded-2xl bg-slate-100 text-slate-400">
+      <div className="flex aspect-square items-center justify-center rounded-2xl bg-slate-100 text-slate-400">
         Không có ảnh
       </div>
     );
@@ -49,11 +49,11 @@ const ProductSetGallery: React.FC<Props> = ({
 
   return (
     <div>
-      <div className="overflow-hidden rounded-2xl bg-slate-100">
+      <div className="overflow-hidden rounded-2xl border border-slate-200 bg-slate-50">
         <img
           src={active.url}
           alt={alt}
-          className="aspect-[4/5] w-full object-cover"
+          className="aspect-square w-full object-contain"
         />
       </div>
       {gallery.length > 1 ? (
@@ -63,7 +63,7 @@ const ProductSetGallery: React.FC<Props> = ({
               key={img.id}
               type="button"
               onClick={() => setActiveIndex(index)}
-              className={`h-16 w-14 shrink-0 overflow-hidden rounded-lg border ${
+              className={`h-14 w-20 shrink-0 overflow-hidden rounded-lg border bg-slate-50 ${
                 index === activeIndex
                   ? "border-slate-900"
                   : "border-slate-200 opacity-80"
@@ -72,7 +72,7 @@ const ProductSetGallery: React.FC<Props> = ({
               <img
                 src={img.url}
                 alt=""
-                className="h-full w-full object-cover"
+                className="h-full w-full object-contain"
               />
             </button>
           ))}

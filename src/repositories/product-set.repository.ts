@@ -76,7 +76,20 @@ export const productSetApi = {
     const form = new FormData();
     files.forEach((file) => form.append("images", file));
     const res = await axiosInstanceAuth.post(`${BASE}/${setId}/images`, form, {
-      headers: { "Content-Type": "multipart/form-data" },
+      transformRequest: [
+        (data, headers) => {
+          if (data instanceof FormData && headers) {
+            const headerBag = headers as { delete?: (key: string) => void };
+            if (typeof headerBag.delete === "function") {
+              headerBag.delete("Content-Type");
+            } else {
+              delete (headers as Record<string, unknown>)["Content-Type"];
+              delete (headers as Record<string, unknown>)["content-type"];
+            }
+          }
+          return data;
+        },
+      ],
     });
     return parseApiList<ProductSetImage>(res.data);
   },

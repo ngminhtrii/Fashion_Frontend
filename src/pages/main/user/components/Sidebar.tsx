@@ -10,7 +10,7 @@ import {
   FaKey,
   // FaLaptopCode,
   FaEye,
-  FaTicketAlt,
+  // FaTicketAlt,
 } from "react-icons/fa";
 import { useNavigate, useLocation } from "react-router-dom";
 import { useAuth } from "../../../../hooks/useAuth";
@@ -55,11 +55,11 @@ const Sidebar: React.FC = () => {
       icon: <FaHeart className="text-xl" />,
       label: "Sản phẩm yêu thích",
     },
-    {
-      path: "/user-coupons",
-      icon: <FaTicketAlt className="text-xl" />,
-      label: "Mã giảm giá đã lưu",
-    },
+    // {
+    //   path: "/user-coupons",
+    //   icon: <FaTicketAlt className="text-xl" />,
+    //   label: "Mã giảm giá đã lưu",
+    // },
     {
       path: "/viewed-products",
       icon: <FaEye className="text-xl" />,

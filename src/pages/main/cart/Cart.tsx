@@ -31,6 +31,7 @@ import {
 } from "../../../utils/normalize-cart-api";
 import { calcShippingFee } from "../../../utils/shipping-fee";
 import { useSavedCoupons } from "../../../hooks/useSavedCoupons";
+import { getAvailableSavedCoupons } from "../../../utils/savedCoupons";
 
 const Cart: React.FC = () => {
   const [cart, setCart] = useState<Cart | null>(null);
@@ -54,10 +55,7 @@ const Cart: React.FC = () => {
   const navigate = useNavigate();
   const { isAuthenticated } = useAuth();
   const { savedCoupons } = useSavedCoupons();
-  const unusedSavedCoupons = useMemo(
-    () => savedCoupons.filter((item) => !item.isUsed),
-    [savedCoupons],
-  );
+  const unusedSavedCoupons = getAvailableSavedCoupons(savedCoupons);
 
   const selectedItems = useMemo(() => {
     if (!cart?.cartItems) return [];

@@ -122,8 +122,8 @@ const AdminProductDetailPage: React.FC = () => {
   const [editForm, setEditForm] = useState({
     name: "",
     description: "",
-    category: "",
-    brand: "",
+    categoryId: "",
+    brandId: "",
   });
   const [editLoading, setEditLoading] = useState(false);
   const [editError, setEditError] = useState<string | null>(null);
@@ -197,8 +197,8 @@ const AdminProductDetailPage: React.FC = () => {
     setEditForm({
       name: product.name,
       description: product.description,
-      category: product.category?.id || "",
-      brand: product.brand?.id || "",
+      categoryId: product.category?.id || "",
+      brandId: product.brand?.id || "",
     });
     setEditError(null);
     brandApi
@@ -457,11 +457,11 @@ const AdminProductDetailPage: React.FC = () => {
                     <td className="px-3 py-2.5 text-slate-800">
                       {showEditForm ? (
                         <select
-                          value={editForm.category}
+                          value={editForm.categoryId}
                           onChange={(e) =>
                             setEditForm((f) => ({
                               ...f,
-                              category: e.target.value,
+                              categoryId: e.target.value,
                             }))
                           }
                           className={editableFieldClass}
@@ -482,9 +482,12 @@ const AdminProductDetailPage: React.FC = () => {
                     <td className="px-3 py-2.5 text-slate-800">
                       {showEditForm ? (
                         <select
-                          value={editForm.brand}
+                          value={editForm.brandId}
                           onChange={(e) =>
-                            setEditForm((f) => ({ ...f, brand: e.target.value }))
+                            setEditForm((f) => ({
+                              ...f,
+                              brandId: e.target.value,
+                            }))
                           }
                           className={editableFieldClass}
                           required

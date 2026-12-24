@@ -28,6 +28,9 @@ const ProductPage = () => {
   const [showDeleted, setShowDeleted] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
   const [showActiveModal, setShowActiveModal] = useState(false);
+  const [activeStatusError, setActiveStatusError] = useState<string | null>(
+    null,
+  );
   const [activeForm, setActiveForm] = useState({
     isActive: false,
     cascade: true,
@@ -152,6 +155,7 @@ const ProductPage = () => {
   const openActiveModal = (product: Product) => {
     setSelectedProduct(product);
     setActiveForm({ isActive: !product.isActive, cascade: true });
+    setActiveStatusError(null);
     setShowActiveModal(true);
   };
 
@@ -159,9 +163,33 @@ const ProductPage = () => {
   const handleActiveSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     if (!selectedProduct) return;
-    await productApi.updateStatus(getProductId(selectedProduct), activeForm);
-    setShowActiveModal(false);
-    fetchProducts();
+    if (selectedProduct.isActive && !activeForm.isActive) {
+      const ok = await confirm({
+        title: "Xác nhận ẩn sản phẩm",
+        message: activeForm.cascade
+          ? `Bạn có chắc chắn muốn ẩn "${selectedProduct.name}" khỏi cửa hàng không? Các biến thể chưa xóa cũng sẽ bị ẩn.`
+          : `Bạn có chắc chắn muốn ẩn "${selectedProduct.name}" khỏi cửa hàng không?`,
+        confirmLabel: "Ẩn sản phẩm",
+        tone: "danger",
+      });
+      if (!ok) return;
+    }
+
+    try {
+      const productId = getProductId(selectedProduct);
+      await productApi.updateStatus(productId, activeForm);
+      setProducts((current) =>
+        current.map((product) =>
+          getProductId(product) === productId
+            ? { ...product, isActive: activeForm.isActive }
+            : product,
+        ),
+      );
+      await fetchProducts();
+      setShowActiveModal(false);
+    } catch {
+      setActiveStatusError("Không thể cập nhật trạng thái sản phẩm.");
+    }
   };
 
   const handleUpdateStockStatus = async (product: Product) => {
@@ -372,8 +400,10 @@ const ProductPage = () => {
                     brands.find((b) => b.id === product.brandId)?.name ||
                     product.brandId;
                   const priceLabel =
-                    priceRange?.min && priceRange?.max
-                      ? `${priceRange.min.toLocaleString()} - ${priceRange.max.toLocaleString()} VND`
+                    priceRange?.min != null && priceRange?.max != null
+                      ? priceRange.min === priceRange.max
+                        ? `${priceRange.min.toLocaleString()} VND`
+                        : `${priceRange.min.toLocaleString()} - ${priceRange.max.toLocaleString()} VND`
                       : "-";
 
                   return (
@@ -618,7 +648,18 @@ const ProductPage = () => {
             <h2 className="mb-5 text-xl font-bold text-slate-900">
               Cập nhật trạng thái sản phẩm
             </h2>
+            <p className="mb-4 text-sm text-slate-600">
+              {selectedProduct.name}
+            </p>
             <form onSubmit={handleActiveSubmit} className="space-y-4">
+              {activeStatusError ? (
+                <p
+                  role="alert"
+                  className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700"
+                >
+                  {activeStatusError}
+                </p>
+              ) : null}
               <div className="flex items-start gap-3 rounded-xl border border-slate-200 bg-slate-50/80 p-3">
                 <input
                   type="checkbox"
@@ -637,27 +678,41 @@ const ProductPage = () => {
                   className="cursor-pointer text-sm font-medium text-slate-700"
                 >
                   {activeForm.isActive
-                    ? "Đang bán"
-                    : "Ẩn khỏi danh sách đang bán"}
+                    ? "Bật sản phẩm, hiển thị trên cửa hàng"
+                    : "Ẩn sản phẩm khỏi cửa hàng"}
                 </label>
               </div>
-              <div className="flex items-start gap-3 rounded-xl border border-slate-200 bg-slate-50/80 p-3">
-                <input
-                  type="checkbox"
-                  id="cascade"
-                  checked={activeForm.cascade}
-                  className="mt-1 h-4 w-4 cursor-pointer rounded border-slate-300 text-slate-900 focus:ring-slate-900/20"
-                  onChange={(e) =>
-                    setActiveForm((f) => ({ ...f, cascade: e.target.checked }))
-                  }
-                />
-                <label
-                  htmlFor="cascade"
-                  className="cursor-pointer text-sm font-medium text-slate-700"
-                >
-                  Cập nhật cho biến thể
-                </label>
-              </div>
+              {Boolean(
+                selectedProduct.variantSummary?.total ||
+                  selectedProduct.variants?.length,
+              ) && (
+                <div className="flex items-start gap-3 rounded-xl border border-slate-200 bg-slate-50/80 p-3">
+                  <input
+                    type="checkbox"
+                    id="cascade"
+                    checked={activeForm.cascade}
+                    className="mt-1 h-4 w-4 cursor-pointer rounded border-slate-300 text-slate-900 focus:ring-slate-900/20"
+                    onChange={(e) =>
+                      setActiveForm((f) => ({
+                        ...f,
+                        cascade: e.target.checked,
+                      }))
+                    }
+                  />
+                  <label
+                    htmlFor="cascade"
+                    className="cursor-pointer text-sm font-medium text-slate-700"
+                  >
+                    <span className="block">
+                      Đồng bộ trạng thái này cho các biến thể
+                    </span>
+                    <span className="mt-1 block text-xs font-normal leading-5 text-slate-500">
+                      Các biến thể chưa xóa cũng sẽ được bật hoặc ẩn cùng sản
+                      phẩm.
+                    </span>
+                  </label>
+                </div>
+              )}
               <div className="flex justify-end gap-3 pt-2">
                 <button
                   type="button"

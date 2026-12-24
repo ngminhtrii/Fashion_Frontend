@@ -7,6 +7,7 @@ export type ProductOption = {
   slug?: string;
   mainImage?: string;
   brandName?: string;
+  categoryName?: string;
   price?: number;
 };
 

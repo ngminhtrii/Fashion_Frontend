@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from "react";
+import axios from "axios";
 import { HiOutlineXMark } from "react-icons/hi2";
 import { useConfirm } from "../../../components/Admin/ConfirmDialog";
 import { productApi } from "../../../repositories/product.repository";
@@ -26,6 +27,7 @@ const labelClass = "mb-1.5 block text-sm font-medium text-slate-700";
 
 const AddProduct: React.FC<AddProductProps> = ({ handleClose }) => {
   const [formData, setFormData] = useState({
+    productCode: "",
     name: "",
     description: "",
     categoryId: "",
@@ -80,10 +82,18 @@ const AddProduct: React.FC<AddProductProps> = ({ handleClose }) => {
     setLoading(true);
     setError(null);
     try {
-      await productApi.create(formData);
+      await productApi.create({
+        ...formData,
+        productCode: Number(formData.productCode),
+      });
       handleClose();
-    } catch {
-      setError("Thêm sản phẩm thất bại!");
+    } catch (createError) {
+      const responseMessage = axios.isAxiosError<{ message?: string }>(
+        createError,
+      )
+        ? createError.response?.data?.message
+        : undefined;
+      setError(responseMessage || "Thêm sản phẩm thất bại!");
     } finally {
       setLoading(false);
     }
@@ -125,6 +135,22 @@ const AddProduct: React.FC<AddProductProps> = ({ handleClose }) => {
           onSubmit={handleSubmit}
         >
           <div className="space-y-5">
+            <div>
+              <label className={labelClass} htmlFor="add-product-code">
+                Mã sản phẩm
+              </label>
+              <input
+                id="add-product-code"
+                type="number"
+                name="productCode"
+                value={formData.productCode}
+                onChange={handleChange}
+                min={1}
+                step={1}
+                required
+                className={fieldClass}
+              />
+            </div>
             <div>
               <label className={labelClass} htmlFor="add-product-name">
                 Tên sản phẩm
@@ -203,6 +229,9 @@ const AddProduct: React.FC<AddProductProps> = ({ handleClose }) => {
           </div>
 
           <div className="mt-5 flex justify-end gap-2 border-t border-slate-200 pt-4">
+            <p className="mr-auto self-center text-xs text-slate-500">
+              Sản phẩm mới sẽ ở trạng thái ẩn cho đến khi được bật bán.
+            </p>
             <button
               type="button"
               onClick={handleClose}

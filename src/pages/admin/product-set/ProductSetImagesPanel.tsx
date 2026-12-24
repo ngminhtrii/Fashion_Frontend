@@ -22,9 +22,11 @@ const ProductSetImagesPanel: React.FC<Props> = ({ setId, items }) => {
   const productNameById = useMemo(() => {
     const map = new Map<string, string>();
     for (const item of items) {
+      const productName = item.product?.name || item.productId;
+      const categoryName = item.product?.category?.name;
       map.set(
         item.productId,
-        item.product?.name || item.productId,
+        categoryName ? `${categoryName} · ${productName}` : productName,
       );
     }
     return map;
@@ -60,7 +62,7 @@ const ProductSetImagesPanel: React.FC<Props> = ({ setId, items }) => {
   const linkedByProduct = useMemo(() => {
     const map = new Map<string, ProductSetImage[]>();
     for (const img of images) {
-      if (img.sourceType === "upload" || !img.productId) continue;
+      if (img.sourceType !== "variant" || !img.productId) continue;
       const list = map.get(img.productId) ?? [];
       list.push(img);
       map.set(img.productId, list);
@@ -68,8 +70,8 @@ const ProductSetImagesPanel: React.FC<Props> = ({ setId, items }) => {
     return map;
   }, [images]);
 
-  const handleUpload = async (files: FileList | null) => {
-    if (!files?.length) return;
+  const handleUpload = async (files: File[]) => {
+    if (!files.length) return;
     const ok = await confirm({
       title: "Xác nhận thêm",
       message: `Tải lên ${files.length} ảnh SET đồ?`,
@@ -78,7 +80,7 @@ const ProductSetImagesPanel: React.FC<Props> = ({ setId, items }) => {
     if (!ok) return;
     setUploading(true);
     try {
-      const list = await productSetApi.uploadImages(setId, Array.from(files));
+      const list = await productSetApi.uploadImages(setId, files);
       setImages(list);
       toast.success("Đã tải ảnh lên");
     } catch {
@@ -180,7 +182,8 @@ const ProductSetImagesPanel: React.FC<Props> = ({ setId, items }) => {
             multiple
             disabled={uploading}
             onChange={(e) => {
-              void handleUpload(e.target.files);
+              const files = Array.from(e.target.files ?? []);
+              void handleUpload(files);
               e.target.value = "";
             }}
             className="block w-full cursor-pointer rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm text-slate-800 file:mr-3 file:cursor-pointer file:rounded-md file:border-0 file:bg-slate-100 file:px-3 file:py-1.5 file:text-sm file:text-slate-700 hover:border-slate-300 disabled:opacity-60"
@@ -230,7 +233,7 @@ const ProductSetImagesPanel: React.FC<Props> = ({ setId, items }) => {
 
       <div>
         <p className="mb-2 text-xs font-medium text-slate-500">
-          Ảnh từ sản phẩm
+          Ảnh từ variant
         </p>
         {linkedByProduct.size > 0 ? (
           <div className="space-y-4">
