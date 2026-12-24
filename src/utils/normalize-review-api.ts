@@ -80,7 +80,7 @@ export function normalizeReviewableProduct(raw: unknown): ReviewableProduct | nu
     },
     size: {
       id: String(size.id ?? ""),
-      value: toNum(size.value),
+      value: String(size.value ?? "N/A"),
       description:
         size.description != null ? String(size.description) : undefined,
     },

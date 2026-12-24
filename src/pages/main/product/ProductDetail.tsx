@@ -40,7 +40,7 @@ interface Color {
 
 interface Size {
   id: string;
-  value: string | number;
+  value: string;
   description?: string;
 }
 
@@ -56,7 +56,7 @@ interface ApiError {
 
 interface VariantSize {
   sizeId: string;
-  sizeValue?: string | number;
+  sizeValue?: string;
   quantity: number;
   description?: string;
 }
@@ -262,18 +262,13 @@ const ProductDetail: React.FC<ProductDetailProps> = ({
               (typeof sizeObj?.id === "string" && sizeObj.id) ||
               (typeof sizeObj?.size_id === "string" && sizeObj.size_id) ||
               "";
+            const sizeValue =
+              s.sizeValue ??
+              sizeObj?.value ??
+              (typeof s.size === "string" ? s.size : "");
             return {
               sizeId,
-              sizeValue:
-                typeof s.sizeValue === "string" ||
-                typeof s.sizeValue === "number"
-                  ? s.sizeValue
-                  : typeof sizeObj?.value === "string" ||
-                      typeof sizeObj?.value === "number"
-                    ? sizeObj.value
-                    : typeof s.size === "string"
-                      ? s.size
-                      : "",
+              sizeValue: String(sizeValue),
               quantity:
                 typeof s.quantity === "number"
                   ? s.quantity
@@ -1002,6 +997,7 @@ const ProductDetail: React.FC<ProductDetailProps> = ({
                   type="text"
                   inputMode="numeric"
                   value={quantityInput}
+                  onFocus={(e) => e.currentTarget.select()}
                   onChange={(e) => handleQuantityChange(e.target.value)}
                   onBlur={handleQuantityBlur}
                   className="px-4 py-2 border border-gray-300 rounded-lg w-[60px] text-center"

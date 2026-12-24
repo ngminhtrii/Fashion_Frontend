@@ -355,7 +355,6 @@ const ShipperOrderDetailPage = () => {
               onChange={(e) => setFailNote(e.target.value)}
               rows={4}
               className="mt-3 w-full rounded-xl border border-slate-200 px-3 py-2 text-sm text-slate-900 outline-none transition-colors duration-200 focus:border-slate-300 focus:ring-2 focus:ring-slate-900/10"
-              placeholder="Khách không nghe máy, sai địa chỉ..."
             />
             <div className="mt-4 flex justify-end gap-2">
               <button
@@ -420,7 +419,6 @@ const ShipperOrderDetailPage = () => {
               rows={3}
               maxLength={500}
               className="mt-2 w-full rounded-xl border border-slate-200 px-3 py-2 text-sm text-slate-900 outline-none transition-colors duration-200 focus:border-slate-300 focus:ring-2 focus:ring-slate-900/10"
-              placeholder="Ví dụ: Không thể nhận đơn trong ca này"
             />
             <div className="mt-4 flex justify-end gap-2">
               <button

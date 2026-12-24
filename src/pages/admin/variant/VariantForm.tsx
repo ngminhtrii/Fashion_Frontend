@@ -10,6 +10,10 @@ import {
   type CategoryType,
 } from "../../../repositories/mock-admin-data.repository";
 import { parseApiList } from "../../../utils/apiList";
+import {
+  clearZeroForReplacement,
+  restoreClearedZero,
+} from "../../../utils/number-input";
 
 export interface VariantFormEditingValue {
   id?: string;
@@ -65,7 +69,7 @@ interface ColorOption {
 
 interface SizeOption {
   id: string;
-  value: number;
+  value: string;
   description: string;
   type: CategoryType;
 }
@@ -359,6 +363,45 @@ const VariantForm: React.FC<VariantFormProps> = ({
     }
   };
 
+  const isVariantNumberField = (
+    name: string,
+  ): name is "price" | "costPrice" | "percentDiscount" =>
+    name === "price" || name === "costPrice" || name === "percentDiscount";
+
+  const setNumericFieldValue = (
+    name: string,
+    value: string,
+    idx?: number,
+  ) => {
+    if (name === "sizes.quantity" && typeof idx === "number") {
+      setForm((prev) => ({
+        ...prev,
+        sizes: prev.sizes.map((row, i) =>
+          i === idx ? { ...row, quantity: value } : row,
+        ),
+      }));
+      return;
+    }
+    if (!isVariantNumberField(name)) return;
+    setForm((prev) => ({ ...prev, [name]: value }));
+  };
+
+  const handleNumberFocus = (
+    e: React.FocusEvent<HTMLInputElement>,
+    idx?: number,
+  ) => {
+    const { name } = e.currentTarget;
+    clearZeroForReplacement(e, () => setNumericFieldValue(name, "", idx));
+  };
+
+  const handleNumberBlur = (
+    e: React.FocusEvent<HTMLInputElement>,
+    idx?: number,
+  ) => {
+    const { name } = e.currentTarget;
+    restoreClearedZero(e, () => setNumericFieldValue(name, "0", idx));
+  };
+
   const handleAddSize = () => {
     setForm((prev) => ({
       ...prev,
@@ -504,6 +547,8 @@ const VariantForm: React.FC<VariantFormProps> = ({
                 name="price"
                 value={form.price}
                 onChange={handleChange}
+                onFocus={handleNumberFocus}
+                onBlur={handleNumberBlur}
                 type="number"
                 min="0"
                 required
@@ -522,6 +567,8 @@ const VariantForm: React.FC<VariantFormProps> = ({
                 name="costPrice"
                 value={form.costPrice}
                 onChange={handleChange}
+                onFocus={handleNumberFocus}
+                onBlur={handleNumberBlur}
                 type="number"
                 min="0"
                 className={plainNumberClass}
@@ -539,6 +586,8 @@ const VariantForm: React.FC<VariantFormProps> = ({
                 name="percentDiscount"
                 value={form.percentDiscount}
                 onChange={handleChange}
+                onFocus={handleNumberFocus}
+                onBlur={handleNumberBlur}
                 type="number"
                 min="0"
                 max="100"
@@ -646,6 +695,8 @@ const VariantForm: React.FC<VariantFormProps> = ({
                   name="sizes.quantity"
                   value={s.quantity}
                   onChange={(e) => handleChange(e, idx)}
+                  onFocus={(e) => handleNumberFocus(e, idx)}
+                  onBlur={(e) => handleNumberBlur(e, idx)}
                   type="number"
                   min="0"
                   className={fieldClass}

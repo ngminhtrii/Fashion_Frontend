@@ -714,7 +714,10 @@ const Cart: React.FC = () => {
                                       e.target.value,
                                     )
                                   }
-                                  onFocus={() => handleInputFocus(item.id)}
+                                  onFocus={(e) => {
+                                    e.currentTarget.select();
+                                    handleInputFocus(item.id);
+                                  }}
                                   onBlur={() => handleInputBlur(item.id)}
                                   disabled={!item.isAvailable}
                                   className="px-2 py-1 border border-gray-300 rounded-lg w-[60px] text-center disabled:bg-gray-100 disabled:text-gray-500 focus:ring-2 focus:ring-blue-500 focus:border-transparent"

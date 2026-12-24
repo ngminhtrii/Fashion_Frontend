@@ -7,6 +7,22 @@ import { axiosInstanceAuth } from "../utils/axiosIntance";
 
 const BRANDS = "/api/v1/brands";
 
+const multipartConfig = {
+  transformRequest: [
+    (payload: unknown, headers?: { delete?: (key: string) => void }) => {
+      if (payload instanceof FormData && headers) {
+        if (typeof headers.delete === "function") {
+          headers.delete("Content-Type");
+        } else {
+          delete (headers as Record<string, unknown>)["Content-Type"];
+          delete (headers as Record<string, unknown>)["content-type"];
+        }
+      }
+      return payload;
+    },
+  ],
+};
+
 const normalizeBrandRow = <T extends Record<string, unknown>>(brand: T) => {
   const row = brand as T & {
     id?: string;
@@ -80,8 +96,18 @@ export const brandApi = {
    * @param data - Dữ liệu của brand
    * @returns {Promise<AxiosResponse<Brand>>}
    */
-  create: async (data: CreateBrandBody) => {
-    return axiosInstanceAuth.post(BRANDS, data);
+  create: async (data: CreateBrandBody, logo?: File | null) => {
+    if (!logo) {
+      return axiosInstanceAuth.post(BRANDS, data);
+    }
+
+    const formData = new FormData();
+    formData.append("name", data.name);
+    if (data.description != null) {
+      formData.append("description", data.description);
+    }
+    formData.append("logo", logo);
+    return axiosInstanceAuth.post(BRANDS, formData, multipartConfig);
   },
 
   /**
@@ -90,8 +116,24 @@ export const brandApi = {
    * @param data - Dữ liệu của brand
    * @returns {Promise<AxiosResponse<Brand>>}
    */
-  update: async (id: string, data: UpdateBrandBody) => {
-    return axiosInstanceAuth.put(`${BRANDS}/${id}`, data);
+  update: async (
+    id: string,
+    data: UpdateBrandBody,
+    logo?: File | null,
+    removeLogo = false,
+  ) => {
+    if (!logo && !removeLogo) {
+      return axiosInstanceAuth.put(`${BRANDS}/${id}`, data);
+    }
+
+    const formData = new FormData();
+    if (data.name != null) formData.append("name", data.name);
+    if (data.description != null) {
+      formData.append("description", data.description);
+    }
+    if (logo) formData.append("logo", logo);
+    if (removeLogo) formData.append("removeLogo", "true");
+    return axiosInstanceAuth.put(`${BRANDS}/${id}`, formData, multipartConfig);
   },
 
   /**

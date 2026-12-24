@@ -56,7 +56,7 @@ export interface ReviewableVariant {
 
 export interface ReviewableSize {
   id: string;
-  value: number;
+  value: string;
   description?: string;
 }
 

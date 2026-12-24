@@ -24,7 +24,7 @@ export interface OrderItem {
   };
   size: {
     id: string;
-    value: number;
+    value: string;
     description?: string;
   };
   productName: string;

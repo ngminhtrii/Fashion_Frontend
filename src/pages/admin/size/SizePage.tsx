@@ -12,7 +12,7 @@ import { getApiErrorMessage } from "../../../utils/api-error";
 
 interface Size {
   id: string;
-  value: number;
+  value: string;
   description: string;
   type: string;
   deletedAt: string | null;
@@ -26,7 +26,7 @@ const EditSizeModal: React.FC<{
   onClose: () => void;
   onSuccess: () => void;
 }> = ({ size, onClose, onSuccess }) => {
-  const [value, setValue] = useState<number>(size.value);
+  const [value, setValue] = useState(size.value);
   const [sizeType, setSizeType] = useState(size.type);
   const [description, setDescription] = useState(size.description);
   const [loading, setLoading] = useState(false);
@@ -44,7 +44,7 @@ const EditSizeModal: React.FC<{
     setLoading(true);
     setError(null);
     try {
-      await sizeApi.update(size.id, { value, description, type: sizeType });
+      await sizeApi.update(size.id, { value: value.trim(), description, type: sizeType });
       onSuccess();
       onClose();
     } catch (err) {
@@ -106,7 +106,6 @@ const EditSizeModal: React.FC<{
                 type="text"
                 value={sizeType}
                 onChange={(e) => setSizeType(e.target.value)}
-                placeholder="VD: Áo, Quần"
                 className="block w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm text-slate-800 shadow-none transition-colors focus:border-slate-400 focus:outline-none focus:ring-2 focus:ring-slate-900/10"
                 required
               />
@@ -120,10 +119,9 @@ const EditSizeModal: React.FC<{
               </label>
               <input
                 id="edit-size-value"
-                type="number"
-                step="0.5"
+                type="text"
                 value={value}
-                onChange={(e) => setValue(Number(e.target.value))}
+                onChange={(e) => setValue(e.target.value)}
                 className="block w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm text-slate-800 shadow-none transition-colors focus:border-slate-400 focus:outline-none focus:ring-2 focus:ring-slate-900/10"
                 required
               />
@@ -140,7 +138,6 @@ const EditSizeModal: React.FC<{
                 type="text"
                 value={description}
                 onChange={(e) => setDescription(e.target.value)}
-                placeholder="VD: M – Ngực 92-96cm, Eo 74-78cm"
                 className="block w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm text-slate-800 shadow-none transition-colors focus:border-slate-400 focus:outline-none focus:ring-2 focus:ring-slate-900/10"
                 required
               />
@@ -222,7 +219,7 @@ const SizePage: React.FC = () => {
     () =>
       sourceList.filter(
         (size) =>
-          size.value.toString().includes(searchQuery) ||
+          size.value.toLowerCase().includes(searchQuery.toLowerCase()) ||
           size.description.toLowerCase().includes(searchQuery.toLowerCase()),
       ),
     [sourceList, searchQuery],

@@ -106,7 +106,6 @@ const AddCategoryPage: React.FC<AddCategoryProps> = ({
                 type="text"
                 value={categoryType}
                 onChange={(e) => setCategoryType(e.target.value)}
-                placeholder="VD: Áo, Quần"
                 className={fieldClass}
                 required
               />

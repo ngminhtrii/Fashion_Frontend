@@ -52,7 +52,7 @@ function normalizeCartItem(raw: RawRecord): CartItem {
     },
     size: {
       id: String(size.id ?? raw.sizeId ?? ""),
-      value: (size.value as string | number) ?? "N/A",
+      value: String(size.value ?? "N/A"),
       description: size.description ? String(size.description) : undefined,
     },
     quantity: toNumber(raw.quantity),

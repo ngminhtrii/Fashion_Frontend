@@ -3,6 +3,10 @@ import { HiOutlineXMark } from "react-icons/hi2";
 import { useConfirm } from "../../../components/Admin/ConfirmDialog";
 import { adminCouponService } from "../../../repositories/coupon.repository";
 import type { AdminCouponMutationBody } from "../../../models/coupon.model";
+import {
+  clearZeroForReplacement,
+  restoreClearedZero,
+} from "../../../utils/number-input";
 import CouponImageField from "./CouponImageField";
 
 interface AddDiscountProps {
@@ -22,13 +26,22 @@ const initialForm = {
   isPublic: true,
 };
 
+type CouponNumberField =
+  | "value"
+  | "maxDiscount"
+  | "minOrderValue"
+  | "maxUses";
+
+type FormState = Omit<typeof initialForm, CouponNumberField> &
+  Record<CouponNumberField, number | string>;
+
 const fieldClass =
   "block w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm text-slate-800 shadow-none transition-colors focus:border-slate-400 focus:outline-none focus:ring-2 focus:ring-slate-900/10";
 
 const labelClass = "mb-1.5 block text-sm font-medium text-slate-700";
 
 const AddDiscount: React.FC<AddDiscountProps> = ({ handleClose }) => {
-  const [form, setForm] = useState(initialForm);
+  const [form, setForm] = useState<FormState>(initialForm);
   const [imageFile, setImageFile] = useState<File | null>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -70,7 +83,7 @@ const AddDiscount: React.FC<AddDiscountProps> = ({ handleClose }) => {
     ) {
       setForm((prev) => ({
         ...prev,
-        [name]: Number(value),
+        [name]: value,
       }));
     } else {
       setForm((prev) => ({
@@ -78,6 +91,28 @@ const AddDiscount: React.FC<AddDiscountProps> = ({ handleClose }) => {
         [name]: value,
       }));
     }
+  };
+
+  const isCouponNumberField = (name: string): name is CouponNumberField =>
+    name === "value" ||
+    name === "maxDiscount" ||
+    name === "minOrderValue" ||
+    name === "maxUses";
+
+  const handleNumberFocus = (e: React.FocusEvent<HTMLInputElement>) => {
+    const { name } = e.currentTarget;
+    if (!isCouponNumberField(name)) return;
+    clearZeroForReplacement(e, () => {
+      setForm((prev) => ({ ...prev, [name]: "" }));
+    });
+  };
+
+  const handleNumberBlur = (e: React.FocusEvent<HTMLInputElement>) => {
+    const { name } = e.currentTarget;
+    if (!isCouponNumberField(name)) return;
+    restoreClearedZero(e, () => {
+      setForm((prev) => ({ ...prev, [name]: 0 }));
+    });
   };
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
@@ -94,14 +129,16 @@ const AddDiscount: React.FC<AddDiscountProps> = ({ handleClose }) => {
       code: form.code,
       description: form.description,
       type: form.type,
-      value: form.value,
-      minOrderValue: form.minOrderValue,
+      value: Number(form.value),
+      minOrderValue: Number(form.minOrderValue),
       startDate: form.startDate,
       endDate: form.endDate,
-      maxUses: form.maxUses,
+      maxUses: Number(form.maxUses),
       isPublic: form.isPublic,
       image: imageFile,
-      ...(form.type === "percent" ? { maxDiscount: form.maxDiscount } : {}),
+      ...(form.type === "percent"
+        ? { maxDiscount: Number(form.maxDiscount) }
+        : {}),
     };
     try {
       await adminCouponService.createCoupon(data);
@@ -159,7 +196,6 @@ const AddDiscount: React.FC<AddDiscountProps> = ({ handleClose }) => {
                 name="code"
                 value={form.code}
                 onChange={handleChange}
-                placeholder="VD: SUMMER2026"
                 className={`${fieldClass} font-mono`}
                 required
                 autoComplete="off"
@@ -218,7 +254,8 @@ const AddDiscount: React.FC<AddDiscountProps> = ({ handleClose }) => {
                     name="value"
                     value={form.value}
                     onChange={handleChange}
-                    placeholder={form.type === "percent" ? "VD: 15" : "VD: 50000"}
+                    onFocus={handleNumberFocus}
+                    onBlur={handleNumberBlur}
                     className={fieldClass}
                     required
                     min={1}
@@ -235,6 +272,8 @@ const AddDiscount: React.FC<AddDiscountProps> = ({ handleClose }) => {
                       name="maxDiscount"
                       value={form.maxDiscount}
                       onChange={handleChange}
+                      onFocus={handleNumberFocus}
+                      onBlur={handleNumberBlur}
                       className={fieldClass}
                       min={0}
                     />
@@ -250,6 +289,8 @@ const AddDiscount: React.FC<AddDiscountProps> = ({ handleClose }) => {
                     name="minOrderValue"
                     value={form.minOrderValue}
                     onChange={handleChange}
+                    onFocus={handleNumberFocus}
+                    onBlur={handleNumberBlur}
                     className={fieldClass}
                     min={0}
                   />
@@ -264,6 +305,8 @@ const AddDiscount: React.FC<AddDiscountProps> = ({ handleClose }) => {
                     name="maxUses"
                     value={form.maxUses}
                     onChange={handleChange}
+                    onFocus={handleNumberFocus}
+                    onBlur={handleNumberBlur}
                     className={fieldClass}
                     min={1}
                   />

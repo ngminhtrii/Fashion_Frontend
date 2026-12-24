@@ -27,7 +27,7 @@ interface Color {
 
 interface Size {
   id: string;
-  value: string | number;
+  value: string;
   description?: string;
 }
 
@@ -78,15 +78,10 @@ const ProductInfo: React.FC<ProductInfoProps> = ({ product, attributes }) => {
     }
     return product.totalQuantity || 0;
   };
-  // Tạo mảng các kích thước đã sắp xếp
-  const getSortedSizes = (): Size[] => {
+  // API trả về size theo thứ tự người quản trị đã tạo.
+  const getSizes = (): Size[] => {
     if (!attributes?.sizes) return [];
-    return [...attributes.sizes].sort((a: Size, b: Size) => {
-      if (typeof a.value === "number" && typeof b.value === "number") {
-        return a.value - b.value;
-      }
-      return String(a.value).localeCompare(String(b.value));
-    });
+    return attributes.sizes;
   };
 
   return (
@@ -221,7 +216,7 @@ const ProductInfo: React.FC<ProductInfoProps> = ({ product, attributes }) => {
               <div className="flex flex-col">
                 <span className="text-gray-600 mb-1">Kích thước có sẵn:</span>
                 <div className="flex flex-wrap gap-1">
-                  {getSortedSizes().map((size: Size) => (
+                  {getSizes().map((size: Size) => (
                     <div key={size.id} className="relative group inline-block">
                       <span className="inline-block px-2 py-1 bg-gray-100 rounded-md text-sm cursor-help">
                         {size.value}

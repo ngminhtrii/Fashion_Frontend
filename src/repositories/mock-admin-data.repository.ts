@@ -169,32 +169,32 @@ const COLORS = [
 // Mỗi size có field `type` khớp với CategoryType → dùng để lọc khi chọn size cho variant
 const SIZES = [
   // Clothing sizes (EU size quần áo nam)
-  { _id: "size-c-1", value: 36, description: "S – Ngực 88-92cm, Eo 70-74cm",   type: "clothing" as CategoryType, deletedAt: null as string | null, deletedBy: null as string | null, createdAt: sixMonthsAgo, updatedAt: nowIso },
-  { _id: "size-c-2", value: 38, description: "M – Ngực 92-96cm, Eo 74-78cm",   type: "clothing" as CategoryType, deletedAt: null as string | null, deletedBy: null as string | null, createdAt: sixMonthsAgo, updatedAt: nowIso },
-  { _id: "size-c-3", value: 40, description: "L – Ngực 96-100cm, Eo 78-82cm",  type: "clothing" as CategoryType, deletedAt: null as string | null, deletedBy: null as string | null, createdAt: sixMonthsAgo, updatedAt: nowIso },
-  { _id: "size-c-4", value: 42, description: "XL – Ngực 100-104cm, Eo 82-86cm", type: "clothing" as CategoryType, deletedAt: null as string | null, deletedBy: null as string | null, createdAt: sixMonthsAgo, updatedAt: nowIso },
-  { _id: "size-c-5", value: 44, description: "XXL – Ngực 104-108cm, Eo 86-90cm", type: "clothing" as CategoryType, deletedAt: null as string | null, deletedBy: null as string | null, createdAt: sixMonthsAgo, updatedAt: nowIso },
+  { _id: "size-c-1", value: "36", description: "S – Ngực 88-92cm, Eo 70-74cm",   type: "clothing" as CategoryType, deletedAt: null as string | null, deletedBy: null as string | null, createdAt: sixMonthsAgo, updatedAt: nowIso },
+  { _id: "size-c-2", value: "38", description: "M – Ngực 92-96cm, Eo 74-78cm",   type: "clothing" as CategoryType, deletedAt: null as string | null, deletedBy: null as string | null, createdAt: sixMonthsAgo, updatedAt: nowIso },
+  { _id: "size-c-3", value: "40", description: "L – Ngực 96-100cm, Eo 78-82cm",  type: "clothing" as CategoryType, deletedAt: null as string | null, deletedBy: null as string | null, createdAt: sixMonthsAgo, updatedAt: nowIso },
+  { _id: "size-c-4", value: "42", description: "XL – Ngực 100-104cm, Eo 82-86cm", type: "clothing" as CategoryType, deletedAt: null as string | null, deletedBy: null as string | null, createdAt: sixMonthsAgo, updatedAt: nowIso },
+  { _id: "size-c-5", value: "44", description: "XXL – Ngực 104-108cm, Eo 86-90cm", type: "clothing" as CategoryType, deletedAt: null as string | null, deletedBy: null as string | null, createdAt: sixMonthsAgo, updatedAt: nowIso },
 
   // Footwear sizes (EU giày nam)
-  { _id: "size-f-1", value: 39, description: "EU 39 – Dài bàn chân ~25cm",  type: "footwear" as CategoryType, deletedAt: null as string | null, deletedBy: null as string | null, createdAt: sixMonthsAgo, updatedAt: nowIso },
-  { _id: "size-f-2", value: 40, description: "EU 40 – Dài bàn chân ~25.5cm", type: "footwear" as CategoryType, deletedAt: null as string | null, deletedBy: null as string | null, createdAt: sixMonthsAgo, updatedAt: nowIso },
-  { _id: "size-f-3", value: 41, description: "EU 41 – Dài bàn chân ~26cm",  type: "footwear" as CategoryType, deletedAt: null as string | null, deletedBy: null as string | null, createdAt: sixMonthsAgo, updatedAt: nowIso },
-  { _id: "size-f-4", value: 42, description: "EU 42 – Dài bàn chân ~26.5cm", type: "footwear" as CategoryType, deletedAt: null as string | null, deletedBy: null as string | null, createdAt: sixMonthsAgo, updatedAt: nowIso },
-  { _id: "size-f-5", value: 43, description: "EU 43 – Dài bàn chân ~27cm",  type: "footwear" as CategoryType, deletedAt: null as string | null, deletedBy: null as string | null, createdAt: sixMonthsAgo, updatedAt: nowIso },
-  { _id: "size-f-6", value: 44, description: "EU 44 – Dài bàn chân ~28cm",  type: "footwear" as CategoryType, deletedAt: null as string | null, deletedBy: null as string | null, createdAt: sixMonthsAgo, updatedAt: nowIso },
+  { _id: "size-f-1", value: "39", description: "EU 39 – Dài bàn chân ~25cm",  type: "footwear" as CategoryType, deletedAt: null as string | null, deletedBy: null as string | null, createdAt: sixMonthsAgo, updatedAt: nowIso },
+  { _id: "size-f-2", value: "40", description: "EU 40 – Dài bàn chân ~25.5cm", type: "footwear" as CategoryType, deletedAt: null as string | null, deletedBy: null as string | null, createdAt: sixMonthsAgo, updatedAt: nowIso },
+  { _id: "size-f-3", value: "41", description: "EU 41 – Dài bàn chân ~26cm",  type: "footwear" as CategoryType, deletedAt: null as string | null, deletedBy: null as string | null, createdAt: sixMonthsAgo, updatedAt: nowIso },
+  { _id: "size-f-4", value: "42", description: "EU 42 – Dài bàn chân ~26.5cm", type: "footwear" as CategoryType, deletedAt: null as string | null, deletedBy: null as string | null, createdAt: sixMonthsAgo, updatedAt: nowIso },
+  { _id: "size-f-5", value: "43", description: "EU 43 – Dài bàn chân ~27cm",  type: "footwear" as CategoryType, deletedAt: null as string | null, deletedBy: null as string | null, createdAt: sixMonthsAgo, updatedAt: nowIso },
+  { _id: "size-f-6", value: "44", description: "EU 44 – Dài bàn chân ~28cm",  type: "footwear" as CategoryType, deletedAt: null as string | null, deletedBy: null as string | null, createdAt: sixMonthsAgo, updatedAt: nowIso },
 
   // Headwear sizes (chu vi đầu cm)
-  { _id: "size-h-1", value: 57, description: "S/M – Chu vi đầu 55-57cm", type: "headwear" as CategoryType, deletedAt: null as string | null, deletedBy: null as string | null, createdAt: sixMonthsAgo, updatedAt: nowIso },
-  { _id: "size-h-2", value: 59, description: "L/XL – Chu vi đầu 57-59cm", type: "headwear" as CategoryType, deletedAt: null as string | null, deletedBy: null as string | null, createdAt: sixMonthsAgo, updatedAt: nowIso },
+  { _id: "size-h-1", value: "57", description: "S/M – Chu vi đầu 55-57cm", type: "headwear" as CategoryType, deletedAt: null as string | null, deletedBy: null as string | null, createdAt: sixMonthsAgo, updatedAt: nowIso },
+  { _id: "size-h-2", value: "59", description: "L/XL – Chu vi đầu 57-59cm", type: "headwear" as CategoryType, deletedAt: null as string | null, deletedBy: null as string | null, createdAt: sixMonthsAgo, updatedAt: nowIso },
 
   // Belt sizes (chiều dài cm)
-  { _id: "size-b-1", value: 90,  description: "90cm – Eo 70-75cm",  type: "belt" as CategoryType, deletedAt: null as string | null, deletedBy: null as string | null, createdAt: sixMonthsAgo, updatedAt: nowIso },
-  { _id: "size-b-2", value: 95,  description: "95cm – Eo 75-80cm",  type: "belt" as CategoryType, deletedAt: null as string | null, deletedBy: null as string | null, createdAt: sixMonthsAgo, updatedAt: nowIso },
-  { _id: "size-b-3", value: 100, description: "100cm – Eo 80-85cm", type: "belt" as CategoryType, deletedAt: null as string | null, deletedBy: null as string | null, createdAt: sixMonthsAgo, updatedAt: nowIso },
-  { _id: "size-b-4", value: 105, description: "105cm – Eo 85-90cm", type: "belt" as CategoryType, deletedAt: null as string | null, deletedBy: null as string | null, createdAt: sixMonthsAgo, updatedAt: nowIso },
+  { _id: "size-b-1", value: "90",  description: "90cm – Eo 70-75cm",  type: "belt" as CategoryType, deletedAt: null as string | null, deletedBy: null as string | null, createdAt: sixMonthsAgo, updatedAt: nowIso },
+  { _id: "size-b-2", value: "95",  description: "95cm – Eo 75-80cm",  type: "belt" as CategoryType, deletedAt: null as string | null, deletedBy: null as string | null, createdAt: sixMonthsAgo, updatedAt: nowIso },
+  { _id: "size-b-3", value: "100", description: "100cm – Eo 80-85cm", type: "belt" as CategoryType, deletedAt: null as string | null, deletedBy: null as string | null, createdAt: sixMonthsAgo, updatedAt: nowIso },
+  { _id: "size-b-4", value: "105", description: "105cm – Eo 85-90cm", type: "belt" as CategoryType, deletedAt: null as string | null, deletedBy: null as string | null, createdAt: sixMonthsAgo, updatedAt: nowIso },
 
   // Bag – "không phân size"
-  { _id: "size-g-1", value: 0, description: "Không phân size (One Size)", type: "bag" as CategoryType, deletedAt: null as string | null, deletedBy: null as string | null, createdAt: sixMonthsAgo, updatedAt: nowIso },
+  { _id: "size-g-1", value: "One Size", description: "Không phân size (One Size)", type: "bag" as CategoryType, deletedAt: null as string | null, deletedBy: null as string | null, createdAt: sixMonthsAgo, updatedAt: nowIso },
 ];
 
 // ─── Variants ─────────────────────────────────────────────────────────────────
@@ -213,9 +213,9 @@ const VARIANTS = [
     priceFinal: 269100,
     profit: 119100,
     sizes: [
-      { id: "vs-1", variantId: "variant-1", sizeId: "size-c-2", quantity: 20, isSizeAvailable: true, size: { id: "size-c-2", value: 38, description: "M – Ngực 92-96cm, Eo 74-78cm", type: "clothing" as CategoryType } },
-      { id: "vs-2", variantId: "variant-1", sizeId: "size-c-3", quantity: 15, isSizeAvailable: true, size: { id: "size-c-3", value: 40, description: "L – Ngực 96-100cm, Eo 78-82cm", type: "clothing" as CategoryType } },
-      { id: "vs-3", variantId: "variant-1", sizeId: "size-c-4", quantity: 8, isSizeAvailable: true, size: { id: "size-c-4", value: 42, description: "XL – Ngực 100-104cm, Eo 82-86cm", type: "clothing" as CategoryType } },
+      { id: "vs-1", variantId: "variant-1", sizeId: "size-c-2", quantity: 20, isSizeAvailable: true, size: { id: "size-c-2", value: "38", description: "M – Ngực 92-96cm, Eo 74-78cm", type: "clothing" as CategoryType } },
+      { id: "vs-2", variantId: "variant-1", sizeId: "size-c-3", quantity: 15, isSizeAvailable: true, size: { id: "size-c-3", value: "40", description: "L – Ngực 96-100cm, Eo 78-82cm", type: "clothing" as CategoryType } },
+      { id: "vs-3", variantId: "variant-1", sizeId: "size-c-4", quantity: 8, isSizeAvailable: true, size: { id: "size-c-4", value: "42", description: "XL – Ngực 100-104cm, Eo 82-86cm", type: "clothing" as CategoryType } },
     ],
     images: [
       { id: "img-v1", variantId: "variant-1", url: "https://images.unsplash.com/photo-1521572163474-6864f9cf17ab?w=400", publicId: "variant-img-1", isMain: true, displayOrder: 0 },
@@ -239,9 +239,9 @@ const VARIANTS = [
     priceFinal: 899000,
     profit: 449000,
     sizes: [
-      { id: "vs-4", variantId: "variant-2", sizeId: "size-f-2", quantity: 10, isSizeAvailable: true, size: { id: "size-f-2", value: 40, description: "EU 40 – Dài bàn chân ~25.5cm", type: "footwear" as CategoryType } },
-      { id: "vs-5", variantId: "variant-2", sizeId: "size-f-3", quantity: 12, isSizeAvailable: true, size: { id: "size-f-3", value: 41, description: "EU 41 – Dài bàn chân ~26cm", type: "footwear" as CategoryType } },
-      { id: "vs-6", variantId: "variant-2", sizeId: "size-f-4", quantity: 8, isSizeAvailable: true, size: { id: "size-f-4", value: 42, description: "EU 42 – Dài bàn chân ~26.5cm", type: "footwear" as CategoryType } },
+      { id: "vs-4", variantId: "variant-2", sizeId: "size-f-2", quantity: 10, isSizeAvailable: true, size: { id: "size-f-2", value: "40", description: "EU 40 – Dài bàn chân ~25.5cm", type: "footwear" as CategoryType } },
+      { id: "vs-5", variantId: "variant-2", sizeId: "size-f-3", quantity: 12, isSizeAvailable: true, size: { id: "size-f-3", value: "41", description: "EU 41 – Dài bàn chân ~26cm", type: "footwear" as CategoryType } },
+      { id: "vs-6", variantId: "variant-2", sizeId: "size-f-4", quantity: 8, isSizeAvailable: true, size: { id: "size-f-4", value: "42", description: "EU 42 – Dài bàn chân ~26.5cm", type: "footwear" as CategoryType } },
     ],
     images: [
       { id: "img-v2", variantId: "variant-2", url: "https://images.unsplash.com/photo-1542291026-7eec264c27ff?w=400", publicId: "variant-img-2", isMain: true, displayOrder: 0 },

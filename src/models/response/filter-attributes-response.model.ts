@@ -13,7 +13,7 @@ export interface FilterAttributeColorOption {
 
 export interface FilterAttributeSizeOption {
   id: string;
-  value: number | string;
+  value: string;
   description: string;
 }
 

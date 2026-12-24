@@ -85,7 +85,7 @@ function normalizeListOrderItem(raw: Record<string, unknown>): OrderItem {
     },
     size: {
       id: String(size.id ?? ""),
-      value: toNum(size.value),
+      value: String(size.value ?? "N/A"),
       description:
         size.description != null ? String(size.description) : undefined,
     },

@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState } from "react";
+import axios from "axios";
 import { HiOutlineXMark } from "react-icons/hi2";
 import { useConfirm } from "../../../components/Admin/ConfirmDialog";
 import { brandApi } from "../../../repositories/brand.repository";
@@ -15,12 +16,26 @@ const labelClass = "mb-1.5 block text-sm font-medium text-slate-700";
 
 const AddBrand: React.FC<AddBrandProps> = ({ handleClose, onSuccess }) => {
   const panelRef = useRef<HTMLDivElement>(null);
+  const logoInputRef = useRef<HTMLInputElement>(null);
   const [formData, setFormData] = useState({
     name: "",
     description: "",
   });
   const [loading, setLoading] = useState(false);
+  const [logoFile, setLogoFile] = useState<File | null>(null);
+  const [logoPreviewUrl, setLogoPreviewUrl] = useState<string | null>(null);
+  const [error, setError] = useState<string | null>(null);
   const confirm = useConfirm();
+
+  useEffect(() => {
+    if (!logoFile) {
+      setLogoPreviewUrl(null);
+      return;
+    }
+    const previewUrl = URL.createObjectURL(logoFile);
+    setLogoPreviewUrl(previewUrl);
+    return () => URL.revokeObjectURL(previewUrl);
+  }, [logoFile]);
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -54,12 +69,26 @@ const AddBrand: React.FC<AddBrandProps> = ({ handleClose, onSuccess }) => {
     });
     if (!ok) return;
     setLoading(true);
+    setError(null);
     try {
-      await brandApi.create(formData);
+      await brandApi.create(
+        {
+          name: formData.name.trim(),
+          description: formData.description.trim(),
+        },
+        logoFile,
+      );
       onSuccess?.();
       handleClose();
-    } catch {
-      /* toast từ axios interceptor (axiosInstanceAuth) */
+    } catch (createError) {
+      const responseMessage = axios.isAxiosError<{ message?: string }>(
+        createError,
+      )
+        ? createError.response?.data?.message
+        : undefined;
+      setError(
+        responseMessage || "Thêm thương hiệu thất bại. Vui lòng thử lại.",
+      );
     } finally {
       setLoading(false);
     }
@@ -114,6 +143,7 @@ const AddBrand: React.FC<AddBrandProps> = ({ handleClose, onSuccess }) => {
                 onChange={handleChange}
                 autoComplete="organization"
                 className={fieldClass}
+                required
               />
             </div>
             <div>
@@ -129,6 +159,56 @@ const AddBrand: React.FC<AddBrandProps> = ({ handleClose, onSuccess }) => {
                 className={`${fieldClass} resize-y`}
               />
             </div>
+            <div>
+              <label className={labelClass} htmlFor="add-brand-logo">
+                Logo thương hiệu
+              </label>
+              {logoPreviewUrl ? (
+                <div className="mb-3 flex justify-center rounded-lg border border-slate-200 bg-slate-50 p-4">
+                  <img
+                    src={logoPreviewUrl}
+                    alt={`Xem trước logo ${formData.name || "thương hiệu"}`}
+                    className="h-28 w-28 object-contain"
+                  />
+                </div>
+              ) : (
+                <div className="mb-3 flex h-28 items-center justify-center rounded-lg border border-dashed border-slate-300 bg-slate-50 text-sm text-slate-500">
+                  Chưa chọn logo
+                </div>
+              )}
+              <input
+                ref={logoInputRef}
+                id="add-brand-logo"
+                type="file"
+                accept="image/jpeg,image/png"
+                disabled={loading}
+                onChange={(e) => setLogoFile(e.target.files?.[0] ?? null)}
+                className="block w-full text-sm text-slate-700 file:mr-3 file:rounded-md file:border-0 file:bg-slate-900 file:px-3 file:py-1.5 file:text-sm file:font-medium file:text-white hover:file:bg-slate-800"
+              />
+              {logoFile ? (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setLogoFile(null);
+                    if (logoInputRef.current) {
+                      logoInputRef.current.value = "";
+                    }
+                  }}
+                  disabled={loading}
+                  className="mt-2 text-sm font-medium text-slate-600 underline underline-offset-2 disabled:opacity-50"
+                >
+                  Bỏ ảnh đã chọn
+                </button>
+              ) : null}
+            </div>
+            {error ? (
+              <p
+                className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700"
+                role="alert"
+              >
+                {error}
+              </p>
+            ) : null}
           </div>
 
           <div className="mt-5 flex justify-end gap-2 border-t border-slate-200 pt-4">

@@ -316,7 +316,6 @@ const EditCategoryModal: React.FC<{
                 name="type"
                 value={formData.type}
                 onChange={handleChange}
-                placeholder="VD: Áo, Quần"
                 required
                 className="block w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm text-slate-800 shadow-none transition-colors focus:border-slate-400 focus:outline-none focus:ring-2 focus:ring-slate-900/10"
               />

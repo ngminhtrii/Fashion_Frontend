@@ -20,7 +20,7 @@ export interface CartVariantSummary {
 
 export interface CartSizeSummary {
   id: string;
-  value: string | number;
+  value: string;
   description?: string;
 }
 
@@ -40,7 +40,7 @@ export interface CartItem {
 export interface CartPreviewLineItem {
   productName: string;
   color: { name: string; code: string };
-  sizeValue: string | number;
+  sizeValue: string;
   price: number;
   quantity: number;
   image: string;

@@ -84,7 +84,6 @@ const ProductQuestions = ({ productId }: ProductQuestionsProps) => {
           value={content}
           maxLength={CONTENT_MAX}
           onChange={(event) => setContent(event.target.value)}
-          placeholder="Ví dụ: Form áo này có rộng không, chất vải có co sau khi giặt?"
           className="mt-2 w-full min-h-28 rounded-xl border border-gray-200 px-4 py-3 text-sm text-gray-900 focus:border-gray-400 focus:outline-none focus:ring-2 focus:ring-gray-900/10"
         />
         <div className="mt-3 flex items-center justify-between gap-3">

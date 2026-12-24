@@ -16,7 +16,7 @@ interface AddSizeProps {
 
 const AddSize: React.FC<AddSizeProps> = ({ handleClose, onSuccess }) => {
   const [sizeType, setSizeType] = useState("");
-  const [value, setValue] = useState<number | "">("");
+  const [value, setValue] = useState("");
   const [description, setDescription] = useState("");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -26,14 +26,14 @@ const AddSize: React.FC<AddSizeProps> = ({ handleClose, onSuccess }) => {
     e.preventDefault();
     const ok = await confirm({
       title: "Xác nhận thêm",
-      message: `Thêm kích thước ${value === "" ? "này" : value}?`,
+      message: `Thêm kích thước ${value || "này"}?`,
       confirmLabel: "Thêm",
     });
     if (!ok) return;
     setLoading(true);
     setError(null);
     try {
-      await sizeApi.create({ value: Number(value), description, type: sizeType });
+      await sizeApi.create({ value: value.trim(), description, type: sizeType });
       if (onSuccess) onSuccess();
       handleClose();
     } catch (err) {
@@ -84,7 +84,6 @@ const AddSize: React.FC<AddSizeProps> = ({ handleClose, onSuccess }) => {
                 type="text"
                 value={sizeType}
                 onChange={(e) => setSizeType(e.target.value)}
-                placeholder="VD: Áo, Quần"
                 className={fieldClass}
                 required
               />
@@ -95,13 +94,9 @@ const AddSize: React.FC<AddSizeProps> = ({ handleClose, onSuccess }) => {
               </label>
               <input
                 id="add-size-value"
-                type="number"
-                step="0.5"
+                type="text"
                 value={value}
-                onChange={(e) =>
-                  setValue(e.target.value === "" ? "" : Number(e.target.value))
-                }
-                placeholder="VD: 38"
+                onChange={(e) => setValue(e.target.value)}
                 className={fieldClass}
                 required
               />
@@ -115,7 +110,6 @@ const AddSize: React.FC<AddSizeProps> = ({ handleClose, onSuccess }) => {
                 type="text"
                 value={description}
                 onChange={(e) => setDescription(e.target.value)}
-                placeholder="VD: M – Ngực 92-96cm, Eo 74-78cm"
                 className={fieldClass}
                 required
               />

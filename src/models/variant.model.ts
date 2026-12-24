@@ -9,7 +9,7 @@ export interface VariantImageDto {
 
 export interface VariantNestedSize {
   id: string;
-  value: number;
+  value: string;
   description?: string;
   type?: string;
   deletedAt?: string | null;

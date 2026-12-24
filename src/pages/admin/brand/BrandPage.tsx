@@ -5,7 +5,6 @@ import { useConfirm } from "../../../components/Admin/ConfirmDialog";
 import { brandApi } from "../../../repositories/brand.repository";
 import AddBrand from "./AddBrand";
 import EditBrand from "./EditBrand";
-import BrandLogoManager from "./BrandLogoManager";
 import AdminRowActionMenu from "../../../components/Admin/AdminRowActionMenu";
 import AdminPagination from "../../../components/Admin/AdminPagination";
 import { useAdminPagination } from "../../../hooks/useAdminPagination";
@@ -90,7 +89,6 @@ const ListBrandsPage: React.FC = () => {
   const [showAddBrand, setShowAddBrand] = useState(false);
   const [showDeleted, setShowDeleted] = useState(false);
   const [editingBrand, setEditingBrand] = useState<Brand | null>(null);
-  const [showLogoManager, setShowLogoManager] = useState<Brand | null>(null);
 
   const fetchBrands = async () => {
     try {
@@ -380,10 +378,6 @@ const ListBrandsPage: React.FC = () => {
                                       !brand.isActive,
                                     ),
                                 },
-                                {
-                                  label: "Quản lý logo",
-                                  onClick: () => setShowLogoManager(brand),
-                                },
                               ]
                             : [
                                 {
@@ -470,15 +464,6 @@ const ListBrandsPage: React.FC = () => {
           key={editingBrand.id}
           brand={editingBrand}
           onClose={() => setEditingBrand(null)}
-          onSuccess={fetchBrands}
-        />
-      )}
-      {showLogoManager && (
-        <BrandLogoManager
-          brandId={showLogoManager.id}
-          brandName={showLogoManager.name}
-          logo={showLogoManager.logo}
-          onClose={() => setShowLogoManager(null)}
           onSuccess={fetchBrands}
         />
       )}

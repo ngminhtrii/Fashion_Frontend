@@ -1,9 +1,14 @@
 import { useCallback, useEffect, useState } from "react";
+import axios from "axios";
 import { HiOutlineXMark } from "react-icons/hi2";
 import { useConfirm } from "../../../components/Admin/ConfirmDialog";
 import { adminCouponService } from "../../../repositories/coupon.repository";
 import type { AdminCouponMutationBody } from "../../../models/coupon.model";
 import type { Discount } from "../../../models/discount.model";
+import {
+  clearZeroForReplacement,
+  restoreClearedZero,
+} from "../../../utils/number-input";
 import CouponImageField from "./CouponImageField";
 
 interface EditDiscountProps {
@@ -31,7 +36,17 @@ function discountToForm(d: Discount) {
   };
 }
 
-type FormState = ReturnType<typeof discountToForm>;
+type CouponNumberField =
+  | "value"
+  | "maxDiscount"
+  | "minOrderValue"
+  | "maxUses";
+
+type FormState = Omit<
+  ReturnType<typeof discountToForm>,
+  CouponNumberField
+> &
+  Record<CouponNumberField, number | string>;
 
 const EditDiscount: React.FC<EditDiscountProps> = ({
   discount,
@@ -85,7 +100,7 @@ const EditDiscount: React.FC<EditDiscountProps> = ({
     ) {
       setForm((prev) => ({
         ...prev,
-        [name]: Number(value),
+        [name]: value,
       }));
     } else {
       setForm((prev) => ({
@@ -93,6 +108,28 @@ const EditDiscount: React.FC<EditDiscountProps> = ({
         [name]: value,
       }));
     }
+  };
+
+  const isCouponNumberField = (name: string): name is CouponNumberField =>
+    name === "value" ||
+    name === "maxDiscount" ||
+    name === "minOrderValue" ||
+    name === "maxUses";
+
+  const handleNumberFocus = (e: React.FocusEvent<HTMLInputElement>) => {
+    const { name } = e.currentTarget;
+    if (!isCouponNumberField(name)) return;
+    clearZeroForReplacement(e, () => {
+      setForm((prev) => ({ ...prev, [name]: "" }));
+    });
+  };
+
+  const handleNumberBlur = (e: React.FocusEvent<HTMLInputElement>) => {
+    const { name } = e.currentTarget;
+    if (!isCouponNumberField(name)) return;
+    restoreClearedZero(e, () => {
+      setForm((prev) => ({ ...prev, [name]: 0 }));
+    });
   };
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
@@ -106,23 +143,32 @@ const EditDiscount: React.FC<EditDiscountProps> = ({
     setLoading(true);
     setError(null);
     const data: AdminCouponMutationBody = {
-      code: form.code,
+      code: form.code.trim(),
       description: form.description,
       type: form.type,
-      value: form.value,
-      minOrderValue: form.minOrderValue,
+      value: Number(form.value),
+      minOrderValue: Number(form.minOrderValue),
       startDate: form.startDate,
       endDate: form.endDate,
-      maxUses: form.maxUses,
+      maxUses: Number(form.maxUses),
       isPublic: form.isPublic,
       image: imageFile,
-      ...(form.type === "percent" ? { maxDiscount: form.maxDiscount } : {}),
+      ...(form.type === "percent"
+        ? { maxDiscount: Number(form.maxDiscount) }
+        : {}),
     };
     try {
       await adminCouponService.updateCoupon(discount.id, data);
       onRequestClose();
-    } catch {
-      setError("Cập nhật coupon thất bại. Vui lòng thử lại.");
+    } catch (updateError) {
+      const responseMessage = axios.isAxiosError<{ message?: string }>(
+        updateError,
+      )
+        ? updateError.response?.data?.message
+        : undefined;
+      setError(
+        responseMessage || "Cập nhật coupon thất bại. Vui lòng thử lại.",
+      );
     } finally {
       setLoading(false);
     }
@@ -179,7 +225,6 @@ const EditDiscount: React.FC<EditDiscountProps> = ({
                 name="code"
                 value={form.code}
                 onChange={handleChange}
-                placeholder="VD: SUMMER2026"
                 className={`${fieldClass} font-mono`}
                 required
                 autoComplete="off"
@@ -239,7 +284,8 @@ const EditDiscount: React.FC<EditDiscountProps> = ({
                     name="value"
                     value={form.value}
                     onChange={handleChange}
-                    placeholder={form.type === "percent" ? "VD: 15" : "VD: 50000"}
+                    onFocus={handleNumberFocus}
+                    onBlur={handleNumberBlur}
                     className={fieldClass}
                     required
                     min={1}
@@ -256,6 +302,8 @@ const EditDiscount: React.FC<EditDiscountProps> = ({
                       name="maxDiscount"
                       value={form.maxDiscount}
                       onChange={handleChange}
+                      onFocus={handleNumberFocus}
+                      onBlur={handleNumberBlur}
                       className={fieldClass}
                       min={0}
                     />
@@ -271,6 +319,8 @@ const EditDiscount: React.FC<EditDiscountProps> = ({
                     name="minOrderValue"
                     value={form.minOrderValue}
                     onChange={handleChange}
+                    onFocus={handleNumberFocus}
+                    onBlur={handleNumberBlur}
                     className={fieldClass}
                     min={0}
                   />
@@ -285,6 +335,8 @@ const EditDiscount: React.FC<EditDiscountProps> = ({
                     name="maxUses"
                     value={form.maxUses}
                     onChange={handleChange}
+                    onFocus={handleNumberFocus}
+                    onBlur={handleNumberBlur}
                     className={fieldClass}
                     min={1}
                   />
