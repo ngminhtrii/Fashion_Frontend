@@ -72,28 +72,6 @@ const AUTH_STORAGE_KEYS = {
   user: "user",
 } as const;
 
-const MOCK_ADMIN_CREDENTIALS = [
-  { email: "admin", password: "admin" },
-  { email: "admin@fashionstore.vn", password: "admin123" },
-];
-
-const createMockJwtToken = () => {
-  const header = { alg: "HS256", typ: "JWT" };
-  const payload = {
-    sub: "mock-admin-id",
-    role: "admin",
-    exp: Math.floor(Date.now() / 1000) + 24 * 60 * 60,
-  };
-
-  const toBase64Url = (obj: Record<string, unknown>) =>
-    btoa(JSON.stringify(obj))
-      .replace(/\+/g, "-")
-      .replace(/\//g, "_")
-      .replace(/=+$/, "");
-
-  return `${toBase64Url(header)}.${toBase64Url(payload)}.mock-signature`;
-};
-
 const clearAuthStorage = () => {
   localStorage.removeItem(AUTH_STORAGE_KEYS.token);
   localStorage.removeItem(AUTH_STORAGE_KEYS.accessToken);
@@ -146,16 +124,6 @@ const parseApiError = (
 
   return t(fallbackKey);
 };
-
-const createMockAdminUser = (normalizedEmail: string): User => ({
-  id: "mock-admin-id",
-  name: "Admin Mock",
-  email:
-    normalizedEmail === "admin" ? "admin@fashionstore.vn" : normalizedEmail,
-  role: "admin",
-  avatarUrl: "",
-  isVerified: true,
-});
 
 const mapAuthServiceUser = (authUser: {
   id: string;
@@ -310,19 +278,6 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({
 
       const normalizedEmail = clearWhitespace(email).toLowerCase();
       const normalizedPassword = clearWhitespace(password);
-      const isMockAdmin = MOCK_ADMIN_CREDENTIALS.some(
-        (credential) =>
-          credential.email.toLowerCase() === normalizedEmail &&
-          credential.password === normalizedPassword,
-      );
-
-      if (isMockAdmin) {
-        const mockToken = createMockJwtToken();
-        const mockUser = createMockAdminUser(normalizedEmail);
-        setAuthenticatedUser(mockUser, mockToken, "mock-refresh-token");
-
-        return { success: true, user: mockUser };
-      }
 
       const response = await authService.login(
         normalizedEmail,

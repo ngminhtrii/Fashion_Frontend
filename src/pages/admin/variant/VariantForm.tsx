@@ -8,7 +8,7 @@ import {
   categoryTypeLabel,
   unitForCategoryType,
   type CategoryType,
-} from "../../../repositories/mock-admin-data.repository";
+} from "../../../utils/category-display";
 import { parseApiList } from "../../../utils/apiList";
 import {
   clearZeroForReplacement,

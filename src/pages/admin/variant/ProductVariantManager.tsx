@@ -6,7 +6,7 @@ import { variantApi } from "../../../repositories/variant.repository";
 import {
   categoryTypeLabel,
   unitForCategoryType,
-} from "../../../repositories/mock-admin-data.repository";
+} from "../../../utils/category-display";
 import type { VariantAdmin } from "../../../models/variant.model";
 import VariantForm, { type VariantFormEditingValue } from "./VariantForm";
 import VariantImagesManager from "./VariantImagesManager";

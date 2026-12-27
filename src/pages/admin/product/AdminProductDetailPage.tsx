@@ -6,9 +6,7 @@ import { productApi } from "../../../repositories/product.repository";
 import { variantApi } from "../../../repositories/variant.repository";
 import { brandApi } from "../../../repositories/brand.repository";
 import { categoryApi } from "../../../repositories/category.repository";
-import {
-  unitForCategoryType,
-} from "../../../repositories/mock-admin-data.repository";
+import { unitForCategoryType } from "../../../utils/category-display";
 import VariantForm, {
   type VariantFormEditingValue,
 } from "../variant/VariantForm";

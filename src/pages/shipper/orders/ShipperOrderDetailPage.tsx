@@ -7,7 +7,7 @@ import {
   mapOrderToShipperDelivery,
   SHIPPER_STATUS_LABEL,
   type ShipperDeliveryOrder,
-} from "../mock-shipper-data";
+} from "../shipper-order-display";
 import ShipperProofCameraDialog from "./ShipperProofCameraDialog";
 
 const formatVnd = (n: number) =>

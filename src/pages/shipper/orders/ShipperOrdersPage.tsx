@@ -12,7 +12,7 @@ import {
   SHIPPER_STATUS_LABEL,
   type ShipperDeliveryOrder,
   type ShipperDeliveryStatus,
-} from "../mock-shipper-data";
+} from "../shipper-order-display";
 
 const formatVnd = (n: number) =>
   new Intl.NumberFormat("vi-VN", {

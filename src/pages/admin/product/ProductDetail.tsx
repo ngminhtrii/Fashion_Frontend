@@ -2,7 +2,10 @@ import { useEffect, useState } from "react";
 import { productApi } from "../../../repositories/product.repository";
 import type { Product, ProductImage } from "../../../models/product.model";
 import ProductImagesManager from "./ProductImagesManager";
-import { categoryTypeLabel, unitForCategoryType } from "../../../repositories/mock-admin-data.repository";
+import {
+  categoryTypeLabel,
+  unitForCategoryType,
+} from "../../../utils/category-display";
 import { normalizeVariantPricing } from "../../../utils/variant-pricing";
 import type { VariantAdmin, VariantSizeRowDto } from "../../../models/variant.model";
 

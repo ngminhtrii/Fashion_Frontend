@@ -2,7 +2,7 @@ import React, { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { productApi } from "../../../repositories/product.repository";
 import { variantApi } from "../../../repositories/variant.repository";
-import { categoryTypeLabel } from "../../../repositories/mock-admin-data.repository";
+import { categoryTypeLabel } from "../../../utils/category-display";
 
 interface ProductItem {
   id: string;

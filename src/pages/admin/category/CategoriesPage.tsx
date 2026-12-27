@@ -4,7 +4,7 @@ import { IoIosSearch } from "react-icons/io";
 import { categoryApi } from "../../../repositories/category.repository";
 import { uploadBannerFile } from "../../../repositories/homepage-settings.repository";
 import { categoryPublicApi } from "../../../repositories/category-public.repository";
-import { categoryTypeLabel } from "../../../repositories/mock-admin-data.repository";
+import { categoryTypeLabel } from "../../../utils/category-display";
 import { useConfirm } from "../../../components/Admin/ConfirmDialog";
 import AddCategoryPage from "./AddCategories";
 import AdminRowActionMenu from "../../../components/Admin/AdminRowActionMenu";

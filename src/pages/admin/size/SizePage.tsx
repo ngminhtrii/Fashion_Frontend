@@ -4,7 +4,7 @@ import { IoIosSearch } from "react-icons/io";
 import { useConfirm } from "../../../components/Admin/ConfirmDialog";
 import { sizeApi } from "../../../repositories/size.repository";
 import { categoryApi } from "../../../repositories/category.repository";
-import { categoryTypeLabel } from "../../../repositories/mock-admin-data.repository";
+import { categoryTypeLabel } from "../../../utils/category-display";
 import AddSize from "./AddSixe";
 import AdminRowActionMenu from "../../../components/Admin/AdminRowActionMenu";
 import AdminPagination from "../../../components/Admin/AdminPagination";
