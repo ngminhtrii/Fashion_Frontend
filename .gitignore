@@ -13,8 +13,6 @@ dist
 
 # Environment
 .env
-.env.*
-!.env.example
 dist-ssr
 *.local
 

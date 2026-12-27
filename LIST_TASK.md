@@ -1,9 +1,60 @@
 ﻿# BẢNG PHÂN CÔNG CÔNG VIỆC VÀ DANH MỤC TÁC VỤ
 
-- Đề tài: Website cửa hàng thời trang nam
-- Nhóm sinh viên: Nguyễn Minh Trí - MSSV: 21110858
+- **Đề tài:** Xây dựng Website cửa hàng thời trang nam (FashionStore)
+- **Sinh viên:** Nguyễn Minh Trí — MSSV: `21110858`
+- **Giảng viên hướng dẫn:** ThS. Nguyễn Minh Đạo
 
-**Thời gian:** 13 tuần
+**Thời gian thực hiện:** 13 tuần
+
+---
+
+## Mục tiêu đề tài
+
+Xây dựng website thương mại điện tử phục vụ hoạt động kinh doanh của một cửa hàng thời trang nam. Hệ thống hỗ trợ khách hàng mua sắm trực tuyến, đồng thời hỗ trợ cửa hàng quản lý sản phẩm, tồn kho, đơn hàng, thanh toán và giao hàng.
+
+Phạm vi đề tài tập trung vào mô hình **một cửa hàng**, với ba nhóm người dùng chính:
+
+| Vai trò | Mục tiêu sử dụng |
+| --- | --- |
+| **Customer** | Mua sắm, đặt hàng, thanh toán và theo dõi đơn hàng |
+| **Admin** | Quản lý sản phẩm, tồn kho, khuyến mãi, đơn hàng và phân công giao hàng |
+| **Shipper** | Tiếp nhận đơn được phân công và cập nhật trạng thái giao hàng |
+
+Kiến trúc giải pháp: **Client – Server** — giao diện gọi **REST API**, dữ liệu lưu trên **PostgreSQL,** thanh toán **COD** và **VNPay**.
+
+---
+
+## Công nghệ sử dụng
+
+### Frontend (`Fashion_Frontend`)
+
+| Nhóm                  | Công nghệ / thư viện                                     |
+| --------------------- | -------------------------------------------------------- |
+| **Nền tảng**          | React 18, TypeScript, Vite 6                             |
+| **Điều hướng & HTTP** | React Router 7, Axios                                    |
+| **Giao diện**         | Tailwind CSS, Ant Design, Material UI, React Icons       |
+| **Biểu đồ & media**   | Chart.js, React Chart.js 2, MUI X Charts, Slick Carousel |
+| **Form & xác thực**   | Formik, Yup, JWT                                         |
+| **Thông báo**         | react-i18next, react-hot-toast, react-toastify           |
+| **Chất lượng mã**     | ESLint, TypeScript ESLint; Vitest (kiểm thử unit)        |
+| **Triển khai**        | Build tĩnh (`dist/`), cấu hình qua biến môi trường       |
+
+### Backend (`Fashion_Backend`)
+
+| Nhóm                      | Công nghệ / thư viện                                      |
+| ------------------------- | --------------------------------------------------------- |
+| **Nền tảng**              | Node.js, Express 4, TypeScript                            |
+| **Cơ sở dữ liệu**         | PostgreSQL, truy vấn SQL qua **MyBatis XML**              |
+| **Bảo mật & API**         | JWT, Helmet, CORS, `express-rate-limit`, cookie HTTP-only |
+| **Kiểm tra dữ liệu**      | Zod, `class-validator` / `class-transformer`              |
+| **Thanh toán & tích hợp** | VNPay, **Cloudinary**, **Nodemailer**                     |
+| **AI & nội dung**         | Google Generative AI, import sản phẩm Excel               |
+| **Vận hành**              | `node-cron`, Morgan, Multer , migration SQL               |
+| **Chất lượng mã**         | Vitest, Supertest, GitHub Actions                         |
+
+---
+
+## Lịch công việc theo tuần
 
 | TT | Thời gian | Công việc | Ghi chú | Kết quả |
 |---|---|---|---|---|
