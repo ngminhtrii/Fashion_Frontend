@@ -10,11 +10,6 @@ lerna-debug.log*
 node_modules
 prompt
 dist
-
-# Environment
-.env
-.env.*
-!.env.example
 dist-ssr
 *.local
 

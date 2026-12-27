@@ -546,7 +546,7 @@ const OrderSummary: React.FC = () => {
                     />
                     <button
                       type="button"
-                      onClick={() => void handleApplyCoupon()}
+                      onClick={handleApplyCoupon}
                       disabled={couponApplying}
                       className="inline-flex min-h-[2.5rem] cursor-pointer items-center justify-center gap-2 rounded-lg bg-amber-600 px-4 py-2 text-sm font-medium text-white transition-colors duration-200 hover:bg-amber-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-500 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60"
                     >
