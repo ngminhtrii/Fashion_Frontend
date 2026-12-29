@@ -20,6 +20,7 @@ import {
   setStoredChatSessionId,
   setStoredGuestId,
 } from "../../utils/ai-guest";
+import { useAiPageContext } from "../../contexts/AiPageContext";
 
 type UiMessage = AiChatMessageItem & {
   products?: AiChatProductHint[];
@@ -27,6 +28,7 @@ type UiMessage = AiChatMessageItem & {
 
 const AiChatWidget: React.FC = () => {
   const { isAuthenticated } = useAuth();
+  const { pageContext } = useAiPageContext();
   const [open, setOpen] = useState(false);
   const [sessionId, setSessionId] = useState<string | null>(null);
   const [guestId, setGuestId] = useState<string | null>(null);
@@ -136,6 +138,7 @@ const AiChatWidget: React.FC = () => {
         sessionId: session.sessionId,
         message: trimmed,
         guestId: isAuthenticated ? undefined : session.guestId,
+        pageContext: pageContext ?? undefined,
       });
 
       setSessionId(reply.sessionId);

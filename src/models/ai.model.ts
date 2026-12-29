@@ -19,6 +19,13 @@ export interface AiChatProductHint {
   slug: string;
 }
 
+export interface AiChatPageContextPayload {
+  productId: string;
+  productName?: string;
+  selectedSizeId?: string;
+  selectedSizeLabel?: string;
+}
+
 export interface AiChatReplyPayload {
   sessionId: string;
   reply: string;

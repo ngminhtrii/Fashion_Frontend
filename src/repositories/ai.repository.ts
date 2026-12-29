@@ -2,6 +2,7 @@ import { axiosInstanceAuth } from "../utils/axiosIntance";
 import type {
   AiApiResponse,
   AiChatHistoryPayload,
+  AiChatPageContextPayload,
   AiChatReplyPayload,
   AiChatSessionPayload,
   AiRecommendationPayload,
@@ -36,6 +37,7 @@ export const aiRepository = {
     sessionId: string;
     message: string;
     guestId?: string;
+    pageContext?: AiChatPageContextPayload;
   }): Promise<AiChatReplyPayload> {
     const res = await axiosInstanceAuth.post<AiApiResponse<AiChatReplyPayload>>(
       `${AI_BASE}/chat/messages`,

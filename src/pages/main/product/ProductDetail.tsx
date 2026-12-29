@@ -29,6 +29,7 @@ import {
   getFilledStarCount,
   getProductRatingStats,
 } from "../../../utils/product-rating.util";
+import { useAiPageContext } from "../../../contexts/AiPageContext";
 
 interface Color {
   id: string;
@@ -157,6 +158,7 @@ const ProductDetail: React.FC<ProductDetailProps> = ({
   const getId = (value: { id?: string } | null | undefined) => value?.id ?? "";
 
   const { isAuthenticated } = useAuth();
+  const { setChatPageContext } = useAiPageContext();
   const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
   const [compareOpen, setCompareOpen] = useState(false);
@@ -190,6 +192,28 @@ const ProductDetail: React.FC<ProductDetailProps> = ({
   const [selectedSizeInfo, setSelectedSizeInfo] = useState<VariantSize | null>(
     null,
   );
+
+  useEffect(() => {
+    if (!product?.id) {
+      setChatPageContext(null);
+      return;
+    }
+    setChatPageContext({
+      productId: product.id,
+      productName: product.name,
+      selectedSizeId: selectedSizeId ?? undefined,
+      selectedSizeLabel: selectedSizeInfo?.sizeValue
+        ? String(selectedSizeInfo.sizeValue)
+        : undefined,
+    });
+    return () => setChatPageContext(null);
+  }, [
+    product?.id,
+    product?.name,
+    selectedSizeId,
+    selectedSizeInfo,
+    setChatPageContext,
+  ]);
 
   const { averageRating, reviewCount, hasRatingData } = useMemo(
     () => getProductRatingStats(product),
