@@ -190,6 +190,7 @@ export function normalizeOrderListApiRow(raw: unknown): Order {
     discount: toNum(r.discount),
     totalAfterDiscountAndShipping: toNum(r.totalAfterDiscountAndShipping),
     hasCancelRequest: Boolean(r.hasCancelRequest),
+    hasReturnRequest: Boolean(r.hasReturnRequest),
     cancelReason:
       r.cancelReason != null && String(r.cancelReason) !== ""
         ? String(r.cancelReason)
@@ -221,6 +222,12 @@ export function normalizeOrderListApiRow(raw: unknown): Order {
     updatedAt: String(r.updatedAt ?? ""),
     cancelRequestId:
       r.cancelRequestId != null ? String(r.cancelRequestId) : undefined,
+    returnRequestId:
+      r.returnRequestId != null
+        ? String(r.returnRequestId)
+        : (r.returnRequest as { id?: string } | undefined)?.id != null
+          ? String((r.returnRequest as { id: string }).id)
+          : undefined,
   };
 }
 

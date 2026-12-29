@@ -11,6 +11,7 @@ import type { OrdersListApiBody } from "../../../models/response/orders-list-api
 import type { OrdersResponse } from "../../../models/response/orders-response.model";
 import { normalizeOrderListApiRow } from "../../../utils/normalize-order-list-api";
 import CancelRequestList from "./CancelRequestList";
+import ReturnRequestList from "./ReturnRequestList";
 import AdminRowActionMenu from "../../../components/Admin/AdminRowActionMenu";
 import AdminPagination, {
   ADMIN_PAGE_SIZE,
@@ -126,7 +127,7 @@ function mapNormalizedOrderToRow(o: OrderModel): Order {
           : String(o.payment.method ?? ""),
     orderStatus: orderStatusLabel(status),
     orderStatusRaw: status,
-    paymentMethodRaw: o.payment.method.toLowerCase(),
+    paymentMethodRaw: String(o.payment?.method ?? "cod").toLowerCase(),
     paymentStatusRaw: String(o.payment.paymentStatus ?? "").toLowerCase(),
     shipperId: o.shipper?.id,
     shipperName: o.shipper?.name,
@@ -149,6 +150,7 @@ const ListOrderPage: React.FC = () => {
   const [searchInput, setSearchInput] = useState("");
   const [isSearchVisible, setIsSearchVisible] = useState(false);
   const [cancelSearchQuery, setCancelSearchQuery] = useState("");
+  const [returnSearchQuery, setReturnSearchQuery] = useState("");
   const [debouncedSearch, setDebouncedSearch] = useState("");
   // const [paymentFilter, setPaymentFilter] = useState("");
   // const [statusFilter, setStatusFilter] = useState("");
@@ -156,7 +158,7 @@ const ListOrderPage: React.FC = () => {
   const [selectedOrder, setSelectedOrder] = useState<Order | null>(null);
   const [loading, setLoading] = useState(false);
   const [fetchError, setFetchError] = useState<string | null>(null);
-  const [tab, setTab] = useState<"orders" | "cancel">("orders");
+  const [tab, setTab] = useState<"orders" | "cancel" | "return">("orders");
   const [assignOrder, setAssignOrder] = useState<Order | null>(null);
   const [shippers, setShippers] = useState<
     Array<{ id: string; name: string; email: string; phone: string | null }>
@@ -240,6 +242,7 @@ const ListOrderPage: React.FC = () => {
   const handleBackSearch = () => {
     setIsSearchVisible(false);
     if (tab === "cancel") setCancelSearchQuery("");
+    else if (tab === "return") setReturnSearchQuery("");
     else setSearchInput("");
   };
 
@@ -473,14 +476,22 @@ const ListOrderPage: React.FC = () => {
                   </button>
                   <input
                     type="search"
-                    value={tab === "cancel" ? cancelSearchQuery : searchInput}
+                    value={
+                      tab === "cancel"
+                        ? cancelSearchQuery
+                        : tab === "return"
+                          ? returnSearchQuery
+                          : searchInput
+                    }
                     onChange={
                       tab === "cancel"
                         ? (e) => setCancelSearchQuery(e.target.value)
-                        : handleSearchChange
+                        : tab === "return"
+                          ? (e) => setReturnSearchQuery(e.target.value)
+                          : handleSearchChange
                     }
                     placeholder={
-                      tab === "cancel"
+                      tab === "cancel" || tab === "return"
                         ? "Mã đơn, tên hoặc email..."
                         : "Mã đơn, tên, email hoặc SĐT..."
                     }
@@ -556,6 +567,22 @@ const ListOrderPage: React.FC = () => {
             }`}
           >
             Yêu cầu hủy đơn
+          </button>
+          <button
+            role="tab"
+            type="button"
+            id="return-tab"
+            aria-selected={tab === "return"}
+            aria-controls="return-panel"
+            tabIndex={tab === "return" ? 0 : -1}
+            onClick={() => setTab("return")}
+            className={`cursor-pointer border-b-2 -mb-px px-4 py-2.5 text-sm font-medium transition-colors duration-200 ${
+              tab === "return"
+                ? "border-slate-900 text-slate-900"
+                : "border-transparent text-slate-600 hover:border-slate-300 hover:text-slate-900"
+            }`}
+          >
+            Yêu cầu trả hàng
           </button>
         </div>
 
@@ -698,6 +725,16 @@ const ListOrderPage: React.FC = () => {
             aria-labelledby="cancel-tab"
           >
             <CancelRequestList searchQuery={cancelSearchQuery} />
+          </div>
+        )}
+
+        {tab === "return" && (
+          <div
+            id="return-panel"
+            role="tabpanel"
+            aria-labelledby="return-tab"
+          >
+            <ReturnRequestList searchQuery={returnSearchQuery} />
           </div>
         )}
       </div>

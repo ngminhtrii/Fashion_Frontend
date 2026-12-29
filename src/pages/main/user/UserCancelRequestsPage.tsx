@@ -3,6 +3,8 @@ import Sidebar from "./components/Sidebar";
 import type { CancelRequest } from "../../../models/order/cancel-request.model";
 import { userOrderService } from "../../../repositories/order.repository";
 import { toast } from "react-toastify";
+import { parseUserCancelRequestsPayload } from "../../../utils/normalize-user-cancel-request";
+import { orderStatusLabel } from "../../../constants/order-status";
 import { FaCalendarAlt, FaClipboardList, FaInfoCircle } from "react-icons/fa";
 
 const UserCancelRequestsPage: React.FC = () => {
@@ -23,7 +25,7 @@ const UserCancelRequestsPage: React.FC = () => {
       }
 
       const res = await userOrderService.getUserCancelRequests(params);
-      setCancelRequests(res.data.data.cancelRequests || []);
+      setCancelRequests(parseUserCancelRequestsPayload(res.data.data));
     } catch {
       setCancelRequests([]);
       toast.error("Không thể tải danh sách yêu cầu hủy đơn");
@@ -169,22 +171,26 @@ const UserCancelRequestsPage: React.FC = () => {
                       <div className="space-y-1 text-sm text-gray-600">
                         <p>
                           <strong>Trạng thái đơn:</strong>{" "}
-                          {request.order.status}
+                          {orderStatusLabel(request.order.status)}
                         </p>
                         <p>
                           <strong>Giá trị:</strong>{" "}
-                          {request.order.totalAfterDiscountAndShipping?.toLocaleString()}
+                          {request.order.totalAfterDiscountAndShipping?.toLocaleString(
+                            "vi-VN",
+                          )}
                           đ
                         </p>
                         <p>
                           <strong>Phương thức TT:</strong>{" "}
-                          {request.order.payment.method}
+                          {request.order.payment?.method ?? "—"}
                         </p>
                         <p>
                           <strong>Ngày đặt:</strong>{" "}
-                          {new Date(
-                            request.order.createdAt,
-                          ).toLocaleDateString()}
+                          {request.order.createdAt
+                            ? new Date(
+                                request.order.createdAt,
+                              ).toLocaleDateString("vi-VN")
+                            : "—"}
                         </p>
                       </div>
                     </div>

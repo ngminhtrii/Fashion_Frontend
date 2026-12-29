@@ -12,32 +12,12 @@ import type {
   ArticleStatus,
   BlogArticleListItem,
 } from "../../../models/blog.model";
-
-const STATUS_OPTIONS: { id: ArticleStatus | "all"; label: string }[] = [
-  { id: "all", label: "Tất cả" },
-  { id: "draft", label: "Bản nháp" },
-  { id: "published", label: "Đã xuất bản" },
-  { id: "archived", label: "Lưu trữ" },
-];
-
-const statusLabel: Record<ArticleStatus, string> = {
-  draft: "Bản nháp",
-  published: "Đã xuất bản",
-  archived: "Lưu trữ",
-};
-
-const statusClass: Record<ArticleStatus, string> = {
-  draft: "bg-amber-50 text-amber-700",
-  published: "bg-emerald-50 text-emerald-700",
-  archived: "bg-slate-100 text-slate-600",
-};
-
-const formatDate = (value: string | null) => {
-  if (!value) return "—";
-  const date = new Date(value);
-  if (Number.isNaN(date.getTime())) return "—";
-  return date.toLocaleDateString("vi-VN");
-};
+import {
+  STATUS_OPTIONS,
+  formatBlogArticleDate,
+  statusClass,
+  statusLabel,
+} from "./blog-articles-display";
 
 const BlogArticlesPage: React.FC = () => {
   const confirm = useConfirm();
@@ -97,7 +77,7 @@ const BlogArticlesPage: React.FC = () => {
         <div className="mb-6 flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
           <div className="min-w-0">
             <h1 className="text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">
-              Tin thời trang & AI
+              Tin thời trang
             </h1>
           </div>
           <div className="flex w-full flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-center sm:justify-end lg:max-w-2xl lg:shrink-0">
@@ -276,7 +256,7 @@ const BlogArticlesPage: React.FC = () => {
                         {row.productCount}
                       </td>
                       <td className="whitespace-nowrap px-3 py-3 align-top text-slate-600 sm:px-4">
-                        {formatDate(row.updatedAt)}
+                        {formatBlogArticleDate(row.updatedAt)}
                       </td>
                       <td
                         className="px-3 py-3 align-top sm:px-4"

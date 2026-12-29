@@ -27,6 +27,7 @@ import UserInformationPage from "../pages/main/user/UserInformationPage";
 import UserManageOrderPage from "../pages/main/user/UserManageOrderPage";
 import UserOrderDetailPage from "../pages/main/user/UserOrderDetailPage";
 import UserCancelRequestsPage from "../pages/main/user/UserCancelRequestsPage";
+import UserReturnRequestsPage from "../pages/main/user/UserReturnRequestsPage";
 import UserReviewPage from "../pages/main/user/UserReviewPage";
 import LikePage from "../pages/main/wishlist/wishlist";
 import UserCouponsPage from "../pages/main/user/UserCouponsPage";
@@ -186,6 +187,14 @@ const AppRouter = () => {
           element={
             <AuthGuard>
               <UserCancelRequestsPage />
+            </AuthGuard>
+          }
+        />
+        <Route
+          path="user-return-requests"
+          element={
+            <AuthGuard>
+              <UserReturnRequestsPage />
             </AuthGuard>
           }
         />

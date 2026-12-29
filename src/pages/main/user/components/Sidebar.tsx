@@ -7,6 +7,7 @@ import {
   FaSignOutAlt,
   FaStar,
   FaTimesCircle,
+  FaUndo,
   FaKey,
   // FaLaptopCode,
   FaEye,
@@ -44,6 +45,11 @@ const Sidebar: React.FC = () => {
       path: "/user-cancel-requests",
       icon: <FaTimesCircle className="text-xl" />,
       label: "Yêu cầu hủy đơn",
+    },
+    {
+      path: "/user-return-requests",
+      icon: <FaUndo className="text-xl" />,
+      label: "Yêu cầu trả hàng",
     },
     {
       path: "/user-reviews",

@@ -71,6 +71,8 @@ export interface Order {
   totalAfterDiscountAndShipping: number;
   cancelRequestId?: string;
   hasCancelRequest: boolean;
+  hasReturnRequest: boolean;
+  returnRequestId?: string;
   cancelReason: string;
   cancelledAt?: string;
   deliveredAt?: string;

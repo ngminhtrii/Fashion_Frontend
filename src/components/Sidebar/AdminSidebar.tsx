@@ -49,28 +49,23 @@ const AdminSidebar = () => {
   };
 
   const links: LinkProps[] = [
-    { name: "Dashboard", href: "/admin/dashboard", icon: GrDashboard },
+    { name: "Tổng quan", href: "/admin/dashboard", icon: GrDashboard },
     {
-      name: "Users",
+      name: "Người dùng",
       href: "/admin/users",
       icon: GrUser,
-      // subLinks: [
-      //   { name: "All Users", href: "/admin/users" },
-      //   { name: "Add User", href: "/admin/users/add" },
-      // ],
     },
-    { name: "Products", href: "/admin/products", icon: GrCube },
+    { name: "Sản phẩm", href: "/admin/products", icon: GrCube },
     { name: "Hỏi đáp", href: "/admin/product-questions", icon: FaRegCommentDots },
-    { name: "Product Sets", href: "/admin/product-sets", icon: FaLayerGroup },
-    { name: "Categories", href: "/admin/categories", icon: GrClipboard },
-    { name: "Brand", href: "/admin/brand", icon: FaTrademark },
-    { name: "Color", href: "/admin/color", icon: FaPalette },
-    { name: "Size", href: "/admin/size", icon: FaRulerCombined },
-    { name: "Orders", href: "/admin/orders", icon: GrCart },
-    // { name: "Shipper", href: "/shipper", icon: FaTruck },
-    { name: "Coupon", href: "/admin/products/discount", icon: FaGift },
-    { name: "Homepage", href: "/admin/homepage", icon: GrSettingsOption },
-    { name: "Blog AI", href: "/admin/blog", icon: GrArticle },
+    { name: "Bộ sản phẩm", href: "/admin/product-sets", icon: FaLayerGroup },
+    { name: "Danh mục", href: "/admin/categories", icon: GrClipboard },
+    { name: "Thương hiệu", href: "/admin/brand", icon: FaTrademark },
+    { name: "Màu sắc", href: "/admin/color", icon: FaPalette },
+    { name: "Kích thước", href: "/admin/size", icon: FaRulerCombined },
+    { name: "Đơn hàng", href: "/admin/orders", icon: GrCart },
+    { name: "Mã giảm giá", href: "/admin/products/discount", icon: FaGift },
+    { name: "Banner trang chủ", href: "/admin/homepage", icon: GrSettingsOption },
+    { name: "Tin tức", href: "/admin/blog", icon: GrArticle },
   ];
 
   const { pathname } = useLocation();
@@ -87,7 +82,7 @@ const AdminSidebar = () => {
         className="text-white focus:outline-none mb-4 flex flex-row items-center gap-1 m-auto"
       >
         <FaBars className="text-lg mx-auto" />
-        <p className={`${isExpanded ? "block" : "hidden"}`}>Menu</p>
+        <p className={`${isExpanded ? "block" : "hidden"}`}>Menu chức năng</p>
       </button>
       <div className="flex flex-col gap-2">
         {links.map((link, index) => (

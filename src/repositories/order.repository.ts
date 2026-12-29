@@ -70,6 +70,26 @@ export const userOrderService = {
       { params },
     ),
 
+  submitReturnRequest: (
+    orderId: string,
+    data: { reasonCategory: string; description: string },
+  ) =>
+    axiosInstanceAuth.post(`${ORDERS}/${orderId}/return-request`, data),
+
+  getUserReturnRequests: () =>
+    axiosInstanceAuth.get<import("../models/response/order-return-api-response.model").ReturnRequestsResponse>(
+      `${ORDERS}/user-return-requests`,
+    ),
+
+  updateReturnTracking: (
+    requestId: string,
+    data: { customerReturnTracking: string },
+  ) =>
+    axiosInstanceAuth.patch(
+      `${ORDERS}/return-requests/${requestId}/tracking`,
+      data,
+    ),
+
   /**
    * Hoàn trả đơn hàng
    * @param orderId - ID đơn hàng
@@ -251,6 +271,37 @@ export const adminOrderService = {
     axiosInstanceAuth.post(
       `${ORDERS}/cancel-requests/${requestId}/process`,
       data,
+    ),
+
+  getReturnRequests: (params?: {
+    page?: number;
+    limit?: number;
+    status?: string;
+  }) =>
+    axiosInstanceAuth.get<import("../models/response/order-return-api-response.model").ReturnRequestsResponse>(
+      `${ORDERS}/return-requests`,
+      { params },
+    ),
+
+  processReturnRequest: (
+    requestId: string,
+    data: {
+      status: "approved" | "rejected";
+      adminResponse?: string;
+    },
+  ) =>
+    axiosInstanceAuth.post(
+      `${ORDERS}/return-requests/${requestId}/process`,
+      data,
+    ),
+
+  completeReturnRequest: (
+    requestId: string,
+    data?: { note?: string },
+  ) =>
+    axiosInstanceAuth.post(
+      `${ORDERS}/return-requests/${requestId}/complete`,
+      data ?? {},
     ),
 };
 

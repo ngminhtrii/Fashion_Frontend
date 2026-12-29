@@ -21,8 +21,8 @@ const ShipperSidebar = () => {
   }, []);
 
   const links: LinkProps[] = [
-    { name: "Dashboard", href: "/shipper/dashboard", icon: GrDashboard },
-    { name: "Orders", href: "/shipper/orders", icon: GrCart },
+    { name: "Tổng quan", href: "/shipper/dashboard", icon: GrDashboard },
+    { name: "Đơn giao hàng", href: "/shipper/orders", icon: GrCart },
   ];
 
   const isActive = (href: string) =>
@@ -41,7 +41,7 @@ const ShipperSidebar = () => {
         className="m-auto mb-4 flex cursor-pointer flex-row items-center gap-1 text-white focus:outline-none"
       >
         <FaBars className="mx-auto text-lg" />
-        <p className={isExpanded ? "block" : "hidden"}>Menu</p>
+        <p className={isExpanded ? "block" : "hidden"}>Menu chức năng</p>
       </button>
       <div className="flex flex-col gap-2">
         {links.map((link) => (

@@ -31,9 +31,9 @@ const ShipperNavbar = () => {
     }
     if (path.includes("/shipper/orders")) return "Quản lý đơn giao";
     if (path.includes("/shipper/dashboard") || path === "/shipper") {
-      return "Dashboard";
+      return "Tổng quan";
     }
-    return "Shipper";
+    return "Giao hàng";
   };
 
   return (

@@ -7,6 +7,8 @@ import { orderStatusLabel } from "../../../constants/order-status";
 import AdminPagination from "../../../components/Admin/AdminPagination";
 import AdminRowActionMenu from "../../../components/Admin/AdminRowActionMenu";
 import { useAdminPagination } from "../../../hooks/useAdminPagination";
+import { extractPaginatedList } from "../../../utils/extract-paginated-list";
+import { normalizeUserCancelRequest } from "../../../utils/normalize-user-cancel-request";
 
 interface CancelRequestListProps {
   searchQuery?: string;
@@ -29,7 +31,12 @@ const CancelRequestList: React.FC<CancelRequestListProps> = ({
         limit: 50,
         // status: statusFilter || undefined,
       });
-      setRequests(res.data.data.cancelRequests || []);
+      const rows = extractPaginatedList(res.data?.data);
+      setRequests(
+        rows.map((row) =>
+          normalizeUserCancelRequest(row as Record<string, unknown>),
+        ),
+      );
     } catch {
       setRequests([]);
     } finally {
@@ -78,12 +85,13 @@ const CancelRequestList: React.FC<CancelRequestListProps> = ({
     }
   };
 
-  const filteredRequests = requests.filter(
-    (req) =>
-      req.order.code.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      req.user.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      req.user.email.toLowerCase().includes(searchQuery.toLowerCase()),
-  );
+  const filteredRequests = requests.filter((req) => {
+    const q = searchQuery.toLowerCase();
+    const code = (req.order?.code ?? "").toLowerCase();
+    const name = (req.user?.name ?? "").toLowerCase();
+    const email = (req.user?.email ?? "").toLowerCase();
+    return code.includes(q) || name.includes(q) || email.includes(q);
+  });
 
   const { page, setPage, totalPages, pagedItems } =
     useAdminPagination(filteredRequests);
@@ -191,7 +199,7 @@ const CancelRequestList: React.FC<CancelRequestListProps> = ({
                     className="transition-colors duration-150 hover:bg-slate-50/90"
                   >
                     <td className="whitespace-nowrap px-3 py-3 align-top font-mono text-xs tabular-nums text-slate-500 sm:px-4">
-                      {req.order.code}
+                      {req.order?.code ?? "—"}
                     </td>
                     <td className="px-3 py-3 align-top sm:px-4">
                       <p className="text-sm font-medium text-slate-900">
@@ -207,10 +215,12 @@ const CancelRequestList: React.FC<CancelRequestListProps> = ({
                       </p>
                     </td>
                     <td className="px-3 py-3 align-top text-slate-700 sm:px-4">
-                      <p>{orderRowStatusLabel(req.order.status)}</p>
+                      <p>{orderRowStatusLabel(req.order?.status ?? "")}</p>
                       <p className="mt-0.5 text-xs text-slate-500">
-                        {req.order.payment.method} ·{" "}
-                        {paymentShortLabel(req.order.payment.paymentStatus)}
+                        {req.order?.payment?.method ?? "—"} ·{" "}
+                        {paymentShortLabel(
+                          req.order?.payment?.paymentStatus ?? "unpaid",
+                        )}
                       </p>
                     </td>
                     <td className="px-3 py-3 align-top text-slate-700 sm:px-4">

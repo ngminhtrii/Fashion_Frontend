@@ -3,6 +3,7 @@ import { useParams, useNavigate } from "react-router-dom";
 import Sidebar from "./components/Sidebar";
 import OrderCard from "./components/OrderCard";
 import CancelOrderModal from "./components/CancelOrderModal";
+import ReturnOrderModal from "./components/ReturnOrderModal";
 import RepayOrderModal from "./components/RepayOrderModal";
 import type { Order } from "../../../models/order/order.model";
 import type { OrderDetailResponse } from "../../../models/response/order-detail-response.model";
@@ -23,6 +24,8 @@ import {
   orderStatusLabel,
   orderStatusStyle,
 } from "../../../constants/order-status";
+import { canRequestOrderReturn } from "../../../utils/order-return-eligibility";
+import type { ReturnReasonCategory } from "../../../constants/return-reason";
 
 const UserOrderDetailPage: React.FC = () => {
   const { orderId } = useParams<{ orderId: string }>();
@@ -32,6 +35,8 @@ const UserOrderDetailPage: React.FC = () => {
   const [cancelLoading, setCancelLoading] = useState(false);
   const [repayLoading, setRepayLoading] = useState(false);
   const [showCancelModal, setShowCancelModal] = useState(false);
+  const [showReturnModal, setShowReturnModal] = useState(false);
+  const [returnLoading, setReturnLoading] = useState(false);
   const [showRepayModal, setShowRepayModal] = useState(false);
   const fetchOrderDetail = useCallback(async () => {
     if (!orderId) return;
@@ -137,6 +142,28 @@ const UserOrderDetailPage: React.FC = () => {
     return cancelable.includes(order.status) && !order.hasCancelRequest;
   };
 
+  const handleConfirmReturn = async (payload: {
+    reasonCategory: ReturnReasonCategory;
+    description: string;
+  }) => {
+    if (!order) return;
+    setReturnLoading(true);
+    try {
+      const response = await userOrderService.submitReturnRequest(
+        order._id ?? order.id,
+        payload,
+      );
+      toast.success(response.data.message || "Đã gửi yêu cầu trả hàng");
+      setShowReturnModal(false);
+      await fetchOrderDetail();
+    } catch (error: unknown) {
+      toast.error(getErrorMessage(error));
+      throw error;
+    } finally {
+      setReturnLoading(false);
+    }
+  };
+
   const canRepayOrder = (order: Order) => {
     if (order.payment?.method !== "VNPAY") return false;
     if (
@@ -226,6 +253,13 @@ const UserOrderDetailPage: React.FC = () => {
                       </span>
                     </div>
                   )}
+                  {order.hasReturnRequest && (
+                    <div className="mt-2">
+                      <span className="inline-block px-3 py-1 bg-amber-100 text-amber-900 rounded-full text-sm font-medium">
+                        Đang xử lý yêu cầu trả hàng
+                      </span>
+                    </div>
+                  )}
                 </div>
 
                 {/* Action buttons */}
@@ -247,6 +281,17 @@ const UserOrderDetailPage: React.FC = () => {
                       className="px-4 py-2 bg-green-500 text-white rounded hover:bg-green-600 disabled:opacity-50 disabled:cursor-not-allowed"
                     >
                       {repayLoading ? "Đang xử lý..." : "Thanh toán lại"}
+                    </button>
+                  )}
+
+                  {canRequestOrderReturn(order) && (
+                    <button
+                      type="button"
+                      onClick={() => setShowReturnModal(true)}
+                      disabled={returnLoading}
+                      className="px-4 py-2 bg-amber-500 text-white rounded hover:bg-amber-600 disabled:opacity-50"
+                    >
+                      Yêu cầu trả hàng
                     </button>
                   )}
                 </div>
@@ -560,6 +605,16 @@ const UserOrderDetailPage: React.FC = () => {
         orderCode={order?.code || ""}
         orderAmount={order?.totalAfterDiscountAndShipping || 0}
         loading={repayLoading}
+      />
+
+      <ReturnOrderModal
+        isOpen={showReturnModal}
+        onClose={() => {
+          if (!returnLoading) setShowReturnModal(false);
+        }}
+        onConfirm={handleConfirmReturn}
+        orderCode={order?.code || ""}
+        loading={returnLoading}
       />
     </div>
   );

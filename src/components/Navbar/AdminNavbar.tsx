@@ -33,15 +33,20 @@ const AdminNavbar = () => {
 
   const getPageTitle = () => {
     const path = location.pathname;
-    if (path === "/admin" || path === "/admin/dashboard") return "Dashboard";
+    if (path === "/admin" || path === "/admin/dashboard") return "Tổng quan";
+    if (path.includes("/admin/products/discount")) return "Mã giảm giá";
     if (path.includes("/admin/products")) return "Quản lý sản phẩm";
+    if (path.includes("/admin/product-questions")) return "Hỏi đáp sản phẩm";
+    if (path.includes("/admin/product-sets")) return "Bộ sản phẩm";
     if (path.includes("/admin/users")) return "Quản lý người dùng";
     if (path.includes("/admin/categories")) return "Quản lý danh mục";
     if (path.includes("/admin/orders")) return "Quản lý đơn hàng";
     if (path.includes("/admin/brand")) return "Quản lý thương hiệu";
     if (path.includes("/admin/color")) return "Quản lý màu sắc";
     if (path.includes("/admin/size")) return "Quản lý kích thước";
-    return "Admin";
+    if (path.includes("/admin/homepage")) return "Banner trang chủ";
+    if (path.includes("/admin/blog")) return "Tin tức";
+    return "Quản trị";
   };
 
   return (
