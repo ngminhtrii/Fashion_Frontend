@@ -6,6 +6,9 @@ import {
 } from "react-icons/hi2";
 import { useTheme, type ThemeMode } from "../../hooks/useTheme";
 
+/** Tạm ẩn đổi giao diện sáng/tối — bật lại khi cần. */
+const THEME_TOGGLE_VISIBLE = false;
+
 const OPTIONS: {
   value: ThemeMode;
   label: string;
@@ -69,6 +72,10 @@ const ThemeToggle = ({ className = "", variant = "default" }: ThemeToggleProps) 
 
   const optionIdleClass =
     variant === "onDark" ? "hover:bg-white/10" : "hover:bg-muted";
+
+  if (!THEME_TOGGLE_VISIBLE) {
+    return null;
+  }
 
   return (
     <div ref={rootRef} className={`relative ${className}`}>

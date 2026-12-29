@@ -169,6 +169,7 @@ const ProductDetail: React.FC<ProductDetailProps> = ({
   const [wishlistItemId, setWishlistItemId] = useState<string | null>(null);
   const [loadingAdd, setLoadingAdd] = useState(false);
   const [loadingBuyNow, setLoadingBuyNow] = useState(false);
+  const [showSizeRequiredMessage, setShowSizeRequiredMessage] = useState(false);
   const [displayedImages, setDisplayedImages] = useState<ProductImage[]>([]);
   const [showSizeGuide, setShowSizeGuide] = useState(false);
   const [relatedProducts, setRelatedProducts] = useState<Product[]>([]);
@@ -407,6 +408,10 @@ const ProductDetail: React.FC<ProductDetailProps> = ({
     setQuantityInput("1");
   }, [selectedSizeId, selectedColorId]);
 
+  useEffect(() => {
+    if (selectedSizeId) setShowSizeRequiredMessage(false);
+  }, [selectedSizeId]);
+
   const [quantityInput, setQuantityInput] = useState("1");
 
   const handleQuantityChange = (value: string) => {
@@ -506,6 +511,23 @@ const ProductDetail: React.FC<ProductDetailProps> = ({
   );
   const canPurchase =
     selectionReady && availableStock >= selectedQuantity && availableStock > 0;
+  const purchaseActionsBlocked = !hasPurchasableSize;
+
+  const purchaseHint = !hasPurchasableSize ? (
+    <span className="text-slate-600">Sản phẩm hiện đang hết hàng.</span>
+  ) : showSizeRequiredMessage && !selectedSizeId ? (
+    <span className="font-medium text-red-600">
+      Vui lòng chọn kích thước sản phẩm
+    </span>
+  ) : canPurchase ? (
+    <span className="text-slate-600">
+      {`Sẵn sàng đặt hàng — còn ${availableStock} sản phẩm.`}
+    </span>
+  ) : selectedSizeId ? (
+    <span className="text-slate-600">
+      Sản phẩm đã chọn hiện đang hết hàng.
+    </span>
+  ) : null;
 
   const getSizeDetails = (sizeId: string): Size | null => {
     return (
@@ -525,8 +547,8 @@ const ProductDetail: React.FC<ProductDetailProps> = ({
       return;
     }
 
-    if (!selectedColorId || !selectedSizeId) {
-      toast.error("Vui lòng chọn đầy đủ thông tin sản phẩm");
+    if (!selectedSizeId) {
+      setShowSizeRequiredMessage(true);
       return;
     }
 
@@ -576,8 +598,8 @@ const ProductDetail: React.FC<ProductDetailProps> = ({
       return;
     }
 
-    if (!selectedColorId || !selectedSizeId) {
-      toast.error("Vui lòng chọn đầy đủ thông tin sản phẩm");
+    if (!selectedSizeId) {
+      setShowSizeRequiredMessage(true);
       return;
     }
 
@@ -1024,59 +1046,56 @@ const ProductDetail: React.FC<ProductDetailProps> = ({
           )}
 
           {/* Add to cart & buy now buttons */}
-          <div className="space-y-3 rounded-2xl border border-gray-200 bg-gray-50 p-4">
-            <p className="text-sm text-gray-600">
-              {!hasPurchasableSize
-                ? "Sản phẩm hiện đang hết hàng."
-                : !selectionReady
-                  ? "Chọn màu và size để tiếp tục."
-                  : availableStock > 0
-                    ? `Sẵn sàng đặt hàng - còn ${availableStock} sản phẩm.`
-                    : "Sản phẩm đã chọn hiện đang hết hàng."}
-            </p>
-            <div className="flex flex-wrap gap-4 pt-1">
+          <div className="space-y-4 rounded-2xl border border-slate-200 bg-white p-5 shadow-md">
+            {purchaseHint ? (
+              <p className="text-sm">{purchaseHint}</p>
+            ) : null}
+            <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-stretch">
               <button
+                type="button"
                 onClick={handleAddToCart}
-                disabled={loadingAdd || !canPurchase}
-                className={`flex cursor-pointer items-center justify-center gap-2 px-6 py-3 rounded-lg font-medium transition-colors duration-200 ${
-                  loadingAdd || !canPurchase
-                    ? "bg-gray-300 text-gray-500 cursor-not-allowed"
-                    : "bg-blue-600 text-white hover:bg-blue-700"
+                disabled={loadingAdd || purchaseActionsBlocked}
+                className={`flex min-h-[3rem] flex-1 cursor-pointer items-center justify-center gap-2 rounded-xl px-6 py-3.5 text-base font-semibold shadow-md transition-all duration-200 sm:min-w-[12rem] ${
+                  loadingAdd || purchaseActionsBlocked
+                    ? "cursor-not-allowed bg-slate-200 text-slate-500 shadow-none"
+                    : "bg-blue-600 text-white hover:bg-blue-700 hover:shadow-lg"
                 }`}
               >
                 {loadingAdd ? (
-                  <div className="animate-spin h-5 w-5 border-2 border-white border-t-transparent rounded-full"></div>
+                  <div className="h-5 w-5 animate-spin rounded-full border-2 border-white border-t-transparent" />
                 ) : (
                   <>
-                    <FiShoppingCart size={20} />
+                    <FiShoppingCart size={22} />
                     <span>Thêm vào giỏ hàng</span>
                   </>
                 )}
               </button>
 
               <button
+                type="button"
                 onClick={handleBuyNow}
-                disabled={loadingBuyNow || !canPurchase}
-                className={`flex cursor-pointer items-center justify-center gap-2 px-6 py-3 rounded-lg font-medium transition-colors duration-200 ${
-                  loadingBuyNow || !canPurchase
-                    ? "bg-gray-300 text-gray-500 cursor-not-allowed"
-                    : "bg-red-600 text-white hover:bg-red-700"
+                disabled={loadingBuyNow || purchaseActionsBlocked}
+                className={`flex min-h-[3rem] flex-1 cursor-pointer items-center justify-center gap-2 rounded-xl px-6 py-3.5 text-base font-semibold shadow-md transition-all duration-200 sm:min-w-[12rem] ${
+                  loadingBuyNow || purchaseActionsBlocked
+                    ? "cursor-not-allowed bg-slate-200 text-slate-500 shadow-none"
+                    : "bg-rose-600 text-white hover:bg-rose-700 hover:shadow-lg"
                 }`}
               >
                 {loadingBuyNow ? (
-                  <div className="animate-spin h-5 w-5 border-2 border-white border-t-transparent rounded-full"></div>
+                  <div className="h-5 w-5 animate-spin rounded-full border-2 border-white border-t-transparent" />
                 ) : (
                   <>
-                    <FiShoppingBag size={20} />
+                    <FiShoppingBag size={22} />
                     <span>Mua ngay</span>
                   </>
                 )}
               </button>
 
               <button
+                type="button"
                 onClick={handleToggleWishlist}
                 disabled={likeLoading || !selectedColorId}
-                className={`flex cursor-pointer items-center justify-center gap-2 px-4 py-3 rounded-lg border font-medium transition-colors duration-200 ${
+                className={`flex min-h-[3rem] cursor-pointer items-center justify-center gap-2 rounded-xl border-2 px-5 py-3.5 font-semibold transition-colors duration-200 sm:w-auto ${
                   likeLoading || !selectedColorId
                     ? "border-gray-300 text-gray-400 cursor-not-allowed"
                     : isLiked

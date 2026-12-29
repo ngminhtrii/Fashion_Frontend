@@ -37,7 +37,7 @@ function readStoredTheme(): ThemeMode {
   } catch {
     /* ignore */
   }
-  return "system";
+  return "light";
 }
 
 interface ThemeContextValue {
