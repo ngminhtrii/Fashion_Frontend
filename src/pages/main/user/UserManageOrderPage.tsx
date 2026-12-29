@@ -1,10 +1,9 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import Sidebar from "./components/Sidebar";
 import OrderCard from "./components/OrderCard";
 import CancelOrderModal from "./components/CancelOrderModal";
 import RepayOrderModal from "./components/RepayOrderModal";
-import type { OrderLifecycleStatus } from "../../../models/order/order-lifecycle.model";
 import type { OrderItem } from "../../../models/order/order-item.model";
 import type { Order } from "../../../models/order/order.model";
 import type { OrderQuery } from "../../../models/request/order-query-request.model";
@@ -14,6 +13,7 @@ import { getErrorMessage } from "../../../utils/errorHandler";
 import { userOrderService } from "../../../repositories/order.repository";
 import {
   computeOrderListStatsFromOrders,
+  filterOrdersByStatusTab,
   normalizeOrderListApiRow,
 } from "../../../utils/normalize-order-list-api";
 import toast from "react-hot-toast";
@@ -33,7 +33,7 @@ function getOrderLineItems(
 
 const UserManageOrder: React.FC = () => {
   const navigate = useNavigate();
-  const [orders, setOrders] = useState<Order[]>([]);
+  const [allOrders, setAllOrders] = useState<Order[]>([]);
   const [loading, setLoading] = useState(true);
   const [stats, setStats] = useState({
     pending: 0,
@@ -54,17 +54,18 @@ const UserManageOrder: React.FC = () => {
   const [selectedOrderForRepay, setSelectedOrderForRepay] =
     useState<Order | null>(null);
 
-  const fetchOrders = async (status?: string) => {
+  const displayedOrders = useMemo(
+    () => filterOrdersByStatusTab(allOrders, activeTab),
+    [allOrders, activeTab],
+  );
+
+  const loadAllOrders = async () => {
     setLoading(true);
     try {
       const query: OrderQuery = {
         page: 1,
         limit: 50,
       };
-
-      if (status && status !== "all") {
-        query.status = status as OrderLifecycleStatus;
-      }
 
       const res = await userOrderService.getOrders(query);
       const body = res.data as OrdersResponse | OrdersListApiBody;
@@ -75,7 +76,7 @@ const UserManageOrder: React.FC = () => {
             ? body.data
             : [];
       const normalized = rawList.map((row) => normalizeOrderListApiRow(row));
-      setOrders(normalized);
+      setAllOrders(normalized);
       const statsFromApi =
         "stats" in body && body.stats && typeof body.stats === "object"
           ? body.stats
@@ -96,7 +97,16 @@ const UserManageOrder: React.FC = () => {
           : computeOrderListStatsFromOrders(normalized),
       );
     } catch {
-      setOrders([]);
+      setAllOrders([]);
+      setStats({
+        pending: 0,
+        confirmed: 0,
+        shipping: 0,
+        delivered: 0,
+        failed: 0,
+        cancelled: 0,
+        total: 0,
+      });
       toast.error("Không thể tải danh sách đơn hàng");
     } finally {
       setLoading(false);
@@ -104,11 +114,11 @@ const UserManageOrder: React.FC = () => {
   };
 
   useEffect(() => {
-    fetchOrders(activeTab);
-  }, [activeTab]);
+    void loadAllOrders();
+  }, []);
 
   const handleCancelOrder = async (orderId: string) => {
-    const order = orders.find((o) => (o._id ?? o.id) === orderId);
+    const order = allOrders.find((o) => (o._id ?? o.id) === orderId);
     if (!order) return;
 
     setSelectedOrderForCancel(order);
@@ -137,7 +147,7 @@ const UserManageOrder: React.FC = () => {
         );
       }
 
-      fetchOrders(activeTab);
+      void loadAllOrders();
       setShowCancelModal(false);
       setSelectedOrderForCancel(null);
     } catch (error: unknown) {
@@ -154,7 +164,7 @@ const UserManageOrder: React.FC = () => {
   };
 
   const handleRepayOrder = async (orderId: string) => {
-    const order = orders.find((o) => (o._id ?? o.id) === orderId);
+    const order = allOrders.find((o) => (o._id ?? o.id) === orderId);
     if (!order) return;
 
     setSelectedOrderForRepay(order);
@@ -173,7 +183,7 @@ const UserManageOrder: React.FC = () => {
         window.location.href = response.data.data.paymentUrl;
       } else {
         toast.success("Đã gửi yêu cầu thanh toán lại");
-        fetchOrders(activeTab);
+        void loadAllOrders();
       }
       setShowRepayModal(false);
       setSelectedOrderForRepay(null);
@@ -277,12 +287,16 @@ const UserManageOrder: React.FC = () => {
               <div className="inline-block animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600"></div>
               <p className="mt-2">Đang tải...</p>
             </div>
-          ) : orders.length === 0 ? (
+          ) : displayedOrders.length === 0 ? (
             <div className="text-center py-8">
-              <p className="text-gray-500">Không có đơn hàng nào.</p>
+              <p className="text-gray-500">
+                {allOrders.length === 0
+                  ? "Không có đơn hàng nào."
+                  : "Không có đơn ở trạng thái này."}
+              </p>
             </div>
           ) : (
-            orders.map((order) => (
+            displayedOrders.map((order) => (
               <div
                 key={order._id ?? order.id}
                 className="bg-white shadow-md p-6 rounded-lg mb-6"

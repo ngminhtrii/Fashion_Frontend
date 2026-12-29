@@ -20,6 +20,10 @@ import {
   FaTruck,
 } from "react-icons/fa";
 import {
+  formatOrderHistoryNote,
+  orderHistoryStatusLabel,
+} from "../../../constants/order-history-status";
+import {
   ORDER_STATUS,
   orderStatusLabel,
   orderStatusStyle,
@@ -132,6 +136,8 @@ const UserOrderDetailPage: React.FC = () => {
   const getStatusColor = (status: string) => orderStatusStyle(status);
 
   const getStatusText = (status: string) => orderStatusLabel(status);
+  const getHistoryStatusText = (status: string, note?: string) =>
+    orderHistoryStatusLabel(status, note);
 
   const canCancelOrder = (order: Order) => {
     const cancelable: string[] = [
@@ -312,10 +318,11 @@ const UserOrderDetailPage: React.FC = () => {
                       <p>
                         <strong>Shipper:</strong> {order.shipper.name}
                       </p>
-                      <p>
-                        <strong>SĐT shipper:</strong>{" "}
-                        {order.shipper.phone || "—"}
-                      </p>
+                      {order.shipper.phone ? (
+                        <p>
+                          <strong>SĐT shipper:</strong> {order.shipper.phone}
+                        </p>
+                      ) : null}
                       <p>
                         <strong>Tiến độ:</strong> {getStatusText(order.status)}
                       </p>
@@ -566,13 +573,28 @@ const UserOrderDetailPage: React.FC = () => {
                           <div className="flex justify-between items-start">
                             <div>
                               <span className="font-medium">
-                                {getStatusText(history.status)}
+                                {getHistoryStatusText(
+                                  history.status,
+                                  history.note,
+                                )}
                               </span>
-                              {history.note && (
-                                <p className="text-sm text-gray-600 mt-1">
-                                  {history.note}
-                                </p>
-                              )}
+                              {(() => {
+                                if (!history.note) return null;
+                                const detail =
+                                  history.status.toLowerCase() ===
+                                  "return_tracking"
+                                    ? `Mã vận đơn: ${history.note}`
+                                    : formatOrderHistoryNote(
+                                        history.status,
+                                        history.note,
+                                      );
+                                if (!detail.trim()) return null;
+                                return (
+                                  <p className="text-sm text-gray-600 mt-1">
+                                    {detail}
+                                  </p>
+                                );
+                              })()}
                             </div>
                             <span className="text-sm text-gray-500">
                               {new Date(history.updatedAt).toLocaleString()}

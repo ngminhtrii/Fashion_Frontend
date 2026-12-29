@@ -231,6 +231,21 @@ export function normalizeOrderListApiRow(raw: unknown): Order {
   };
 }
 
+/** Lọc đơn theo tab quản lý đơn (`pending`, `confirmed,preparing`, `all`, …). */
+export function filterOrdersByStatusTab(
+  orders: Order[],
+  tab: string,
+): Order[] {
+  if (!tab || tab === "all") return orders;
+  const statuses = new Set(
+    tab
+      .split(",")
+      .map((s) => s.trim())
+      .filter(Boolean),
+  );
+  return orders.filter((o) => statuses.has(o.status));
+}
+
 export function computeOrderListStatsFromOrders(orders: Order[]): {
   pending: number;
   confirmed: number;
