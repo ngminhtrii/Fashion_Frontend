@@ -103,8 +103,24 @@ interface CustomAxiosRequestConfig extends InternalAxiosRequestConfig {
   _retry?: boolean;
 }
 
+const stripJsonContentTypeForFormData = (
+  config: InternalAxiosRequestConfig,
+): void => {
+  if (!(config.data instanceof FormData)) return;
+  const headers = config.headers;
+  if (!headers) return;
+  if (typeof headers.delete === "function") {
+    headers.delete("Content-Type");
+    headers.delete("content-type");
+    return;
+  }
+  delete (headers as Record<string, unknown>)["Content-Type"];
+  delete (headers as Record<string, unknown>)["content-type"];
+};
+
 axiosInstanceAuth.interceptors.request.use(
   (config) => {
+    stripJsonContentTypeForFormData(config);
     const accessToken =
       localStorage.getItem("accessToken") || localStorage.getItem("token");
     if (accessToken) {

@@ -80,7 +80,9 @@ export const blogAdminApi = {
     const res = await axiosInstanceAuth.post<{
       success: boolean;
       data: { url: string };
-    }>(`${BASE}/admin/articles/cover-image`, formData);
+    }>(`${BASE}/admin/articles/cover-image`, formData, {
+      timeout: 60000,
+    });
     return res.data.data.url;
   },
 
